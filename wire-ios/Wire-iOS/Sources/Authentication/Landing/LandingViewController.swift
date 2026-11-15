@@ -76,7 +76,8 @@ final class LandingViewController: AuthenticationStepViewController {
     }()
 
     private let logoView: UIImageView = {
-        let image = UIImage(named: "wire-logo-black")
+        // Nova E2E: Wortmarke der Web-App (novae2e-wordmark-notag.png, 190 × 48 wie im Web-Ladebildschirm)
+        let image = UIImage(named: "nova-wortmarke")
         let imageView = UIImageView(image: image)
         imageView.accessibilityIdentifier = "WireLogo"
         imageView.contentMode = .scaleAspectFit
@@ -85,6 +86,23 @@ final class LandingViewController: AuthenticationStepViewController {
         imageView.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
 
         return imageView
+    }()
+
+    /// Nova E2E: Schild der Web-App (novae2e-schild-frei, 52 × 52) links neben der Wortmarke, wie `.nova-loader-brand`.
+    private let shieldView: UIImageView = {
+        let imageView = UIImageView(image: UIImage(named: "nova-schild-frei"))
+        imageView.contentMode = .scaleAspectFit
+        imageView.isAccessibilityElement = false
+        return imageView
+    }()
+
+    /// Nova E2E: `.nova-loader-brand { display: flex; align-items: center; gap: 14px }`
+    private lazy var brandStack: UIStackView = {
+        let stackView = UIStackView(arrangedSubviews: [shieldView, logoView])
+        stackView.axis = .horizontal
+        stackView.alignment = .center
+        stackView.spacing = 14
+        return stackView
     }()
 
     private let messageLabel: DynamicFontLabel = {
@@ -311,7 +329,12 @@ final class LandingViewController: AuthenticationStepViewController {
     private func configureNovaBackdrop() {
         overrideUserInterfaceStyle = .dark
 
-        let backdropController = UIHostingController(rootView: NovaBackdropView())
+        // Nova E2E: Zeichen-Quallen der Web-App; die eigene Variante NovaBackdropView ist abgeschaltet
+        let backdropController = UIHostingController(
+            rootView: NovaJelliesStyle.useWebJellies
+                ? AnyView(NovaWebJellies(mode: .auth).ignoresSafeArea())
+                : AnyView(NovaBackdropView())
+        )
         backdropController.view.backgroundColor = .clear
         backdropController.view.isUserInteractionEnabled = false
         backdropController.view.translatesAutoresizingMaskIntoConstraints = false
@@ -330,7 +353,7 @@ final class LandingViewController: AuthenticationStepViewController {
     private func configureSubviews() {
         additionalSafeAreaInsets.top = -44
 
-        topStack.addArrangedSubview(logoView)
+        topStack.addArrangedSubview(brandStack)
 
         view.addSubview(topStack)
 
@@ -441,7 +464,10 @@ final class LandingViewController: AuthenticationStepViewController {
             topStack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
 
             // logoView
-            logoView.heightAnchor.constraint(lessThanOrEqualToConstant: 31),
+            logoView.heightAnchor.constraint(lessThanOrEqualToConstant: 48),
+            logoView.widthAnchor.constraint(equalTo: logoView.heightAnchor, multiplier: 190 / 48),
+            shieldView.widthAnchor.constraint(equalToConstant: 52),
+            shieldView.heightAnchor.constraint(equalToConstant: 52),
 
             // content view,
             contentViewWidthConstraint,

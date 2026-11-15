@@ -23,8 +23,13 @@ public struct BackgroundView: View {
     public init() {}
 
     public var body: some View {
-        // Nova E2E: ruhiger Quallen-Hintergrund statt des Wire-Hintergrundbilds
-        NovaBackdropView()
+        // Nova E2E: Zeichen-Quallen der Web-App; die eigene Variante NovaBackdropView ist abgeschaltet
+        if NovaJelliesStyle.useWebJellies {
+            NovaWebJellies(mode: .auth)
+                .ignoresSafeArea()
+        } else {
+            NovaBackdropView()
+        }
     }
 }
 

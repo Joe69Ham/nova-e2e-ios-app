@@ -204,8 +204,23 @@ final class ConversationContentViewController: UIViewController {
         fatalError("init(coder:) is not supported")
     }
 
+    private lazy var chatJellies = NovaWebJelliesView(mode: .chat)
+
     override func loadView() {
         view = .init()
+
+        // Nova E2E: Zeichen-Quallen der Web-App hinter den Nachrichten (NovaChatJellies.tsx); sie liegen hinter der
+        // Tabelle, weil die Nachrichtentabelle auf dem Kopf steht
+        if NovaJelliesStyle.useWebJellies {
+            chatJellies.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(chatJellies)
+            NSLayoutConstraint.activate([
+                chatJellies.topAnchor.constraint(equalTo: view.topAnchor),
+                chatJellies.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                chatJellies.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                chatJellies.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            ])
+        }
 
         view.addSubview(tableView)
 
@@ -293,7 +308,8 @@ final class ConversationContentViewController: UIViewController {
 
     private func updateBackgroundColor(color: ZMAccentColor?) {
         func set(color: UIColor) {
-            tableView.backgroundColor = color
+            // Nova E2E: Tabelle durchsichtig, damit die Quallen dahinter sichtbar sind
+            tableView.backgroundColor = NovaJelliesStyle.useWebJellies ? .clear : color
             view.backgroundColor = color
         }
         guard let color, userDefaults.bool(forKey: .conversationBackground) else {
