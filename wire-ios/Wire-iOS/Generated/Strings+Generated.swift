@@ -4887,6 +4887,18 @@ internal enum L10n {
     internal enum Nova {
       /// More
       internal static let more = L10n.tr("Localizable", "nova.more", fallback: "More")
+      internal enum AccentColor {
+        /// Champagne
+        internal static let champagne = L10n.tr("Localizable", "nova.accent_color.champagne", fallback: "Champagne")
+        /// Graphite
+        internal static let graphite = L10n.tr("Localizable", "nova.accent_color.graphite", fallback: "Graphite")
+        /// Platinum
+        internal static let platinum = L10n.tr("Localizable", "nova.accent_color.platinum", fallback: "Platinum")
+        /// Silver
+        internal static let silver = L10n.tr("Localizable", "nova.accent_color.silver", fallback: "Silver")
+        /// Titanium
+        internal static let titanium = L10n.tr("Localizable", "nova.accent_color.titanium", fallback: "Titanium")
+      }
     }
     internal enum OpenLink {
       internal enum Browser {
