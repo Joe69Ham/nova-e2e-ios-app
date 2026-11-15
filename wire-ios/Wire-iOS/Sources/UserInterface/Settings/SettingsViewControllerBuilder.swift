@@ -80,9 +80,14 @@ final class SettingsViewControllerBuilder: MainSettingsUIBuilderProtocol, MainSe
             settingsCoordinator: .init(settingsCoordinator: settingsCoordinator),
             userSession: userSession
         )
-        vc.footerViewController = makeShareDebugBannerVC(mainCoordinator: mainCoordinator)
+        // Nova E2E (Joe, 15.11.2026): Karte „Haben Sie Schwierigkeiten?“ gibt es in der Web-App nicht – abgeschaltet, nicht gelöscht.
+        if Self.novaShowShareDebugBanner {
+            vc.footerViewController = makeShareDebugBannerVC(mainCoordinator: mainCoordinator)
+        }
         return vc
     }
+
+    private static let novaShowShareDebugBanner = false
 
     private func makeShareDebugBannerVC(mainCoordinator: some MainCoordinatorProtocol) -> UIViewController {
         let presenter = ShareDebugReportPresenter()
