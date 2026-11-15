@@ -18,6 +18,24 @@
 
 import SwiftUI
 
+/// Nova E2E: Wortmarke der Web-App mit „END-TO-END ENCRYPTED“ (`NovaLogo.tsx`, Variante `full`,
+/// `novae2e-wordmark.png`, Seitenverhältnis 345 : 1000). Auf dem Telefon ist sie in der Web-App 230 pt breit.
+/// Mit `useWebWordmark = false` wieder das bisherige Logo (abgeschaltet, nicht gelöscht).
+enum NovaAuthLogo {
+    static let useWebWordmark = true
+    static let width: CGFloat = 230
+}
+
+struct NovaWebWordmark: View {
+    var body: some View {
+        Image(ImageResource(name: "nova-wortmarke-voll", bundle: .module))
+            .resizable()
+            .scaledToFit()
+            .frame(width: NovaAuthLogo.width, height: NovaAuthLogo.width * 0.345)
+            .accessibilityLabel(Text(verbatim: "Nova E²E"))
+    }
+}
+
 struct Logo: View {
     var body: some View {
         GeometryReader { geometry in

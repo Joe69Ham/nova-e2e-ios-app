@@ -101,6 +101,8 @@ package struct DetermineAuthMethodView: View {
             if viewModel.isOnPremiseBackend {
                 OnPremHeaderView(environment: viewModel.environment)
                     .frame(maxWidth: .infinity, alignment: .center)
+            } else if NovaAuthLogo.useWebWordmark {
+                NovaWebWordmark()
             } else {
                 Logo().frame(width: 164, height: 95)
             }
