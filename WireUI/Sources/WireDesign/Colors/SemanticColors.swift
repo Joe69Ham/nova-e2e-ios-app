@@ -56,7 +56,9 @@ public enum SemanticColors {
         public static let textPasswordRulesCheck = UIColor(light: .gray80, dark: .gray20)
         public static let textTabBar = UIColor(light: .gray70, dark: .gray60)
         public static let textFieldFloatingLabel = UIColor(light: .gray80, dark: .gray50)
-        public static let textSecurityEnabled = UIColor(light: .green500Light, dark: .green500Dark)
+        public static let textSecurityEnabled = NovaWebColors.useWebSecurityColors
+            ? NovaWebColors.securityText
+            : UIColor(light: .green500Light, dark: .green500Dark)
 
         public static let textReactionCounterSelected = UIColor(light: .blue500Light, dark: .blue500Dark)
         public static let textInactive = UIColor(light: .gray60, dark: .gray70)
@@ -153,7 +155,9 @@ public enum SemanticColors {
         public static let borderInputBar = UIColor(light: .gray40, dark: .gray100)
         public static let backgroundCallDragBarIndicator = UIColor(light: .gray70, dark: .gray70)
         public static let backgroundBlue = UIColor(light: .blue100Light, dark: .blue900Dark)
-        public static let backgroundGreen = UIColor(light: .green100Light, dark: .green900Dark)
+        public static let backgroundGreen = NovaWebColors.useWebSecurityColors
+            ? NovaWebColors.securityBackground
+            : UIColor(light: .green100Light, dark: .green900Dark)
         public static let backgroundAmber = UIColor(light: .amber100Light, dark: .amber900Dark)
         public static let backgroundRed = UIColor(light: .red100Light, dark: .red900Dark)
         public static let backgroundPurple = UIColor(light: .purple100Light, dark: .purple900Dark)

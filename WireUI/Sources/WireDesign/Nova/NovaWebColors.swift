@@ -39,6 +39,14 @@ public enum NovaWebColors {
     /// `--accent-color-self-mention: rgba(217, 222, 227, 0.16)`
     public static let accentSelfMention = UIColor(novaHex: 0xD9DEE3, alpha: 0.16)
 
+    /// Hinweis „immer Ende-zu-Ende verschlüsselt“: die Web-App zeigt ihn silbern statt grün
+    /// (`--green-color`, `--green-background`). Mit `false` wieder Wire-Grün.
+    public static let useWebSecurityColors = true
+    /// `--green-color: #e6e9ec`
+    public static let securityText = UIColor(novaHex: 0xE6E9EC)
+    /// `--green-background: rgba(255, 255, 255, 0.035)`
+    public static let securityBackground = UIColor(novaHex: 0xFFFFFF, alpha: 0.035)
+
 }
 
 extension UIColor {
