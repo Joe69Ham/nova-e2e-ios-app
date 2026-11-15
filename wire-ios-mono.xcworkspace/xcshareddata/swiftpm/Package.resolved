@@ -47,24 +47,6 @@
         }
       },
       {
-        "package": "Countly",
-        "repositoryURL": "https://github.com/Countly/countly-sdk-ios.git",
-        "state": {
-          "branch": null,
-          "revision": "84d063364ea054a3fc9a50871f19754e1bb876fb",
-          "version": "25.4.3"
-        }
-      },
-      {
-        "package": "Datadog",
-        "repositoryURL": "https://github.com/DataDog/dd-sdk-ios.git",
-        "state": {
-          "branch": null,
-          "revision": "27ad5b051697a773f135ed1e4b0fed3a45a0e655",
-          "version": "2.27.0"
-        }
-      },
-      {
         "package": "DifferenceKit",
         "repositoryURL": "https://github.com/wireapp/DifferenceKit/",
         "state": {
@@ -119,15 +101,6 @@
         }
       },
       {
-        "package": "opentelemetry-swift",
-        "repositoryURL": "https://github.com/DataDog/opentelemetry-swift-packages.git",
-        "state": {
-          "branch": null,
-          "revision": "4a7295600d4ebb9525a23c11586c5fdb74ae8b7e",
-          "version": "1.13.1"
-        }
-      },
-      {
         "package": "PINCache",
         "repositoryURL": "https://github.com/pinterest/PINCache",
         "state": {
@@ -143,15 +116,6 @@
           "branch": null,
           "revision": "a74f978733bdaf982758bfa23d70a189f4b4c1b6",
           "version": "1.2.3"
-        }
-      },
-      {
-        "package": "PLCrashReporter",
-        "repositoryURL": "https://github.com/microsoft/plcrashreporter.git",
-        "state": {
-          "branch": null,
-          "revision": "8c61e5e38e9f737dd68512ed1ea5ab081244ad65",
-          "version": "1.12.0"
         }
       },
       {
