@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Wire</string>
+	<string>Nova E2E</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(WIRE_SHORT_VERSION)</string>
 	<key>CFBundleVersion</key>
