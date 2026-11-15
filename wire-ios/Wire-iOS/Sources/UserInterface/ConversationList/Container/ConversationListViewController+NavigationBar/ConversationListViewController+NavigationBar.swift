@@ -301,6 +301,28 @@ extension ConversationListViewController: ConversationListContainerViewModelDele
 
         navigationItem.rightBarButtonItems?.append(UIBarButtonItem(customView: filterButton))
 
+        // Nova E2E (N2, Joe 15.11.2026): „…“-Knopf wie in der Vorschau (NovaListTop.tsx „Mehr“): Ordner und Archiv.
+        // Das Archiv ist dort kein Tab mehr. „+“ und Filter bleiben, bis N5 („+“ unten) und N7 (Filter-Chips) kommen.
+        if NovaNavigation.useBottomNav {
+            let archiveAction = UIAction(
+                title: L10n.Localizable.ArchivedList.title,
+                image: NovaIcon.archive.image
+            ) { [weak self] _ in
+                Task { await self?.mainCoordinator.showArchive() }
+            }
+            let folderAction = createFolderFilterAction(
+                isSelected: listContentController.listViewModel.selectedFilter?.folderData != nil
+            )
+            folderAction.image = NovaIcon.folder.image
+            let moreButton = UIButton(type: .system)
+            moreButton.setImage(NovaIcon.more.image, for: .normal)
+            moreButton.tintColor = SemanticColors.Icon.foregroundDefault
+            moreButton.showsMenuAsPrimaryAction = true
+            moreButton.menu = UIMenu(children: [folderAction, archiveAction])
+            moreButton.accessibilityLabel = String(localized: "nova.more", defaultValue: "More")
+            navigationItem.rightBarButtonItems?.insert(UIBarButtonItem(customView: moreButton), at: 0)
+        }
+
         // Trigger a layout update to ensure the correct positioning
         // of the add conversation button and filter button
         // when the filter button is tapped.
