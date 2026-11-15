@@ -75,12 +75,8 @@
 	<string>$(FORCE_ENCRYPTION_AT_REST_ENABLED)</string>
 	<key>GenerateLinkPreviewEnabled</key>
 	<string>${GENERATE_LINK_PREVIEW_ENABLED}</string>
-	<key>MultibackendSupport</key>
-	<string>${MULTIBACKEND_SUPPORT}</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<true/>
-	<key>ITSEncryptionExportComplianceCode</key>
-	<string>${APPLE_EXPORT_COMPLIANCE_CODE}</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>comgooglemaps</string>
@@ -103,6 +99,8 @@
 	<string>${MAX_NUMBER_ACCOUNTS}</string>
 	<key>MinTLSVersion</key>
 	<string>$(MIN_TLS_VERSION)</string>
+	<key>MultibackendSupport</key>
+	<string>${MULTIBACKEND_SUPPORT}</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
@@ -137,10 +135,10 @@
 			<key>UIWindowSceneSessionRoleApplication</key>
 			<array>
 				<dict>
-					<key>UISceneConfigurationName</key>
-					<string>Default Configuration</string>
 					<key>UISceneClassName</key>
 					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
 					<key>UISceneDelegateClassName</key>
 					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
 				</dict>
