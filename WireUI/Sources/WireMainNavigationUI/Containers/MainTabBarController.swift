@@ -336,8 +336,19 @@ public final class MainTabBarController<
 
     /// N1 (Joe, 15.11.2026): Chats links, Einstellungen rechts. Anrufe, „+“ und Kontakte folgen in N3–N5.
     /// Das Archiv ist kein Tab mehr (N2), bleibt aber als unsichtbarer Bereich, den das „…“-Menü öffnet.
+    /// Die Wire-Tableiste ausblenden. Ab iOS 18 reicht `tabBar.isHidden` nicht (Build 7 zeigte beide Leisten übereinander),
+    /// dort gilt `setTabBarHidden`; UIKit kann sie bei Layout-Wechseln wieder einblenden, daher bei jedem Layout prüfen.
+    private func novaHideSystemTabBar() {
+        if #available(iOS 18.0, *), !isTabBarHidden {
+            setTabBarHidden(true, animated: false)
+        }
+        if !tabBar.isHidden {
+            tabBar.isHidden = true
+        }
+    }
+
     private func setupNovaBottomNav() {
-        tabBar.isHidden = true
+        novaHideSystemTabBar()
 
         let bar = NovaBottomNavView(tabs: [
             .init(content: .conversations, title: String(localized: "nova.tabBar.chats.title", bundle: .module), icon: .chat),
@@ -381,6 +392,7 @@ public final class MainTabBarController<
 
     private func updateNovaBottomNav(animated: Bool) {
         guard let bar = novaBottomNav else { return }
+        novaHideSystemTabBar()
         view.bringSubviewToFront(bar)
         bar.setActive(selectedContent == .archive ? nil : selectedContent)
 

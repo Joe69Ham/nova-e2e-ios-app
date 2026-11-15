@@ -182,12 +182,9 @@ extension ConversationListViewController: ConversationListContainerViewModelDele
 
     /// Nova E2E (N7): Kopf der Chatliste wie in der Vorschau (`NovaListTop.tsx`): große Überschrift „Chats“
     /// (im Ordner dessen Name), darunter die Filter-Chips Alle · Favoriten · Gruppen · 1:1, darunter die Suche.
-    /// Die Chips ersetzen den Filter-Knopf (ab iOS 26, darunter bleibt der Filter-Knopf).
+    /// Die Chips ersetzen den Filter-Knopf.
     var novaShowsFilterChips: Bool {
-        if #available(iOS 26.0, *) {
-            return NovaNavigation.useBottomNav && mainSplitViewState == .collapsed
-        }
-        return false
+        NovaNavigation.useBottomNav && mainSplitViewState == .collapsed
     }
 
     private func setupNovaListTop() {
@@ -195,18 +192,27 @@ extension ConversationListViewController: ConversationListContainerViewModelDele
         navigationItem.title = filter?.folderData?.name ?? String(localized: "nova.list.title", defaultValue: "Chats")
         navigationItem.largeTitleDisplayMode = .always
 
-        guard #available(iOS 26.0, *), novaShowsFilterChips else { return }
+        novaChipsHost.subviews.forEach { $0.removeFromSuperview() }
+        guard novaShowsFilterChips else { return }
         typealias FilterLocale = L10n.Localizable.ConversationList.Filter
         let chip = { [weak self] (title: String, chipFilter: ConversationFilter?) in
             NovaChipsView.Item(title: title, isActive: filter == chipFilter) {
                 Task { await self?.mainCoordinator.showConversationList(conversationFilter: chipFilter) }
             }
         }
-        navigationItem.largeSubtitleView = NovaChipsView(items: [
+        let chips = NovaChipsView(items: [
             chip(String(localized: "nova.filter.all", defaultValue: "All"), nil),
             chip(FilterLocale.Favorites.title, .favorites),
             chip(FilterLocale.Groups.title, .groups),
             chip(String(localized: "nova.filter.directs", defaultValue: "1:1"), .oneOnOne)
+        ])
+        chips.translatesAutoresizingMaskIntoConstraints = false
+        novaChipsHost.addSubview(chips)
+        NSLayoutConstraint.activate([
+            chips.leadingAnchor.constraint(equalTo: novaChipsHost.leadingAnchor),
+            chips.trailingAnchor.constraint(equalTo: novaChipsHost.trailingAnchor),
+            chips.topAnchor.constraint(equalTo: novaChipsHost.topAnchor),
+            chips.bottomAnchor.constraint(equalTo: novaChipsHost.bottomAnchor)
         ])
     }
 

@@ -50,6 +50,12 @@ final class ConversationListViewController: UIViewController {
 
     private lazy var filterContainerView = UIView()
 
+    // Nova E2E (N7): Filter-Chips und Suche als eigene Zeilen unter der Überschrift (Reihenfolge wie Vorschau:
+    // Überschrift, Chips, Suche). Der iOS-26-Platz `largeSubtitleView` zeigte die Chips neben der Suche nicht an (Build 7).
+    lazy var novaChipsHost = UIView()
+    private var novaSearchController: UISearchController?
+    private var listSearchController: UISearchController? { navigationItem.searchController ?? novaSearchController }
+
     private lazy var filterLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.font(for: .h5)
@@ -245,6 +251,9 @@ final class ConversationListViewController: UIViewController {
         setupEmptyPlaceholder()
         setupNetworkStatusBar()
         setupFilterContainerView()
+        if NovaNavigation.useBottomNav {
+            setupNovaListHeader()
+        }
 
         stackView.addArrangedSubview(contentContainer)
 
@@ -347,6 +356,37 @@ final class ConversationListViewController: UIViewController {
             stackView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             stackView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
+    }
+
+    /// Nova E2E (N7): Zeile mit den Filter-Chips (.nova-chips: oben 12, unten 4) und darunter die Suche, über der Liste
+    private func setupNovaListHeader() {
+        novaChipsHost.translatesAutoresizingMaskIntoConstraints = false
+        let chipsRow = UIView()
+        chipsRow.addSubview(novaChipsHost)
+        NSLayoutConstraint.activate([
+            novaChipsHost.leadingAnchor.constraint(equalTo: chipsRow.leadingAnchor, constant: 16),
+            novaChipsHost.trailingAnchor.constraint(equalTo: chipsRow.trailingAnchor, constant: -16),
+            novaChipsHost.topAnchor.constraint(equalTo: chipsRow.topAnchor, constant: 4),
+            novaChipsHost.bottomAnchor.constraint(equalTo: chipsRow.bottomAnchor, constant: -4),
+            novaChipsHost.heightAnchor.constraint(equalToConstant: 36)
+        ])
+        stackView.insertArrangedSubview(chipsRow, at: 0)
+
+        if let searchBar = novaSearchController?.searchBar {
+            searchBar.searchBarStyle = .minimal
+            searchBar.sizeToFit()
+            let searchRow = UIView()
+            searchBar.translatesAutoresizingMaskIntoConstraints = false
+            searchRow.addSubview(searchBar)
+            NSLayoutConstraint.activate([
+                searchBar.leadingAnchor.constraint(equalTo: searchRow.leadingAnchor, constant: 8),
+                searchBar.trailingAnchor.constraint(equalTo: searchRow.trailingAnchor, constant: -8),
+                searchBar.topAnchor.constraint(equalTo: searchRow.topAnchor),
+                searchBar.bottomAnchor.constraint(equalTo: searchRow.bottomAnchor)
+            ])
+            stackView.insertArrangedSubview(searchRow, at: 1)
+        }
+        setupTitleView()
     }
 
     func configureNavigationBarAppearance() {
@@ -531,9 +571,15 @@ final class ConversationListViewController: UIViewController {
         searchController.searchBar.delegate = self
         searchController.searchResultsUpdater = self
         searchController.searchBar.placeholder = Self.searchPlaceholderText(for: filter)
-        navigationItem.searchController = searchController
-        navigationItem.preferredSearchBarPlacement = .stacked
-        navigationItem.hidesSearchBarWhenScrolling = false
+        if NovaNavigation.useBottomNav {
+            searchController.hidesNavigationBarDuringPresentation = false
+            novaSearchController = searchController
+            definesPresentationContext = true
+        } else {
+            navigationItem.searchController = searchController
+            navigationItem.preferredSearchBarPlacement = .stacked
+            navigationItem.hidesSearchBarWhenScrolling = false
+        }
 
         clipboardDelegate = ClipboardRestrictedTextFieldDelegate.restrictSearchBarIfNeeded(
             searchController.searchBar,
@@ -597,18 +643,17 @@ final class ConversationListViewController: UIViewController {
         configureEmptyPlaceholder()
 
         let filter = listContentController.listViewModel.selectedFilter
-        navigationItem.searchController?.searchBar.placeholder = Self.searchPlaceholderText(for: filter)
+        listSearchController?.searchBar.placeholder = Self.searchPlaceholderText(for: filter)
 
         // This should actually be done as a result of an empty list of conversations, not directly when selecting a
         // filter.
-        navigationItem.searchController?.searchBar.isEnabled = !isEmptyPlaceholderVisible
+        listSearchController?.searchBar.isEnabled = !isEmptyPlaceholderVisible
 
     }
 
     @objc
     func applySearchText() {
-        let searchText = navigationItem
-            .searchController?
+        let searchText = listSearchController?
             .searchBar
             .text?
             .trimmingCharacters(in: .whitespaces)
