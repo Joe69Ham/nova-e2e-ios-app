@@ -806,9 +806,13 @@ final class ConversationInputBarViewController: UIViewController,
 
     // MARK: - Giphy
 
+    /// Nova E2E: Giphy ist abgeschaltet – Suchbegriffe würden an Giphy (Dritte) gehen.
+    private static let isGiphyEnabled = false
+
     @objc
     private func giphyButtonPressed(_ sender: Any?) {
         guard
+            Self.isGiphyEnabled,
             case .ok = networkStatusObservable.reachability,
             let conversation = conversation as? ZMConversation
         else { return }
@@ -827,6 +831,9 @@ final class ConversationInputBarViewController: UIViewController,
     }
 
     private func showGiphy(for conversation: ZMConversation) {
+        // Nova E2E: GiphySearchViewController wird nie angezeigt.
+        guard Self.isGiphyEnabled else { return }
+
         let giphySearchViewController = GiphySearchViewController(
             searchTerm: "",
             conversation: conversation,
