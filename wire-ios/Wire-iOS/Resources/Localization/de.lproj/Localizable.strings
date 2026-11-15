@@ -2283,3 +2283,14 @@
 "nova.list.title" = "Chats";
 "nova.filter.all" = "Alle";
 "nova.filter.directs" = "1:1";
+
+// Nova E2E: Über Nova E²E / Open-Source-Lizenzen (Joe, 15.11.2026)
+"nova.about.support.title" = "Support";
+"nova.about.support.website" = "Support-Webseite";
+"nova.about.support.contact" = "Support kontaktieren";
+"nova.about.copyright" = "© 2026 AVEGANDO AI LABS LLC";
+"nova.licenses.title" = "Open-Source-Lizenzen";
+"nova.licenses.wire" = "Nova E²E basiert auf Wire, © Wire Swiss GmbH.";
+"nova.licenses.license.title" = "Lizenz";
+"nova.licenses.license.body" = "Dieses Programm ist freie Software. Du kannst es unter den Bedingungen der GNU General Public License, Version 3 (GPL-3.0), weitergeben und verändern. Es wird ohne jede Gewährleistung bereitgestellt.";
+"nova.licenses.gpl_text" = "GPL-3.0-Lizenztext";

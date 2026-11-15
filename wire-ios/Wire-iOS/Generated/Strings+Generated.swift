@@ -4899,6 +4899,16 @@ internal enum L10n {
         /// Titanium
         internal static let titanium = L10n.tr("Localizable", "nova.accent_color.titanium", fallback: "Titanium")
       }
+      internal enum Filter {
+        /// All
+        internal static let all = L10n.tr("Localizable", "nova.filter.all", fallback: "All")
+        /// 1:1
+        internal static let directs = L10n.tr("Localizable", "nova.filter.directs", fallback: "1:1")
+      }
+      internal enum List {
+        /// Chats
+        internal static let title = L10n.tr("Localizable", "nova.list.title", fallback: "Chats")
+      }
     }
     internal enum OpenLink {
       internal enum Browser {

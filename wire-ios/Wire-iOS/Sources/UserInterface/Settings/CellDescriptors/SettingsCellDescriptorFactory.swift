@@ -341,8 +341,15 @@ struct SettingsCellDescriptorFactory {
 
         let websiteSection = SettingsSectionDescriptor(cellDescriptors: [websiteButton])
 
+        // Nova E2E (Joe, 15.11.2026): Aufbau wie die Web-Vorschau – Support, Nova E²E (Nutzungsbedingungen,
+        // Datenschutzrichtlinie, Webseite), ganz unten „Open-Source-Lizenzen“; darunter nur Version und
+        // „© 2026 AVEGANDO AI LABS LLC“. Wire-Copyright und GPL-3.0 stehen auf der Unterseite. Wire-Aufbau bleibt (Schalter).
+        let items: [any SettingsSectionDescriptorType] = Self.novaAboutLayout
+            ? novaAboutSections(version: version)
+            : [websiteSection, linksSection]
+
         return SettingsGroupCellDescriptor(
-            items: [websiteSection, linksSection],
+            items: items,
             title: L10n.Localizable.Self.about,
             style: .grouped,
             identifier: .none,
@@ -353,6 +360,62 @@ struct SettingsCellDescriptorFactory {
             settingsCoordinator: settingsCoordinator,
             userSession: userSession
         )
+    }
+
+    static let novaAboutLayout = true
+
+    private func novaAboutSections(version: String) -> [any SettingsSectionDescriptorType] {
+        let link = { (title: String, url: @escaping () -> URL) in
+            SettingsExternalScreenCellDescriptor(
+                title: title,
+                isDestructive: false,
+                presentationStyle: .modal,
+                presentationAction: { url().browserControllerOrOpenExternally() },
+                previewGenerator: .none,
+                accessibilityTraits: .link
+            )
+        }
+        let contact = SettingsExternalScreenCellDescriptor(
+            title: String(localized: "nova.about.support.contact", defaultValue: "Contact support"),
+            isDestructive: false,
+            presentationStyle: .modal,
+            presentationAction: {
+                if let mail = URL(string: "mailto:\(WireEmail.shared.supportEmail)") {
+                    UIApplication.shared.open(mail)
+                }
+                return nil
+            },
+            previewGenerator: .none,
+            accessibilityTraits: .link
+        )
+        let support = SettingsSectionDescriptor(
+            cellDescriptors: [
+                link(String(localized: "nova.about.support.website", defaultValue: "Support website")) { WireURLs.shared.support },
+                contact
+            ],
+            header: String(localized: "nova.about.support.title", defaultValue: "Support")
+        )
+        let nova = SettingsSectionDescriptor(
+            cellDescriptors: [
+                link(L10n.Localizable.About.Tos.title) { WireURLs.shared.legal },
+                link(L10n.Localizable.About.Privacy.title) { WireURLs.shared.privacyPolicy },
+                link(L10n.Localizable.About.Website.title) { WireURLs.shared.website }
+            ],
+            header: "Nova E²E"
+        )
+        let licenses = SettingsExternalScreenCellDescriptor(
+            title: String(localized: "nova.licenses.title", defaultValue: "Open-source licenses"),
+            isDestructive: false,
+            presentationStyle: .navigation,
+            presentationAction: { NovaLicensesViewController() },
+            previewGenerator: .none
+        )
+        let licensesSection = SettingsSectionDescriptor(
+            cellDescriptors: [licenses],
+            header: nil,
+            footer: "\n" + version + "\n" + String(localized: "nova.about.copyright", defaultValue: "© 2026 AVEGANDO AI LABS LLC")
+        )
+        return [support, nova, licensesSection]
     }
 
     private var manageTeamLink: some SettingsCellDescriptorType {

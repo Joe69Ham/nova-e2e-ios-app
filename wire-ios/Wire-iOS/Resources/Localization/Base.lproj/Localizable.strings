@@ -2285,3 +2285,14 @@ to reset this device and log in again";
 "nova.list.title" = "Chats";
 "nova.filter.all" = "All";
 "nova.filter.directs" = "1:1";
+
+// Nova E2E: Über Nova E²E / Open-Source-Lizenzen (Joe, 15.11.2026)
+"nova.about.support.title" = "Support";
+"nova.about.support.website" = "Support website";
+"nova.about.support.contact" = "Contact support";
+"nova.about.copyright" = "© 2026 AVEGANDO AI LABS LLC";
+"nova.licenses.title" = "Open-source licenses";
+"nova.licenses.wire" = "Nova E²E is based on Wire, © Wire Swiss GmbH.";
+"nova.licenses.license.title" = "License";
+"nova.licenses.license.body" = "This program is free software. You can redistribute and modify it under the terms of the GNU General Public License, version 3 (GPL-3.0). It comes without any warranty.";
+"nova.licenses.gpl_text" = "GPL-3.0 license text";
