@@ -148,7 +148,8 @@ private enum BackupFileExtensions: String, CaseIterable {
 
 private extension BackupMetadata {
 
-    static let nameAppName = "Wire"
+    // Nova E2E: eigener Präfix für Backup-Dateinamen
+    static let nameAppName = "NovaE2E"
     static let nameFileName = "Backup"
     static let fileExtension = BackupFileExtensions.fileExtensionWithUnderscore.rawValue
 

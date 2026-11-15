@@ -47,7 +47,8 @@
     NSMutableString *agent = [NSMutableString string];
     
     // app version:
-    [agent appendFormat:@"wire/%@ ", appVersion];
+    // Nova E2E: eigener Produktname im User-Agent
+    [agent appendFormat:@"nova-e2e/%@ ", appVersion];
     
     // zmessaging:
     [agent appendFormat:@"zmessaging/%@ ", [[[NSBundle bundleForClass:NSClassFromString(@"ZMUserSession")] infoDictionary] objectForKey:@"CFBundleShortVersionString"]];

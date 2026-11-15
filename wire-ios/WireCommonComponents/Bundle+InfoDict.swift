@@ -57,7 +57,7 @@ public extension Bundle {
         var build: String
 
         public var safeForLoggingDescription: String {
-            "Wire-ios version \(version) (\(build)))"
+            "Nova-E2E-ios version \(version) (\(build)))"
         }
 
         public var fullVersion: String {

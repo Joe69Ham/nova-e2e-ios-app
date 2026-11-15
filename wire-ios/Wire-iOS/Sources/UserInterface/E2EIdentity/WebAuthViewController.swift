@@ -64,9 +64,9 @@ final class WebAuthViewController: UIViewController, WKUIDelegate, WKNavigationD
         webConfiguration.userContentController = userContentController
 
         let customUserAgent = if let appVersion = Bundle.main.shortVersionString {
-            "Wire E2EI \(appVersion)"
+            "Nova E2E E2EI \(appVersion)"
         } else {
-            "Wire E2EI"
+            "Nova E2E E2EI"
         }
 
         webView = WKWebView(frame: .zero, configuration: webConfiguration)
