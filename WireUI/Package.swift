@@ -47,7 +47,12 @@ let package = Package(
 
         .target(name: "WireConversationListUI"),
 
-        .target(name: "WireDesign", dependencies: ["WireFoundation", "WireLocators"]),
+        .target(
+            name: "WireDesign",
+            dependencies: ["WireFoundation", "WireLocators"],
+            // Nova E2E: Zeichen-Quallen der Web-App (lokal eingebettet, siehe Nova/Web/QUELLE.md)
+            resources: [.copy("Nova/Web")]
+        ),
         .testTarget(name: "WireDesignTests", dependencies: ["WireDesign"]),
 
         .target(name: "WireFolderPickerUI", dependencies: ["WireReusableUIComponents", "WireLocators"]),
