@@ -1221,15 +1221,15 @@ internal enum L10n {
     }
   }
   internal enum InfoPlist {
-    /// Allow Wire to access your camera so you can place video calls and send photos.
+    /// Allow Nova E2E to access your camera so you can place video calls and send photos.
     internal static let nsCameraUsageDescription = L10n.tr("InfoPlist", "NSCameraUsageDescription", fallback: "Allow Nova E2E to access your camera so you can place video calls and send photos.")
-    /// Allow Wire to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.
+    /// Allow Nova E2E to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.
     internal static let nsContactsUsageDescription = L10n.tr("InfoPlist", "NSContactsUsageDescription", fallback: "Allow Nova E2E to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.")
     /// Is shown to the user when app is locked with AppLock feature on the phone that supports Face ID
     internal static let nsFaceIDUsageDescription = L10n.tr("InfoPlist", "NSFaceIDUsageDescription", fallback: "In order to authenticate in the app allow Nova E2E to access the Face ID feature.")
-    /// Allow Wire to access your location so you can send your location to others.
+    /// Allow Nova E2E to access your location so you can send your location to others.
     internal static let nsLocationWhenInUseUsageDescription = L10n.tr("InfoPlist", "NSLocationWhenInUseUsageDescription", fallback: "Allow Nova E2E to access your location so you can send your location to others.")
-    /// Allow Wire to access your microphone so you can talk to people and send audio messages.
+    /// Allow Nova E2E to access your microphone so you can talk to people and send audio messages.
     internal static let nsMicrophoneUsageDescription = L10n.tr("InfoPlist", "NSMicrophoneUsageDescription", fallback: "Allow Nova E2E to access your microphone so you can talk to people and send audio messages.")
     /// Showed after taking a picture with camera, but only when NSPhotoLibraryUsageDescription permission was declined. Asks permission for only writing to photo library.
     internal static let nsPhotoLibraryAddUsageDescription = L10n.tr("InfoPlist", "NSPhotoLibraryAddUsageDescription", fallback: "Allow Nova E2E to store pictures you take in the photo library.")
@@ -1241,8 +1241,8 @@ internal enum L10n {
     internal static let connectionRequestPendingTitle = L10n.tr("Localizable", "connection_request_pending_title", fallback: "Connection Request")
     internal enum About {
       internal enum Copyright {
-        /// © Wire Swiss GmbH
-        internal static let title = L10n.tr("Localizable", "about.copyright.title", fallback: "© Wire Swiss GmbH")
+        /// © Nova E2E Swiss GmbH
+        internal static let title = L10n.tr("Localizable", "about.copyright.title", fallback: "© Nova E2E Swiss GmbH")
       }
       internal enum Legal {
         /// Legal
@@ -1257,7 +1257,7 @@ internal enum L10n {
         internal static let title = L10n.tr("Localizable", "about.tos.title", fallback: "Terms of Use")
       }
       internal enum Website {
-        /// Wire Website
+        /// Nova E2E Website
         internal static let title = L10n.tr("Localizable", "about.website.title", fallback: "Nova E2E Website")
       }
     }
@@ -1286,7 +1286,7 @@ internal enum L10n {
       }
     }
     internal enum AccountDeletedMissingPasscodeAlert {
-      /// In order to use Wire, please set a passcode in your device settings.
+      /// In order to use Nova E2E, please set a passcode in your device settings.
       internal static let message = L10n.tr("Localizable", "account_deleted_missing_passcode_alert.message", fallback: "In order to use Nova E2E, please set a passcode in your device settings.")
       /// No device passcode
       internal static let title = L10n.tr("Localizable", "account_deleted_missing_passcode_alert.title", fallback: "No device passcode")
@@ -1362,13 +1362,13 @@ internal enum L10n {
         internal static let title = L10n.tr("Localizable", "appLockModule.goToSettingsButton.title", fallback: "Go to Settings")
       }
       internal enum Message {
-        /// Unlock Wire with Face ID or Passcode
+        /// Unlock Nova E2E with Face ID or Passcode
         internal static let faceID = L10n.tr("Localizable", "appLockModule.message.faceID", fallback: "Unlock Nova E2E with Face ID or Passcode")
-        /// Unlock Wire with Passcode
+        /// Unlock Nova E2E with Passcode
         internal static let passcode = L10n.tr("Localizable", "appLockModule.message.passcode", fallback: "Unlock Nova E2E with Passcode")
-        /// To unlock Wire, turn on Passcode in your device settings
+        /// To unlock Nova E2E, turn on Passcode in your device settings
         internal static let passcodeUnavailable = L10n.tr("Localizable", "appLockModule.message.passcodeUnavailable", fallback: "To unlock Nova E2E, turn on Passcode in your device settings")
-        /// Unlock Wire with Touch ID or Passcode
+        /// Unlock Nova E2E with Touch ID or Passcode
         internal static let touchID = L10n.tr("Localizable", "appLockModule.message.touchID", fallback: "Unlock Nova E2E with Touch ID or Passcode")
       }
       internal enum UnlockButton {
@@ -1713,12 +1713,12 @@ internal enum L10n {
       }
     }
     internal enum CameraAccess {
-      /// Wire needs access to the camera
+      /// Nova E2E needs access to the camera
       internal static let denied = L10n.tr("Localizable", "camera_access.denied", fallback: "Nova E2E needs access to the camera")
       internal enum Denied {
         /// 
         internal static let instruction = L10n.tr("Localizable", "camera_access.denied.instruction", fallback: "")
-        /// Enable it in Wire Settings
+        /// Enable it in Nova E2E Settings
         internal static let openSettings = L10n.tr("Localizable", "camera_access.denied.open_settings", fallback: "Enable it in Nova E2E Settings")
       }
     }
@@ -2308,7 +2308,7 @@ internal enum L10n {
           internal enum Invite {
             /// Copy Channel link
             internal static let button = L10n.tr("Localizable", "content.system.channel.invite.button", fallback: "Copy Channel link")
-            /// This channel is open to anyone outside of your team, even if they don’t have Wire. Share this link to invite others to the channel:
+            /// This channel is open to anyone outside of your team, even if they don’t have Nova E2E. Share this link to invite others to the channel:
             internal static let title = L10n.tr("Localizable", "content.system.channel.invite.title", fallback: "This channel is open to anyone outside of your team, even if they don’t have Nova E2E. Share this link to invite others to the channel:")
           }
           internal enum WithName {
@@ -2589,7 +2589,7 @@ internal enum L10n {
           internal static func mlsNotSupportedByOtherUser(_ p1: Any, _ p2: Any) -> String {
             return L10n.tr("Localizable", "content.system.mls_migration.mls_not_supported_by_otherUser", String(describing: p1), String(describing: p2), fallback: "You can't communicate with %@ anymore, as you two now use different protocols. When %@ gets an update, you can call and send messages and files again.")
           }
-          /// You can’t communicate with %@ anymore, as your device doesn’t support the suitable protocol. [**Download the latest MLS Wire version**](%@) to call, and send messages and files again.
+          /// You can’t communicate with %@ anymore, as your device doesn’t support the suitable protocol. [**Download the latest MLS Nova E2E version**](%@) to call, and send messages and files again.
           internal static func mlsNotSupportedByYou(_ p1: Any, _ p2: Any) -> String {
             return L10n.tr("Localizable", "content.system.mls_migration.mls_not_supported_by_you", String(describing: p1), String(describing: p2), fallback: "You can’t communicate with %@ anymore, as your device doesn’t support the suitable protocol. [**Download the latest MLS Nova E2E version**](%@) to call, and send messages and files again.")
           }
@@ -2598,15 +2598,15 @@ internal enum L10n {
           /// You haven’t updated this device for a while. In the meantime, the standard messaging protocol changed from Proteus to Messaging Layer Security (MLS). Due to this change, some messages may not appear here.
           internal static let potentialGap = L10n.tr("Localizable", "content.system.mls_migration.potentialGap", fallback: "You haven’t updated this device for a while. In the meantime, the standard messaging protocol changed from Proteus to Messaging Layer Security (MLS). Due to this change, some messages may not appear here.")
           internal enum Finalized {
-            /// This conversation now uses the new Messaging Layer Security (MLS) protocol. To communicate seamlessly, always use the latest version of Wire on your devices.
+            /// This conversation now uses the new Messaging Layer Security (MLS) protocol. To communicate seamlessly, always use the latest version of Nova E2E on your devices.
             internal static let done = L10n.tr("Localizable", "content.system.mls_migration.finalized.done", fallback: "This conversation now uses the new Messaging Layer Security (MLS) protocol. To communicate seamlessly, always use the latest version of Nova E2E on your devices.")
           }
           internal enum Started {
             /// The standard messaging protocol is changing from Proteus to the new Messaging Layer Security (MLS).
             internal static let description = L10n.tr("Localizable", "content.system.mls_migration.started.description", fallback: "The standard messaging protocol is changing from Proteus to the new Messaging Layer Security (MLS).")
-            /// Ensure you use the latest version of Wire to be ready for MLS and continue communicating seamlessly.
+            /// Ensure you use the latest version of Nova E2E to be ready for MLS and continue communicating seamlessly.
             internal static let updateLatestVersion = L10n.tr("Localizable", "content.system.mls_migration.started.update_latest_version", fallback: "Ensure you use the latest version of Nova E2E to be ready for MLS and continue communicating seamlessly.")
-            /// Update Wire until %@ to be ready for MLS and continue communicating seamlessly.
+            /// Update Nova E2E until %@ to be ready for MLS and continue communicating seamlessly.
             internal static func updateWithDate(_ p1: Any) -> String {
               return L10n.tr("Localizable", "content.system.mls_migration.started.update_with_date", String(describing: p1), fallback: "Update Nova E2E until %@ to be ready for MLS and continue communicating seamlessly.")
             }
@@ -2655,11 +2655,11 @@ internal enum L10n {
           }
         }
         internal enum UnknownMessage {
-          /// This message can’t be displayed. You may be using an older version of Wire.
+          /// This message can’t be displayed. You may be using an older version of Nova E2E.
           internal static let body = L10n.tr("Localizable", "content.system.unknown_message.body", fallback: "This message can’t be displayed. You may be using an older version of Nova E2E.")
         }
         internal enum UnknownMessageReceived {
-          /// You have received a message that can't be displayed. You may be using an older version of Wire.
+          /// You have received a message that can't be displayed. You may be using an older version of Nova E2E.
           internal static let body = L10n.tr("Localizable", "content.system.unknown_message_received.body", fallback: "You have received a message that can't be displayed. You may be using an older version of Nova E2E.")
         }
       }
@@ -2733,7 +2733,7 @@ internal enum L10n {
         }
       }
       internal enum ConnectionView {
-        /// Communication in Wire is always end-to-end encrypted. Everything you send and receive in this conversation is only accessible to you and your contact.
+        /// Communication in Nova E2E is always end-to-end encrypted. Everything you send and receive in this conversation is only accessible to you and your contact.
         internal static let encryptionInfo = L10n.tr("Localizable", "conversation.connection_view.encryption_info", fallback: "Communication in Nova E2E is always end-to-end encrypted. Everything you send and receive in this conversation is only accessible to you and your contact.")
         /// in Contacts
         internal static let inAddressBook = L10n.tr("Localizable", "conversation.connection_view.in_address_book", fallback: "in Contacts")
@@ -2761,9 +2761,9 @@ internal enum L10n {
             internal static let wireOneOnOne = L10n.tr("Localizable", "conversation.connection_view.welcome.message.wire_one_on_one", fallback: "Everything you send and receive in this conversation is only accessible to you and your contact.\n\nPlease still be careful with who you share sensitive information.")
           }
           internal enum Title {
-            /// Communication in Wire is always end-to-end encrypted.
+            /// Communication in Nova E2E is always end-to-end encrypted.
             internal static let wire = L10n.tr("Localizable", "conversation.connection_view.welcome.title.wire", fallback: "Communication in Nova E2E is always end-to-end encrypted.")
-            /// Communication in Wire is always secured.
+            /// Communication in Nova E2E is always secured.
             internal static let wireCells = L10n.tr("Localizable", "conversation.connection_view.welcome.title.wire_cells", fallback: "Communication in Nova E2E is always secured.")
           }
         }
@@ -3009,7 +3009,7 @@ internal enum L10n {
         internal static let buttonTitle = L10n.tr("Localizable", "conversation.invite_more_people.button_title", fallback: "Add People")
         /// Add people to this conversation
         internal static let description = L10n.tr("Localizable", "conversation.invite_more_people.description", fallback: "Add people to this conversation")
-        /// https://support.wire.com
+        /// https://novaos.cloud/e2e
         internal static let explanationUrl = L10n.tr("Localizable", "conversation.invite_more_people.explanation_url", fallback: "https://novaos.cloud/e2e")
         /// Spread the word!
         internal static let title = L10n.tr("Localizable", "conversation.invite_more_people.title", fallback: "Spread the word!")
@@ -3680,7 +3680,7 @@ internal enum L10n {
         /// The conversation is full
         internal static let tooManyMembers = L10n.tr("Localizable", "error.conversation.too_many_members", fallback: "The conversation is full")
         internal enum Oneonone {
-          /// You can't start the conversation with %@ right now. %@ needs to open Wire or log in again first. Please try again later.
+          /// You can't start the conversation with %@ right now. %@ needs to open Nova E2E or log in again first. Please try again later.
           internal static func cannotStart(_ p1: Any, _ p2: Any) -> String {
             return L10n.tr("Localizable", "error.conversation.oneonone.cannot_start", String(describing: p1), String(describing: p2), fallback: "You can't start the conversation with %@ right now. %@ needs to open Nova E2E or log in again first. Please try again later.")
           }
@@ -3797,10 +3797,10 @@ internal enum L10n {
           }
         }
         internal enum MlsE2ei {
-          /// As of today, your team uses end-to-end identity to make Wire’s usage more secure and practicable.
+          /// As of today, your team uses end-to-end identity to make Nova E2E’s usage more secure and practicable.
           /// Enter your identity provider’s credentials in the next step to automatically get a verification certificate for this device.
           internal static let message = L10n.tr("Localizable", "feature_config.alert.mls_e2ei.message", fallback: "As of today, your team uses end-to-end identity to make Nova E2E’s usage more secure and practicable.\nEnter your identity provider’s credentials in the next step to automatically get a verification certificate for this device.")
-          /// You can get the certificate in your 'Wire Settings' during the next %@. Open 'Devices' and select 'Get Certificate' for your current device.
+          /// You can get the certificate in your 'Nova E2E Settings' during the next %@. Open 'Devices' and select 'Get Certificate' for your current device.
           internal static func reminderMessage(_ p1: Any) -> String {
             return L10n.tr("Localizable", "feature_config.alert.mls_e2ei.reminder_message", String(describing: p1), fallback: "You can get the certificate in your 'Nova E2E Settings' during the next %@. Open 'Devices' and select 'Get Certificate' for your current device.")
           }
@@ -3851,7 +3851,7 @@ internal enum L10n {
               internal static let upgrade = L10n.tr("Localizable", "feature_config.conference_calling_restrictions.admins.alert.action.upgrade", fallback: "Upgrade now")
             }
             internal enum Message {
-              /// Learn more about Wire’s pricing
+              /// Learn more about Nova E2E’s pricing
               internal static let learnMore = L10n.tr("Localizable", "feature_config.conference_calling_restrictions.admins.alert.message.learn_more", fallback: "Learn more about Nova E2E’s pricing")
             }
           }
@@ -3866,7 +3866,7 @@ internal enum L10n {
         }
         internal enum Personal {
           internal enum Alert {
-            /// The option to initiate a conference call is only available in the paid version of Wire.
+            /// The option to initiate a conference call is only available in the paid version of Nova E2E.
             internal static let message = L10n.tr("Localizable", "feature_config.conference_calling_restrictions.personal.alert.message", fallback: "The option to initiate a conference call is only available in the paid version of Nova E2E.")
             /// Feature unavailable
             internal static let title = L10n.tr("Localizable", "feature_config.conference_calling_restrictions.personal.alert.title", fallback: "Feature unavailable")
@@ -3898,7 +3898,7 @@ internal enum L10n {
         }
         internal enum FileSharing {
           internal enum Alert {
-            /// There has been a change in Wire
+            /// There has been a change in Nova E2E
             internal static let title = L10n.tr("Localizable", "feature_config.update.file_sharing.alert.title", fallback: "There has been a change in Nova E2E")
             internal enum Message {
               /// Sharing and receiving files of any type is now disabled.
@@ -3941,7 +3941,7 @@ internal enum L10n {
     internal enum Force {
       internal enum Update {
         /// You are missing out on new features.
-        /// Get the latest version of Wire in the App Store.
+        /// Get the latest version of Nova E2E in the App Store.
         internal static let message = L10n.tr("Localizable", "force.update.message", fallback: "You are missing out on new features.\nGet the latest version of Nova E2E in the App Store.")
         /// Go to App Store
         internal static let okButton = L10n.tr("Localizable", "force.update.ok_button", fallback: "Go to App Store")
@@ -3980,7 +3980,7 @@ internal enum L10n {
       internal static let ok = L10n.tr("Localizable", "general.ok", fallback: "OK")
       /// On
       internal static let on = L10n.tr("Localizable", "general.on", fallback: "On")
-      /// Open Wire Settings
+      /// Open Nova E2E Settings
       internal static let openSettings = L10n.tr("Localizable", "general.open_settings", fallback: "Open Nova E2E Settings")
       /// or
       internal static let or = L10n.tr("Localizable", "general.or", fallback: "or")
@@ -4160,7 +4160,7 @@ internal enum L10n {
           }
         }
         internal enum Header {
-          /// Invite others with a link to this conversation. Anyone with the link can join the conversation, even if they don’t have Wire.
+          /// Invite others with a link to this conversation. Anyone with the link can join the conversation, even if they don’t have Nova E2E.
           internal static let subtitle = L10n.tr("Localizable", "guest_room.link.header.subtitle", fallback: "Invite others with a link to this conversation. Anyone with the link can join the conversation, even if they don’t have Nova E2E.")
           /// Guest Links
           internal static let title = L10n.tr("Localizable", "guest_room.link.header.title", fallback: "Guest Links")
@@ -4199,7 +4199,7 @@ internal enum L10n {
         }
       }
       internal enum Share {
-        /// Join me in a conversation on Wire:
+        /// Join me in a conversation on Nova E2E:
         /// %@
         internal static func message(_ p1: Any) -> String {
           return L10n.tr("Localizable", "guest_room.share.message", String(describing: p1), fallback: "Join me in a conversation on Nova E2E:\n%@")
@@ -4245,12 +4245,12 @@ internal enum L10n {
       internal static let inviteButtonTitle = L10n.tr("Localizable", "invite_banner.invite_button_title", fallback: "Invite more people")
       /// Enjoy calls, messages, sketches, GIFs and more in private or with groups.
       internal static let message = L10n.tr("Localizable", "invite_banner.message", fallback: "Enjoy calls, messages, sketches, GIFs and more in private or with groups.")
-      /// Bring your friends to Wire!
+      /// Bring your friends to Nova E2E!
       internal static let title = L10n.tr("Localizable", "invite_banner.title", fallback: "Bring your friends to Nova E2E!")
     }
     internal enum Jailbrokendevice {
       internal enum Alert {
-        /// For security reasons, Wire can't be used on this device. Any existing Wire data has been erased.
+        /// For security reasons, Nova E2E can't be used on this device. Any existing Nova E2E data has been erased.
         internal static let message = L10n.tr("Localizable", "jailbrokendevice.alert.message", fallback: "For security reasons, Nova E2E can't be used on this device. Any existing Nova E2E data has been erased.")
         /// Jailbreak detected
         internal static let title = L10n.tr("Localizable", "jailbrokendevice.alert.title", fallback: "Jailbreak detected")
@@ -4286,14 +4286,14 @@ internal enum L10n {
     internal enum KeyboardPhotosAccess {
       internal enum Denied {
         internal enum Keyboard {
-          /// Wire needs access to your camera.
+          /// Nova E2E needs access to your camera.
           internal static let camera = L10n.tr("Localizable", "keyboard_photos_access.denied.keyboard.camera", fallback: "Nova E2E needs access to your camera.")
-          /// Wire needs access to your
+          /// Nova E2E needs access to your
           /// camera and photos.
           internal static let cameraAndPhotos = L10n.tr("Localizable", "keyboard_photos_access.denied.keyboard.camera_and_photos", fallback: "Nova E2E needs access to your\ncamera and photos.")
           /// You can’t access the camera while you are on a video call.
           internal static let ongoingCall = L10n.tr("Localizable", "keyboard_photos_access.denied.keyboard.ongoing_call", fallback: "You can’t access the camera while you are on a video call.")
-          /// Wire needs access to your photos.
+          /// Nova E2E needs access to your photos.
           internal static let photos = L10n.tr("Localizable", "keyboard_photos_access.denied.keyboard.photos", fallback: "Nova E2E needs access to your photos.")
           /// Settings
           internal static let settings = L10n.tr("Localizable", "keyboard_photos_access.denied.keyboard.settings", fallback: "Settings")
@@ -4311,7 +4311,7 @@ internal enum L10n {
       internal static let searchInConversation = L10n.tr("Localizable", "keyboardshortcut.searchInConversation", fallback: "Search in Conversation...")
     }
     internal enum Landing {
-      /// Wire. Log in or create a personal account.
+      /// Nova E2E. Log in or create a personal account.
       internal static let header = L10n.tr("Localizable", "landing.header", fallback: "Nova E2E. Log in or create a personal account.")
       /// Trying to create a Pro or Enterprise account for your business or organization?
       internal static let welcomeMessage = L10n.tr("Localizable", "landing.welcome_message", fallback: "Trying to create a Pro or Enterprise account for your business or organization?")
@@ -4340,7 +4340,7 @@ internal enum L10n {
         internal static let infotitle = L10n.tr("Localizable", "landing.create_account.infotitle", fallback: "Chat with friends and family?")
         /// Chat privately with groups of friends and family
         internal static let subtitle = L10n.tr("Localizable", "landing.create_account.subtitle", fallback: "Chat privately with groups of friends and family")
-        /// Create a Wire personal account
+        /// Create a Nova E2E personal account
         internal static let title = L10n.tr("Localizable", "landing.create_account.title", fallback: "Create a Nova E2E personal account")
       }
       internal enum CreateTeam {
@@ -4499,14 +4499,14 @@ internal enum L10n {
     internal enum Library {
       internal enum Alert {
         internal enum PermissionWarning {
-          /// Wire needs access to your Photos
+          /// Nova E2E needs access to your Photos
           internal static let title = L10n.tr("Localizable", "library.alert.permission_warning.title", fallback: "Nova E2E needs access to your Photos")
           internal enum NotAllowed {
-            /// Go to Settings and allow Wire to access your photos.
+            /// Go to Settings and allow Nova E2E to access your photos.
             internal static let explaination = L10n.tr("Localizable", "library.alert.permission_warning.not_allowed.explaination", fallback: "Go to Settings and allow Nova E2E to access your photos.")
           }
           internal enum Restrictions {
-            /// Wire cannot access your library because restrictions are enabled.
+            /// Nova E2E cannot access your library because restrictions are enabled.
             internal static let explaination = L10n.tr("Localizable", "library.alert.permission_warning.restrictions.explaination", fallback: "Nova E2E cannot access your library because restrictions are enabled.")
           }
         }
@@ -4529,7 +4529,7 @@ internal enum L10n {
     internal enum Location {
       internal enum Error {
         internal enum Alert {
-          /// Wire can’t get your location at the moment. Check if you allowed Wire to access your location in your device settings.
+          /// Nova E2E can’t get your location at the moment. Check if you allowed Nova E2E to access your location in your device settings.
           internal static let description = L10n.tr("Localizable", "location.error.alert.description", fallback: "Nova E2E can’t get your location at the moment. Check if you allowed Nova E2E to access your location in your device settings.")
           /// Location can’t be sent.
           internal static let title = L10n.tr("Localizable", "location.error.alert.title", fallback: "Location can’t be sent.")
@@ -4542,7 +4542,7 @@ internal enum L10n {
       internal enum UnauthorizedAlert {
         /// Cancel
         internal static let cancel = L10n.tr("Localizable", "location.unauthorized_alert.cancel", fallback: "Cancel")
-        /// To send your location, enable Location Services and allow Wire to access your location.
+        /// To send your location, enable Location Services and allow Nova E2E to access your location.
         internal static let message = L10n.tr("Localizable", "location.unauthorized_alert.message", fallback: "To send your location, enable Location Services and allow Nova E2E to access your location.")
         /// Settings
         internal static let settings = L10n.tr("Localizable", "location.unauthorized_alert.settings", fallback: "Settings")
@@ -4562,7 +4562,7 @@ internal enum L10n {
           /// Enterprise Login
           internal static let title = L10n.tr("Localizable", "login.sso.alert.title", fallback: "Enterprise Login")
           internal enum Message {
-            /// Please enter your email or SSO code. If your email matches an enterprise installation of Wire, this app will connect to that server.
+            /// Please enter your email or SSO code. If your email matches an enterprise installation of Nova E2E, this app will connect to that server.
             internal static let ssoAndEmail = L10n.tr("Localizable", "login.sso.alert.message.sso_and_email", fallback: "Please enter your email or SSO code. If your email matches an enterprise installation of Nova E2E, this app will connect to that server.")
             /// Please enter your SSO code:
             internal static let ssoOnly = L10n.tr("Localizable", "login.sso.alert.message.sso_only", fallback: "Please enter your SSO code:")
@@ -4591,7 +4591,7 @@ internal enum L10n {
               return L10n.tr("Localizable", "login.sso.error.alert.message", String(describing: p1), fallback: "Please contact your team administrator for details (error %@).")
             }
             internal enum DomainAssociatedWithWrongServer {
-              /// This email is linked to a different server, but the app can only be connected to one server at a time. Please log out of all Wire accounts on this device and try to login again.
+              /// This email is linked to a different server, but the app can only be connected to one server at a time. Please log out of all Nova E2E accounts on this device and try to login again.
               internal static let message = L10n.tr("Localizable", "login.sso.error.alert.domain_associated_with_wrong_server.message", fallback: "This email is linked to a different server, but the app can only be connected to one server at a time. Please log out of all Nova E2E accounts on this device and try to login again.")
             }
             internal enum DomainNotRegistered {
@@ -4845,7 +4845,7 @@ internal enum L10n {
     internal enum Missive {
       internal enum ConnectionRequest {
         /// Hi %@,
-        /// Let’s connect on Wire.
+        /// Let’s connect on Nova E2E.
         /// %@
         internal static func defaultMessage(_ p1: Any, _ p2: Any) -> String {
           return L10n.tr("Localizable", "missive.connection_request.default_message", String(describing: p1), String(describing: p2), fallback: "Hi %@,\nLet’s connect on Nova E2E.\n%@")
@@ -5101,11 +5101,11 @@ internal enum L10n {
           internal static let appsNotEnabled = L10n.tr("Localizable", "peoplepicker.no_matching_results.message.apps_not_enabled", fallback: "Apps are helpers that can improve your workflow. To enable them, ask your administrator.")
           /// Apps are helpers that can improve your workflow.
           internal static let appsNotEnabledAdmin = L10n.tr("Localizable", "peoplepicker.no_matching_results.message.apps_not_enabled_admin", fallback: "Apps are helpers that can improve your workflow.")
-          /// Find people in Wire by name or @username
+          /// Find people in Nova E2E by name or @username
           internal static let users = L10n.tr("Localizable", "peoplepicker.no_matching_results.message.users", fallback: "Find people in Nova E2E by name or @username")
           /// Everyone’s here.
           internal static let usersAllAdded = L10n.tr("Localizable", "peoplepicker.no_matching_results.message.users_all_added", fallback: "Everyone’s here.")
-          /// Find people in Wire by name or @username
+          /// Find people in Nova E2E by name or @username
           /// 
           /// Find people on another domain by @username@domainname
           internal static let usersAndFederation = L10n.tr("Localizable", "peoplepicker.no_matching_results.message.usersAndFederation", fallback: "Find people in Nova E2E by name or @username\n\nFind people on another domain by @username@domainname")
@@ -5147,7 +5147,7 @@ internal enum L10n {
         /// Create a team and start collaborating for free!
         internal static let subheadline = L10n.tr("Localizable", "peoplepicker.upgrade_banner.subheadline", fallback: "Create a team and start collaborating for free!")
         internal enum Button {
-          /// Create Wire Team
+          /// Create Nova E2E Team
           internal static let title = L10n.tr("Localizable", "peoplepicker.upgrade_banner.button.title", fallback: "Create Nova E2E Team")
         }
       }
@@ -5237,17 +5237,17 @@ internal enum L10n {
         /// Guest
         internal static let guest = L10n.tr("Localizable", "profile.details.guest", fallback: "Guest")
         /// Get certainty about %@’s identity before connecting.
-        /// Wire’s Support team will never reach out to you in the app.
+        /// Nova E2E’s Support team will never reach out to you in the app.
         internal static func identityWarning(_ p1: Any) -> String {
-          return L10n.tr("Localizable", "profile.details.identity_warning", String(describing: p1), fallback: "Get certainty about %@’s identity before connecting.\nWire’s Support team will never reach out to you in the app.")
+          return L10n.tr("Localizable", "profile.details.identity_warning", String(describing: p1), fallback: "Get certainty about %@’s identity before connecting.\nNova E2E’s Support team will never reach out to you in the app.")
         }
         /// external
         internal static let partner = L10n.tr("Localizable", "profile.details.partner", fallback: "external")
         /// Report misuse
         internal static let reportMisuse = L10n.tr("Localizable", "profile.details.report_misuse", fallback: "Report misuse")
         /// Please verify the person's identity before accepting the connection request.
-        /// Wire’s Support team will never reach out to you in the app.
-        internal static let requestedIdentityWarning = L10n.tr("Localizable", "profile.details.requested_identity_warning", fallback: "Please verify the person's identity before accepting the connection request.\nWire’s Support team will never reach out to you in the app.")
+        /// Nova E2E’s Support team will never reach out to you in the app.
+        internal static let requestedIdentityWarning = L10n.tr("Localizable", "profile.details.requested_identity_warning", fallback: "Please verify the person's identity before accepting the connection request.\nNova E2E’s Support team will never reach out to you in the app.")
         /// Details
         internal static let title = L10n.tr("Localizable", "profile.details.title", fallback: "Details")
         internal enum Title {
@@ -5256,7 +5256,7 @@ internal enum L10n {
         }
       }
       internal enum Devices {
-        /// %@ is using an old version of Wire. No devices are shown here.
+        /// %@ is using an old version of Nova E2E. No devices are shown here.
         internal static func fingerprintMessageUnencrypted(_ p1: Any) -> String {
           return L10n.tr("Localizable", "profile.devices.fingerprint_message_unencrypted", String(describing: p1), fallback: "%@ is using an old version of Nova E2E. No devices are shown here.")
         }
@@ -5285,7 +5285,7 @@ internal enum L10n {
         internal enum FingerprintMessage {
           /// Why verify conversations?
           internal static let link = L10n.tr("Localizable", "profile.devices.fingerprint_message.link", fallback: "Why verify conversations?")
-          /// Wire gives every device a unique fingerprint. Compare them with %@ and verify your conversation.
+          /// Nova E2E gives every device a unique fingerprint. Compare them with %@ and verify your conversation.
           internal static func title(_ p1: Any) -> String {
             return L10n.tr("Localizable", "profile.devices.fingerprint_message.title", String(describing: p1), fallback: "Nova E2E gives every device a unique fingerprint. Compare them with %@ and verify your conversation.")
           }
@@ -5344,7 +5344,7 @@ internal enum L10n {
       internal enum Notification {
         /// New message
         internal static let newMessage = L10n.tr("Localizable", "push.notification.new_message", fallback: "New message")
-        /// %@ joined Wire
+        /// %@ joined Nova E2E
         internal static func newUser(_ p1: Any) -> String {
           return L10n.tr("Localizable", "push.notification.new_user", String(describing: p1), fallback: "%@ joined Nova E2E")
         }
@@ -5377,7 +5377,7 @@ internal enum L10n {
       internal static let title = L10n.tr("Localizable", "registration.title", fallback: "Registration")
       internal enum AddEmailPassword {
         internal enum Hero {
-          /// This lets you use Wire on multiple devices.
+          /// This lets you use Nova E2E on multiple devices.
           internal static let paragraph = L10n.tr("Localizable", "registration.add_email_password.hero.paragraph", fallback: "This lets you use Nova E2E on multiple devices.")
           /// Add your email and password
           internal static let title = L10n.tr("Localizable", "registration.add_email_password.hero.title", fallback: "Add your email and password")
@@ -5460,14 +5460,14 @@ internal enum L10n {
       internal enum NoHistory {
         /// OK
         internal static let gotIt = L10n.tr("Localizable", "registration.no_history.got_it", fallback: "OK")
-        /// It’s the first time you’re using Wire on this device.
+        /// It’s the first time you’re using Nova E2E on this device.
         internal static let hero = L10n.tr("Localizable", "registration.no_history.hero", fallback: "It’s the first time you’re using Nova E2E on this device.")
         /// For privacy reasons, your conversation history will not appear here.
         internal static let subtitle = L10n.tr("Localizable", "registration.no_history.subtitle", fallback: "For privacy reasons, your conversation history will not appear here.")
         internal enum LoggedOut {
           /// OK
           internal static let gotIt = L10n.tr("Localizable", "registration.no_history.logged_out.got_it", fallback: "OK")
-          /// You’ve used Wire on this device before.
+          /// You’ve used Nova E2E on this device before.
           internal static let hero = L10n.tr("Localizable", "registration.no_history.logged_out.hero", fallback: "You’ve used Nova E2E on this device before.")
           /// Messages sent in the meantime will not appear.
           internal static let subtitle = L10n.tr("Localizable", "registration.no_history.logged_out.subtitle", fallback: "Messages sent in the meantime will not appear.")
@@ -5531,7 +5531,7 @@ internal enum L10n {
           internal static let chooseOwn = L10n.tr("Localizable", "registration.select_handle.takeover.choose_own", fallback: "Choose yours")
           /// Keep this one
           internal static let keepSuggested = L10n.tr("Localizable", "registration.select_handle.takeover.keep_suggested", fallback: "Keep this one")
-          /// Claim your unique name on Wire.
+          /// Claim your unique name on Nova E2E.
           internal static let subtitle = L10n.tr("Localizable", "registration.select_handle.takeover.subtitle", fallback: "Claim your unique name on Nova E2E.")
           /// Learn more
           internal static let subtitleLink = L10n.tr("Localizable", "registration.select_handle.takeover.subtitle_link", fallback: "Learn more")
@@ -5553,7 +5553,7 @@ internal enum L10n {
           internal static func learnMore(_ p1: Any) -> String {
             return L10n.tr("Localizable", "registration.signin.e2ei.learn_more", String(describing: p1), fallback: "[Learn more](%@)")
           }
-          /// Your team now uses end-to-end identity to make Wire's usage more secure.
+          /// Your team now uses end-to-end identity to make Nova E2E's usage more secure.
           /// 
           ///  Enter your identity provider's credentials in the next step to automatically get a verification certificate for this device.
           internal static let subtitle = L10n.tr("Localizable", "registration.signin.e2ei.subtitle", fallback: "Your team now uses end-to-end identity to make Nova E2E's usage more secure.\n\n Enter your identity provider's credentials in the next step to automatically get a verification certificate for this device.")
@@ -5573,7 +5573,7 @@ internal enum L10n {
           }
         }
         internal enum TooManyDevices {
-          /// Remove one of your other devices to start using Wire on this one.
+          /// Remove one of your other devices to start using Nova E2E on this one.
           internal static let subtitle = L10n.tr("Localizable", "registration.signin.too_many_devices.subtitle", fallback: "Remove one of your other devices to start using Nova E2E on this one.")
           /// Too Many Devices
           internal static let title = L10n.tr("Localizable", "registration.signin.too_many_devices.title", fallback: "Too Many Devices")
@@ -5591,7 +5591,7 @@ internal enum L10n {
           }
         }
         internal enum Username {
-          /// Enter your username. It helps others to find you in Wire and connect with you.
+          /// Enter your username. It helps others to find you in Nova E2E and connect with you.
           internal static let message = L10n.tr("Localizable", "registration.signin.username.message", fallback: "Enter your username. It helps others to find you in Nova E2E and connect with you.")
           /// username
           internal static let placeholder = L10n.tr("Localizable", "registration.signin.username.placeholder", fallback: "username")
@@ -5616,9 +5616,9 @@ internal enum L10n {
         internal static let accept = L10n.tr("Localizable", "registration.terms_of_use.accept", fallback: "Accept")
         /// I agree
         internal static let agree = L10n.tr("Localizable", "registration.terms_of_use.agree", fallback: "I agree")
-        /// By continuing you agree to the Wire Terms of Use.
+        /// By continuing you agree to the Nova E2E Terms of Use.
         internal static let terms = L10n.tr("Localizable", "registration.terms_of_use.terms", fallback: "By continuing you agree to the Nova E2E Terms of Use.")
-        /// Welcome to Wire.
+        /// Welcome to Nova E2E.
         internal static let title = L10n.tr("Localizable", "registration.terms_of_use.title", fallback: "Welcome to Nova E2E.")
         internal enum Terms {
           /// Terms of Use
@@ -5726,7 +5726,7 @@ internal enum L10n {
       internal enum HelpCenter {
         /// Contact Support
         internal static let contactSupport = L10n.tr("Localizable", "self.help_center.contact_support", fallback: "Contact Support")
-        /// Wire Support Website
+        /// Nova E2E Support Website
         internal static let supportWebsite = L10n.tr("Localizable", "self.help_center.support_website", fallback: "Nova E2E Support Website")
       }
       internal enum NewDevice {
@@ -6012,7 +6012,7 @@ internal enum L10n {
             }
           }
           internal enum ResetPushToken {
-            /// If you experience problems with push notifications, Wire Support may ask you to reset this token.
+            /// If you experience problems with push notifications, Nova E2E Support may ask you to reset this token.
             internal static let subtitle = L10n.tr("Localizable", "self.settings.advanced.reset_push_token.subtitle", fallback: "If you experience problems with push notifications, Nova E2E Support may ask you to reset this token.")
             /// Reset Push Notifications Token
             internal static let title = L10n.tr("Localizable", "self.settings.advanced.reset_push_token.title", fallback: "Reset Push Notifications Token")
@@ -6027,7 +6027,7 @@ internal enum L10n {
             /// Troubleshooting
             internal static let title = L10n.tr("Localizable", "self.settings.advanced.troubleshooting.title", fallback: "Troubleshooting")
             internal enum SubmitDebug {
-              /// This information helps Wire Support diagnose calling problems and improve the overall app experience.
+              /// This information helps Nova E2E Support diagnose calling problems and improve the overall app experience.
               internal static let subtitle = L10n.tr("Localizable", "self.settings.advanced.troubleshooting.submit_debug.subtitle", fallback: "This information helps Nova E2E Support diagnose calling problems and improve the overall app experience.")
               /// Debug Report
               internal static let title = L10n.tr("Localizable", "self.settings.advanced.troubleshooting.submit_debug.title", fallback: "Debug Report")
@@ -6037,7 +6037,7 @@ internal enum L10n {
         internal enum Callkit {
           /// Share with iOS
           internal static let caption = L10n.tr("Localizable", "self.settings.callkit.caption", fallback: "Share with iOS")
-          /// Show Wire calls on the lock screen and in iOS call history. If iCloud is enabled, call history is shared with Apple.
+          /// Show Nova E2E calls on the lock screen and in iOS call history. If iCloud is enabled, call history is shared with Apple.
           internal static let description = L10n.tr("Localizable", "self.settings.callkit.description", fallback: "Show Nova E2E calls on the lock screen and in iOS call history. If iCloud is enabled, call history is shared with Apple.")
           /// Calls
           internal static let title = L10n.tr("Localizable", "self.settings.callkit.title", fallback: "Calls")
@@ -6064,7 +6064,7 @@ internal enum L10n {
         }
         internal enum DeviceDetails {
           internal enum Fingerprint {
-            /// Wire gives every device a unique fingerprint. Compare them and verify your devices and conversations.
+            /// Nova E2E gives every device a unique fingerprint. Compare them and verify your devices and conversations.
             internal static let subtitle = L10n.tr("Localizable", "self.settings.device_details.fingerprint.subtitle", fallback: "Nova E2E gives every device a unique fingerprint. Compare them and verify your devices and conversations.")
           }
           internal enum RemoveDevice {
@@ -6174,8 +6174,8 @@ internal enum L10n {
           /// Send anonymous usage data
           internal static let title = L10n.tr("Localizable", "self.settings.privacy_analytics.title", fallback: "Send anonymous usage data")
           internal enum Alert {
-            /// Help to improve Wire by sharing your usage data via a pseudonymous ID. The data is neither linked to your personal information nor shared with third parties besides Wire Group. It includes, for example, when you use a feature, your app version, device type, or your operating system. This data will be deleted at the latest after 365 days. Find further details in our Privacy Policy. You can revoke your consent at any time.
-            internal static let message = L10n.tr("Localizable", "self.settings.privacy_analytics.alert.message", fallback: "Help to improve Nova E2E by sharing your usage data via a pseudonymous ID. The data is neither linked to your personal information nor shared with third parties besides Wire Group. It includes, for example, when you use a feature, your app version, device type, or your operating system. This data will be deleted at the latest after 365 days. Find further details in our Privacy Policy. You can revoke your consent at any time.")
+            /// Help to improve Nova E2E by sharing your usage data via a pseudonymous ID. The data is neither linked to your personal information nor shared with third parties besides Nova E2E Group. It includes, for example, when you use a feature, your app version, device type, or your operating system. This data will be deleted at the latest after 365 days. Find further details in our Privacy Policy. You can revoke your consent at any time.
+            internal static let message = L10n.tr("Localizable", "self.settings.privacy_analytics.alert.message", fallback: "Help to improve Nova E2E by sharing your usage data via a pseudonymous ID. The data is neither linked to your personal information nor shared with third parties besides Nova E2E Group. It includes, for example, when you use a feature, your app version, device type, or your operating system. This data will be deleted at the latest after 365 days. Find further details in our Privacy Policy. You can revoke your consent at any time.")
             /// Consent to share user data
             internal static let title = L10n.tr("Localizable", "self.settings.privacy_analytics.alert.title", fallback: "Consent to share user data")
             internal enum Button {
@@ -6190,7 +6190,7 @@ internal enum L10n {
         }
         internal enum PrivacyAnalyticsMenu {
           internal enum Description {
-            /// Usage data allows Wire to understand how the app is being used and how it can be improved. The data is anonymous and does not include the content of your communications (such as messages, files or calls).
+            /// Usage data allows Nova E2E to understand how the app is being used and how it can be improved. The data is anonymous and does not include the content of your communications (such as messages, files or calls).
             internal static let title = L10n.tr("Localizable", "self.settings.privacy_analytics_menu.description.title", fallback: "Usage data allows Nova E2E to understand how the app is being used and how it can be improved. The data is anonymous and does not include the content of your communications (such as messages, files or calls).")
           }
           internal enum Devices {
@@ -6240,14 +6240,14 @@ internal enum L10n {
             internal static let title = L10n.tr("Localizable", "self.settings.privacy_security.disable_link_previews.title", fallback: "Create Link Previews")
           }
           internal enum LockApp {
-            /// Unlock Wire
+            /// Unlock Nova E2E
             internal static let description = L10n.tr("Localizable", "self.settings.privacy_security.lock_app.description", fallback: "Unlock Nova E2E")
             internal enum Subtitle {
               /// If forgotten, your passcode can not be recovered.
               internal static let customAppLockReminder = L10n.tr("Localizable", "self.settings.privacy_security.lock_app.subtitle.custom_app_lock_reminder", fallback: "If forgotten, your passcode can not be recovered.")
               /// Unlock with Face ID or enter your passcode.
               internal static let faceId = L10n.tr("Localizable", "self.settings.privacy_security.lock_app.subtitle.face_id", fallback: "Unlock with Face ID or enter your passcode.")
-              /// Lock Wire after %@ in the background.
+              /// Lock Nova E2E after %@ in the background.
               internal static func lockDescription(_ p1: Any) -> String {
                 return L10n.tr("Localizable", "self.settings.privacy_security.lock_app.subtitle.lock_description", String(describing: p1), fallback: "Lock Nova E2E after %@ in the background.")
               }
@@ -6272,7 +6272,7 @@ internal enum L10n {
           /// Receive Newsletter
           internal static let title = L10n.tr("Localizable", "self.settings.receiveNews_and_offers.title", fallback: "Receive Newsletter")
           internal enum Description {
-            /// Receive news and product updates from Wire via email.
+            /// Receive news and product updates from Nova E2E via email.
             internal static let title = L10n.tr("Localizable", "self.settings.receiveNews_and_offers.description.title", fallback: "Receive news and product updates from Nova E2E via email.")
           }
         }
@@ -6280,19 +6280,19 @@ internal enum L10n {
           /// Creating debug report...
           internal static let creatingReport = L10n.tr("Localizable", "self.settings.share_debug_report.creating_report", fallback: "Creating debug report...")
           internal enum ActionSheet {
-            /// You can send your report to Wire support, share it with your administrator directly via Wire or any other app.
+            /// You can send your report to Nova E2E support, share it with your administrator directly via Nova E2E or any other app.
             internal static let message = L10n.tr("Localizable", "self.settings.share_debug_report.action_sheet.message", fallback: "You can send your report to Nova E2E support, share it with your administrator directly via Nova E2E or any other app.")
             /// Send email to Support
             internal static let sendEmail = L10n.tr("Localizable", "self.settings.share_debug_report.action_sheet.send_email", fallback: "Send email to Support")
             /// Share
             internal static let share = L10n.tr("Localizable", "self.settings.share_debug_report.action_sheet.share", fallback: "Share")
-            /// Share via Wire
+            /// Share via Nova E2E
             internal static let shareViaWire = L10n.tr("Localizable", "self.settings.share_debug_report.action_sheet.share_via_wire", fallback: "Share via Nova E2E")
             /// Having trouble?
             internal static let title = L10n.tr("Localizable", "self.settings.share_debug_report.action_sheet.title", fallback: "Having trouble?")
           }
           internal enum Banner {
-            /// To improve Wire's quality, please send us your feedback and let us know about any problems.
+            /// To improve Nova E2E's quality, please send us your feedback and let us know about any problems.
             internal static let message = L10n.tr("Localizable", "self.settings.share_debug_report.banner.message", fallback: "To improve Nova E2E's quality, please send us your feedback and let us know about any problems.")
             /// Having trouble?
             internal static let title = L10n.tr("Localizable", "self.settings.share_debug_report.banner.title", fallback: "Having trouble?")
@@ -6334,13 +6334,13 @@ internal enum L10n {
             internal static let `none` = L10n.tr("Localizable", "self.settings.sound_menu.sounds.none", fallback: "None")
             /// Sounds
             internal static let title = L10n.tr("Localizable", "self.settings.sound_menu.sounds.title", fallback: "Sounds")
-            /// Wire Call
+            /// Nova E2E Call
             internal static let wireCall = L10n.tr("Localizable", "self.settings.sound_menu.sounds.wire_call", fallback: "Nova E2E Call")
-            /// Wire Message
+            /// Nova E2E Message
             internal static let wireMessage = L10n.tr("Localizable", "self.settings.sound_menu.sounds.wire_message", fallback: "Nova E2E Message")
-            /// Wire Ping
+            /// Nova E2E Ping
             internal static let wirePing = L10n.tr("Localizable", "self.settings.sound_menu.sounds.wire_ping", fallback: "Nova E2E Ping")
-            /// Wire
+            /// Nova E2E
             internal static let wireSound = L10n.tr("Localizable", "self.settings.sound_menu.sounds.wire_sound", fallback: "Nova E2E")
           }
         }
@@ -6354,9 +6354,9 @@ internal enum L10n {
         internal enum TechnicalReport {
           /// Include detailed log
           internal static let includeLog = L10n.tr("Localizable", "self.settings.technical_report.include_log", fallback: "Include detailed log")
-          /// If you encounter unexpected behaviour or a bug while using Wire, you can send a bug report to our support team from here. The bug report could contain personal information. 
+          /// If you encounter unexpected behaviour or a bug while using Nova E2E, you can send a bug report to our support team from here. The bug report could contain personal information. 
           /// 
-          /// You can also share your debug logs directly with your team admin via Wire.
+          /// You can also share your debug logs directly with your team admin via Nova E2E.
           internal static let info = L10n.tr("Localizable", "self.settings.technical_report.info", fallback: "If you encounter unexpected behaviour or a bug while using Nova E2E, you can send a bug report to our support team from here. The bug report could contain personal information. \n\nYou can also share your debug logs directly with your team admin via Nova E2E.")
           /// No mail client detected. Tap "OK" and send logs manually to: 
           internal static let noMailAlert = L10n.tr("Localizable", "self.settings.technical_report.no_mail_alert", fallback: "No mail client detected. Tap \"OK\" and send logs manually to: ")
@@ -6364,7 +6364,7 @@ internal enum L10n {
           internal static let privacyWarning = L10n.tr("Localizable", "self.settings.technical_report.privacy_warning", fallback: "Detailed logs could contain personal data")
           /// Send Report
           internal static let sendReport = L10n.tr("Localizable", "self.settings.technical_report.send_report", fallback: "Send Report")
-          /// Share Report Via Wire
+          /// Share Report Via Nova E2E
           internal static let shareReport = L10n.tr("Localizable", "self.settings.technical_report.share_report", fallback: "Share Report Via Nova E2E")
           internal enum Mail {
             /// Issue report
@@ -6394,15 +6394,15 @@ internal enum L10n {
       }
     }
     internal enum SendInvitation {
-      /// Connect with me on Wire
+      /// Connect with me on Nova E2E
       internal static let subject = L10n.tr("Localizable", "send_invitation.subject", fallback: "Connect with me on Nova E2E")
-      /// I’m on Wire, search for %@ or visit get.wire.com
+      /// I’m on Nova E2E, search for %@ or visit novaos.cloud/e2e
       internal static func text(_ p1: Any) -> String {
         return L10n.tr("Localizable", "send_invitation.text", String(describing: p1), fallback: "I’m on Nova E2E, search for %@ or visit novaos.cloud/e2e")
       }
     }
     internal enum SendInvitationNoEmail {
-      /// I’m on Wire. Visit get.wire.com to connect with me.
+      /// I’m on Nova E2E. Visit novaos.cloud/e2e to connect with me.
       internal static let text = L10n.tr("Localizable", "send_invitation_no_email.text", fallback: "I’m on Nova E2E. Visit novaos.cloud/e2e to connect with me.")
     }
     internal enum Settings {
@@ -6584,7 +6584,7 @@ internal enum L10n {
     internal enum Unlock {
       /// Wrong passcode
       internal static let errorLabel = L10n.tr("Localizable", "unlock.error_label", fallback: "Wrong passcode")
-      /// Enter passcode to unlock Wire
+      /// Enter passcode to unlock Nova E2E
       internal static let titleLabel = L10n.tr("Localizable", "unlock.title_label", fallback: "Enter passcode to unlock Nova E2E")
       /// Forgot your app lock passcode?
       internal static let wipeButton = L10n.tr("Localizable", "unlock.wipe_button", fallback: "Forgot your app lock passcode?")
@@ -6633,9 +6633,9 @@ internal enum L10n {
         internal static let message = L10n.tr("Localizable", "url_action.connect_to_bot.message", fallback: "Would you like to connect to the bot?")
       }
       internal enum InvalidConversation {
-        /// You may not have permission with this account or the person may not be on Wire.
+        /// You may not have permission with this account or the person may not be on Nova E2E.
         internal static let message = L10n.tr("Localizable", "url_action.invalid_conversation.message", fallback: "You may not have permission with this account or the person may not be on Nova E2E.")
-        /// Wire can't open this conversation.
+        /// Nova E2E can't open this conversation.
         internal static let title = L10n.tr("Localizable", "url_action.invalid_conversation.title", fallback: "Nova E2E can't open this conversation.")
       }
       internal enum InvalidLink {
@@ -6647,7 +6647,7 @@ internal enum L10n {
       internal enum InvalidUser {
         /// You may not have permission with this account or it no longer exists.
         internal static let message = L10n.tr("Localizable", "url_action.invalid_user.message", fallback: "You may not have permission with this account or it no longer exists.")
-        /// Wire can't find this person.
+        /// Nova E2E can't find this person.
         internal static let title = L10n.tr("Localizable", "url_action.invalid_user.title", fallback: "Nova E2E can't find this person.")
       }
       internal enum JoinConversation {
@@ -6740,7 +6740,7 @@ internal enum L10n {
     }
     internal enum VideoCall {
       internal enum CameraAccess {
-        /// Wire doesn’t have access to the camera
+        /// Nova E2E doesn’t have access to the camera
         internal static let denied = L10n.tr("Localizable", "video_call.camera_access.denied", fallback: "Nova E2E doesn’t have access to the camera")
       }
     }
@@ -6759,11 +6759,11 @@ internal enum L10n {
           internal static let title = L10n.tr("Localizable", "voice.alert.call_in_progress.title", fallback: "Call in progress")
         }
         internal enum CameraWarning {
-          /// Wire needs access to the camera
+          /// Nova E2E needs access to the camera
           internal static let title = L10n.tr("Localizable", "voice.alert.camera_warning.title", fallback: "Nova E2E needs access to the camera")
         }
         internal enum MicrophoneWarning {
-          /// Wire needs access to the microphone
+          /// Nova E2E needs access to the microphone
           internal static let title = L10n.tr("Localizable", "voice.alert.microphone_warning.title", fallback: "Nova E2E needs access to the microphone")
         }
       }
@@ -6775,10 +6775,10 @@ internal enum L10n {
         internal enum UnsupportedVersion {
           /// Later
           internal static let dismiss = L10n.tr("Localizable", "voice.call_error.unsupported_version.dismiss", fallback: "Later")
-          /// You received a call that isn't supported by this version of Wire.
+          /// You received a call that isn't supported by this version of Nova E2E.
           /// Get the latest version in the App Store.
           internal static let message = L10n.tr("Localizable", "voice.call_error.unsupported_version.message", fallback: "You received a call that isn't supported by this version of Nova E2E.\nGet the latest version in the App Store.")
-          /// Please update Wire
+          /// Please update Nova E2E
           internal static let title = L10n.tr("Localizable", "voice.call_error.unsupported_version.title", fallback: "Please update Nova E2E")
         }
       }
@@ -6893,21 +6893,21 @@ internal enum L10n {
       }
     }
     internal enum WarningScreen {
-      /// There was a change in Wire
+      /// There was a change in Nova E2E
       internal static let titleLabel = L10n.tr("Localizable", "warning_screen.title_label", fallback: "There was a change in Nova E2E")
       internal enum InfoLabel {
-        /// Next time, unlock Wire the same way you unlock your phone.
+        /// Next time, unlock Nova E2E the same way you unlock your phone.
         internal static let forcedApplock = L10n.tr("Localizable", "warning_screen.info_label.forced_applock", fallback: "Next time, unlock Nova E2E the same way you unlock your phone.")
-        /// Your organization does not need app lock anymore. From now, you can access Wire without any obstacles.
+        /// Your organization does not need app lock anymore. From now, you can access Nova E2E without any obstacles.
         internal static let nonForcedApplock = L10n.tr("Localizable", "warning_screen.info_label.non_forced_applock", fallback: "Your organization does not need app lock anymore. From now, you can access Nova E2E without any obstacles.")
       }
       internal enum MainInfo {
-        /// Your organization needs to lock your app when Wire is not in use to keep the team safe.
+        /// Your organization needs to lock your app when Nova E2E is not in use to keep the team safe.
         internal static let forcedApplock = L10n.tr("Localizable", "warning_screen.main_info.forced_applock", fallback: "Your organization needs to lock your app when Nova E2E is not in use to keep the team safe.")
       }
     }
     internal enum WipeDatabase {
-      /// The data stored on this device can only be accessed with your app lock passcode. If you have forgotten your passpcode, you can reset this device. Please enter your Wire account password to reset this device and log in again. By resetting your device,
+      /// The data stored on this device can only be accessed with your app lock passcode. If you have forgotten your passpcode, you can reset this device. Please enter your Nova E2E account password to reset this device and log in again. By resetting your device,
       internal static let infoLabel = L10n.tr("Localizable", "wipe_database.info_label", fallback: "The data stored on this device can only be accessed with your app lock passcode. If you have forgotten your passpcode, you can reset this device. Please enter your Nova E2E account password to reset this device and log in again. By resetting your device,")
       /// Forgot your app lock passcode?
       internal static let titleLabel = L10n.tr("Localizable", "wipe_database.title_label", fallback: "Forgot your app lock passcode?")
