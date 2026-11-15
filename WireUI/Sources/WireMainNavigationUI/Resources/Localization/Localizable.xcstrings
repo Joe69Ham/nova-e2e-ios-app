@@ -712,6 +712,24 @@
           }
         }
       }
+    },
+    "nova.plus" : {
+      "comment" : "Nova E2E: plus button of the bottom bar, web novaNew",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -225,7 +225,8 @@ extension ConversationListViewController: ConversationListContainerViewModelDele
         startConversationItem.accessibilityIdentifier = Locators.ConversationsPage.createGroupOrSearchButton.rawValue
         startConversationItem.accessibilityLabel = L10n.Accessibility.ConversationList.StartConversationButton
             .description
-        navigationItem.rightBarButtonItems = [startConversationItem, spacer]
+        // Nova E2E (N5): Neuer Chat liegt jetzt im „+“ der Leiste unten; oben rechts nur noch „…“ wie in der Vorschau
+        navigationItem.rightBarButtonItems = NovaNavigation.useBottomNav ? [] : [startConversationItem, spacer]
 
         let defaultFilterImage = UIImage(
             systemName: "line.3.horizontal.decrease.circle",

@@ -2294,3 +2294,15 @@
 "nova.licenses.license.title" = "Lizenz";
 "nova.licenses.license.body" = "Dieses Programm ist freie Software. Du kannst es unter den Bedingungen der GNU General Public License, Version 3 (GPL-3.0), weitergeben und verändern. Es wird ohne jede Gewährleistung bereitgestellt.";
 "nova.licenses.gpl_text" = "GPL-3.0-Lizenztext";
+
+// Nova E2E (N5): „+“-Menü und Einladung (Web novaNewChat … novaInviteFriendsHint, inviteMessage)
+"nova.plus.new_chat" = "Neuer Chat";
+"nova.plus.new_chat.hint" = "Person per Name oder Benutzername finden";
+"nova.plus.new_group" = "Neue Gruppe";
+"nova.plus.new_group.hint" = "Mehrere Personen in einem Gespräch";
+"nova.plus.add_contact" = "Kontakt hinzufügen";
+"nova.plus.add_contact.hint" = "Kontaktanfrage senden";
+"nova.plus.invite" = "Freunde einladen";
+"nova.plus.invite.hint" = "Persönlichen Link teilen";
+"nova.invite.message" = "Ich benutze Nova E²E. Komm dazu: %@";
+"nova.invite.message_no_handle" = "Ich benutze Nova E²E.\nKonto erstellen: %@";

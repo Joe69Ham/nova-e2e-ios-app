@@ -2296,3 +2296,15 @@ to reset this device and log in again";
 "nova.licenses.license.title" = "License";
 "nova.licenses.license.body" = "This program is free software. You can redistribute and modify it under the terms of the GNU General Public License, version 3 (GPL-3.0). It comes without any warranty.";
 "nova.licenses.gpl_text" = "GPL-3.0 license text";
+
+// Nova E2E (N5): „+“-Menü und Einladung (Web novaNewChat … novaInviteFriendsHint, inviteMessage)
+"nova.plus.new_chat" = "New chat";
+"nova.plus.new_chat.hint" = "Find a person by name or username";
+"nova.plus.new_group" = "New group";
+"nova.plus.new_group.hint" = "Several people in one conversation";
+"nova.plus.add_contact" = "Add contact";
+"nova.plus.add_contact.hint" = "Send a contact request";
+"nova.plus.invite" = "Invite friends";
+"nova.plus.invite.hint" = "Share your personal link";
+"nova.invite.message" = "I’m on Nova E²E. Join me: %@";
+"nova.invite.message_no_handle" = "I’m on Nova E²E.\nCreate your account: %@";

@@ -118,6 +118,8 @@ final class ZClientViewController: UIViewController {
         avatar.userSession = userSession
         avatar.user = userSession.selfUser
         tabBarController.novaSettingsAvatar = avatar
+        // Nova E2E (N5): „+“ in der Leiste mit Neuer Chat, Neue Gruppe, Kontakt hinzufügen, Freunde einladen
+        tabBarController.novaPlusEntries = makeNovaPlusEntries()
         return tabBarController
     }()
 
@@ -1052,4 +1054,74 @@ extension ZClientViewController {
         }
         userDidViewSelfProfileToken = SelfUnregisteringNotificationCenterToken(token)
     }
+}
+
+// MARK: - Nova E2E (N5): Einträge des „+“-Menüs wie in der Web-Vorschau (Conversations.tsx plusEntries)
+
+extension ZClientViewController {
+
+    func makeNovaPlusEntries() -> [NovaPlusEntry] {
+        [
+            NovaPlusEntry(
+                icon: .chatplus,
+                title: String(localized: "nova.plus.new_chat", defaultValue: "New chat"),
+                hint: String(localized: "nova.plus.new_chat.hint", defaultValue: "Find a person by name or username"),
+                action: { [weak self] in self?.novaPresentConnectUI() }
+            ),
+            NovaPlusEntry(
+                icon: .group,
+                title: String(localized: "nova.plus.new_group", defaultValue: "New group"),
+                hint: String(localized: "nova.plus.new_group.hint", defaultValue: "Several people in one conversation"),
+                action: { [weak self] in self?.novaPresentNewGroup() }
+            ),
+            NovaPlusEntry(
+                icon: .personplus,
+                title: String(localized: "nova.plus.add_contact", defaultValue: "Add contact"),
+                hint: String(localized: "nova.plus.add_contact.hint", defaultValue: "Send a contact request"),
+                action: { [weak self] in self?.novaPresentConnectUI() }
+            ),
+            NovaPlusEntry(
+                icon: .share,
+                title: String(localized: "nova.plus.invite", defaultValue: "Invite friends"),
+                hint: String(localized: "nova.plus.invite.hint", defaultValue: "Share your personal link"),
+                action: { [weak self] in self?.novaShareInvite() }
+            )
+        ]
+    }
+
+    /// Personensuche (Wire-StartUI): neuer Chat bzw. Kontaktanfrage
+    private func novaPresentConnectUI() {
+        Task {
+            guard let rootViewController = await connectBuilder.build() else { return }
+            let connectUI = UINavigationController(rootViewController: rootViewController)
+            connectUI.modalPresentationStyle = .formSheet
+            await mainCoordinator.presentViewController(connectUI)
+        }
+    }
+
+    private func novaPresentNewGroup() {
+        Task {
+            let creation = await createGroupConversationBuilder.build()
+            let navigation = UINavigationController(rootViewController: creation)
+            navigation.modalPresentationStyle = .formSheet
+            await mainCoordinator.presentViewController(navigation)
+        }
+    }
+
+    /// Persönlicher Einladungslink wie im Web (`util/novaInvite.ts` buildInviteLink: `<Web-App>/?connect=<Benutzername>`),
+    /// Text wie `inviteMessage`. Geteilt wird über das Teilen-Menü des iPhones – die Person wählt selbst, wohin.
+    private func novaShareInvite() {
+        let origin = "https://webapp.e2e.novaos.cloud"
+        let handle = userSession.selfUser.handle?.trimmingCharacters(in: .whitespaces) ?? ""
+        var link = origin
+        if !handle.isEmpty, let encoded = handle.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) {
+            link = "\(origin)/?connect=\(encoded)"
+        }
+        let message = handle.isEmpty
+            ? String(format: String(localized: "nova.invite.message_no_handle", defaultValue: "I’m on Nova E²E.\nCreate your account: %@"), link)
+            : String(format: String(localized: "nova.invite.message", defaultValue: "I’m on Nova E²E. Join me: %@"), link)
+        let share = UIActivityViewController(activityItems: [message], applicationActivities: nil)
+        Task { await mainCoordinator.presentViewController(share) }
+    }
+
 }

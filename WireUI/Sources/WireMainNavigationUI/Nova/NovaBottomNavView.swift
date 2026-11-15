@@ -41,6 +41,21 @@ final class NovaBottomNavView: UIView {
 
     var onSelect: ((MainTabBarControllerContent) -> Void)?
 
+    /// N5: runder „+“-Knopf in der Mulde der Leiste (`.nova-bottom-nav__plus`)
+    var onPlus: (() -> Void)?
+    var showsPlus = false {
+        didSet { plusButton.isHidden = !showsPlus; buildTabs() }
+    }
+    var isPlusOpen = false {
+        didSet {
+            UIView.animate(withDuration: 0.22) {
+                self.plusButton.imageView?.transform = self.isPlusOpen ? CGAffineTransform(rotationAngle: .pi / 4) : .identity
+                self.plusButton.layer.shadowOpacity = self.isPlusOpen ? 0.3 : 0.12
+            }
+        }
+    }
+    private let plusButton = UIButton(type: .custom)
+
     /// Eigenes Profilbild für den Einstellungen-Tab (wie im Web statt eines Symbols)
     var settingsAvatar: UIView? {
         didSet { buildTabs() }
@@ -127,9 +142,71 @@ final class NovaBottomNavView: UIView {
         addSubview(glow)
 
         stack.axis = .horizontal
-        stack.distribution = .fillEqually
+        stack.distribution = .fill
         addSubview(stack)
+
+        // „+“: 56 × 56, 26 pt über der Leiste, Glas mit hellem Rand, weißes Plus (NovaIcon plus, 26)
+        plusButton.isHidden = true
+        plusButton.layer.cornerRadius = 28
+        plusButton.layer.borderWidth = 1
+        plusButton.layer.borderColor = UIColor(white: 1, alpha: 0.24).cgColor
+        plusButton.backgroundColor = UIColor(red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: 0.55)
+        let plusGlas = CAGradientLayer()
+        plusGlas.colors = [UIColor(white: 1, alpha: 0.3).cgColor, UIColor(white: 1, alpha: 0.09).cgColor]
+        plusGlas.frame = CGRect(x: 0, y: 0, width: 56, height: 56)
+        plusGlas.cornerRadius = 28
+        plusButton.layer.insertSublayer(plusGlas, at: 0)
+        plusButton.layer.shadowColor = UIColor(red: 235 / 255, green: 240 / 255, blue: 245 / 255, alpha: 1).cgColor
+        plusButton.layer.shadowOpacity = 0.12
+        plusButton.layer.shadowRadius = 9
+        plusButton.layer.shadowOffset = .zero
+        plusButton.setImage(NovaIcon.plus.image, for: .normal)
+        plusButton.tintColor = .white
+        plusButton.accessibilityLabel = String(localized: "nova.plus", bundle: .module)
+        plusButton.addAction(UIAction { [weak self] _ in self?.onPlus?() }, for: .touchUpInside)
+        addSubview(plusButton)
         buildTabs()
+    }
+
+    /// Umriss mit Mulde für das „+“ (`notchPath` in NovaBottomNav.tsx: Radius 28, Mulde 37)
+    static func notchPath(width w: CGFloat, height h: CGFloat) -> UIBezierPath {
+        let r: CGFloat = 28, notch: CGFloat = 37
+        let cx = w / 2, cy0: CGFloat = 2, jy = cy0 + 6
+        let dx = sqrt(notch * notch - (jy - cy0) * (jy - cy0))
+        let tx = (jy - cy0) / notch, ty = dx / notch
+        let k: CGFloat = 9, s = notch + 18
+        let path = UIBezierPath()
+        path.move(to: CGPoint(x: r, y: 0))
+        path.addLine(to: CGPoint(x: cx - s, y: 0))
+        path.addCurve(
+            to: CGPoint(x: cx - dx, y: jy),
+            controlPoint1: CGPoint(x: cx - s + 10, y: 0),
+            controlPoint2: CGPoint(x: cx - dx - tx * k, y: jy - ty * k)
+        )
+        let start = atan2(jy - cy0, -dx), end = atan2(jy - cy0, dx)
+        path.addArc(withCenter: CGPoint(x: cx, y: cy0), radius: notch, startAngle: start, endAngle: end, clockwise: false)
+        path.addCurve(
+            to: CGPoint(x: cx + s, y: 0),
+            controlPoint1: CGPoint(x: cx + dx + tx * k, y: jy - ty * k),
+            controlPoint2: CGPoint(x: cx + s - 10, y: 0)
+        )
+        path.addLine(to: CGPoint(x: w - r, y: 0))
+        path.addArc(withCenter: CGPoint(x: w - r, y: r), radius: r, startAngle: -.pi / 2, endAngle: 0, clockwise: true)
+        path.addLine(to: CGPoint(x: w, y: h - r))
+        path.addArc(withCenter: CGPoint(x: w - r, y: h - r), radius: r, startAngle: 0, endAngle: .pi / 2, clockwise: true)
+        path.addLine(to: CGPoint(x: r, y: h))
+        path.addArc(withCenter: CGPoint(x: r, y: h - r), radius: r, startAngle: .pi / 2, endAngle: .pi, clockwise: true)
+        path.addLine(to: CGPoint(x: 0, y: r))
+        path.addArc(withCenter: CGPoint(x: r, y: r), radius: r, startAngle: .pi, endAngle: .pi * 1.5, clockwise: true)
+        path.close()
+        return path
+    }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        if !plusButton.isHidden, plusButton.frame.contains(point) {
+            return plusButton
+        }
+        return super.hitTest(point, with: event)
     }
 
     @available(*, unavailable)
@@ -139,15 +216,18 @@ final class NovaBottomNavView: UIView {
 
     func setActive(_ content: MainTabBarControllerContent?) {
         active = content
-        for (index, view) in stack.arrangedSubviews.enumerated() {
-            (view as? NovaTabButton)?.isActive = tabs[index].content == content
+        for (index, view) in stack.arrangedSubviews.compactMap({ $0 as? NovaTabButton }).enumerated() {
+            view.isActive = tabs[index].content == content
         }
         setNeedsLayout()
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        let path = UIBezierPath(roundedRect: bounds, cornerRadius: 28).cgPath
+        let path = showsPlus
+            ? Self.notchPath(width: bounds.width, height: bounds.height).cgPath
+            : UIBezierPath(roundedRect: bounds, cornerRadius: 28).cgPath
+        plusButton.frame = CGRect(x: bounds.midX - 28, y: -26, width: 56, height: 56)
         shade.path = path
         shade.shadowPath = path
         blur.frame = bounds
@@ -158,9 +238,10 @@ final class NovaBottomNavView: UIView {
         rimLightMask.path = path
         stack.frame = bounds
 
-        if let index = tabs.firstIndex(where: { $0.content == active }), stack.arrangedSubviews.indices.contains(index) {
+        if let index = tabs.firstIndex(where: { $0.content == active }),
+           stack.arrangedSubviews.filter({ $0 is NovaTabButton }).indices.contains(index) {
             stack.layoutIfNeeded()
-            let tab = stack.arrangedSubviews[index]
+            let tab = stack.arrangedSubviews.filter { $0 is NovaTabButton }[index]
             glow.alpha = 1
             glow.center.x = tab.frame.midX
         } else {
@@ -170,7 +251,16 @@ final class NovaBottomNavView: UIView {
 
     private func buildTabs() {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        for tab in tabs {
+        var first: UIView?
+        let split = (tabs.count + 1) / 2
+        for (index, tab) in tabs.enumerated() {
+            if showsPlus, index == split {
+                // Lücke für das „+“ (.nova-bottom-nav__gap: 92)
+                let gap = UIView()
+                gap.isUserInteractionEnabled = false
+                gap.widthAnchor.constraint(equalToConstant: 92).isActive = true
+                stack.addArrangedSubview(gap)
+            }
             let button = NovaTabButton(
                 title: tab.title,
                 icon: tab.icon?.image,
@@ -179,6 +269,11 @@ final class NovaBottomNavView: UIView {
             button.addAction(UIAction { [weak self] _ in self?.onSelect?(tab.content) }, for: .touchUpInside)
             button.isActive = tab.content == active
             stack.addArrangedSubview(button)
+            if let first {
+                button.widthAnchor.constraint(equalTo: first.widthAnchor).isActive = true
+            } else {
+                first = button
+            }
         }
         setNeedsLayout()
     }

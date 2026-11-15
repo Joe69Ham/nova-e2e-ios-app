@@ -297,6 +297,41 @@ public final class MainTabBarController<
     }
 
     private var novaBottomNav: NovaBottomNavView?
+    private var novaPlusSheet: NovaPlusSheetView?
+
+    /// N5: Einträge des „+“-Menüs (setzt die App); leer = kein „+“
+    public var novaPlusEntries: [NovaPlusEntry] = [] {
+        didSet { novaBottomNav?.showsPlus = !novaPlusEntries.isEmpty }
+    }
+
+    private func toggleNovaPlusSheet() {
+        if let sheet = novaPlusSheet {
+            novaPlusSheet = nil
+            novaBottomNav?.isPlusOpen = false
+            UIView.animate(withDuration: 0.18, animations: { sheet.alpha = 0 }, completion: { _ in sheet.removeFromSuperview() })
+            return
+        }
+        guard let bar = novaBottomNav else { return }
+        // Karte 108 pt über dem unteren Rand (.nova-sheet: bottom 108 + Sicherheitsabstand)
+        let sheet = NovaPlusSheetView(entries: novaPlusEntries, bottomInset: 108)
+        sheet.onClose = { [weak self] in self?.toggleNovaPlusSheet() }
+        view.insertSubview(sheet, belowSubview: bar)
+        sheet.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            sheet.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            sheet.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            sheet.topAnchor.constraint(equalTo: view.topAnchor),
+            sheet.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+        sheet.alpha = 0
+        sheet.transform = CGAffineTransform(translationX: 0, y: 8)
+        UIView.animate(withDuration: 0.22) {
+            sheet.alpha = 1
+            sheet.transform = .identity
+        }
+        novaPlusSheet = sheet
+        bar.isPlusOpen = true
+    }
     private let novaNavVisibility = NovaNavVisibility()
 
     /// N1 (Joe, 15.11.2026): Chats links, Einstellungen rechts. Anrufe, „+“ und Kontakte folgen in N3–N5.
@@ -310,7 +345,12 @@ public final class MainTabBarController<
         ])
         bar.accessibilityLabel = String(localized: "nova.tabBar.sections", bundle: .module)
         bar.settingsAvatar = novaSettingsAvatar
-        bar.onSelect = { [weak self] content in self?.novaSelect(content) }
+        bar.onSelect = { [weak self] content in
+            if self?.novaPlusSheet != nil { self?.toggleNovaPlusSheet() }
+            self?.novaSelect(content)
+        }
+        bar.onPlus = { [weak self] in self?.toggleNovaPlusSheet() }
+        bar.showsPlus = !novaPlusEntries.isEmpty
         view.addSubview(bar)
         bar.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
