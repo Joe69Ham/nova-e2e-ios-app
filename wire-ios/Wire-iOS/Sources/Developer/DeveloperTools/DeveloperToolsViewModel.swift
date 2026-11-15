@@ -476,12 +476,13 @@ final class DeveloperToolsViewModel: ObservableObject {
         return userSession.selfUserClient
     }
 
+    // Nova E2E: Testdomänen auf e2e.novaos.cloud statt wire.link
     private func stopFederatingBella() {
-        stopFederatingDomain(domain: "bella.wire.link")
+        stopFederatingDomain(domain: "bella.e2e.novaos.cloud")
     }
 
     private func stopFederatingFoma() {
-        stopFederatingDomain(domain: "foma.wire.link")
+        stopFederatingDomain(domain: "foma.e2e.novaos.cloud")
     }
 
     private func stopBellaFomaFederating() {
@@ -493,7 +494,7 @@ final class DeveloperToolsViewModel: ObservableObject {
         }
 
         let manager = FederationTerminationManager(with: context)
-        manager.handleFederationTerminationBetween("bella.wire.link", otherDomain: "foma.wire.link")
+        manager.handleFederationTerminationBetween("bella.e2e.novaos.cloud", otherDomain: "foma.e2e.novaos.cloud")
     }
 
     private func stopFederatingDomain(domain: String) {

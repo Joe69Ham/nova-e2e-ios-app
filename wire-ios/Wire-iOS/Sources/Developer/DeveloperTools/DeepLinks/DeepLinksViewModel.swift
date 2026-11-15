@@ -84,14 +84,10 @@ final class DeepLinksViewModel: ObservableObject {
     }
 
     func openSwitchBackendLink(for backend: Backend) {
-        let config = switch backend {
-        case .staging:
-            "https://staging-nginz-https.zinfra.io/deeplink.json"
-        default:
-            "https://nginz-https.\(backend.rawValue).wire.link/deeplink.json"
-        }
+        // Nova E2E: keine Wire-Testumgebungen – immer unser Backend und unser URL-Schema.
+        let config = "https://e2e.novaos.cloud/deeplink.json"
 
-        openLink(urlString: "wire://access/?config=\(config)")
+        openLink(urlString: "nova-e2e://access/?config=\(config)")
     }
 
 }

@@ -46,7 +46,7 @@ struct DeveloperOverridesForm: View {
             }
 
             Section("Obsolete client") {
-                TextField("e.g. anta.wire.link", text: $obsoleteClientEnv)
+                TextField("e.g. e2e.novaos.cloud", text: $obsoleteClientEnv)
                 Text(
                     "If an envirnoment name is specified, when resolving the api version then it will throw a 'obsolete client' error."
                 )
