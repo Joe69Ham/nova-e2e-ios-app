@@ -53,6 +53,11 @@ final class ConversationTitleView: TitleView {
             trailingIcons.append(verifiedShield)
         }
 
+        // Nova E2E: Admin-Abzeichen wie in der Web-App (TitleBar.tsx, nur 1:1)
+        if conversation.conversationType == .oneOnOne, NovaDisplayNames.isAdmin(conversation.connectedUserType) {
+            trailingIcons.append(NovaAdminBadge.textAttachment(for: titleFont?.font ?? .systemFont(ofSize: 17, weight: .semibold)))
+        }
+
         var subtitle: String?
         if conversation.conversationType == .oneOnOne,
            let user = conversation.connectedUserType,

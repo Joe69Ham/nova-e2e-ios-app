@@ -295,7 +295,7 @@ final class ConversationListItemView: UIView {
         let subtitleString = subtitle.string
 
         // Configure the title and status
-        let title: NSAttributedString?
+        var title: NSAttributedString?
 
         if let selfUser = SelfUser.provider?.providedSelfUser,
            selfUser.isTeamMember,
@@ -315,6 +315,15 @@ final class ConversationListItemView: UIView {
         } else {
             title = conversation.displayNameWithFallback.attributedString
             labelsStack.accessibilityLabel = conversation.displayName
+        }
+
+        // Nova E2E: Admin-Abzeichen wie in der Web-App (ConversationListCell.tsx, nur 1:1)
+        if conversation.conversationType == .oneOnOne,
+           let titel = title,
+           let badge = NovaDisplayNames.badge(for: conversation.connectedUserType, font: titleField.font ?? .normalSemiboldFont) {
+            let mitAbzeichen = NSMutableAttributedString(attributedString: titel)
+            mitAbzeichen.append(badge)
+            title = mitAbzeichen
         }
 
         if !subtitleString.isEmpty {

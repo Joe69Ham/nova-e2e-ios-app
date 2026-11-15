@@ -200,6 +200,11 @@ final class ConversationSenderMessageDetailsCell: UIView, ConversationMessageCel
             ]
         )
 
+        // Nova E2E: Admin-Abzeichen wie in der Web-App (MessageHeader.tsx)
+        if let badge = NovaDisplayNames.badge(for: sender, font: .mediumSemiboldFont) {
+            attributedString.append(badge)
+        }
+
         switch object.indicator {
 
         case .deleted:
