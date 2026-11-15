@@ -16,13 +16,14 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-import MapKit
 import UIKit
 import WireDataModel
 import WireDesign
 import WireLocators
 import WireSyncEngine
 
+// Nova E2E: Keine MKMapView, da Kartenkacheln von Apple-Servern geladen würden.
+// Der Standort wird nur als Text angezeigt; Tippen öffnet die externe Karten-App.
 final class ConversationLocationMessageCell: UIView, ConversationMessageCell, ContextMenuDelegate {
 
     struct Configuration: Equatable {
@@ -40,13 +41,11 @@ final class ConversationLocationMessageCell: UIView, ConversationMessageCell, Co
 
     private var lastConfiguration: Configuration?
 
-    private var mapView = MKMapView()
     private let containerView = UIView()
     private let obfuscationView = ObfuscationView(icon: .locationPin)
     private let addressContainerView = UIView()
     private let addressLabel = UILabel()
     private var recognizer: UITapGestureRecognizer?
-    private weak var locationAnnotation: MKPointAnnotation?
 
     weak var delegate: ConversationMessageCellDelegate?
     weak var message: ZMConversationMessage?
@@ -84,19 +83,12 @@ final class ConversationLocationMessageCell: UIView, ConversationMessageCell, Co
         containerView.isAccessibilityElement = true
         containerView.accessibilityIdentifier = Locators.ActiveConversationPage.locationMap.rawValue
 
-        mapView.isScrollEnabled = false
-        mapView.isZoomEnabled = false
-        mapView.isRotateEnabled = false
-        mapView.isPitchEnabled = false
-        mapView.mapType = .standard
-        mapView.pointOfInterestFilter = .includingAll
-        mapView.showsBuildings = true
-        mapView.isUserInteractionEnabled = false
+        addressLabel.numberOfLines = 0
 
         recognizer = UITapGestureRecognizer(target: self, action: #selector(openInMaps))
         containerView.addGestureRecognizer(recognizer!)
         addSubview(containerView)
-        [mapView, addressContainerView, obfuscationView].forEach(containerView.addSubview)
+        [addressContainerView, obfuscationView].forEach(containerView.addSubview)
         addressContainerView.addSubview(addressLabel)
         obfuscationView.isHidden = true
 
@@ -108,90 +100,36 @@ final class ConversationLocationMessageCell: UIView, ConversationMessageCell, Co
 
     private func createConstraints() {
         containerView.translatesAutoresizingMaskIntoConstraints = false
-        mapView.translatesAutoresizingMaskIntoConstraints = false
         obfuscationView.translatesAutoresizingMaskIntoConstraints = false
         addressContainerView.translatesAutoresizingMaskIntoConstraints = false
         addressLabel.translatesAutoresizingMaskIntoConstraints = false
 
         containerView.fitIn(view: self, insets: .zero)
-        mapView.fitIn(view: containerView)
+        addressContainerView.fitIn(view: containerView)
         obfuscationView.fitIn(view: containerView)
+        addressLabel.fitIn(view: addressContainerView, insets: UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12))
 
         NSLayoutConstraint.activate([
             // containerView
-            containerView.heightAnchor.constraint(equalToConstant: 160),
-
-            // addressContainerView
-            addressContainerView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
-            addressContainerView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
-            addressContainerView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
-            addressContainerView.heightAnchor.constraint(equalToConstant: 42),
-
-            // addressLabel
-            addressLabel.leadingAnchor.constraint(equalTo: addressContainerView.leadingAnchor, constant: 12),
-            addressLabel.topAnchor.constraint(equalTo: addressContainerView.topAnchor),
-            addressLabel.trailingAnchor.constraint(equalTo: addressContainerView.trailingAnchor, constant: -12),
-            addressLabel.bottomAnchor.constraint(equalTo: addressContainerView.bottomAnchor)
+            containerView.heightAnchor.constraint(greaterThanOrEqualToConstant: 56)
         ])
-    }
-
-    override func willMove(toSuperview newSuperview: UIView?) {
-        if newSuperview == nil {
-            locationAnnotation.map(mapView.removeAnnotation)
-        }
     }
 
     func configure(with object: Configuration, animated: Bool) {
         lastConfiguration = object
         recognizer?.isEnabled = !object.isObfuscated
         obfuscationView.isHidden = !object.isObfuscated
-        mapView.isHidden = object.isObfuscated
+        addressContainerView.isHidden = object.isObfuscated
 
-        if let address = object.location.name {
-            addressContainerView.isHidden = false
-            addressLabel.text = address
-            containerView.accessibilityLabel = address
-        } else {
-            addressContainerView.isHidden = true
-            containerView.accessibilityLabel = nil
-        }
-
-        updateMapLocation(withLocationData: object.location)
-
-        if let annotation = locationAnnotation {
-            mapView.removeAnnotation(annotation)
-        }
-
-        let annotation = MKPointAnnotation()
-        annotation.coordinate = object.location.coordinate
-        mapView.addAnnotation(annotation)
-        locationAnnotation = annotation
-    }
-
-    func updateMapLocation(withLocationData locationData: LocationMessageData) {
-        if locationData.zoomLevel != 0 {
-            mapView.setCenterCoordinate(locationData.coordinate, zoomLevel: Int(locationData.zoomLevel))
-        } else {
-            // As the zoom level is optional we use a viewport of 250m x 250m if none is specified
-            let region = MKCoordinateRegion(
-                center: locationData.coordinate,
-                latitudinalMeters: 250,
-                longitudinalMeters: 250
-            )
-            mapView.setRegion(region, animated: false)
-        }
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        // The zoomLevel calculation depends on the frame of the mapView, so we need to call this here again
-        guard let locationData = lastConfiguration?.location else { return }
-        updateMapLocation(withLocationData: locationData)
+        let text = object.location.displayText
+        addressLabel.text = text
+        containerView.accessibilityLabel = object.isObfuscated ? nil : text
     }
 
     @objc
     private func openInMaps() {
-        lastConfiguration?.location.openInMaps(with: mapView.region.span)
+        guard let location = lastConfiguration?.location else { return }
+        Message.openInMaps(location)
     }
 
 }

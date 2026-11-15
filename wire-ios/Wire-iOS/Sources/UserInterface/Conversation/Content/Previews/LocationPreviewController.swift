@@ -16,18 +16,17 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-import MapKit
 import UIKit
 import WireDataModel
 import WireDesign
 
 /// Displays the preview of a location message.
+/// Nova E2E: Nur Textdarstellung, keine MKMapView (keine Kartenkacheln von Apple-Servern).
 final class LocationPreviewController: UIViewController {
 
     let message: ZMConversationMessage
     private var actionController: ConversationMessageActionController!
 
-    private var mapView = MKMapView()
     private let containerView = UIView()
     private let addressContainerView = UIView()
     private let addressLabel = UILabel()
@@ -62,34 +61,14 @@ final class LocationPreviewController: UIViewController {
     // MARK: - Configuration
 
     private func configureViews() {
-        mapView.isScrollEnabled = false
-        mapView.isZoomEnabled = false
-        mapView.isRotateEnabled = false
-        mapView.isPitchEnabled = false
-        mapView.mapType = .standard
-        mapView.pointOfInterestFilter = .includingAll
-        mapView.showsBuildings = true
-        mapView.isUserInteractionEnabled = false
-
         view.addSubview(containerView)
-        [mapView, addressContainerView].forEach(containerView.addSubview)
+        containerView.addSubview(addressContainerView)
         addressContainerView.addSubview(addressLabel)
 
         guard let locationData = message.locationMessageData else { return }
 
-        if let address = locationData.name {
-            addressContainerView.isHidden = false
-            addressLabel.text = address
-            addressLabel.numberOfLines = 0
-        } else {
-            addressContainerView.isHidden = true
-        }
-
-        updateMapLocation(withLocationData: locationData)
-
-        let annotation = MKPointAnnotation()
-        annotation.coordinate = locationData.coordinate
-        mapView.addAnnotation(annotation)
+        addressLabel.text = locationData.displayText
+        addressLabel.numberOfLines = 0
 
         addressLabel.font = labelFont
         addressLabel.textColor = labelTextColor
@@ -97,7 +76,7 @@ final class LocationPreviewController: UIViewController {
     }
 
     private func createConstraints() {
-        [view, containerView, mapView, containerView, addressContainerView, addressLabel].forEach {
+        [view, containerView, addressContainerView, addressLabel].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
 
@@ -106,38 +85,15 @@ final class LocationPreviewController: UIViewController {
             containerView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             containerView.leftAnchor.constraint(equalTo: view.leftAnchor),
             containerView.rightAnchor.constraint(equalTo: view.rightAnchor),
-            mapView.topAnchor.constraint(equalTo: containerView.topAnchor),
-            mapView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
-            mapView.leftAnchor.constraint(equalTo: containerView.leftAnchor),
-            mapView.rightAnchor.constraint(equalTo: containerView.rightAnchor),
 
             addressContainerView.leftAnchor.constraint(equalTo: containerView.leftAnchor),
-            addressContainerView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
+            addressContainerView.centerYAnchor.constraint(equalTo: containerView.centerYAnchor),
             addressContainerView.rightAnchor.constraint(equalTo: containerView.rightAnchor),
             addressContainerView.topAnchor.constraint(equalTo: addressLabel.topAnchor, constant: -12),
             addressLabel.bottomAnchor.constraint(equalTo: addressContainerView.bottomAnchor, constant: -12),
             addressLabel.leftAnchor.constraint(equalTo: addressContainerView.leftAnchor, constant: 12),
             addressLabel.rightAnchor.constraint(equalTo: addressContainerView.rightAnchor, constant: -12)
         ])
-    }
-
-    // MARK: - Map
-
-    func updateMapLocation(withLocationData locationData: LocationMessageData) {
-        let region: MKCoordinateRegion
-
-        if locationData.zoomLevel != 0 {
-            let span = MKCoordinateSpan(zoomLevel: Int(locationData.zoomLevel), viewSize: Float(view.frame.size.height))
-            region = MKCoordinateRegion(center: locationData.coordinate, span: span)
-        } else {
-            region = MKCoordinateRegion(
-                center: locationData.coordinate,
-                latitudinalMeters: 250,
-                longitudinalMeters: 250
-            )
-        }
-
-        mapView.setRegion(region, animated: false)
     }
 
     // MARK: - Preview

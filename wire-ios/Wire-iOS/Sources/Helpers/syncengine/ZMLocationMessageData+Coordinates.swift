@@ -61,4 +61,12 @@ extension LocationMessageData {
         mapItem.name = name
         return mapItem
     }
+
+    /// Nova E2E: Textdarstellung statt Karte (Ortsname, sonst Koordinaten mit 5 Nachkommastellen).
+    var displayText: String {
+        if let name, !name.isEmpty {
+            return name
+        }
+        return String(format: "%.5f, %.5f", coordinate.latitude, coordinate.longitude)
+    }
 }

@@ -17,12 +17,16 @@
 //
 
 import Foundation
+import WireCommonComponents
 import WireLogging
 import WireSyncEngine
 
 extension ConversationInputBarViewController {
     @objc
     func locationButtonPressed(_ sender: IconButton) {
+        // Nova E2E: Standortauswahl nutzt MKMapView (Kartenkacheln von Apple) – nie anzeigen.
+        guard SecurityFlags.locationSharing.isEnabled else { return }
+
         let checker = PrivacyWarningChecker(conversation: conversation) {
             self.showLocationSelection(from: sender)
         }
