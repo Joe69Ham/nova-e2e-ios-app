@@ -37,14 +37,15 @@ struct WireDatadogBuilder {
     // MARK: - Build
 
     func build() -> WireDatadog {
+        // Nova E2E: Datadog-Schlüssel sind aus der Info.plist entfernt (nur WireFakeDatadog), daher leere Defaults.
         guard
-            let applicationID = bundle.infoForKey(Constants.keyAppId),
             let buildNumber = mainBundle.infoForKey(Constants.keyBundleVersion),
-            let buildVersion = mainBundle.infoForKey(Constants.keyBundleShortVersion),
-            let clientToken = bundle.infoForKey(Constants.keyClientToken)
+            let buildVersion = mainBundle.infoForKey(Constants.keyBundleShortVersion)
         else {
             preconditionFailure("Datadog is enabled, but the bundle misses required input.")
         }
+        let applicationID = bundle.infoForKey(Constants.keyAppId) ?? ""
+        let clientToken = bundle.infoForKey(Constants.keyClientToken) ?? ""
 
         return WireDatadog(
             applicationID: applicationID,

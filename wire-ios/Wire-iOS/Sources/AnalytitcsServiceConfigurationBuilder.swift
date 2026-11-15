@@ -21,19 +21,9 @@ import WireSyncEngine
 
 enum AnalyticsServiceConfigurationBuilder {
 
+    /// Nova E2E: Keine Analytics an Dritte (Countly) – immer deaktiviert.
     static func build() -> AnalyticsServiceConfiguration? {
-        guard
-            let secretKey = Bundle.countlyAppKey,
-            !secretKey.isEmpty,
-            let countlyURL = BackendEnvironment.shared.countlyURL
-        else {
-            return nil
-        }
-
-        return AnalyticsServiceConfiguration(
-            secretKey: secretKey,
-            serverHost: countlyURL
-        )
+        nil
     }
 
 }
