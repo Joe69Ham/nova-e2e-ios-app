@@ -4884,6 +4884,10 @@ internal enum L10n {
         return L10n.tr("Localizable", "notifications.this_conversation", String(describing: p1), fallback: "%@ in this conversation")
       }
     }
+    internal enum Nova {
+      /// More
+      internal static let more = L10n.tr("Localizable", "nova.more", fallback: "More")
+    }
     internal enum OpenLink {
       internal enum Browser {
         internal enum Option {
