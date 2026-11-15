@@ -185,17 +185,20 @@ final class ShareExtensionViewController: SLComposeServiceViewController {
     }
 
     private func setupNavigationBar() {
-        let iconSize = CGSize(width: 32, height: 26.3)
+        // Nova E2E: Nova-Logo aus dem Asset-Katalog statt des im Code gezeichneten Wire-Logos
+        let iconSize = CGSize(width: 26, height: 26)
         guard let item = navigationController?.navigationBar.items?.first else { return }
         item.rightBarButtonItem?.action = #selector(appendPostTapped)
         item.rightBarButtonItem?.title = L10n.ShareExtension.SendButton.title
         item.rightBarButtonItem?.accessibilityIdentifier = Locators.ShareExtensionPage.sendButtonOnShareExtension
             .rawValue
-        item
-            .titleView = UIImageView(
-                image: WireStyleKit.imageOfLogo(color: UIColor.Wire.primaryLabel)
-                    .downscaling(to: iconSize)
-            )
+        let logoView = UIImageView(
+            image: UIImage(named: "wire-logo-letter")?
+                .downscaling(to: iconSize)
+                .withRenderingMode(.alwaysTemplate)
+        )
+        logoView.tintColor = UIColor.Wire.primaryLabel
+        item.titleView = logoView
     }
 
     private var authenticatedAccounts: [Account] {

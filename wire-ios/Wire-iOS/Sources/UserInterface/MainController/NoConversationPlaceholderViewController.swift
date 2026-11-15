@@ -26,7 +26,8 @@ final class NoConversationPlaceholderViewController: UIViewController {
 
         view.backgroundColor = ColorTheme.Backgrounds.backgroundVariant
 
-        let image = WireStyleKit.imageOfShield()
+        // Nova E2E: Nova-Schild statt des im Code gezeichneten Wire-Schilds
+        let image = UIImage(resource: .Wire.shield)
             .withRenderingMode(.alwaysTemplate)
         let imageView = UIImageView(image: image)
         imageView.contentMode = .scaleAspectFit
