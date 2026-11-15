@@ -5,8 +5,10 @@ import PackageDescription
 
 // You can enable/disable Datadog for debugging by overriding the boolean.
 // open --env ENABLE_DATADOG=true --env ENABLE_COUNTLY=true wire-ios-mono.xcworkspace
-let isDatadogEnabled = hasEnvironmentVariable("ENABLE_DATADOG", "true")
-let isCountlyEnabled = hasEnvironmentVariable("ENABLE_COUNTLY", "true")
+// Nova E2E: keine Analytics/Telemetrie an Dritte. Datadog und Countly sind fest deaktiviert und
+// ihre SDKs werden nicht mehr eingebunden; es werden nur die Dummy-Implementierungen gebaut.
+let isDatadogEnabled = false
+let isCountlyEnabled = false
 
 let package = Package(
     name: "WireAnalytics",
@@ -18,8 +20,6 @@ let package = Package(
         .library(name: "WireDatadog", targets: ["WireDatadog"])
     ],
     dependencies: [
-        .package(url: "https://github.com/Countly/countly-sdk-ios.git", exact: "25.4.3"),
-        .package(url: "https://github.com/DataDog/dd-sdk-ios.git", exact: "2.27.0"),
         .package(path: "../WireFoundation"),
         .package(path: "../WireLogging"),
         .package(path: "../WirePlugins")
@@ -54,26 +54,13 @@ let package = Package(
             sources: datadogFiles()
         ),
 
-        // This target prevents warnings about `countly-sdk-ios` or `dd-sdk-ios` not being used.
-        .target(
-            name: "WarningPrevention",
-            dependencies: [
-                .product(name: "Countly", package: "countly-sdk-ios"),
-                .product(name: "DatadogCore", package: "dd-sdk-ios")
-            ]
-        )
     ]
 )
 
 // MARK: - Countly
 
 func countlyDependencies() -> [Target.Dependency] {
-    guard isCountlyEnabled else {
-        return []
-    }
-    return [
-        .product(name: "Countly", package: "countly-sdk-ios")
-    ]
+    []
 }
 
 func countlyFiles() -> [String] {
@@ -87,16 +74,7 @@ func countlyFiles() -> [String] {
 // MARK: - Datadog
 
 func datadogDependencies() -> [Target.Dependency] {
-    guard isDatadogEnabled else {
-        return []
-    }
-    return [
-        .product(name: "DatadogCore", package: "dd-sdk-ios"),
-        .product(name: "DatadogCrashReporting", package: "dd-sdk-ios"),
-        .product(name: "DatadogLogs", package: "dd-sdk-ios"),
-        .product(name: "DatadogRUM", package: "dd-sdk-ios"),
-        .product(name: "DatadogTrace", package: "dd-sdk-ios")
-    ]
+    []
 }
 
 func datadogFiles() -> [String] {
