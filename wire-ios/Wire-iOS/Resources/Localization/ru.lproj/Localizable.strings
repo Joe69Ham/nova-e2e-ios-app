@@ -1905,7 +1905,7 @@
 "failed_to_get_certificate.button.retry" = "Повторить";
 "failed_to_get_certificate.button.ok" = "OK";
 
-// Update end-to-end identity certificate
+// Update end‑to‑end identity certificate
 "update_certificate.alert.title" = "Обновить сертификат";
 "update_certificate.alert.message" = "Срок действия сертификата сквозной идентификации для этого устройства истекает в ближайшее время. Для обеспечения безопасности общения обновите сертификат сейчас. На следующем шаге введите учетные данные поставщика идентификационных данных для автоматического обновления сертификата.";
 "update_certificate.alert.expired-message" = "Срок действия сертификата сквозной идентификации для данного устройства истек. Для автоматического обновления сертификата введите учетные данные поставщика услуг идентификации на следующем шаге.";
@@ -1914,7 +1914,7 @@
 "failed_to_update_certificate.alert.title" = "Не удалось обновить сертификат.";
 "failed_to_update_certificate.alert.message" = "Вы можете повторить попытку обновления сертификата сейчас или получить напоминание позже.";
 
-// End-to-end identity revoked certificate
+// End‑to‑end identity revoked certificate
 "revoked_certificate.alert.title" = "Сертификат сквозной идентификации отозван";
 "revoked_certificate.alert.message" = "Для снижения рисков безопасности следует осуществить выход. После авторизации получите новый сертификат и сбросьте пароль. Если вы продолжите использование этого устройства, ваши беседы больше не будут являться верифицированными.";
 "revoked_certificate.alert.log_out" = "Выйти";

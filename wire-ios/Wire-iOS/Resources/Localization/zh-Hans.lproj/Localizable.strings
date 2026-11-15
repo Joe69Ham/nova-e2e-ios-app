@@ -340,14 +340,14 @@
 
 "conversation.connection_view.in_address_book" = "在联系人中";
 "conversation.connection_view.encryption_info" = "Nova E²E 中的通信始终为端到端加密。您在此对话中发送和接收的所有内容只有您和您的联系人可以访问。";
-"conversation.connection_view.wire_cells.encryption_info" = "Messages and calls are always end-to-end encrypted, whereas files and folders are secured in transit and encrypted at rest.";
+"conversation.connection_view.wire_cells.encryption_info" = "Messages and calls are always end‑to‑end encrypted, whereas files and folders are secured in transit and encrypted at rest.";
 "conversation.connection_view.sensitive_information_warning" = "请仍然谨慎选择与谁共享敏感信息。";
-"conversation.connection_view.welcome.title.wire" = "Communication in Nova E²E is always end-to-end encrypted.";
+"conversation.connection_view.welcome.title.wire" = "Communication in Nova E²E is always end‑to‑end encrypted.";
 "conversation.connection_view.welcome.title.wire_cells" = "Communication in Nova E²E is always secured.";
 "conversation.connection_view.welcome.message.wire_channel" = "Everything you send and receive in this channel is only accessible to you and other participants.\n\nPlease still be careful with who you share sensitive information.";
 "conversation.connection_view.welcome.message.wire_group" = "Everything you send and receive in this conversation is only accessible to you and other participants.\n\nPlease still be careful with who you share sensitive information.";
 "conversation.connection_view.welcome.message.wire_one_on_one" = "Everything you send and receive in this conversation is only accessible to you and your contact.\n\nPlease still be careful with who you share sensitive information.";
-"conversation.connection_view.welcome.message.wire_cells" = "Messages and calls are always end-to-end encrypted, whereas files and folders are secured in transit and encrypted at rest.\n\nPlease still be careful with who you share sensitive information.";
+"conversation.connection_view.welcome.message.wire_cells" = "Messages and calls are always end‑to‑end encrypted, whereas files and folders are secured in transit and encrypted at rest.\n\nPlease still be careful with who you share sensitive information.";
 "conversation.connection_view.welcome.learn_more" = "更多信息";
 
 "conversation.input_bar.shortcut.send" = "发送消息";
@@ -1905,7 +1905,7 @@
 "failed_to_get_certificate.button.retry" = "重试";
 "failed_to_get_certificate.button.ok" = "好";
 
-// Update end-to-end identity certificate
+// Update end‑to‑end identity certificate
 "update_certificate.alert.title" = "更新证书";
 "update_certificate.alert.message" = "此设备的端到端身份证书即将过期。为确保您的通信安全，请立即更新证书。在下一步中输入您的身份提供商的凭据以自动更新证书。";
 "update_certificate.alert.expired-message" = "此设备的端到端身份证书已过期。请在下一步中输入您的身份提供商的凭据以自动更新证书。";
@@ -1914,7 +1914,7 @@
 "failed_to_update_certificate.alert.title" = "证书无法更新。";
 "failed_to_update_certificate.alert.message" = "您可以立即重试更新证书，否则稍后会收到提醒。";
 
-// End-to-end identity revoked certificate
+// End‑to‑end identity revoked certificate
 "revoked_certificate.alert.title" = "端到端证书已撤销";
 "revoked_certificate.alert.message" = "请登出以降低安全风险。然后重新登录，获取新证书并重置密码。如果您继续使用此设备，您的对话将不再经过验证。";
 "revoked_certificate.alert.log_out" = "登出";

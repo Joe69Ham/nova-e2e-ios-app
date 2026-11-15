@@ -340,14 +340,14 @@
 
 "conversation.connection_view.in_address_book" = "en contactos";
 "conversation.connection_view.encryption_info" = "La comunicación en Nova E²E siempre está cifrada de extremo a extremo. Todo lo que envíes y recibes en esta conversación solo es accesible para ti y para tu contacto.";
-"conversation.connection_view.wire_cells.encryption_info" = "Messages and calls are always end-to-end encrypted, whereas files and folders are secured in transit and encrypted at rest.";
+"conversation.connection_view.wire_cells.encryption_info" = "Messages and calls are always end‑to‑end encrypted, whereas files and folders are secured in transit and encrypted at rest.";
 "conversation.connection_view.sensitive_information_warning" = "Por favor, tenga cuidado con quién comparte información confidencial.";
-"conversation.connection_view.welcome.title.wire" = "Communication in Nova E²E is always end-to-end encrypted.";
+"conversation.connection_view.welcome.title.wire" = "Communication in Nova E²E is always end‑to‑end encrypted.";
 "conversation.connection_view.welcome.title.wire_cells" = "Communication in Nova E²E is always secured.";
 "conversation.connection_view.welcome.message.wire_channel" = "Everything you send and receive in this channel is only accessible to you and other participants.\n\nPlease still be careful with who you share sensitive information.";
 "conversation.connection_view.welcome.message.wire_group" = "Everything you send and receive in this conversation is only accessible to you and other participants.\n\nPlease still be careful with who you share sensitive information.";
 "conversation.connection_view.welcome.message.wire_one_on_one" = "Everything you send and receive in this conversation is only accessible to you and your contact.\n\nPlease still be careful with who you share sensitive information.";
-"conversation.connection_view.welcome.message.wire_cells" = "Messages and calls are always end-to-end encrypted, whereas files and folders are secured in transit and encrypted at rest.\n\nPlease still be careful with who you share sensitive information.";
+"conversation.connection_view.welcome.message.wire_cells" = "Messages and calls are always end‑to‑end encrypted, whereas files and folders are secured in transit and encrypted at rest.\n\nPlease still be careful with who you share sensitive information.";
 "conversation.connection_view.welcome.learn_more" = "Más información";
 
 "conversation.input_bar.shortcut.send" = "Envía Mensaje";
@@ -1905,7 +1905,7 @@
 "failed_to_get_certificate.button.retry" = "Reintentar";
 "failed_to_get_certificate.button.ok" = "OK";
 
-// Update end-to-end identity certificate
+// Update end‑to‑end identity certificate
 "update_certificate.alert.title" = "Actualizar certificado";
 "update_certificate.alert.message" = "El certificado de identidad de extremo a extremo de este dispositivo expira pronto. Para mantener tu comunicación segura, actualiza tu certificado ahora. Introduce las credenciales de tu proveedor de identidad en el siguiente paso para actualizar el certificado automáticamente.";
 "update_certificate.alert.expired-message" = "El certificado de identidad de extremo a extremo para este dispositivo ha caducado. Introduzce las credenciales de tu proveedor de identidad en el siguiente paso para actualizar el certificado automáticamente.";
@@ -1914,7 +1914,7 @@
 "failed_to_update_certificate.alert.title" = "No se pudo actualizar el certificado.";
 "failed_to_update_certificate.alert.message" = "Puede volver a intentar actualizar el certificado ahora, o recibir un recordatorio más tarde.";
 
-// End-to-end identity revoked certificate
+// End‑to‑end identity revoked certificate
 "revoked_certificate.alert.title" = "Certificado de extremo a extremo revocado";
 "revoked_certificate.alert.message" = "Cierra sesión para reducir riesgos de seguridad. Luego inicia sesión de nuevo, obtén un nuevo certificado y restablece tu contraseña. Si sigues usando este dispositivo, tus conversaciones ya no serán verificadas.";
 "revoked_certificate.alert.log_out" = "Cerrar sesión";

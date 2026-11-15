@@ -339,15 +339,15 @@
 "conversation.call.many_participants_confirmation.call" = "Anrufen";
 
 "conversation.connection_view.in_address_book" = "in Kontakte";
-"conversation.connection_view.encryption_info" = "Kommunikation in Nova E²E ist immer Ende-zu-Ende verschlüsselt. Alles, was Sie in dieser Unterhaltung senden und empfangen, ist nur für Sie und Ihren Kontakt zugänglich.";
-"conversation.connection_view.wire_cells.encryption_info" = "Nachrichten und Anrufe sind immer Ende-zu-Ende verschlüsselt, während Dateien und Ordner bei der Übertragung gesichert und im Ruhezustand verschlüsselt werden.";
+"conversation.connection_view.encryption_info" = "Kommunikation in Nova E²E ist immer Ende‑zu‑Ende verschlüsselt. Alles, was Sie in dieser Unterhaltung senden und empfangen, ist nur für Sie und Ihren Kontakt zugänglich.";
+"conversation.connection_view.wire_cells.encryption_info" = "Nachrichten und Anrufe sind immer Ende‑zu‑Ende verschlüsselt, während Dateien und Ordner bei der Übertragung gesichert und im Ruhezustand verschlüsselt werden.";
 "conversation.connection_view.sensitive_information_warning" = "Bitte seien Sie dennoch vorsichtig, mit wem Sie vertrauliche Informationen teilen.";
-"conversation.connection_view.welcome.title.wire" = "Kommunikation in Nova E²E ist immer Ende-zu-Ende-verschlüsselt.";
+"conversation.connection_view.welcome.title.wire" = "Kommunikation in Nova E²E ist immer Ende‑zu‑Ende‑verschlüsselt.";
 "conversation.connection_view.welcome.title.wire_cells" = "Kommunikation in Nova E²E ist immer sicher.";
 "conversation.connection_view.welcome.message.wire_channel" = "Alles, was Sie in diesem Channel senden und empfangen, ist nur für Sie und andere Teilnehmer zugänglich.\n\nBitte seien Sie dennoch vorsichtig, mit wem Sie vertrauliche Informationen teilen.";
 "conversation.connection_view.welcome.message.wire_group" = "Alles, was Sie in dieser Unterhaltung senden und empfangen, ist nur für Sie und andere Teilnehmer zugänglich.\n\nBitte seien Sie dennoch vorsichtig, mit wem Sie vertrauliche Informationen teilen.";
 "conversation.connection_view.welcome.message.wire_one_on_one" = "Alles, was Sie in dieser Unterhaltung senden und empfangen, ist nur für Sie und Ihren Kontakt zugänglich.\n\nBitte seien Sie dennoch vorsichtig, mit wem Sie vertrauliche Informationen teilen.";
-"conversation.connection_view.welcome.message.wire_cells" = "Nachrichten und Anrufe sind immer Ende-zu-Ende verschlüsselt, während Dateien und Ordner bei der Übertragung gesichert und im Ruhezustand verschlüsselt werden.\n\nBitte seien Sie dennoch vorsichtig, mit wem Sie vertrauliche Informationen teilen.\n\n";
+"conversation.connection_view.welcome.message.wire_cells" = "Nachrichten und Anrufe sind immer Ende‑zu‑Ende verschlüsselt, während Dateien und Ordner bei der Übertragung gesichert und im Ruhezustand verschlüsselt werden.\n\nBitte seien Sie dennoch vorsichtig, mit wem Sie vertrauliche Informationen teilen.\n\n";
 "conversation.connection_view.welcome.learn_more" = "Mehr erfahren";
 
 "conversation.input_bar.shortcut.send" = "Nachricht senden";
@@ -678,7 +678,7 @@
 
 //
 "content.system.is_verified" = "Alle Fingerabdrücke sind überprüft";
-"content.system.mls.conversation_is_verified" = "Alle Geräte sind durch Ende-zu-Ende-Identität überprüft. [Mehr erfahren](%@)";
+"content.system.mls.conversation_is_verified" = "Alle Geräte sind durch Ende‑zu‑Ende‑Identität überprüft. [Mehr erfahren](%@)";
 "content.system.mls.conversation_is_degraded" = "Diese Unterhaltung ist nicht mehr überprüft, da mindestens ein Teilnehmer ein neues Gerät verwendet oder ein ungültiges Zertifikat hat.";
 
 "content.system.new_users" = "Teilnehmer hinzugefügt.";
@@ -1186,7 +1186,7 @@
 // Secured Guest link with password and UIAlertController
 "secured_guest_link_with_password.alertController.title" = "Passwort kopiert";
 "secured_guest_link_with_password.alertController.message" = "Passwort in Zwischenablage kopiert";
-"group_details.conversation_verification_status.e2ei" = "Überprüft (Ende-zu-Ende-Identität)";
+"group_details.conversation_verification_status.e2ei" = "Überprüft (Ende‑zu‑Ende‑Identität)";
 "group_details.conversation_verification_status.proteus" = "Überprüft (Proteus)";
 
 // Legal hold details
@@ -1732,8 +1732,8 @@
 "registration.signin.alert.password_needed.title" = "Passwort erforderlich";
 "registration.signin.alert.password_needed.message" = "Bitte zum Anmelden Passwort eingeben.";
 
-"registration.signin.e2ei.title" = "Ende-zu-Ende-Identitätszertifikat";
-"registration.signin.e2ei.subtitle" = "Ihr Team verwendet jetzt Ende-zu-Ende-Identität, um die Nutzung von Nova E²E sicherer zu machen. \n\n Geben Sie im nächsten Schritt die Anmeldedaten Ihres Identity-Providers ein, um automatisch ein Zertifikat für dieses Gerät zu erhalten.";
+"registration.signin.e2ei.title" = "Ende‑zu‑Ende‑Identitätszertifikat";
+"registration.signin.e2ei.subtitle" = "Ihr Team verwendet jetzt Ende‑zu‑Ende‑Identität, um die Nutzung von Nova E²E sicherer zu machen. \n\n Geben Sie im nächsten Schritt die Anmeldedaten Ihres Identity-Providers ein, um automatisch ein Zertifikat für dieses Gerät zu erhalten.";
 "registration.signin.e2ei.learn_more" = "[Mehr erfahren](%@)";
 "registration.signin.e2ei.get_certificate_button.title" = "Zertifikat erhalten";
 "registration.signin.e2ei.error.alert.title" = "Ein Fehler ist aufgetreten";
@@ -1890,32 +1890,32 @@
 "feature_config.alert.conversation_guest_links.message.enabled" = "Erstellen von Gäste-Links ist nun für alle Admins aktiviert";
 
 // Feature configs: mlsE2EId
-"feature_config.alert.mls_e2ei.title" = "Ende-zu-Ende-Identitätszertifikat";
-"feature_config.alert.mls_e2ei.message" = "Ihr Team verwendet von heute an Ende-zu-Ende-Identität, um die Nutzung von Nova E²E sicherer und praktikabler zu machen.\nGeben Sie im nächsten Schritt die Anmeldedaten Ihres Identity-Providers ein, um automatisch ein Zertifikat für dieses Gerät zu erhalten.";
+"feature_config.alert.mls_e2ei.title" = "Ende‑zu‑Ende‑Identitätszertifikat";
+"feature_config.alert.mls_e2ei.message" = "Ihr Team verwendet von heute an Ende‑zu‑Ende‑Identität, um die Nutzung von Nova E²E sicherer und praktikabler zu machen.\nGeben Sie im nächsten Schritt die Anmeldedaten Ihres Identity-Providers ein, um automatisch ein Zertifikat für dieses Gerät zu erhalten.";
 "feature_config.alert.mls_e2ei.button.get_certificate" = "Zertifikat erhalten";
 "feature_config.alert.mls_e2ei.button.remind_me_later" = "Später erinnern";
 "feature_config.alert.mls_e2ei.button.learn_more" = "Mehr erfahren";
 "feature_config.alert.mls_e2ei.button.ok" = "OK";
 "feature_config.alert.mls_e2ei.reminder_message" = "Sie können das Zertifikat in Ihren Nova E²E Einstellungen in der/den nächsten %@ erhalten. Öffnen Sie 'Geräte' und wählen Sie 'Zertifikat erhalten' für Ihr aktuelles Gerät. ";
-"feature_config.alert.mls_e2ei.update_message" = "Das Ende-zu-Ende-Identitätszertifikat für dieses Gerät läuft bald ab. Aktualisieren Sie Ihr Zertifikat jetzt, damit Ihre Kommunikation sicher bleibt. Geben Sie im nächsten Schritt die Anmeldedaten Ihres Identity-Providers ein, um das Zertifikat automatisch zu aktualisieren.";
-"feature_config.alert.mls_e2ei.alert.update_certificate.title" = "Ende-zu-Ende-Identitätszertifikat";
+"feature_config.alert.mls_e2ei.update_message" = "Das Ende‑zu‑Ende‑Identitätszertifikat für dieses Gerät läuft bald ab. Aktualisieren Sie Ihr Zertifikat jetzt, damit Ihre Kommunikation sicher bleibt. Geben Sie im nächsten Schritt die Anmeldedaten Ihres Identity-Providers ein, um das Zertifikat automatisch zu aktualisieren.";
+"feature_config.alert.mls_e2ei.alert.update_certificate.title" = "Ende‑zu‑Ende‑Identitätszertifikat";
 "failed_to_get_certificate.alert.title" = "Zertifikat konnte nicht ausgestellt werden.";
 "failed_to_get_certificate.alert.message" = "Sie können jetzt erneut versuchen, das Zertifikat zu erhalten, oder Sie erhalten später eine Erinnerung.";
 "failed_to_get_certificate.alert.forced_message" = "Bitte versuchen Sie es erneut oder wenden Sie sich an Ihren Team-Admin.";
 "failed_to_get_certificate.button.retry" = "Wiederholen";
 "failed_to_get_certificate.button.ok" = "OK";
 
-// Update end-to-end identity certificate
+// Update end‑to‑end identity certificate
 "update_certificate.alert.title" = "Zertifikat aktualisieren";
-"update_certificate.alert.message" = "Das Ende-zu-Ende-Identitätszertifikat für dieses Gerät läuft bald ab. Um Ihre Kommunikation auf dem höchsten Sicherheitsniveau zu halten, aktualisieren Sie Ihr Zertifikat jetzt. Geben Sie im nächsten Schritt die Anmeldedaten Ihres Identity-Providers ein, um das Zertifikat automatisch zu aktualisieren.";
-"update_certificate.alert.expired-message" = "Das Ende-zu-Ende-Identitätszertifikat für dieses Gerät ist abgelaufen. Geben Sie im nächsten Schritt die Anmeldedaten Ihres Identity-Providers ein, um das Zertifikat automatisch zu aktualisieren.";
+"update_certificate.alert.message" = "Das Ende‑zu‑Ende‑Identitätszertifikat für dieses Gerät läuft bald ab. Um Ihre Kommunikation auf dem höchsten Sicherheitsniveau zu halten, aktualisieren Sie Ihr Zertifikat jetzt. Geben Sie im nächsten Schritt die Anmeldedaten Ihres Identity-Providers ein, um das Zertifikat automatisch zu aktualisieren.";
+"update_certificate.alert.expired-message" = "Das Ende‑zu‑Ende‑Identitätszertifikat für dieses Gerät ist abgelaufen. Geben Sie im nächsten Schritt die Anmeldedaten Ihres Identity-Providers ein, um das Zertifikat automatisch zu aktualisieren.";
 "update_certificate.button.update_certificate" = "Zertifikat aktualisieren";
 
 "failed_to_update_certificate.alert.title" = "Zertifikat konnte nicht aktualisiert werden.";
 "failed_to_update_certificate.alert.message" = "Sie können jetzt erneut versuchen, das Zertifikat zu aktualisieren, oder Sie erhalten später eine Erinnerung.";
 
-// End-to-end identity revoked certificate
-"revoked_certificate.alert.title" = "Ende-zu-Ende-Identitätszertifikat widerrufen";
+// End‑to‑end identity revoked certificate
+"revoked_certificate.alert.title" = "Ende‑zu‑Ende‑Identitätszertifikat widerrufen";
 "revoked_certificate.alert.message" = "Melden Sie sich ab, um Sicherheitsrisiken zu verringern. Melden Sie sich dann erneut an, laden Sie ein neues Zertifikat herunter und setzen Sie Ihr Passwort zurück. Wenn Sie dieses Gerät weiter verwenden, sind Ihre Unterhaltungen nicht mehr überprüft.";
 "revoked_certificate.alert.log_out" = "Abmelden";
 "revoked_certificate.alert.continue" = "Mit diesem Gerät fortfahren";
@@ -2244,7 +2244,7 @@
 "device.details.section.proteus.value" = "Proteus-ID: %@";
 "device.details.section.proteus.activated" = "Aktiviert";
 "device.details.section.proteus.key_fingerprint" = "Proteus-Schlüssel-Fingerabdruck";
-"device.details.section.e2ei.title" = "Ende-zu-Ende-Identitätszertifikat";
+"device.details.section.e2ei.title" = "Ende‑zu‑Ende‑Identitätszertifikat";
 "device.details.section.e2ei.show_certificate_details" = "Zertifikatsdetails anzeigen";
 "device.details.section.e2ei.get_certificate" = "Zertifikat erhalten";
 "device.details.section.e2ei.update_certificate" = "Zertifikat aktualisieren";
