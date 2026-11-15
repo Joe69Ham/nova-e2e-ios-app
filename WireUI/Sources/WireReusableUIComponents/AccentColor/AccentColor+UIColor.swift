@@ -23,7 +23,8 @@ import WireFoundation
 public extension AccentColor {
 
     var uiColor: UIColor {
-        switch self {
+        guard !NovaWebColors.useWebAccent else { return NovaWebColors.accent }
+        return switch self {
         case .blue:
             SemanticColors.Accent.blue
         case .green:
@@ -40,7 +41,8 @@ public extension AccentColor {
     }
 
     var secondaryUIColor: UIColor {
-        switch self {
+        guard !NovaWebColors.useWebAccent else { return NovaWebColors.accent900 }
+        return switch self {
         case .blue:
             SemanticColors.Accent.Secondary.blue
         case .green:

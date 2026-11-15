@@ -22,6 +22,10 @@ public import WireFoundation
 public extension UIColor {
 
     convenience init(_ wireAccentColor: WireAccentColor) {
+        if NovaWebColors.useWebAccent {
+            self.init(cgColor: NovaWebColors.accent.cgColor)
+            return
+        }
         switch wireAccentColor {
 
         case .blue:

@@ -72,7 +72,8 @@ extension UIColor {
     }
 
     class func lowAccentColor() -> UIColor {
-        switch (indexedAccentColor() ?? .default).accentColor {
+        guard !NovaWebColors.useWebAccent else { return NovaWebColors.accentHighlight }
+        return switch (indexedAccentColor() ?? .default).accentColor {
         case .blue:
             SemanticColors.View.backgroundBlue
         case .red:
@@ -89,7 +90,8 @@ extension UIColor {
     }
 
     class func lowAccentColorForUsernameMention(accentColor: AccentColor) -> UIColor {
-        switch accentColor {
+        guard !NovaWebColors.useWebAccent else { return NovaWebColors.accentSelfMention }
+        return switch accentColor {
         case .blue:
             SemanticColors.View.backgroundBlueUsernameMention
         case .red:

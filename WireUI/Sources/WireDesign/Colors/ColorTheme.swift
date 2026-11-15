@@ -24,7 +24,8 @@ public enum ColorTheme {
     public enum Base {
 
         public static func primary(_ accentColor: WireAccentColor) -> UIColor {
-            switch accentColor {
+            guard !NovaWebColors.useWebAccent else { return NovaWebColors.accent }
+            return switch accentColor {
             case .blue:
                 UIColor(light: .blue500Light, dark: .blue500Dark)
             case .green:
@@ -44,7 +45,8 @@ public enum ColorTheme {
         public static let onPrimaryFocused = UIColor(light: .white, dark: .black)
 
         public static func primaryVariant(_ accentColor: WireAccentColor) -> UIColor {
-            switch accentColor {
+            guard !NovaWebColors.useWebAccent else { return NovaWebColors.accent800 }
+            return switch accentColor {
             case .blue:
                 UIColor(light: .blue50Light, dark: .blue800Dark)
             case .green:
@@ -212,7 +214,8 @@ public enum ColorTheme {
     public enum OwnChatBubbles {
 
         public static func primary(_ accentColor: WireAccentColor) -> UIColor {
-            switch accentColor {
+            guard !NovaWebColors.useWebAccent else { return NovaWebColors.accent800 }
+            return switch accentColor {
             case .blue:
                 UIColor(light: .blue500Light, dark: .blue800Dark)
             case .green:
@@ -231,7 +234,8 @@ public enum ColorTheme {
         public static let onPrimary: UIColor = .white
 
         public static func secondary(_ accentColor: WireAccentColor) -> UIColor {
-            switch accentColor {
+            guard !NovaWebColors.useWebAccent else { return NovaWebColors.accent900 }
+            return switch accentColor {
             case .blue:
                 UIColor(light: .blue600Light, dark: .blue900Dark)
             case .green:
@@ -250,7 +254,8 @@ public enum ColorTheme {
         public static let onSecondary: UIColor = .white
 
         public static func primaryOnSecondary(_ accentColor: WireAccentColor) -> UIColor {
-            switch accentColor {
+            guard !NovaWebColors.useWebAccent else { return NovaWebColors.accent400 }
+            return switch accentColor {
             case .blue:
                 UIColor(light: .blue200Light, dark: .blue400Dark)
             case .green:
@@ -277,7 +282,8 @@ public enum ColorTheme {
         public static let onSecondary = UIColor(light: .black, dark: .white)
 
         public static func primaryOnSecondary(_ accentColor: WireAccentColor) -> UIColor {
-            switch accentColor {
+            guard !NovaWebColors.useWebAccent else { return NovaWebColors.accent }
+            return switch accentColor {
             case .blue:
                 UIColor(light: .blue500Light, dark: .blue500Dark)
             case .green:
