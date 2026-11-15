@@ -268,7 +268,7 @@ final class ConversationInputBarViewController: UIViewController,
                 mentionButton,
                 photoButton,
                 sketchButton,
-                gifButton,
+                // Nova E2E: kein GIF-Knopf – Giphy-Suchbegriffe würden über den Proxy an Giphy gehen
                 audioButton,
                 pingButton,
                 uploadFileButton,

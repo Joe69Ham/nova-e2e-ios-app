@@ -77,7 +77,7 @@ extension ConversationCreateSharedDriveSectionController {
     private func addAttributedText(to footer: SectionFooter) {
         let subtitle = L10n.Localizable.Conversation.Create.FileManagement.subtitle
         let learnMore = L10n.Localizable.Conversation.Create.FileManagement.learnMore
-        let supportLink = "https://support.wire.com/hc/articles/32207749480477-Use-Wire-Drive-in-conversations"
+        let supportLink = "https://novaos.cloud/e2e"
 
         let fullText = "\(subtitle) \(learnMore)"
         let attributedText = NSMutableAttributedString(string: fullText)

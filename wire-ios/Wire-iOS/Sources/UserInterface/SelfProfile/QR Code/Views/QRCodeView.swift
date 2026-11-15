@@ -126,7 +126,7 @@ extension QRCodeView {
     NavigationView {
         QRCodeView(viewModel: UserQRCodeViewModel(
             profileLink: "http://link,knfieoqrngorengoejnbgjroqekgnbojqre3bgqjore3bgn3ejjeqrlw3bglrejkbgnjorqwbglejrqg",
-            profileDeepLink: "wire://link",
+            profileDeepLink: "nova-e2e://link",
             handle: "handle"
         ))
     }

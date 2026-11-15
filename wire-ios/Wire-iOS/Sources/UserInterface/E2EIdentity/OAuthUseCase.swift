@@ -52,7 +52,7 @@ class OAuthUseCase: OAuthUseCaseInterface {
     ) async throws -> OAuthResponse {
         logger.info("invoke authentication flow")
 
-        guard let redirectURI = URL(string: "wire://e2ei/oauth2redirect") else {
+        guard let redirectURI = URL(string: "nova-e2e://e2ei/oauth2redirect") else {
             throw OAuthError.missingRequestParameters
         }
 

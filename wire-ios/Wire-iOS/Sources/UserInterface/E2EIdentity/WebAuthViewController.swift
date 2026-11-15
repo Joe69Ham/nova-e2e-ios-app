@@ -171,7 +171,7 @@ final class WebAuthViewController: UIViewController, WKUIDelegate, WKNavigationD
 
             return .allow
 
-        case "wire":
+        case "nova-e2e":
             delegate?.webAuthViewDidReceiveCallback(url: url)
             return .cancel
 

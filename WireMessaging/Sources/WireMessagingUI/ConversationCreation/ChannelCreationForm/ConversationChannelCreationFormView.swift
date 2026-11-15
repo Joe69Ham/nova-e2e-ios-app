@@ -263,7 +263,7 @@ public struct ConversationChannelCreationForm: View {
             readReceiptsEnabled: true,
             isUserPremium: false,
             isWireDriveEnabled: true,
-            teamsURL: URL(string: "https://wire.com")!,
+            teamsURL: URL(string: "https://teams.e2e.novaos.cloud")!,
             onFormValidityUpdate: { _ in }
         )
     )
@@ -282,7 +282,7 @@ public struct ConversationChannelCreationForm: View {
             readReceiptsEnabled: true,
             isUserPremium: false,
             isWireDriveEnabled: true,
-            teamsURL: URL(string: "https://wire.com")!,
+            teamsURL: URL(string: "https://teams.e2e.novaos.cloud")!,
             onFormValidityUpdate: { _ in }
         )
     )
@@ -301,7 +301,7 @@ public struct ConversationChannelCreationForm: View {
             readReceiptsEnabled: true,
             isUserPremium: false,
             isWireDriveEnabled: true,
-            teamsURL: URL(string: "https://wire.com")!,
+            teamsURL: URL(string: "https://teams.e2e.novaos.cloud")!,
             onFormValidityUpdate: { _ in }
         )
     )

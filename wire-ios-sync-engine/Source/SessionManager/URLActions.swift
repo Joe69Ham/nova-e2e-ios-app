@@ -90,7 +90,8 @@ extension URLAction {
         guard let components = URLComponents(string: url.absoluteString),
               let host = components.host,
               let scheme = components.scheme,
-              scheme.starts(with: "wire") == true || scheme == Bundle.main.bundleIdentifier else {
+              // Nova E2E: eigene Schemata nova-e2e / nova-e2e-sso / nova-e2e-invite
+              scheme.starts(with: "nova-e2e") == true || scheme == Bundle.main.bundleIdentifier else {
             return nil
         }
 
