@@ -2278,3 +2278,8 @@
 "nova.accent_color.champagne" = "Champagner";
 "nova.accent_color.titanium" = "Titan";
 "nova.accent_color.graphite" = "Graphit";
+
+// Nova E2E: Kopf der Chatliste (Web novaNavChats, novaFilterAll, novaFilterDirects)
+"nova.list.title" = "Chats";
+"nova.filter.all" = "Alle";
+"nova.filter.directs" = "1:1";

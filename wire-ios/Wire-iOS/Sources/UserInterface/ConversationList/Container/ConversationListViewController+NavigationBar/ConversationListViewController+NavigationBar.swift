@@ -174,6 +174,40 @@ extension ConversationListViewController: ConversationListContainerViewModelDele
         case (.collapsed, _):
             L10n.Localizable.List.title
         }
+
+        if NovaNavigation.useBottomNav, mainSplitViewState == .collapsed {
+            setupNovaListTop()
+        }
+    }
+
+    /// Nova E2E (N7): Kopf der Chatliste wie in der Vorschau (`NovaListTop.tsx`): große Überschrift „Chats“
+    /// (im Ordner dessen Name), darunter die Filter-Chips Alle · Favoriten · Gruppen · 1:1, darunter die Suche.
+    /// Die Chips ersetzen den Filter-Knopf (ab iOS 26, darunter bleibt der Filter-Knopf).
+    var novaShowsFilterChips: Bool {
+        if #available(iOS 26.0, *) {
+            return NovaNavigation.useBottomNav && mainSplitViewState == .collapsed
+        }
+        return false
+    }
+
+    private func setupNovaListTop() {
+        let filter = listContentController.listViewModel.selectedFilter
+        navigationItem.title = filter?.folderData?.name ?? String(localized: "nova.list.title", defaultValue: "Chats")
+        navigationItem.largeTitleDisplayMode = .always
+
+        guard #available(iOS 26.0, *), novaShowsFilterChips else { return }
+        typealias FilterLocale = L10n.Localizable.ConversationList.Filter
+        let chip = { [weak self] (title: String, chipFilter: ConversationFilter?) in
+            NovaChipsView.Item(title: title, isActive: filter == chipFilter) {
+                Task { await self?.mainCoordinator.showConversationList(conversationFilter: chipFilter) }
+            }
+        }
+        navigationItem.largeSubtitleView = NovaChipsView(items: [
+            chip(String(localized: "nova.filter.all", defaultValue: "All"), nil),
+            chip(FilterLocale.Favorites.title, .favorites),
+            chip(FilterLocale.Groups.title, .groups),
+            chip(String(localized: "nova.filter.directs", defaultValue: "1:1"), .oneOnOne)
+        ])
     }
 
     func setupRightNavigationBarButtonItems() {
@@ -299,7 +333,10 @@ extension ConversationListViewController: ConversationListContainerViewModelDele
         filterButton.accessibilityLabel = L10n.Accessibility.ConversationsList.FilterButton.description
         filterButton.menu = filterMenu
 
-        navigationItem.rightBarButtonItems?.append(UIBarButtonItem(customView: filterButton))
+        // Nova E2E (N7): die Filter-Chips unter der Überschrift ersetzen den Filter-Knopf
+        if !novaShowsFilterChips {
+            navigationItem.rightBarButtonItems?.append(UIBarButtonItem(customView: filterButton))
+        }
 
         // Nova E2E (N2, Joe 15.11.2026): „…“-Knopf wie in der Vorschau (NovaListTop.tsx „Mehr“): Ordner und Archiv.
         // Das Archiv ist dort kein Tab mehr. „+“ und Filter bleiben, bis N5 („+“ unten) und N7 (Filter-Chips) kommen.

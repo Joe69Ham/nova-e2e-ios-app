@@ -2280,3 +2280,8 @@ to reset this device and log in again";
 "nova.accent_color.champagne" = "Champagne";
 "nova.accent_color.titanium" = "Titanium";
 "nova.accent_color.graphite" = "Graphite";
+
+// Nova E2E: Kopf der Chatliste (Web novaNavChats, novaFilterAll, novaFilterDirects)
+"nova.list.title" = "Chats";
+"nova.filter.all" = "All";
+"nova.filter.directs" = "1:1";
