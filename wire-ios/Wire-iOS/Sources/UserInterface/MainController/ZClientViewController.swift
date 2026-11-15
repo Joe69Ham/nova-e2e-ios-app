@@ -113,6 +113,11 @@ final class ZClientViewController: UIViewController {
             showFiles: userSession.isWireDriveEnabled
         )
         tabBarController.applyMainTabBarControllerAppearance()
+        // Nova E2E: eigenes Profilbild im Einstellungen-Tab wie in der Web-App (NovaBottomNav.tsx)
+        let avatar = UserImageView(size: .small)
+        avatar.userSession = userSession
+        avatar.user = userSession.selfUser
+        tabBarController.novaSettingsAvatar = avatar
         return tabBarController
     }()
 

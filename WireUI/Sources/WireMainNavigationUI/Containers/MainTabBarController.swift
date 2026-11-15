@@ -278,6 +278,93 @@ public final class MainTabBarController<
         if #available(iOS 18.0, *) {
             traitOverrides.horizontalSizeClass = .compact
         }
+
+        if NovaNavigation.useBottomNav {
+            setupNovaBottomNav()
+        }
+    }
+
+    public override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        updateNovaBottomNav(animated: false)
+    }
+
+    // MARK: - Nova E2E: Leiste wie Vorschau-Handy-Ansicht
+
+    /// Eigenes Profilbild für den Einstellungen-Tab (setzt die App)
+    public var novaSettingsAvatar: UIView? {
+        didSet { novaBottomNav?.settingsAvatar = novaSettingsAvatar }
+    }
+
+    private var novaBottomNav: NovaBottomNavView?
+    private let novaNavVisibility = NovaNavVisibility()
+
+    /// N1 (Joe, 15.11.2026): Chats links, Einstellungen rechts. Anrufe, „+“ und Kontakte folgen in N3–N5.
+    /// Das Archiv ist kein Tab mehr (N2), bleibt aber als unsichtbarer Bereich, den das „…“-Menü öffnet.
+    private func setupNovaBottomNav() {
+        tabBar.isHidden = true
+
+        let bar = NovaBottomNavView(tabs: [
+            .init(content: .conversations, title: String(localized: "nova.tabBar.chats.title", bundle: .module), icon: .chat),
+            .init(content: .settings, title: String(localized: "nova.tabBar.settings.title", bundle: .module), icon: nil)
+        ])
+        bar.accessibilityLabel = String(localized: "nova.tabBar.sections", bundle: .module)
+        bar.settingsAvatar = novaSettingsAvatar
+        bar.onSelect = { [weak self] content in self?.novaSelect(content) }
+        view.addSubview(bar)
+        bar.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            bar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
+            bar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
+            bar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -14),
+            bar.heightAnchor.constraint(equalToConstant: 68)
+        ])
+        novaBottomNav = bar
+
+        novaNavVisibility.onChange = { [weak self] animated in self?.updateNovaBottomNav(animated: animated) }
+        for case let navigationController as UINavigationController in viewControllers ?? [] {
+            navigationController.delegate = novaNavVisibility
+        }
+    }
+
+    private func novaSelect(_ content: MainTabBarControllerContent) {
+        if content == selectedContent, let navigationController = selectedViewController as? UINavigationController {
+            // wie ein normaler Tab: erneutes Tippen führt zur ersten Seite zurück
+            navigationController.popToRootViewController(animated: true)
+        }
+        selectedContent = content
+        if let selectedViewController {
+            delegate?.tabBarController?(self, didSelect: selectedViewController)
+        }
+        updateNovaBottomNav(animated: false)
+    }
+
+    private func updateNovaBottomNav(animated: Bool) {
+        guard let bar = novaBottomNav else { return }
+        view.bringSubviewToFront(bar)
+        bar.setActive(selectedContent == .archive ? nil : selectedContent)
+
+        // die Leiste belegt unten Platz auf den ersten Seiten der Bereiche
+        for case let navigationController as UINavigationController in viewControllers ?? [] {
+            if navigationController.delegate == nil { navigationController.delegate = novaNavVisibility }
+            if let root = navigationController.viewControllers.first,
+               root.additionalSafeAreaInsets.bottom != NovaNavigation.reservedHeight {
+                root.additionalSafeAreaInsets.bottom = NovaNavigation.reservedHeight
+            }
+        }
+
+        // ausgeblendet, sobald eine Seite mit `hidesBottomBarWhenPushed` (Chat, Einstellungs-Unterseiten) offen ist
+        let navigationController = selectedViewController as? UINavigationController
+        let hidden = navigationController?.viewControllers.contains { $0.hidesBottomBarWhenPushed } ?? false
+        let change = { bar.alpha = hidden ? 0 : 1 }
+        bar.isUserInteractionEnabled = !hidden
+        if animated, let coordinator = navigationController?.transitionCoordinator {
+            coordinator.animate(alongsideTransition: { _ in change() }, completion: { [weak self] _ in
+                self?.updateNovaBottomNav(animated: false)
+            })
+        } else {
+            change()
+        }
     }
 
     // MARK: - Accessors
@@ -429,4 +516,27 @@ public final class MainTabBarController<
 @available(iOS 17, *)
 #Preview {
     MainTabBarControllerPreview()
+}
+
+/// Nova E2E: meldet Seitenwechsel in den Navigations-Stapeln, damit die Leiste ein- oder ausgeblendet wird.
+private final class NovaNavVisibility: NSObject, UINavigationControllerDelegate {
+
+    var onChange: ((Bool) -> Void)?
+
+    func navigationController(
+        _ navigationController: UINavigationController,
+        willShow viewController: UIViewController,
+        animated: Bool
+    ) {
+        onChange?(animated)
+    }
+
+    func navigationController(
+        _ navigationController: UINavigationController,
+        didShow viewController: UIViewController,
+        animated: Bool
+    ) {
+        onChange?(false)
+    }
+
 }
