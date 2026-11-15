@@ -1241,8 +1241,8 @@ internal enum L10n {
     internal static let connectionRequestPendingTitle = L10n.tr("Localizable", "connection_request_pending_title", fallback: "Connection Request")
     internal enum About {
       internal enum Copyright {
-        /// © Nova E2E Swiss GmbH
-        internal static let title = L10n.tr("Localizable", "about.copyright.title", fallback: "© Nova E2E Swiss GmbH")
+        /// © Avegando AI Labs LLC · based on Wire © Wire Swiss GmbH (GPL-3.0)
+        internal static let title = L10n.tr("Localizable", "about.copyright.title", fallback: "© Avegando AI Labs LLC · based on Wire © Wire Swiss GmbH (GPL-3.0)")
       }
       internal enum Legal {
         /// Legal

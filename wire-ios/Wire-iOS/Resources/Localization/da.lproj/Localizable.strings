@@ -1226,7 +1226,7 @@
 "about.tos.title" = "Vilkår for anvendelse";
 "about.privacy.title" = "Fortrolighedspolitik";
 "about.website.title" = "Nova E2E hjemmeside";
-"about.copyright.title" = "© Nova E2E Swiss GmbH";
+"about.copyright.title" = "© Avegando AI Labs LLC · based on Wire © Wire Swiss GmbH (GPL-3.0)";
 
 // Self new devices
 "self.new_device_alert.title" = "Din konto blev anvendt:";

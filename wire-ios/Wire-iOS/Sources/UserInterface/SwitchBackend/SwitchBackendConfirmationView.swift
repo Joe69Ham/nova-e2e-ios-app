@@ -150,7 +150,7 @@ struct SwitchBackendConfirmationView: View {
             blacklistURL: "www.blacklist.staging.com",
             teamsURL: "www.teams.staging.com",
             accountsURL: "www.accounts.staging.com",
-            websiteURL: "www.wire.com",
+            websiteURL: "novaos.cloud/e2e",
             didConfirm: { _ in }
         )
     )
