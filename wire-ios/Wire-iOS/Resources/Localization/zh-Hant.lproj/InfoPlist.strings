@@ -17,12 +17,12 @@
 //
 
 "NSContactsUsageDescription" = "分享您的通訊錄來找尋其他連絡人。我們將您的資料匿名處理並且不與任何人分享。";
-"NSMicrophoneUsageDescription" = "請允許Nova E2E使用麥克風來使用通話和語音訊息功能。";
-"NSLocationWhenInUseUsageDescription" = "請允許 Nova E2E 獲得您的位置資料，這樣您將可以發送你的位置給您的朋友。";
-"NSCameraUsageDescription" = "請允許Nova E2E使用相機權限來使用視訊通話和發送照片。";
+"NSMicrophoneUsageDescription" = "請允許Nova E²E使用麥克風來使用通話和語音訊息功能。";
+"NSLocationWhenInUseUsageDescription" = "請允許 Nova E²E 獲得您的位置資料，這樣您將可以發送你的位置給您的朋友。";
+"NSCameraUsageDescription" = "請允許Nova E²E使用相機權限來使用視訊通話和發送照片。";
 /* Showed after taking a picture with camera, but only when NSPhotoLibraryUsageDescription permission was declined. Asks permission for only writing to photo library. */
-"NSPhotoLibraryAddUsageDescription" = "允許Nova E2E存儲圖片到照片庫。";
+"NSPhotoLibraryAddUsageDescription" = "允許Nova E²E存儲圖片到照片庫。";
 /* Showed when trying to send picture from conversaiton list. Asks permissions for reading and writing to photo library */
-"NSPhotoLibraryUsageDescription" = "Allow Nova E2E to access pictures stored in photo library so you can send pictures and videos to others.";
+"NSPhotoLibraryUsageDescription" = "Allow Nova E²E to access pictures stored in photo library so you can send pictures and videos to others.";
 /* Is shown to the user when app is locked with AppLock feature on the phone that supports Face ID */
-"NSFaceIDUsageDescription" = "為了在應用程式中驗證身份，請允許Nova E2E使用Face ID權限。";
+"NSFaceIDUsageDescription" = "為了在應用程式中驗證身份，請允許Nova E²E使用Face ID權限。";

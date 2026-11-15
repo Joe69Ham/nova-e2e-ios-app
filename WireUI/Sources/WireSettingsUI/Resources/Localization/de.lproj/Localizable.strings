@@ -23,7 +23,7 @@
 "backup.import.description" = "Der vorhandene Gesprächsverlauf auf diesem Gerät bleibt erhalten und wird durch das neue Backup ergänzt. Sie können den Verlauf von all Ihren Geräten und verschiedenen Plattformen wiederherstellen, aber nicht von einem anderen Benutzerkonto.";
 
 "exportBackup.title" = "Passwort festlegen";
-"exportBackup.description" = "Das Backup wird komprimiert. Wenn Sie ein Passwort verwenden, verschlüsselt Nova E2E auch die Datei. Bitte achten Sie darauf, das Passwort an einem sicheren Ort aufzubewahren.";
+"exportBackup.description" = "Das Backup wird komprimiert. Wenn Sie ein Passwort verwenden, verschlüsselt Nova E²E auch die Datei. Bitte achten Sie darauf, das Passwort an einem sicheren Ort aufzubewahren.";
 "exportBackup.button" = "Jetzt sichern";
 "exportBackup.setBackupPassword.title" = "Passwort (OPTIONAL)";
 "exportBackup.setBackupPassword.placeholder" = "Passwort eingeben";
@@ -31,7 +31,7 @@
 
 "exportBackup.cancel.title" = "Abbrechen";
 "exportBackup.errorAlert.title" = "Ein Fehler ist aufgetreten";
-"exportBackup.errorAlert.message" = "Sicherung konnte nicht erstellt werden. Bitte versuchen Sie es erneut oder kontaktieren Sie den Nova E2E Support.";
+"exportBackup.errorAlert.message" = "Sicherung konnte nicht erstellt werden. Bitte versuchen Sie es erneut oder kontaktieren Sie den Nova E²E Support.";
 "exportBackup.errorAlert.ok" = "OK";
 
 "exportBackup.creatingBackup.title" = "Backup erstellen";
@@ -49,13 +49,13 @@
 "importBackup.alert.ok" = "OK";
 "importBackup.alert.success.message" = "Ihr Verlauf wurde wiederhergestellt.";
 "importBackup.alert.genericError.title" = "Ein Fehler ist aufgetreten";
-"importBackup.alert.genericError.message" = "Ihr Gesprächsverlauf konnte nicht wiederhergestellt werden. Bitte versuchen Sie es erneut oder kontaktieren Sie Nova E2E Support.";
+"importBackup.alert.genericError.message" = "Ihr Gesprächsverlauf konnte nicht wiederhergestellt werden. Bitte versuchen Sie es erneut oder kontaktieren Sie Nova E²E Support.";
 "importBackup.alert.incompatibleBackupError.title" = "Inkompatibles Backup";
-"importBackup.alert.incompatibleBackupError.message" = "Diese Backup-Datei wurde von einer anderen Version von Nova E2E erstellt und kann deshalb nicht wiederhergestellt werden.";
+"importBackup.alert.incompatibleBackupError.message" = "Diese Backup-Datei wurde von einer anderen Version von Nova E²E erstellt und kann deshalb nicht wiederhergestellt werden.";
 "importBackup.alert.wrongFileError.title" = "Falsche Backup-Datei";
 "importBackup.alert.wrongFileError.message" = "Der Gesprächsverlauf eines anderen Kontos kann nicht wiederhergestellt werden.";
 "importBackup.alert.invalidFileError.title" = "Unzulässiger Dateityp";
-"importBackup.alert.invalidFileError.message" = "Wählen Sie eine Nova E2E Backup-Datei (.wbu, .ios_wbu, or .ios-wbu)";
+"importBackup.alert.invalidFileError.message" = "Wählen Sie eine Nova E²E Backup-Datei (.wbu, .ios_wbu, or .ios-wbu)";
 
 "importBackup.enterPassword.title" = "Passwort eingeben";
 "importBackup.enterPassword.description" = "Dieses Backup ist passwortgeschützt.";

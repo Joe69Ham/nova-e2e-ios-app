@@ -212,7 +212,7 @@
 "push.notification.reaction.oneonone.nousername" = "Birisi mesajınızı %@";
 
 // NEW USER (no alert title for this)
-"push.notification.new_user" = "%@ şimdi Nova E2E'a katıldı";
+"push.notification.new_user" = "%@ şimdi Nova E²E'a katıldı";
 
 // OTHER
 "push.notification.action.message.open" = "Aç";

@@ -107,19 +107,19 @@
 		<false/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Allow Nova E2E to access your camera so you can place video calls and send photos.</string>
+	<string>Allow Nova E²E to access your camera so you can place video calls and send photos.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>Allow Nova E2E to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.</string>
+	<string>Allow Nova E²E to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>In order to authenticate in the app allow Nova E2E to access the Face ID feature.</string>
+	<string>In order to authenticate in the app allow Nova E²E to access the Face ID feature.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Allow Nova E2E to access your location so you can send your location to others.</string>
+	<string>Allow Nova E²E to access your location so you can send your location to others.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Allow Nova E2E to access your microphone so you can talk to people and send audio messages.</string>
+	<string>Allow Nova E²E to access your microphone so you can talk to people and send audio messages.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Allow Nova E2E to store pictures you take in the photo library.</string>
+	<string>Allow Nova E²E to store pictures you take in the photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Allow Nova E2E to access pictures stored in photo library.</string>
+	<string>Allow Nova E²E to access pictures stored in photo library.</string>
 	<key>OpenLinksExternally</key>
 	<string>${OPEN_LINKS_EXTERNALLY}</string>
 	<key>UIAppFonts</key>
@@ -193,7 +193,7 @@
 				<string>public.data</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>Nova E2E Backup File</string>
+			<string>Nova E²E Backup File</string>
 			<key>UTTypeIconFiles</key>
 			<array/>
 			<key>UTTypeIdentifier</key>
@@ -216,7 +216,7 @@
 				<string>public.data</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>Nova E2E iOS Backup File</string>
+			<string>Nova E²E iOS Backup File</string>
 			<key>UTTypeIconFiles</key>
 			<array/>
 			<key>UTTypeIdentifier</key>
@@ -239,7 +239,7 @@
 				<string>public.data</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>Nova E2E iOS Backup File</string>
+			<string>Nova E²E iOS Backup File</string>
 			<key>UTTypeIconFiles</key>
 			<array/>
 			<key>UTTypeIdentifier</key>

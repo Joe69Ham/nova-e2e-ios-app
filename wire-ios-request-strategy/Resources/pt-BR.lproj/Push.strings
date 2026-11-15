@@ -215,7 +215,7 @@
 "push.notification.reaction.oneonone.nousername" = "Alguém %@ sua mensagem";
 
 // NEW USER (no alert title for this)
-"push.notification.new_user" = "%@ entrou no Nova E2E";
+"push.notification.new_user" = "%@ entrou no Nova E²E";
 
 // OTHER
 "push.notification.action.message.open" = "Abrir";

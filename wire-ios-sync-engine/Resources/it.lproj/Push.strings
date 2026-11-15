@@ -212,7 +212,7 @@
 "push.notification.reaction.oneonone.nousername" = "Qualcuno %@ il tuo messaggio";
 
 // NEW USER (no alert title for this)
-"push.notification.new_user" = "%@ è ora su Nova E2E";
+"push.notification.new_user" = "%@ è ora su Nova E²E";
 
 // OTHER
 "push.notification.action.message.open" = "Apri";

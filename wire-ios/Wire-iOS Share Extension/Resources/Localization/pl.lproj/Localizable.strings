@@ -37,12 +37,12 @@
 "share_extension.not_signed_in.close_button" = "Zamknij";
 
 // Custom app lock - unlock
-"share_extension.unlock.title_label" = "Wprowadź kod dostępu, aby odblokować Nova E2E";
+"share_extension.unlock.title_label" = "Wprowadź kod dostępu, aby odblokować Nova E²E";
 "share_extension.unlock.submit_button.title" = "odblokuj";
 "share_extension.unlock.textfield.placeholder" = "Wprowadź kod dostępu";
 "share_extension.unlock.hint_label" = "Kod dostępu";
 "share_extension.unlock.error_label" = "Nieprawidłowy kod dostępu";
-"share_extension.unlock.alert.message" = "Otwórz Nova E2E aby utworzyć kod dostępu";
+"share_extension.unlock.alert.message" = "Otwórz Nova E²E aby utworzyć kod dostępu";
 "share_extension.unlock.reveal_passcode" = "Odkryj kod dostępu";
 
 // Timeout
@@ -55,7 +55,7 @@
 
 "share_extension.error.conversation_does_not_exist.message" = "Wybierz konwersację do udostępnienia";
 
-"share_extension.privacy_security.lock_app.description" = "Odblokuj Nova E2E";
+"share_extension.privacy_security.lock_app.description" = "Odblokuj Nova E²E";
 "share_extension.logged_out.title" = "Zostałeś wylogowany z tego konta.";
 "share_extension.logged_out.message" = "Proszę, wybierz inne konto.";
 
@@ -80,8 +80,8 @@
 
 // Update required
 "share_extension.error.update_required.title" = "Update required";
-"share_extension.error.update_required.obsolete_client" = "You are missing out on new features. Get the latest version of Nova E2E to continue using the app with this account.";
-"share_extension.error.update_required.obsolete_backend" = "Your Nova E2E server needs to be updated. Please notify your system administrator.";
+"share_extension.error.update_required.obsolete_client" = "You are missing out on new features. Get the latest version of Nova E²E to continue using the app with this account.";
+"share_extension.error.update_required.obsolete_backend" = "Your Nova E²E server needs to be updated. Please notify your system administrator.";
 
 "share_extension.error.open_app.title" = "Open app";
-"share_extension.error.open_app.message" = "Open this account in the Nova E2E app then try again.";
+"share_extension.error.open_app.message" = "Open this account in the Nova E²E app then try again.";

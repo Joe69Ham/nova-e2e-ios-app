@@ -1,5 +1,5 @@
 {
-    "title": "Nova E2E",
+    "title": "Nova E²E",
     "endpoints": {
         "backendURL": "https://nginz-https.e2e.novaos.cloud",
         "backendWSURL": "https://nginz-ssl.e2e.novaos.cloud",

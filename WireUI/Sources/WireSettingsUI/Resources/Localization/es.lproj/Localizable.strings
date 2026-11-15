@@ -23,7 +23,7 @@
 "backup.import.description" = "El historial existente en este dispositivo permanece y será completado por la nueva copia de seguridad. Puedes restaurar el historial de todos tus dispositivos y diferentes plataformas, pero no de otra cuenta.";
 
 "exportBackup.title" = "Establecer contraseña";
-"exportBackup.description" = "La copia de seguridad se comprimirá. Si usas una contraseña, Nova E2E también cifrará el archivo de copia de seguridad. Asegúrate de guardar la contraseña en un lugar seguro.";
+"exportBackup.description" = "La copia de seguridad se comprimirá. Si usas una contraseña, Nova E²E también cifrará el archivo de copia de seguridad. Asegúrate de guardar la contraseña en un lugar seguro.";
 "exportBackup.button" = "Realizar copia de seguridad ahora";
 "exportBackup.setBackupPassword.title" = "Contraseña (OPCIONAL)";
 "exportBackup.setBackupPassword.placeholder" = "Introducir contraseña";
@@ -31,7 +31,7 @@
 
 "exportBackup.cancel.title" = "Cancelar";
 "exportBackup.errorAlert.title" = "Algo salió mal";
-"exportBackup.errorAlert.message" = "No se pudo crear la copia de seguridad. Por favor, inténtalo de nuevo o contacta con el soporte de Nova E2E.";
+"exportBackup.errorAlert.message" = "No se pudo crear la copia de seguridad. Por favor, inténtalo de nuevo o contacta con el soporte de Nova E²E.";
 "exportBackup.errorAlert.ok" = "OK";
 
 "exportBackup.creatingBackup.title" = "Creando copia de seguridad";
@@ -49,13 +49,13 @@
 "importBackup.alert.ok" = "OK";
 "importBackup.alert.success.message" = "Tu historial ha sido restaurado.";
 "importBackup.alert.genericError.title" = "Algo salió mal";
-"importBackup.alert.genericError.message" = "No se ha podido restaurar tu historial. Por favor, inténtalo de nuevo o ponte en contacto con el servicio de atención al cliente de Nova E2E.";
+"importBackup.alert.genericError.message" = "No se ha podido restaurar tu historial. Por favor, inténtalo de nuevo o ponte en contacto con el servicio de atención al cliente de Nova E²E.";
 "importBackup.alert.incompatibleBackupError.title" = "Copia de seguridad incompatible";
-"importBackup.alert.incompatibleBackupError.message" = "Esta copia de seguridad fue creada por una versión más reciente o obsoleta de Nova E2E y no puede ser restaurada aquí.";
+"importBackup.alert.incompatibleBackupError.message" = "Esta copia de seguridad fue creada por una versión más reciente o obsoleta de Nova E²E y no puede ser restaurada aquí.";
 "importBackup.alert.wrongFileError.title" = "Copia de seguridad incorrecta";
 "importBackup.alert.wrongFileError.message" = "No se puede restaurar el historial de una cuenta diferente.";
 "importBackup.alert.invalidFileError.title" = "Invalid file type";
-"importBackup.alert.invalidFileError.message" = "Select a Nova E2E backup file (.wbu, .ios_wbu, or .ios-wbu)";
+"importBackup.alert.invalidFileError.message" = "Select a Nova E²E backup file (.wbu, .ios_wbu, or .ios-wbu)";
 
 "importBackup.enterPassword.title" = "Introduzca la contraseña";
 "importBackup.enterPassword.description" = "Esta copia de seguridad está protegida por contraseña.";

@@ -16,13 +16,13 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-"NSContactsUsageDescription" = "Zezwól Nova E2E na dostęp do twoich kontaktów, abyśmy mogli połączyć cię z innymi. Wszystkie informacje stają się anonimowe przed wysłaniem ich na nasze serwery i nie dzielimy się nimi z nikim innym.";
-"NSMicrophoneUsageDescription" = "Pozwól Nova E2E na dostęp do mikrofonu, aby móc rozmawiać lub wysyłać wiadomości audio.";
-"NSLocationWhenInUseUsageDescription" = "Pozwól Nova E2E na dostęp do Twojej lokalizacji, dzięki temu będziesz mógł wysłać ją innym.";
-"NSCameraUsageDescription" = "Pozwól Nova E2E na dostęp do kamery, aby móc wykonywać wideorozmowy lub wysyłać zdjęcia.";
+"NSContactsUsageDescription" = "Zezwól Nova E²E na dostęp do twoich kontaktów, abyśmy mogli połączyć cię z innymi. Wszystkie informacje stają się anonimowe przed wysłaniem ich na nasze serwery i nie dzielimy się nimi z nikim innym.";
+"NSMicrophoneUsageDescription" = "Pozwól Nova E²E na dostęp do mikrofonu, aby móc rozmawiać lub wysyłać wiadomości audio.";
+"NSLocationWhenInUseUsageDescription" = "Pozwól Nova E²E na dostęp do Twojej lokalizacji, dzięki temu będziesz mógł wysłać ją innym.";
+"NSCameraUsageDescription" = "Pozwól Nova E²E na dostęp do kamery, aby móc wykonywać wideorozmowy lub wysyłać zdjęcia.";
 /* Showed after taking a picture with camera, but only when NSPhotoLibraryUsageDescription permission was declined. Asks permission for only writing to photo library. */
-"NSPhotoLibraryAddUsageDescription" = "Zezwól Nova E2E na przechowywanie zdjęć, które robisz, w bibliotece zdjęć.";
+"NSPhotoLibraryAddUsageDescription" = "Zezwól Nova E²E na przechowywanie zdjęć, które robisz, w bibliotece zdjęć.";
 /* Showed when trying to send picture from conversaiton list. Asks permissions for reading and writing to photo library */
-"NSPhotoLibraryUsageDescription" = "Zezwalaj Nova E2E na dostęp do zdjęć przechowywanych w bibliotece zdjęć, dzięki czemu możesz wysyłać zdjęcia oraz filmy do innych.";
+"NSPhotoLibraryUsageDescription" = "Zezwalaj Nova E²E na dostęp do zdjęć przechowywanych w bibliotece zdjęć, dzięki czemu możesz wysyłać zdjęcia oraz filmy do innych.";
 /* Is shown to the user when app is locked with AppLock feature on the phone that supports Face ID */
-"NSFaceIDUsageDescription" = "Aby uwierzytelnić się w aplikacji, zezwól Nova E2E na dostęp do funkcji Face ID.";
+"NSFaceIDUsageDescription" = "Aby uwierzytelnić się w aplikacji, zezwól Nova E²E na dostęp do funkcji Face ID.";

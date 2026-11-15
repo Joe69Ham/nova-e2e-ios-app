@@ -23,7 +23,7 @@
 "backup.import.description" = "此设备上的现有历史记录将被保留，并将由新备份补全。您可以从所有设备和不同平台恢复历史记录，但不能从其他账户恢复。";
 
 "exportBackup.title" = "设置密码";
-"exportBackup.description" = "备份将被压缩。如果您使用密码，Nova E2E 还会加密备份文件。请务必将密码存储在安全的地方。";
+"exportBackup.description" = "备份将被压缩。如果您使用密码，Nova E²E 还会加密备份文件。请务必将密码存储在安全的地方。";
 "exportBackup.button" = "立即备份";
 "exportBackup.setBackupPassword.title" = "密码（可选）";
 "exportBackup.setBackupPassword.placeholder" = "键入密码";
@@ -31,7 +31,7 @@
 
 "exportBackup.cancel.title" = "取消";
 "exportBackup.errorAlert.title" = "好像出了点问题。";
-"exportBackup.errorAlert.message" = "无法创建备份。请重试或联系 Nova E2E 支持。";
+"exportBackup.errorAlert.message" = "无法创建备份。请重试或联系 Nova E²E 支持。";
 "exportBackup.errorAlert.ok" = "好";
 
 "exportBackup.creatingBackup.title" = "创建备份";
@@ -49,13 +49,13 @@
 "importBackup.alert.ok" = "好";
 "importBackup.alert.success.message" = "您的历史记录已恢复。";
 "importBackup.alert.genericError.title" = "好像出了点问题。";
-"importBackup.alert.genericError.message" = "无法恢复您的历史记录。请重试或联系 Nova E2E 顾客支持。";
+"importBackup.alert.genericError.message" = "无法恢复您的历史记录。请重试或联系 Nova E²E 顾客支持。";
 "importBackup.alert.incompatibleBackupError.title" = "不兼容的备份";
-"importBackup.alert.incompatibleBackupError.message" = "此备份由较新或过时的 Nova E2E 版本创建，无法在此处恢复。";
+"importBackup.alert.incompatibleBackupError.message" = "此备份由较新或过时的 Nova E²E 版本创建，无法在此处恢复。";
 "importBackup.alert.wrongFileError.title" = "错误的备份文件";
 "importBackup.alert.wrongFileError.message" = "您无法从其他账户恢复历史记录。";
 "importBackup.alert.invalidFileError.title" = "Invalid file type";
-"importBackup.alert.invalidFileError.message" = "Select a Nova E2E backup file (.wbu, .ios_wbu, or .ios-wbu)";
+"importBackup.alert.invalidFileError.message" = "Select a Nova E²E backup file (.wbu, .ios_wbu, or .ios-wbu)";
 
 "importBackup.enterPassword.title" = "键入密码";
 "importBackup.enterPassword.description" = "此备份受密码保护。";

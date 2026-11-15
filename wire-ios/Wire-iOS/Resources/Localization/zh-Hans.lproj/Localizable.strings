@@ -22,7 +22,7 @@
 "general.cancel" = "取消";
 "general.close" = "关闭";
 "general.back" = "返回";
-"general.open_settings" = "开启Nova E2E设定";
+"general.open_settings" = "开启Nova E²E设定";
 "general.edit" = "修改";
 "general.done" = "完成";
 "general.confirm" = "好";
@@ -62,7 +62,7 @@
 
 "peoplepicker.upgrade_banner.headline" = "频道可供团队成员使用。";
 "peoplepicker.upgrade_banner.subheadline" = "创建团队并开始免费协作！";
-"peoplepicker.upgrade_banner.button.title" = "创建 Nova E2E 团队";
+"peoplepicker.upgrade_banner.button.title" = "创建 Nova E²E 团队";
 
 "peoplepicker.group.title.singular" = "选择参与者";
 "peoplepicker.group.title.plural" = "选择参与者 (%d)";
@@ -87,8 +87,8 @@
 "peoplepicker.no_matching_results.action.learn_more" = "更多信息";
 "peoplepicker.no_matching_results.action.manage_apps" = "管理应用";
 
-"peoplepicker.no_matching_results.message.users" = "通过名字或 @username 在Nova E2E查找用户";
-"peoplepicker.no_matching_results.message.usersAndFederation" = "用 @username@domainname 在 Nova E2E 查找用户\n\n通过@username@domainname 在另一个域查找人员";
+"peoplepicker.no_matching_results.message.users" = "通过名字或 @username 在Nova E²E查找用户";
+"peoplepicker.no_matching_results.message.usersAndFederation" = "用 @username@domainname 在 Nova E²E 查找用户\n\n通过@username@domainname 在另一个域查找人员";
 "peoplepicker.no_matching_results.message.users_all_added" = "所有用户已加入群聊";
 "peoplepicker.no_matching_results.message.apps" = "无结果。";
 "peoplepicker.no_matching_results.message.apps_not_enabled_admin" = "应用是可以改善您的工作流程的助手。";
@@ -103,7 +103,7 @@
 "peoplepicker.send_invitation.dialog.message" = "邀请两周内有效。如果过期，请发送新的邀请。";
 "peoplepicker.send_invitation.dialog.ok" = "好";
 
-"peoplepicker.invite_team_members" = "邀请好友使用Nova E2E";
+"peoplepicker.invite_team_members" = "邀请好友使用Nova E²E";
 "peoplepicker.quick-action.open-conversation" = "开启";
 "peoplepicker.quick-action.admin-apps" = "管理应用";
 
@@ -225,9 +225,9 @@
 "peoplepicker.hide_search_result" = "隐藏";
 "peoplepicker.hide_search_result_progress" = "躲藏......";
 
-"send_invitation.subject" = "和我Nova E2E上成为好友吧";
-"send_invitation.text" = "我在使用Nova E2E，搜索%@或者访问novaos.cloud/e2e";
-"send_invitation_no_email.text" = "我在使用Nova E2E。访问 novaos.cloud/e2e 来添加我为好友。";
+"send_invitation.subject" = "和我Nova E²E上成为好友吧";
+"send_invitation.text" = "我在使用Nova E²E，搜索%@或者访问novaos.cloud/e2e";
+"send_invitation_no_email.text" = "我在使用Nova E²E。访问 novaos.cloud/e2e 来添加我为好友。";
 
 // Folders
 
@@ -339,11 +339,11 @@
 "conversation.call.many_participants_confirmation.call" = "通话";
 
 "conversation.connection_view.in_address_book" = "在联系人中";
-"conversation.connection_view.encryption_info" = "Nova E2E 中的通信始终为端到端加密。您在此对话中发送和接收的所有内容只有您和您的联系人可以访问。";
+"conversation.connection_view.encryption_info" = "Nova E²E 中的通信始终为端到端加密。您在此对话中发送和接收的所有内容只有您和您的联系人可以访问。";
 "conversation.connection_view.wire_cells.encryption_info" = "Messages and calls are always end-to-end encrypted, whereas files and folders are secured in transit and encrypted at rest.";
 "conversation.connection_view.sensitive_information_warning" = "请仍然谨慎选择与谁共享敏感信息。";
-"conversation.connection_view.welcome.title.wire" = "Communication in Nova E2E is always end-to-end encrypted.";
-"conversation.connection_view.welcome.title.wire_cells" = "Communication in Nova E2E is always secured.";
+"conversation.connection_view.welcome.title.wire" = "Communication in Nova E²E is always end-to-end encrypted.";
+"conversation.connection_view.welcome.title.wire_cells" = "Communication in Nova E²E is always secured.";
 "conversation.connection_view.welcome.message.wire_channel" = "Everything you send and receive in this channel is only accessible to you and other participants.\n\nPlease still be careful with who you share sensitive information.";
 "conversation.connection_view.welcome.message.wire_group" = "Everything you send and receive in this conversation is only accessible to you and other participants.\n\nPlease still be careful with who you share sensitive information.";
 "conversation.connection_view.welcome.message.wire_one_on_one" = "Everything you send and receive in this conversation is only accessible to you and your contact.\n\nPlease still be careful with who you share sensitive information.";
@@ -444,16 +444,16 @@
 "image.edit_image" = "编辑图像";
 
 // Camera access
-"camera_access.denied" = "Nova E2E需要使用相机的权限。";
-"video_call.camera_access.denied" = "Nova E2E没有权限使用相机";
+"camera_access.denied" = "Nova E²E需要使用相机的权限。";
+"video_call.camera_access.denied" = "Nova E²E没有权限使用相机";
 "camera_access.denied.instruction" = "";
-"camera_access.denied.open_settings" = "在Nova E2E设置中启用它";
+"camera_access.denied.open_settings" = "在Nova E²E设置中启用它";
 
 // Camera and photos access, keyboard
 "keyboard_photos_access.denied.keyboard.settings" = "设置";
-"keyboard_photos_access.denied.keyboard.camera_and_photos" = "Nova E2E需要使用你的\n相机和照片。"; // split text on two lines for a better text balance
-"keyboard_photos_access.denied.keyboard.photos" = "Nova E2E需要使用你的相机。";
-"keyboard_photos_access.denied.keyboard.camera" = "Nova E2E需要你授权相机权限。";
+"keyboard_photos_access.denied.keyboard.camera_and_photos" = "Nova E²E需要使用你的\n相机和照片。"; // split text on two lines for a better text balance
+"keyboard_photos_access.denied.keyboard.photos" = "Nova E²E需要使用你的相机。";
+"keyboard_photos_access.denied.keyboard.camera" = "Nova E²E需要你授权相机权限。";
 "keyboard_photos_access.denied.keyboard.ongoing_call" = "正在视频通话时，无法使用摄像头。";
 
 // Camera Controls
@@ -462,12 +462,12 @@
 // Location
 "location.send_button.title" = "发送";
 "location.unauthorized_alert.title" = "启用定位服务";
-"location.unauthorized_alert.message" = "若要发送您的位置，启用定位服务并允许Nova E2E访问您的位置。";
+"location.unauthorized_alert.message" = "若要发送您的位置，启用定位服务并允许Nova E²E访问您的位置。";
 "location.unauthorized_alert.cancel" = "取消";
 "location.unauthorized_alert.settings" = "设置";
 
 "location.error.alert.title" = "无法发送位置。";
-"location.error.alert.description" = "Nova E2E 目前无法获取您的位置。请检查您是否在设备设置中允许 Nova E2E 访问您的位置。";
+"location.error.alert.description" = "Nova E²E 目前无法获取您的位置。请检查您是否在设备设置中允许 Nova E²E 访问您的位置。";
 
 // Twitter
 "twitter_status.on_twitter" = "%@ 在推特上";
@@ -535,16 +535,16 @@
 
 // MLS Migration
 "content.system.mls_migration.started.description" = "标准消息传递协议正在从 Proteus 转变为新的消息传递层安全 (MLS)。";
-"content.system.mls_migration.started.update_latest_version" = "确保您使用最新版本的 Nova E2E，为 MLS 做好准备并继续无缝通信。";
-"content.system.mls_migration.started.update_with_date" = "更新 Nova E2E 直到 %@ 为 MLS 做好准备并继续无缝通信。";
+"content.system.mls_migration.started.update_latest_version" = "确保您使用最新版本的 Nova E²E，为 MLS 做好准备并继续无缝通信。";
+"content.system.mls_migration.started.update_with_date" = "更新 Nova E²E 直到 %@ 为 MLS 做好准备并继续无缝通信。";
 
-"content.system.mls_migration.finalized.done" = "此对话现在使用新的消息层安全 (MLS) 协议。为了无缝通信，请始终在您的设备上使用最新版本的 Nova E2E。";
+"content.system.mls_migration.finalized.done" = "此对话现在使用新的消息层安全 (MLS) 协议。为了无缝通信，请始终在您的设备上使用最新版本的 Nova E²E。";
 "content.system.mls_migration.join_afterwards" = "您已经有一段时间没有更新此设备了。在此期间，标准消息传递协议已从 Proteus 更改为消息传递层安全 (MLS)。由于此更改，某些消息可能不会显示在此处。";
 "content.system.mls_migration.ongoing_call" = "由于迁移到 MLS，您当前的通话可能会出现问题。如果出现这种情况，请挂断并重新呼叫。";
 "content.system.mls_migration.learn_more" = "进一步了解 MLS";
 "content.system.mls_migration.potentialGap" = "您已经有一段时间没有更新此设备了。在此期间，标准消息传递协议已从 Proteus 更改为消息传递层安全 (MLS)。由于此更改，某些消息可能不会显示在此处。";
 "content.system.mls_migration.mls_not_supported_by_otherUser" = "您无法再与 %@ 通信，因为你们现在使用着不同的协议。当 %@ 获得更新时，您可以再次呼叫和发送消息和文件。";
-"content.system.mls_migration.mls_not_supported_by_you" = "您无法再与 %@ 通信，因为您的设备不支持合适的协议。[**下载最新的 MLS Nova E2E 版本**](%@) 以再次呼叫和发送消息和文件。";
+"content.system.mls_migration.mls_not_supported_by_you" = "您无法再与 %@ 通信，因为您的设备不支持合适的协议。[**下载最新的 MLS Nova E²E 版本**](%@) 以再次呼叫和发送消息和文件。";
 
 // Link attachment messages
 
@@ -634,7 +634,7 @@
 "content.system.channel.with_name.title" = "%@ 开启了频道";
 "content.system.channel.with_name.title-you" = "%@ 开启了频道";
 
-"content.system.channel.invite.title" = "此频道对您团队以外的任何人开放，即使他们没有 Nova E2E。分享此链接即可邀请其他人加入频道：";
+"content.system.channel.invite.title" = "此频道对您团队以外的任何人开放，即使他们没有 Nova E²E。分享此链接即可邀请其他人加入频道：";
 "content.system.channel.invite.button" = "复制频道链接";
 
 "content.system.channel.guest.joined" = "%@ 加入了频道";
@@ -700,8 +700,8 @@
 "content.system.session_reset.other" = "%@ 无法解密您的部分消息，但问题已解决。这影响了您们共享的所有对话。";
 "content.system.session_reset.self" = "您无法解密部分消息，但您已解决了该问题。这影响了所有对话。";
 
-"content.system.unknown_message.body" = "此消息无法显示，您可能在使用旧版本Nova E2E。";
-"content.system.unknown_message_received.body" = "You have received a message that can't be displayed. You may be using an older version of Nova E2E.";
+"content.system.unknown_message.body" = "此消息无法显示，您可能在使用旧版本Nova E²E。";
+"content.system.unknown_message_received.body" = "You have received a message that can't be displayed. You may be using an older version of Nova E²E.";
 
 // user removed from team
 "content.system.user_removed_from_team" = "此用户不再可用";
@@ -790,7 +790,7 @@
 "connection_request.title" = "加 %@为好友"; // check UPPERCASE implementation in code
 
 // Default connect message to be shown
-"missive.connection_request.default_message" = "嗨%@，在Nova E2E和我一起聊天吧。 %@";
+"missive.connection_request.default_message" = "嗨%@，在Nova E²E和我一起聊天吧。 %@";
 
 "connection_request_pending_title" = "好友请求";
 "connection_request.send_button_title" = "新增好友";
@@ -803,9 +803,9 @@
 "error.connection.federation_denied_message" = "您的后端未与 %@ 的后端联合。您无法连接它们。";
 
 // Save image errors
-"library.alert.permission_warning.title" = "Nova E2E需要存取你的照片库";
-"library.alert.permission_warning.restrictions.explaination" = "由于启用了限制，Nova E2E无法访问您的资料库。";
-"library.alert.permission_warning.not_allowed.explaination" = "请前往手机「设定」并允许Nova E2E使用相片库权限。";
+"library.alert.permission_warning.title" = "Nova E²E需要存取你的照片库";
+"library.alert.permission_warning.restrictions.explaination" = "由于启用了限制，Nova E²E无法访问您的资料库。";
+"library.alert.permission_warning.not_allowed.explaination" = "请前往手机「设定」并允许Nova E²E使用相片库权限。";
 
 // Voice
 "voice.status.one_to_one.incoming" = "%@\n来电";
@@ -834,17 +834,17 @@
 "voice.end_call_button.title" = "结束通话";
 "voice.pick_up_button.title" = "接听";
 "voice.calling.title" = "正在呼叫...";
-"voice.call_error.unsupported_version.title" = "请更新Nova E2E";
-"voice.call_error.unsupported_version.message" = "您收到了一个不支持当前版本的Nova E2E 的呼叫。\n在 App Store 获取最新版本。";
+"voice.call_error.unsupported_version.title" = "请更新Nova E²E";
+"voice.call_error.unsupported_version.message" = "您收到了一个不支持当前版本的Nova E²E 的呼叫。\n在 App Store 获取最新版本。";
 "voice.call_error.unsupported_version.dismiss" = "稍后";
 
 "voice.alert.call_in_progress.title" = "通话中";
 "voice.alert.call_in_progress.message" = "仅限一条通话";
 "voice.alert.call_in_progress.confirm" = "好";
 
-"voice.alert.microphone_warning.title" = "Nova E2E需要使用麦克风的权限。";
+"voice.alert.microphone_warning.title" = "Nova E²E需要使用麦克风的权限。";
 
-"voice.alert.camera_warning.title" = "Nova E2E需要使用相机权限。";
+"voice.alert.camera_warning.title" = "Nova E²E需要使用相机权限。";
 
 "voice.top_overlay.tap_to_return" = "点击返回通话";
 "voice.top_overlay.accessibility_title" = "正在呼叫";
@@ -1106,16 +1106,16 @@
 "profile.details.partner" = "外部合作者";
 "profile.details.federated" = "联邦";
 "profile.details.blocking_reason" = "由于合法保留，此用户已被屏蔽。[进一步了解](%@)";
-"profile.details.identity_warning" = "Get certainty about %@’s identity before connecting.\nNova E2E’s Support team will never reach out to you in the app.";
-"profile.details.requested_identity_warning" = "Please verify the person's identity before accepting the connection request.\nNova E2E’s Support team will never reach out to you in the app.";
+"profile.details.identity_warning" = "Get certainty about %@’s identity before connecting.\nNova E²E’s Support team will never reach out to you in the app.";
+"profile.details.requested_identity_warning" = "Please verify the person's identity before accepting the connection request.\nNova E²E’s Support team will never reach out to you in the app.";
 "profile.details.report_misuse" = "Report misuse";
 "profile.details.title.unavailable" = "名称不可用";
 
 // Device list
 "profile.devices.title" = "设备";
-"profile.devices.fingerprint_message_unencrypted" = "%@使用旧版本的Nova E2E，无法显示设备。";
+"profile.devices.fingerprint_message_unencrypted" = "%@使用旧版本的Nova E²E，无法显示设备。";
 "profile.devices.no_device_data" = "无可用的设备数据。";
-"profile.devices.fingerprint_message.title" = "Nova E2E为每个设备设置了一个唯一的指纹。您可以和%@进行比对来验证聊天室。";
+"profile.devices.fingerprint_message.title" = "Nova E²E为每个设备设置了一个唯一的指纹。您可以和%@进行比对来验证聊天室。";
 "profile.devices.fingerprint_message.link" = "为什么要验证对话？";
 
 // Device detail
@@ -1212,7 +1212,7 @@
 "self.profile" = "用户信息";
 "self.account" = "帐户";
 "self.help_center" = "帮助";
-"self.help_center.support_website" = "Nova E2E帮助网站";
+"self.help_center.support_website" = "Nova E²E帮助网站";
 "self.help_center.contact_support" = "与客服联系";
 "self.about" = "关于";
 "self.sign_out" = "登出";
@@ -1225,7 +1225,7 @@
 "about.legal.title" = "法律";
 "about.tos.title" = "使用条款";
 "about.privacy.title" = "隐私政策";
-"about.website.title" = "Nova E2E官网";
+"about.website.title" = "Nova E²E官网";
 "about.copyright.title" = "© Avegando AI Labs LLC · based on Wire © Wire Swiss GmbH (GPL-3.0)";
 
 // Self new devices
@@ -1301,7 +1301,7 @@
 
 "self.settings.account_picture_group.theme" = "主题";
 
-"self.settings.device_details.fingerprint.subtitle" = "Nova E2E为每个设备设置了一个独特的指纹。您可以透過指纹比对来验证您的设备和聊天室。";
+"self.settings.device_details.fingerprint.subtitle" = "Nova E²E为每个设备设置了一个独特的指纹。您可以透過指纹比对来验证您的设备和聊天室。";
 "self.settings.device_details.reset_session.subtitle" = "如果设备指纹匹配失败， 请通过重置Sessionl来生成新的密匙。";
 "self.settings.device_details.remove_device.subtitle" = "如果您不再使用该设备请将其移除，您将会立即从该设备上登出。";
 "self.settings.device_details.reset_session.success" = "Session已被重设";
@@ -1327,13 +1327,13 @@
 
 // Analytics
 "self.settings.privacy_analytics.title" = "发送匿名使用数据";
-"self.settings.privacy_analytics_menu.description.title" = "使用数据可让 Nova E2E 了解应用程序的使用情况以及如何改进应用程序。这些数据是匿名的，不包括您的通信内容（例如消息、文件或通话）。";
+"self.settings.privacy_analytics_menu.description.title" = "使用数据可让 Nova E²E 了解应用程序的使用情况以及如何改进应用程序。这些数据是匿名的，不包括您的通信内容（例如消息、文件或通话）。";
 
 "self.settings.receiveNews_and_offers.title" = "接收新闻动态";
-"self.settings.receiveNews_and_offers.description.title" = "通过电子邮件接收来自 Nova E2E 的新闻和产品更新。";
+"self.settings.receiveNews_and_offers.description.title" = "通过电子邮件接收来自 Nova E²E 的新闻和产品更新。";
 
 "self.settings.privacy_analytics.alert.title" = "同意共享用户数据";
-"self.settings.privacy_analytics.alert.message" = "通过匿名 ID 分享您的使用数据，帮助改进 Nova E2E。这些数据既不与您的个人信息相关联，也不会与 Nova E2E Group 以外的第三方共享。例如，它包括您使用某项功能时的数据、您的应用版本、设备类型或您的操作系统。这些数据最迟将在 365 天后删除。在我们的隐私政策中查找更多详细信息。您可以随时撤回您的同意。";
+"self.settings.privacy_analytics.alert.message" = "通过匿名 ID 分享您的使用数据，帮助改进 Nova E²E。这些数据既不与您的个人信息相关联，也不会与 Nova E²E Group 以外的第三方共享。例如，它包括您使用某项功能时的数据、您的应用版本、设备类型或您的操作系统。这些数据最迟将在 365 天后删除。在我们的隐私政策中查找更多详细信息。您可以随时撤回您的同意。";
 "self.settings.privacy_analytics.alert.button.agree" = "同意";
 "self.settings.privacy_analytics.alert.button.decline" = "拒绝";
 "self.settings.privacy_analytics.alert.button.privacyPolicy" = "隐私政策";
@@ -1373,12 +1373,12 @@
 "self.settings.sound_menu.message.title" = "消息音效";
 "self.settings.sound_menu.ping.title" = "打招呼";
 "self.settings.sound_menu.ringtones.title" = "铃声";
-"self.settings.sound_menu.sounds.wire_sound" = "Nova E2E";
+"self.settings.sound_menu.sounds.wire_sound" = "Nova E²E";
 "self.settings.sound_menu.sounds.none" = "无";
 
 "self.settings.callkit.title" = "通话";
 "self.settings.callkit.caption" = "与iOS系统共用";
-"self.settings.callkit.description" = "在锁屏界面与通话记录中显示Nova E2E的来电信息。如果您已启动iCloud，您的来电记录也将同步到Apple服务器。";
+"self.settings.callkit.description" = "在锁屏界面与通话记录中显示Nova E²E的来电信息。如果您已启动iCloud，您的来电记录也将同步到Apple服务器。";
 
 "self.settings.mute_other_call.caption" = "将其他来电静音";
 "self.settings.mute_other_call.description" = "当您正在通话时，启用此功能可将来电静音。";
@@ -1386,9 +1386,9 @@
 "self.settings.vbr.title" = "可变码率编码";
 "self.settings.vbr.description" = "这会使音频通话使用更少的数据，并且在较慢的网络上也能更好地工作。关闭以使用恒定比特率编码 (CBR)。此设置仅影响 1:1 通话；电话会议始终使用 CBR 编码。";
 
-"self.settings.sound_menu.sounds.wire_call" = "Nova E2E 通话";
-"self.settings.sound_menu.sounds.wire_message" = "Nova E2E 信息";
-"self.settings.sound_menu.sounds.wire_ping" = "Nova E2E 打招呼";
+"self.settings.sound_menu.sounds.wire_call" = "Nova E²E 通话";
+"self.settings.sound_menu.sounds.wire_message" = "Nova E²E 信息";
+"self.settings.sound_menu.sounds.wire_ping" = "Nova E²E 打招呼";
 
 // By popular demand
 "self.settings.popular_demand.title" = "推荐选项";
@@ -1436,13 +1436,13 @@
 "self.settings.privacy_contacts_menu.description_disabled.title" = "这将帮助您找到其他好友。 我们将您的所有信息匿名处理并且不会泄漏给任何第三方。请通过设置 > 隐私 > 联系人来授权通讯录访问权限。";
 
 "self.settings.privacy_security.lock_app" = "通过Passcode锁定";
-"self.settings.privacy_security.lock_app.subtitle.lock_description" = "在后台%@后锁定Nova E2E 。";
+"self.settings.privacy_security.lock_app.subtitle.lock_description" = "在后台%@后锁定Nova E²E 。";
 "self.settings.privacy_security.lock_app.subtitle.touch_id" = "使用触摸ID解锁或输入您的密码。";
 "self.settings.privacy_security.lock_app.subtitle.face_id" = "使用Face ID或使用密码解锁。";
 "self.settings.privacy_security.lock_app.subtitle.none" = "使用密码解锁";
 "self.settings.privacy_security.lock_app.subtitle.custom_app_lock_reminder" = "如果忘记，您的密码将无法恢复。";
 
-"self.settings.privacy_security.lock_app.description" = "解锁Nova E2E";
+"self.settings.privacy_security.lock_app.description" = "解锁Nova E²E";
 "self.settings.privacy_security.lock_password.description.unlock" = "用您的密码解锁。";
 "self.settings.privacy_security.lock_password.description.wrong_password" = "密码错误，请重试。";
 "self.settings.privacy_security.lock_password.description.wrong_offline_password" = "密码错误，如果您最近更改过密码，连接到网路并重试。";
@@ -1465,9 +1465,9 @@
 "self.settings.advanced.debugging_tools.first_unread_conversation.title" = "查找第一个未读对话";
 "self.settings.advanced.debugging_tools.show_user_id.title" = "显示我的用户ID";
 "self.settings.advanced.debugging_tools.enter_debug_command.title" = "输入除错指令";
-"self.settings.advanced.troubleshooting.submit_debug.subtitle" = "此信息有助于Nova E2E诊断通话问题，并改善整个应用体验。";
+"self.settings.advanced.troubleshooting.submit_debug.subtitle" = "此信息有助于Nova E²E诊断通话问题，并改善整个应用体验。";
 "self.settings.advanced.reset_push_token.title" = "重置信息推送通知的Token";
-"self.settings.advanced.reset_push_token.subtitle" = "当您遇到信息推送相关问题，Nova E2E 建议您重置该Token。";
+"self.settings.advanced.reset_push_token.subtitle" = "当您遇到信息推送相关问题，Nova E²E 建议您重置该Token。";
 "self.settings.advanced.reset_push_token_alert.title" = "信息推送Token已被重置";
 "self.settings.advanced.reset_push_token_alert.message" = "信息通知将在几秒钟内恢复。";
 
@@ -1477,10 +1477,10 @@
 // Technical Report
 "self.settings.technical_report_section.title" = "调试报告";
 "self.settings.technical_report.send_report" = "发送报告";
-"self.settings.technical_report.share_report" = "通过 Nova E2E 分享报告";
+"self.settings.technical_report.share_report" = "通过 Nova E²E 分享报告";
 "self.settings.technical_report.mail.subject" = "Issue report";
 "self.settings.technical_report.include_log" = "包括详细的日志";
-"self.settings.technical_report.info" = "如果您在使用 Nova E2E 时遇到意外行为或错误，您可以从此处向我们的支持团队发送错误报告。错误报告可能包含个人信息。\n\n您还可以通过 Nova E2E 直接与团队管理员分享您的调试日志。";
+"self.settings.technical_report.info" = "如果您在使用 Nova E²E 时遇到意外行为或错误，您可以从此处向我们的支持团队发送错误报告。错误报告可能包含个人信息。\n\n您还可以通过 Nova E²E 直接与团队管理员分享您的调试日志。";
 "self.settings.technical_report.privacy_warning" = "详细的日志将包含个人数据";
 "self.settings.technical_report.no_mail_alert" = "没有电邮程式。点击“确定”并手动将日志发送到：";
 
@@ -1491,11 +1491,11 @@
 
 // Share Debug Report Banner
 "self.settings.share_debug_report.banner.title" = "Having trouble?";
-"self.settings.share_debug_report.banner.message" = "To improve Nova E2E's quality, please send us your feedback and let us know about any problems.";
+"self.settings.share_debug_report.banner.message" = "To improve Nova E²E's quality, please send us your feedback and let us know about any problems.";
 "self.settings.share_debug_report.creating_report" = "Creating debug report...";
 "self.settings.share_debug_report.action_sheet.title" = "Having trouble?";
-"self.settings.share_debug_report.action_sheet.message" = "You can send your report to Nova E2E support, share it with your administrator directly via Nova E2E or any other app.";
-"self.settings.share_debug_report.action_sheet.share_via_wire" = "Share via Nova E2E";
+"self.settings.share_debug_report.action_sheet.message" = "You can send your report to Nova E²E support, share it with your administrator directly via Nova E²E or any other app.";
+"self.settings.share_debug_report.action_sheet.share_via_wire" = "Share via Nova E²E";
 "self.settings.share_debug_report.action_sheet.send_email" = "Send email to Support";
 "self.settings.share_debug_report.action_sheet.share" = "Share";
 
@@ -1548,10 +1548,10 @@
 
 // Landing screen
 
-"landing.header" = "Nova E2E。请登录或创建个人账户。";
+"landing.header" = "Nova E²E。请登录或创建个人账户。";
 "landing.welcome_message" = "尝试为您的企业或组织创建专业版或企业版账户？";
 "landing.welcome_submessage" = "遗憾的是，这在应用程序中是不可能的——创建了你的团队后，你可以在这里登录";
-"landing.create_account.title" = "创建 Nova E2E 个人账户";
+"landing.create_account.title" = "创建 Nova E²E 个人账户";
 "landing.create_account.infotitle" = "与朋友和家人聊天？";
 "landing.create_account.subtitle" = "与朋友和家人进行私密聊天";
 "landing.create_team.title" = "专业版";
@@ -1602,7 +1602,7 @@
 "guest_room.error.generic.message" = "检查您的连接，然后再试一次";
 
 "guest_room.link.header.title" = "访客链接";
-"guest_room.link.header.subtitle" = "通过链接邀请其他人加入此对话。任何有链接的人都可以加入对话，即使他们没有 Nova E2E。";
+"guest_room.link.header.subtitle" = "通过链接邀请其他人加入此对话。任何有链接的人都可以加入对话，即使他们没有 Nova E²E。";
 "guest_room.link.not_allowed.for_self_team.explanation" = "您的团队不允许生成访客链接。";
 "guest_room.link.not_allowed.for_other_team.explanation" = "您无法在此对话中生成访客链接，因为它是由另一个团队的人员创建的，该团队不允许使用访客链接。";
 "guest_room.link.disabled.for_other_team.explanation" = "您无法禁用此对话中的访客选项，因为它是由另一个团队的人员创建的。";
@@ -1620,7 +1620,7 @@
 "guest_room.actions.share_link" = "分享链接";
 "guest_room.actions.revoke_link" = "撤销链接…";
 
-"guest_room.share.message" = "加我到Nova E2E对话:\n%@";
+"guest_room.share.message" = "加我到Nova E²E对话:\n%@";
 
 "guest_room.expiration.hours_left" = "还余%@小时";
 "guest_room.expiration.less_than_minutes_left" = "余下少于%@分钟";
@@ -1654,7 +1654,7 @@
 "registration.verify_email.resend.instructions" = "没有收到验证邮件？";
 "registration.verify_email.resend.button_title" = "重新发送";
 
-"registration.no_history.hero" = "这是您第一次在此设备使用Nova E2E。";
+"registration.no_history.hero" = "这是您第一次在此设备使用Nova E²E。";
 "registration.no_history.subtitle" = "基于隐私考虑，您的历史聊天记录将不会被显示。";
 "registration.no_history.got_it" = "好";
 
@@ -1665,7 +1665,7 @@
 
 // SSO – Company Login
 "login.sso.alert.title" = "企业登录";
-"login.sso.alert.message.sso_and_email" = "请输入您的电子邮箱或单点登录 (SSO) 代码。如果您的电子邮箱与 Nova E2E 的企业安装版本匹配，此应用将连接到该服务器。";
+"login.sso.alert.message.sso_and_email" = "请输入您的电子邮箱或单点登录 (SSO) 代码。如果您的电子邮箱与 Nova E²E 的企业安装版本匹配，此应用将连接到该服务器。";
 "login.sso.alert.message.sso_only" = "请输入您的验证码：";
 "login.sso.alert.action" = "登录";
 "login.sso.alert.text_field.placeholder.sso_and_email" = "邮箱或SSO访问码";
@@ -1682,7 +1682,7 @@
 "login.sso.error.alert.invalid_format.message.sso_only" = "请输入一个有效的SSO 访问代码";
 "login.sso.error.alert.invalid_format.message.sso_and_email" = "请输入一个有效的邮箱或SSO访问代码";
 "login.sso.error.alert.domain_not_registered.message" = "该邮箱无法用于企业登录，请输入SSO代码来继续操作。";
-"login.sso.error.alert.domain_associated_with_wrong_server.message" = "此电子邮件已链接到不同的服务器，但应用程序只能一次连接到一个服务器。 请注销此设备上的所有Nova E2E账号并尝试重新登录。";
+"login.sso.error.alert.domain_associated_with_wrong_server.message" = "此电子邮件已链接到不同的服务器，但应用程序只能一次连接到一个服务器。 请注销此设备上的所有Nova E²E账号并尝试重新登录。";
 "login.sso.error.alert.unknown.message" = "请稍后重试。";
 "login.sso.backend_switch.title" = "正在跳转...";
 "login.sso.backend_switch.subtitle" = "您将被重定向至您的专用企业服务。";
@@ -1692,7 +1692,7 @@
 "sso_identity_changed.message" = "This account was used with a different identity provider. Continuing will delete all conversations from this device.\nTo keep your data, select Cancel, then log in with your previous identity provider.";
 "sso_identity_changed.delete_data_and_continue" = "Delete data and continue";
 
-"registration.no_history.logged_out.hero" = "您曾在此设备使用过Nova E2E。";
+"registration.no_history.logged_out.hero" = "您曾在此设备使用过Nova E²E。";
 "registration.no_history.logged_out.subtitle" = "这段期间发送的信息将不会显示出来。";
 "registration.no_history.logged_out.got_it" = "好";
 
@@ -1700,8 +1700,8 @@
 "registration.enter_name.hero" = "我们应该怎么称呼您？";
 "registration.enter_name.placeholder" = "您的全名";
 
-"registration.terms_of_use.title" = "欢迎来到Nova E2E。";
-"registration.terms_of_use.terms" = "继续下一步表示您同意Nova E2E的使用条款。";
+"registration.terms_of_use.title" = "欢迎来到Nova E²E。";
+"registration.terms_of_use.terms" = "继续下一步表示您同意Nova E²E的使用条款。";
 "registration.terms_of_use.terms.link" = "使用条款";
 "registration.terms_of_use.agree" = "我同意";
 
@@ -1733,7 +1733,7 @@
 "registration.signin.alert.password_needed.message" = "请输入您的密码以登入。";
 
 "registration.signin.e2ei.title" = "端到端身份证书";
-"registration.signin.e2ei.subtitle" = "您的团队现在使用端到端身份认证，以确保 Nova E2E 的使用更加安全。\n\n请在下一步中输入您的身份提供商的凭据，以自动获取此设备的验证证书。";
+"registration.signin.e2ei.subtitle" = "您的团队现在使用端到端身份认证，以确保 Nova E²E 的使用更加安全。\n\n请在下一步中输入您的身份提供商的凭据，以自动获取此设备的验证证书。";
 "registration.signin.e2ei.learn_more" = "[进一步了解](%@)";
 "registration.signin.e2ei.get_certificate_button.title" = "获取证书";
 "registration.signin.e2ei.error.alert.title" = "好像出了点问题。";
@@ -1751,7 +1751,7 @@
 "update_e2ei_certificate.subtitle" = "证书已更新并且您的设备已验证。";
 
 "registration.signin.username.title" = "您的用户名";
-"registration.signin.username.message" = "请键入您的用户名。它有助于其他人在 Nova E2E 中找到您并与您联系。";
+"registration.signin.username.message" = "请键入您的用户名。它有助于其他人在 Nova E²E 中找到您并与您联系。";
 "registration.signin.username.placeholder" = "用户名";
 "registration.signin.username.unknown_error.title" = "无法更新用户名";
 "registration.signin.username.unknown_error.message" = "请稍后重试。";
@@ -1779,7 +1779,7 @@
 "signin.email.missing_password.subtitle" = "输入您的邮箱和密码以继续。";
 
 "registration.add_email_password.hero.title" = "添加您的电子邮件和密码";
-"registration.add_email_password.hero.paragraph" = "这可以让您在多个设备上使用Nova E2E。";
+"registration.add_email_password.hero.paragraph" = "这可以让您在多个设备上使用Nova E²E。";
 
 "registration.email_invitation.title" = "邀请";
 "registration.email_invitation.hero.title" = "您好，%@";
@@ -1796,7 +1796,7 @@
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Username takeover screen
-"registration.select_handle.takeover.subtitle" = "设置您在Nova E2E上独一无二的用户名。";
+"registration.select_handle.takeover.subtitle" = "设置您在Nova E²E上独一无二的用户名。";
 "registration.select_handle.takeover.subtitle_link" = "更多信息";
 
 "registration.select_handle.takeover.choose_own" = "重新选择";
@@ -1832,7 +1832,7 @@
 "error.conversation.cannot_remove" = "移除参与者失败";
 "error.conversation.too_many_members" = "对话人数已达上限";
 "error.conversation.offline" = "您的互联网连线似乎出现了问题。请确保您有网路连线。";
-"error.conversation.oneonone.cannot_start" = "您现在无法与 %@ 开始对话。%@ 需要先打开 Nova E2E 或重新登录。请稍后重试。";
+"error.conversation.oneonone.cannot_start" = "您现在无法与 %@ 开始对话。%@ 需要先打开 Nova E²E 或重新登录。请稍后重试。";
 "error.conversation.missing_legalhold_consent" = "由于合法保留，只有团队成员可以添加到此对话中";
 "error.message.send.missing_legalhold_consent" = "您无法发送此消息，因为您有至少一台不支持合法保留的过时设备。请更新您的所有设备或从应用设置中移除它们";
 "error.message.send.title" = "无法发送消息";
@@ -1844,19 +1844,19 @@
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Those are used by the backend to localize APNS
-"push.notification.new_user" = "%@加入了Nova E2E";
+"push.notification.new_user" = "%@加入了Nova E²E";
 "push.notification.new_message" = "新信息";
 
 // Force Update
 "force.update.title" = "必要更新";
-"force.update.message" = "您错过了些新功能。快到App Store中下载最新版本的Nova E2E呀。";
+"force.update.message" = "您错过了些新功能。快到App Store中下载最新版本的Nova E²E呀。";
 "force.update.ok_button" = "到App Store";
 
 // Feature configs
 "feature_config.alert.generic_title" = "团队设置已更改";
 
 // Feature configs: file sharing
-"feature_config.update.file_sharing.alert.title" = "Nova E2E 发生了变化";
+"feature_config.update.file_sharing.alert.title" = "Nova E²E 发生了变化";
 "feature_config.update.file_sharing.alert.message.disabled" = "现已禁用任何类型的文件的共享和接收。";
 "feature_config.update.file_sharing.alert.message.enabled" = "现在可以共享和接收任何类型的文件。";
 "feature_config.file_sharing_restrictions.file" = "已禁止接收文件";
@@ -1871,14 +1871,14 @@
 
 "feature_config.conference_calling_restrictions.admins.alert.title" = "升级到企业版";
 "feature_config.conference_calling_restrictions.admins.alert.message" = "您的团队目前使用的是免费的基础版。升级到企业版即可使用开始电话会议等功能。";
-"feature_config.conference_calling_restrictions.admins.alert.message.learn_more" = "进一步了解 Nova E2E 的定价";
+"feature_config.conference_calling_restrictions.admins.alert.message.learn_more" = "进一步了解 Nova E²E 的定价";
 "feature_config.conference_calling_restrictions.admins.alert.action.upgrade" = "立即升级";
 
 "feature_config.conference_calling_restrictions.members.alert.title" = "功能不可用";
 "feature_config.conference_calling_restrictions.members.alert.message" = "要开始电话会议，您的团队需要升级到企业计划。";
 
 "feature_config.conference_calling_restrictions.personal.alert.title" = "功能不可用";
-"feature_config.conference_calling_restrictions.personal.alert.message" = "发起电话会议的选项仅在 Nova E2E 的付费版本中可用。";
+"feature_config.conference_calling_restrictions.personal.alert.message" = "发起电话会议的选项仅在 Nova E²E 的付费版本中可用。";
 
 // Feature configs: self-deleting messages
 "feature_config.alert.self_deleting_messages.message.disabled" = "自毁消息功能已被禁用。";
@@ -1891,12 +1891,12 @@
 
 // Feature configs: mlsE2EId
 "feature_config.alert.mls_e2ei.title" = "端到端身份证书";
-"feature_config.alert.mls_e2ei.message" = "从今天起，您的团队使用端到端身份来使 Nova E2E 的使用更加安全、实用。\n在下一步中输入您的身份提供商的凭据，以自动获取此设备的验证证书。";
+"feature_config.alert.mls_e2ei.message" = "从今天起，您的团队使用端到端身份来使 Nova E²E 的使用更加安全、实用。\n在下一步中输入您的身份提供商的凭据，以自动获取此设备的验证证书。";
 "feature_config.alert.mls_e2ei.button.get_certificate" = "获取证书";
 "feature_config.alert.mls_e2ei.button.remind_me_later" = "稍后提醒我";
 "feature_config.alert.mls_e2ei.button.learn_more" = "了解更多信息";
 "feature_config.alert.mls_e2ei.button.ok" = "好";
-"feature_config.alert.mls_e2ei.reminder_message" = "您可以在下一个 %@ 期间在“Nova E2E 设置”中获取证书。打开“设备”并为当前设备选择“获取认证”。";
+"feature_config.alert.mls_e2ei.reminder_message" = "您可以在下一个 %@ 期间在“Nova E²E 设置”中获取证书。打开“设备”并为当前设备选择“获取认证”。";
 "feature_config.alert.mls_e2ei.update_message" = "此设备的端到端身份证书即将过期。为保证您的通信安全，请立即更新您的证书。\n在下一步中输入您的身份提供商的凭据以自动更新证书。";
 "feature_config.alert.mls_e2ei.alert.update_certificate.title" = "端到端身份证书";
 "failed_to_get_certificate.alert.title" = "无法颁发证书。";
@@ -1922,7 +1922,7 @@
 
 // Jailbroken alert
 "jailbrokendevice.alert.title" = "检测到越狱";
-"jailbrokendevice.alert.message" = "出于安全原因，Nova E2E不能在此设备上使用，现有的所有Nova E2E数据已被擦除。";
+"jailbrokendevice.alert.message" = "出于安全原因，Nova E²E不能在此设备上使用，现有的所有Nova E²E数据已被擦除。";
 
 // Database Loading Failure alert
 "databaseloadingfailure.alert.title" = "更新数据存储";
@@ -1943,7 +1943,7 @@
 "giphy.cancel" = "取消";
 "giphy.search_placeholder" = "搜寻Giphy";
 
-"invite_banner.title" = "邀请您的朋友加入Nova E2E！";
+"invite_banner.title" = "邀请您的朋友加入Nova E²E！";
 "invite_banner.message" = "尽情享受在个人或群组聊天室中通话，分享信息和图片。";
 "invite_banner.invite_button_title" = "邀请更多人";
 
@@ -2050,11 +2050,11 @@
 "url_action.join_conversation.error.alert.invalid_password.message" = "密码不正确，请重试。";
 
 // Deep Link
-"url_action.invalid_user.title" = "Nova E2E无法找到此人。";
+"url_action.invalid_user.title" = "Nova E²E无法找到此人。";
 "url_action.invalid_user.message" = "您可能没有访问该帐号的权限或该帐号不再存在。";
 
-"url_action.invalid_conversation.title" = "Nova E2E不能打开此对话。";
-"url_action.invalid_conversation.message" = "您可能没有该账户的权限，或者该用户可能不在 Nova E2E 上。";
+"url_action.invalid_conversation.title" = "Nova E²E不能打开此对话。";
+"url_action.invalid_conversation.message" = "您可能没有该账户的权限，或者该用户可能不在 Nova E²E 上。";
 
 "url_action.authorization_required.title" = "需要授权";
 "url_action.authorization_required.message" = "您需要登录才能查看此内容。";
@@ -2110,7 +2110,7 @@
 "account_deleted_session_expired_alert.message" = "应用程序长期未与服务器通信，或您的会话已被拒绝。";
 
 "account_deleted_missing_passcode_alert.title" = "无设备密码";
-"account_deleted_missing_passcode_alert.message" = "若要使用 Nova E2E，请在您的设备设置中设置密码。";
+"account_deleted_missing_passcode_alert.message" = "若要使用 Nova E²E，请在您的设备设置中设置密码。";
 "account_limit_alert.title.remove_one" = "Remove an account";
 "account_limit_alert.title.remove_two" = "Remove 2 accounts";
 "account_limit_alert.message.max_one.remove_one" = "You can only use one account at once on this device. Log out of this account or select Later to log out of the other account.\nCreate a backup to preserve your conversation history.";
@@ -2146,21 +2146,21 @@
 
 // Custom app lock - unlock
 "unlock.textfield.placeholder" = "输入您的锁定码";
-"unlock.title_label" = "输入密码解锁 Nova E2E";
+"unlock.title_label" = "输入密码解锁 Nova E²E";
 "unlock.wipe_button" = "忘记了应用锁密码？";
 "unlock.error_label" = "密码错误";
 "unlock.submit_button.title" = "解锁";
 
 // Custom app lock - warning screen
-"warning_screen.title_label" = "Nova E2E 发生了变化";
-"warning_screen.main_info.forced_applock" = "当 Nova E2E 不使用时，您的组织需要锁定您的应用程序以确保团队的安全。";
-"warning_screen.info_label.forced_applock" = "下次，按照解锁手机的方式解锁 Nova E2E。";
-"warning_screen.info_label.non_forced_applock" = "您的组织不再需要应用锁。从现在起，您可以毫无障碍地访问 Nova E2E。";
+"warning_screen.title_label" = "Nova E²E 发生了变化";
+"warning_screen.main_info.forced_applock" = "当 Nova E²E 不使用时，您的组织需要锁定您的应用程序以确保团队的安全。";
+"warning_screen.info_label.forced_applock" = "下次，按照解锁手机的方式解锁 Nova E²E。";
+"warning_screen.info_label.non_forced_applock" = "您的组织不再需要应用锁。从现在起，您可以毫无障碍地访问 Nova E²E。";
 
 // Wipe database
 
 "wipe_database.title_label" = "忘记了应用锁密码？";
-"wipe_database.info_label" = "仅当您使用应用锁密码时，才能访问此设备上存储的数据。如果您忘记了密码，可以重置此设备。请输入您的 Nova E2E 账户密码以重置此设备并重新登录。通过重置您的设备，";
+"wipe_database.info_label" = "仅当您使用应用锁密码时，才能访问此设备上存储的数据。如果您忘记了密码，可以重置此设备。请输入您的 Nova E²E 账户密码以重置此设备并重新登录。通过重置您的设备，";
 "wipe_database.info_label.highlighted" = "该账户的所有本地数据和消息将被永久删除。";
 
 "wipe_database.button.title" = "重置设备";
@@ -2180,10 +2180,10 @@
 
 // MARK: - App lock module
 
-"appLockModule.message.faceID" = "使用Face ID或密码解锁Nova E2E";
+"appLockModule.message.faceID" = "使用Face ID或密码解锁Nova E²E";
 "appLockModule.message.touchID" = "通过Touch ID或Passcode解锁";
-"appLockModule.message.passcode" = "使用密码解锁Nova E2E";
-"appLockModule.message.passcodeUnavailable" = "要解锁Nova E2E，请在设置中选择打开密码";
+"appLockModule.message.passcode" = "使用密码解锁Nova E²E";
+"appLockModule.message.passcodeUnavailable" = "要解锁Nova E²E，请在设置中选择打开密码";
 "appLockModule.unlockButton.title" = "解锁";
 "appLockModule.goToSettingsButton.title" = "打开设置";
 

@@ -212,7 +212,7 @@
 "push.notification.reaction.oneonone.nousername" = "Keegi %@ sinu sõnumit";
 
 // NEW USER (no alert title for this)
-"push.notification.new_user" = "%@ liitus just Nova E2E’ga";
+"push.notification.new_user" = "%@ liitus just Nova E²E’ga";
 
 // OTHER
 "push.notification.action.message.open" = "Ava";

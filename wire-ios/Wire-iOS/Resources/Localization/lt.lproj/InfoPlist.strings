@@ -16,13 +16,13 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-"NSContactsUsageDescription" = "Leiskite „Nova E2E“ prisijungti prie jūsų kontaktų, kad galėtume sujungti jus su kitais. Prieš įkeliant į mūsų serverį visą informaciją nuasmeniname ir nesidaliname ja su trečiomis šalimis.";
-"NSMicrophoneUsageDescription" = "Leiskite Nova E2E gauti prieigą prie jūsų mikrofono, kad galėtumėte kalbėti su kitais žmonėmis ir siųsti garso žinutes.";
-"NSLocationWhenInUseUsageDescription" = "Leiskite Nova E2E gauti prieigą prie jūsų buvimo vietos, kad galėtumėte ją siųsti kitiems.";
-"NSCameraUsageDescription" = "Leiskite Nova E2E gauti prieigą prie jūsų kameros, kad galėtumėte skambinti su vaizdu ir siųsti nuotraukas.";
+"NSContactsUsageDescription" = "Leiskite „Nova E²E“ prisijungti prie jūsų kontaktų, kad galėtume sujungti jus su kitais. Prieš įkeliant į mūsų serverį visą informaciją nuasmeniname ir nesidaliname ja su trečiomis šalimis.";
+"NSMicrophoneUsageDescription" = "Leiskite Nova E²E gauti prieigą prie jūsų mikrofono, kad galėtumėte kalbėti su kitais žmonėmis ir siųsti garso žinutes.";
+"NSLocationWhenInUseUsageDescription" = "Leiskite Nova E²E gauti prieigą prie jūsų buvimo vietos, kad galėtumėte ją siųsti kitiems.";
+"NSCameraUsageDescription" = "Leiskite Nova E²E gauti prieigą prie jūsų kameros, kad galėtumėte skambinti su vaizdu ir siųsti nuotraukas.";
 /* Showed after taking a picture with camera, but only when NSPhotoLibraryUsageDescription permission was declined. Asks permission for only writing to photo library. */
-"NSPhotoLibraryAddUsageDescription" = "Suteikite „Nova E2E“ galimybę išsaugoti padarytas nuotraukas paveikslėlių bibliotekoje.";
+"NSPhotoLibraryAddUsageDescription" = "Suteikite „Nova E²E“ galimybę išsaugoti padarytas nuotraukas paveikslėlių bibliotekoje.";
 /* Showed when trying to send picture from conversaiton list. Asks permissions for reading and writing to photo library */
-"NSPhotoLibraryUsageDescription" = "Allow Nova E2E to access pictures stored in photo library so you can send pictures and videos to others.";
+"NSPhotoLibraryUsageDescription" = "Allow Nova E²E to access pictures stored in photo library so you can send pictures and videos to others.";
 /* Is shown to the user when app is locked with AppLock feature on the phone that supports Face ID */
-"NSFaceIDUsageDescription" = "Norėdami nustatyti tapatybę programėlėje leiskite „Nova E2E“ naudoti „Face ID“ galimybę.";
+"NSFaceIDUsageDescription" = "Norėdami nustatyti tapatybę programėlėje leiskite „Nova E²E“ naudoti „Face ID“ galimybę.";

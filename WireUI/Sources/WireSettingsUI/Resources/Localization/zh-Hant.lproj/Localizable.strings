@@ -23,7 +23,7 @@
 "backup.import.description" = "The existing history on this device remains and will be completed by the new backup. You can restore history from all your devices and different platforms but not from another account.";
 
 "exportBackup.title" = "設定密碼";
-"exportBackup.description" = "The backup will be compressed. If you use a password, Nova E2E also encrypts the backup file. Make sure to store the password in a secure place.";
+"exportBackup.description" = "The backup will be compressed. If you use a password, Nova E²E also encrypts the backup file. Make sure to store the password in a secure place.";
 "exportBackup.button" = "Back Up Now";
 "exportBackup.setBackupPassword.title" = "Password (OPTIONAL)";
 "exportBackup.setBackupPassword.placeholder" = "Enter password";
@@ -31,7 +31,7 @@
 
 "exportBackup.cancel.title" = "取消";
 "exportBackup.errorAlert.title" = "出了點問題";
-"exportBackup.errorAlert.message" = "The backup could not be created. Please try again or contact Nova E2E support.";
+"exportBackup.errorAlert.message" = "The backup could not be created. Please try again or contact Nova E²E support.";
 "exportBackup.errorAlert.ok" = "確認";
 
 "exportBackup.creatingBackup.title" = "Creating Backup";
@@ -49,13 +49,13 @@
 "importBackup.alert.ok" = "確認";
 "importBackup.alert.success.message" = "Your history is restored.";
 "importBackup.alert.genericError.title" = "出了點問題";
-"importBackup.alert.genericError.message" = "Your history could not be restored. Please try again or contact the Nova E2E customer support.";
+"importBackup.alert.genericError.message" = "Your history could not be restored. Please try again or contact the Nova E²E customer support.";
 "importBackup.alert.incompatibleBackupError.title" = "Incompatible backup";
-"importBackup.alert.incompatibleBackupError.message" = "This backup was created by a newer or outdated version of Nova E2E and cannot be restored here.";
+"importBackup.alert.incompatibleBackupError.message" = "This backup was created by a newer or outdated version of Nova E²E and cannot be restored here.";
 "importBackup.alert.wrongFileError.title" = "Wrong backup file";
 "importBackup.alert.wrongFileError.message" = "You can't restore history from a different account.";
 "importBackup.alert.invalidFileError.title" = "Invalid file type";
-"importBackup.alert.invalidFileError.message" = "Select a Nova E2E backup file (.wbu, .ios_wbu, or .ios-wbu)";
+"importBackup.alert.invalidFileError.message" = "Select a Nova E²E backup file (.wbu, .ios_wbu, or .ios-wbu)";
 
 "importBackup.enterPassword.title" = "Enter password";
 "importBackup.enterPassword.description" = "This backup is password protected.";

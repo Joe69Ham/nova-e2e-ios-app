@@ -215,7 +215,7 @@
 "push.notification.reaction.oneonone.nousername" = "Iemand %@ je bericht";
 
 // NEW USER (no alert title for this)
-"push.notification.new_user" = "%@ heeft zich aangemeld bij Nova E2E";
+"push.notification.new_user" = "%@ heeft zich aangemeld bij Nova E²E";
 
 // OTHER
 "push.notification.action.message.open" = "Openen";

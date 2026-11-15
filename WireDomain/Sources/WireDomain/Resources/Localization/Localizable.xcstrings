@@ -7,121 +7,121 @@
         "ar" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnen Sie Nova E2E, um künftig Benachrichtigungen zu erhalten"
+            "value" : "Öffnen Sie Nova E²E, um künftig Benachrichtigungen zu erhalten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Откройте Nova E2E, чтобы получать уведомления в будущем"
+            "value" : "Откройте Nova E²E, чтобы получать уведомления в будущем"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Nova E2E to get future notifications"
+            "value" : "Open Nova E²E to get future notifications"
           }
         }
       }
@@ -1757,37 +1757,37 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انضمّ %@ لـNova E2E"
+            "value" : "انضمّ %@ لـNova E²E"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ sluttede sig til Nova E2E"
+            "value" : "%@ sluttede sig til Nova E²E"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ist jetzt auch bei Nova E2E"
+            "value" : "%@ ist jetzt auch bei Nova E²E"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ just joined Nova E2E"
+            "value" : "%@ just joined Nova E²E"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ se unió a Nova E2E"
+            "value" : "%@ se unió a Nova E²E"
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ liitus just Nova E2E’ga"
+            "value" : "%@ liitus just Nova E²E’ga"
           }
         },
         "fi" : {
@@ -1799,79 +1799,79 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ vient de rejoindre Nova E2E"
+            "value" : "%@ vient de rejoindre Nova E²E"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ è ora su Nova E2E"
+            "value" : "%@ è ora su Nova E²E"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@がたったいまNova E2Eに参加しました"
+            "value" : "%@がたったいまNova E²Eに参加しました"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ką tik prisijungė prie Nova E2E"
+            "value" : "%@ ką tik prisijungė prie Nova E²E"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ heeft zich aangemeld bij Nova E2E"
+            "value" : "%@ heeft zich aangemeld bij Nova E²E"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ właśnie dołączył do Nova E2E"
+            "value" : "%@ właśnie dołączył do Nova E²E"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ entrou no Nova E2E"
+            "value" : "%@ entrou no Nova E²E"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ присоединился к Nova E2E"
+            "value" : "%@ присоединился к Nova E²E"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ se je ravnokar pridružil(-a) Nova E2E"
+            "value" : "%@ se je ravnokar pridružil(-a) Nova E²E"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ şimdi Nova E2E'a katıldı"
+            "value" : "%@ şimdi Nova E²E'a katıldı"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ тільки що приєднався(-лася) до Nova E2E"
+            "value" : "%@ тільки що приєднався(-лася) до Nova E²E"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 刚刚加入Nova E2E"
+            "value" : "%@ 刚刚加入Nova E²E"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@剛剛加入了Nova E2E"
+            "value" : "%@剛剛加入了Nova E²E"
           }
         }
       }

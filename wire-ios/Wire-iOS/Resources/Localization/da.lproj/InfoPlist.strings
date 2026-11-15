@@ -16,13 +16,13 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-"NSContactsUsageDescription" = "Allow Nova E2E to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.";
-"NSMicrophoneUsageDescription" = "Giv Nova E2E adgang til din mikrofon, så du kan tale med folk og sende lydbeskeder.";
-"NSLocationWhenInUseUsageDescription" = "Giv Nova E2E adgang til din placering, så du kan sende din placering til andre.";
-"NSCameraUsageDescription" = "Giv Nova E2E adgang til dit kamera, så du kan foretage videoopkald og sende billeder.";
+"NSContactsUsageDescription" = "Allow Nova E²E to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.";
+"NSMicrophoneUsageDescription" = "Giv Nova E²E adgang til din mikrofon, så du kan tale med folk og sende lydbeskeder.";
+"NSLocationWhenInUseUsageDescription" = "Giv Nova E²E adgang til din placering, så du kan sende din placering til andre.";
+"NSCameraUsageDescription" = "Giv Nova E²E adgang til dit kamera, så du kan foretage videoopkald og sende billeder.";
 /* Showed after taking a picture with camera, but only when NSPhotoLibraryUsageDescription permission was declined. Asks permission for only writing to photo library. */
-"NSPhotoLibraryAddUsageDescription" = "Allow Nova E2E to store pictures you take in the photo library.";
+"NSPhotoLibraryAddUsageDescription" = "Allow Nova E²E to store pictures you take in the photo library.";
 /* Showed when trying to send picture from conversaiton list. Asks permissions for reading and writing to photo library */
-"NSPhotoLibraryUsageDescription" = "Allow Nova E2E to access pictures stored in photo library so you can send pictures and videos to others.";
+"NSPhotoLibraryUsageDescription" = "Allow Nova E²E to access pictures stored in photo library so you can send pictures and videos to others.";
 /* Is shown to the user when app is locked with AppLock feature on the phone that supports Face ID */
-"NSFaceIDUsageDescription" = "In order to authenticate in the app allow Nova E2E to access the Face ID feature.";
+"NSFaceIDUsageDescription" = "In order to authenticate in the app allow Nova E²E to access the Face ID feature.";

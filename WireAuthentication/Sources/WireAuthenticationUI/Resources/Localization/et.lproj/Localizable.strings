@@ -45,11 +45,11 @@
 "logout.alert.keep_data_button" = "Log Out and Keep History";
 "logout.alert.cancel" = "Tühista";
 
-"create_account_or_team.title" = "Don’t have a Nova E2E account?";
+"create_account_or_team.title" = "Don’t have a Nova E²E account?";
 "create_account_or_team.button" = "Create account or team";
 "create_account.button" = "Create account";
 
-"account_type_selector.title" = "How will you use Nova E2E?";
+"account_type_selector.title" = "How will you use Nova E²E?";
 "account_type_selector.option_team.title" = "For collaboration";
 "account_type_selector.option_team.subtitle" = "Work securely with your team.";
 "account_type_selector.option_team.feature0" = "Communicate with your colleagues and share documents via a single app";
@@ -61,7 +61,7 @@
 "account_type_selector.option_personal.feature1" = "Always free";
 "account_type_selector.option_personal.button" = "Create Personal Account";
 
-"on_prem_user_login.title" = "Welcome to Nova E2E Enterprise for %@!";
+"on_prem_user_login.title" = "Welcome to Nova E²E Enterprise for %@!";
 "on_prem_user_login.message" = "Enter your password to log in";
 "on_prem_user_login.alert.title" = "On-premises Backend";
 "on_prem_user_login.alert.message.backend-name" = "Backend name:";
@@ -98,9 +98,9 @@
 "verification_code.resend_code" = "Resend Code";
 "verification_code.resend_code_after_seconds" = "Resend Code (wait: %@)";
 
-"authentication.no_history.title" = "Kasutad sellel seadmel Nova E2E’t esimest korda.";
+"authentication.no_history.title" = "Kasutad sellel seadmel Nova E²E’t esimest korda.";
 "authentication.no_history.message" = "Privaatuse tagamiseks ei ilmu siia sinu varasemad vestlused.";
-"authentication.missing_history.title" = "Oled sellel seadmel juba varem Nova E2E’t kasutanud.";
+"authentication.missing_history.title" = "Oled sellel seadmel juba varem Nova E²E’t kasutanud.";
 "authentication.missing_history.message" = "Vahepeal saadetud sõnumid ei ilmu siia.";
 "authentication.no_history.confirm" = "OK";
 
@@ -132,12 +132,12 @@
 "authentication.error.how_to_delete_account" = "How to delete a private account";
 
 "obsolete_client.alert.title" = "Uuendamine vajalik";
-"obsolete_client.alert.message" = "You are missing out on new features.\nGet the latest version of Nova E2E in the App Store.";
+"obsolete_client.alert.message" = "You are missing out on new features.\nGet the latest version of Nova E²E in the App Store.";
 "obsolete_client.alert.ok_button" = "Mine App Store’i";
 "obsolete_client.alert.switch_accounts" = "Switch Accounts";
 
 "obsolete_client_multibackend.alert.title" = "Update required";
-"obsolete_client_multibackend.alert.message" = "You are missing out on new features.\nGet the latest version of Nova E2E to continue using the app with this account.";
+"obsolete_client_multibackend.alert.message" = "You are missing out on new features.\nGet the latest version of Nova E²E to continue using the app with this account.";
 
 "obsolete.alert.update_button" = "Update";
 "obsolete.alert.switch_accounts" = "Switch Accounts";
@@ -147,7 +147,7 @@
 
 "obsolete_backend.alert.title" = "Server version not supported";
 "obsolete_backend.alert.message" = "The server version is not supported by this app. Please contact your system administrator.";
-"obsolete_backend_multibackend.alert.message" = "Your Nova E2E server needs to be updated. Please notify your system administrator.";
+"obsolete_backend_multibackend.alert.message" = "Your Nova E²E server needs to be updated. Please notify your system administrator.";
 
 // Registration
 

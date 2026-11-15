@@ -212,7 +212,7 @@
 "push.notification.reaction.oneonone.nousername" = "だれかがあなたのメッセージを%@";
 
 // NEW USER (no alert title for this)
-"push.notification.new_user" = "%@がたったいまNova E2Eに参加しました";
+"push.notification.new_user" = "%@がたったいまNova E²Eに参加しました";
 
 // OTHER
 "push.notification.action.message.open" = "開く";

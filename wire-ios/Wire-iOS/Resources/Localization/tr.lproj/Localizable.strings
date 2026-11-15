@@ -22,7 +22,7 @@
 "general.cancel" = "İptal";
 "general.close" = "Kapat";
 "general.back" = "Geri";
-"general.open_settings" = "Nova E2E Ayarlarını Aç";
+"general.open_settings" = "Nova E²E Ayarlarını Aç";
 "general.edit" = "Düzenle";
 "general.done" = "Yapıldı";
 "general.confirm" = "TAMAM";
@@ -62,7 +62,7 @@
 
 "peoplepicker.upgrade_banner.headline" = "Channels are available for team members.";
 "peoplepicker.upgrade_banner.subheadline" = "Create a team and start collaborating for free!";
-"peoplepicker.upgrade_banner.button.title" = "Create Nova E2E Team";
+"peoplepicker.upgrade_banner.button.title" = "Create Nova E²E Team";
 
 "peoplepicker.group.title.singular" = "Select Participants";
 "peoplepicker.group.title.plural" = "Select Participants (%d)";
@@ -87,8 +87,8 @@
 "peoplepicker.no_matching_results.action.learn_more" = "Daha fazla bilgi";
 "peoplepicker.no_matching_results.action.manage_apps" = "Manage Apps";
 
-"peoplepicker.no_matching_results.message.users" = "Nova E2E'daki insanları isim veya @kullanıcıadı'na göre bulun";
-"peoplepicker.no_matching_results.message.usersAndFederation" = "Find people in Nova E2E by name or @username\n\nFind people on another domain by @username@domainname";
+"peoplepicker.no_matching_results.message.users" = "Nova E²E'daki insanları isim veya @kullanıcıadı'na göre bulun";
+"peoplepicker.no_matching_results.message.usersAndFederation" = "Find people in Nova E²E by name or @username\n\nFind people on another domain by @username@domainname";
 "peoplepicker.no_matching_results.message.users_all_added" = "Herkes burada.";
 "peoplepicker.no_matching_results.message.apps" = "No results.";
 "peoplepicker.no_matching_results.message.apps_not_enabled_admin" = "Apps are helpers that can improve your workflow.";
@@ -225,9 +225,9 @@
 "peoplepicker.hide_search_result" = "Gizle";
 "peoplepicker.hide_search_result_progress" = "Gizleniyor…";
 
-"send_invitation.subject" = "Nova E2E'da bana bağlan";
-"send_invitation.text" = "Nova E2E'dayım, %@ olarak arat ya da novaos.cloud/e2e adresini ziyaret et.";
-"send_invitation_no_email.text" = "Nova E2E'dayım. novaos.cloud/e2e 'u ziyaret ederek bana bağlanabilirsin.";
+"send_invitation.subject" = "Nova E²E'da bana bağlan";
+"send_invitation.text" = "Nova E²E'dayım, %@ olarak arat ya da novaos.cloud/e2e adresini ziyaret et.";
+"send_invitation_no_email.text" = "Nova E²E'dayım. novaos.cloud/e2e 'u ziyaret ederek bana bağlanabilirsin.";
 
 // Folders
 
@@ -339,11 +339,11 @@
 "conversation.call.many_participants_confirmation.call" = "Ara";
 
 "conversation.connection_view.in_address_book" = "Kişilerde";
-"conversation.connection_view.encryption_info" = "Nova E2E'da tüm iletişim uçtan uca şifrelenmektedir. Bu sohbette gönderdiğiniz veya size gönderilen her şeye sadece siz ve karşıdaki kişi tarafından erişilebilir.";
+"conversation.connection_view.encryption_info" = "Nova E²E'da tüm iletişim uçtan uca şifrelenmektedir. Bu sohbette gönderdiğiniz veya size gönderilen her şeye sadece siz ve karşıdaki kişi tarafından erişilebilir.";
 "conversation.connection_view.wire_cells.encryption_info" = "Messages and calls are always end-to-end encrypted, whereas files and folders are secured in transit and encrypted at rest.";
 "conversation.connection_view.sensitive_information_warning" = "Lütfen bu hassas bilgiyi paylaştığınız kişilerle ilgili dikkatli olun.";
-"conversation.connection_view.welcome.title.wire" = "Communication in Nova E2E is always end-to-end encrypted.";
-"conversation.connection_view.welcome.title.wire_cells" = "Communication in Nova E2E is always secured.";
+"conversation.connection_view.welcome.title.wire" = "Communication in Nova E²E is always end-to-end encrypted.";
+"conversation.connection_view.welcome.title.wire_cells" = "Communication in Nova E²E is always secured.";
 "conversation.connection_view.welcome.message.wire_channel" = "Everything you send and receive in this channel is only accessible to you and other participants.\n\nPlease still be careful with who you share sensitive information.";
 "conversation.connection_view.welcome.message.wire_group" = "Everything you send and receive in this conversation is only accessible to you and other participants.\n\nPlease still be careful with who you share sensitive information.";
 "conversation.connection_view.welcome.message.wire_one_on_one" = "Everything you send and receive in this conversation is only accessible to you and your contact.\n\nPlease still be careful with who you share sensitive information.";
@@ -444,16 +444,16 @@
 "image.edit_image" = "Fotoğrafı düzenle";
 
 // Camera access
-"camera_access.denied" = "Nova E2E needs access to the camera";
-"video_call.camera_access.denied" = "Nova E2E kameraya erişemiyor";
+"camera_access.denied" = "Nova E²E needs access to the camera";
+"video_call.camera_access.denied" = "Nova E²E kameraya erişemiyor";
 "camera_access.denied.instruction" = "";
-"camera_access.denied.open_settings" = "Nova E2E Ayarları'ndan etkinleştirin";
+"camera_access.denied.open_settings" = "Nova E²E Ayarları'ndan etkinleştirin";
 
 // Camera and photos access, keyboard
 "keyboard_photos_access.denied.keyboard.settings" = "Ayarlar";
-"keyboard_photos_access.denied.keyboard.camera_and_photos" = "Nova E2E'ın erişmesi gerekiyor\nkamera ve fotoğraflar."; // split text on two lines for a better text balance
-"keyboard_photos_access.denied.keyboard.photos" = "Nova E2E'ın fotoğraflarınıza erişmesi gerekiyor.";
-"keyboard_photos_access.denied.keyboard.camera" = "Nova E2E'ın kameraya erişmesi gerekiyor.";
+"keyboard_photos_access.denied.keyboard.camera_and_photos" = "Nova E²E'ın erişmesi gerekiyor\nkamera ve fotoğraflar."; // split text on two lines for a better text balance
+"keyboard_photos_access.denied.keyboard.photos" = "Nova E²E'ın fotoğraflarınıza erişmesi gerekiyor.";
+"keyboard_photos_access.denied.keyboard.camera" = "Nova E²E'ın kameraya erişmesi gerekiyor.";
 "keyboard_photos_access.denied.keyboard.ongoing_call" = "Video görüşmesi yaparken kameraya erişemezsiniz.";
 
 // Camera Controls
@@ -462,12 +462,12 @@
 // Location
 "location.send_button.title" = "Gönder";
 "location.unauthorized_alert.title" = "Konum Servislerini Etkinleştir";
-"location.unauthorized_alert.message" = "Konum göndermek için, Konum Servislerini açın ve Nova E2E'ın konumunuza ulaşmasına izin verin.";
+"location.unauthorized_alert.message" = "Konum göndermek için, Konum Servislerini açın ve Nova E²E'ın konumunuza ulaşmasına izin verin.";
 "location.unauthorized_alert.cancel" = "İptal";
 "location.unauthorized_alert.settings" = "Ayarlar";
 
 "location.error.alert.title" = "Location can’t be sent.";
-"location.error.alert.description" = "Nova E2E can’t get your location at the moment. Check if you allowed Nova E2E to access your location in your device settings.";
+"location.error.alert.description" = "Nova E²E can’t get your location at the moment. Check if you allowed Nova E²E to access your location in your device settings.";
 
 // Twitter
 "twitter_status.on_twitter" = "%@ Twitter'da";
@@ -535,16 +535,16 @@
 
 // MLS Migration
 "content.system.mls_migration.started.description" = "The standard messaging protocol is changing from Proteus to the new Messaging Layer Security (MLS).";
-"content.system.mls_migration.started.update_latest_version" = "Ensure you use the latest version of Nova E2E to be ready for MLS and continue communicating seamlessly.";
-"content.system.mls_migration.started.update_with_date" = "Update Nova E2E until %@ to be ready for MLS and continue communicating seamlessly.";
+"content.system.mls_migration.started.update_latest_version" = "Ensure you use the latest version of Nova E²E to be ready for MLS and continue communicating seamlessly.";
+"content.system.mls_migration.started.update_with_date" = "Update Nova E²E until %@ to be ready for MLS and continue communicating seamlessly.";
 
-"content.system.mls_migration.finalized.done" = "This conversation now uses the new Messaging Layer Security (MLS) protocol. To communicate seamlessly, always use the latest version of Nova E2E on your devices.";
+"content.system.mls_migration.finalized.done" = "This conversation now uses the new Messaging Layer Security (MLS) protocol. To communicate seamlessly, always use the latest version of Nova E²E on your devices.";
 "content.system.mls_migration.join_afterwards" = "You haven’t updated this device for a while. In the meantime, the standard messaging protocol changed from Proteus to Messaging Layer Security (MLS). Due to this change, some messages may not appear here.";
 "content.system.mls_migration.ongoing_call" = "Due to migration to MLS, you might have issues with your current call. If that's the case, hang up and call again.";
 "content.system.mls_migration.learn_more" = "Learn more about MLS";
 "content.system.mls_migration.potentialGap" = "You haven’t updated this device for a while. In the meantime, the standard messaging protocol changed from Proteus to Messaging Layer Security (MLS). Due to this change, some messages may not appear here.";
 "content.system.mls_migration.mls_not_supported_by_otherUser" = "You can't communicate with %@ anymore, as you two now use different protocols. When %@ gets an update, you can call and send messages and files again.";
-"content.system.mls_migration.mls_not_supported_by_you" = "You can’t communicate with %@ anymore, as your device doesn’t support the suitable protocol. [**Download the latest MLS Nova E2E version**](%@) to call, and send messages and files again.";
+"content.system.mls_migration.mls_not_supported_by_you" = "You can’t communicate with %@ anymore, as your device doesn’t support the suitable protocol. [**Download the latest MLS Nova E²E version**](%@) to call, and send messages and files again.";
 
 // Link attachment messages
 
@@ -634,7 +634,7 @@
 "content.system.channel.with_name.title" = "%@ started the channel";
 "content.system.channel.with_name.title-you" = "%@ started the channel";
 
-"content.system.channel.invite.title" = "This channel is open to anyone outside of your team, even if they don’t have Nova E2E. Share this link to invite others to the channel:";
+"content.system.channel.invite.title" = "This channel is open to anyone outside of your team, even if they don’t have Nova E²E. Share this link to invite others to the channel:";
 "content.system.channel.invite.button" = "Copy Channel link";
 
 "content.system.channel.guest.joined" = "%@ joined the channel";
@@ -700,8 +700,8 @@
 "content.system.session_reset.other" = "%@ was unable to decrypt some of your messages but has solved the issue. This affected all conversations you share together.";
 "content.system.session_reset.self" = "You were unable to decrypt some of your messages but you solved the issue. This affected all conversations.";
 
-"content.system.unknown_message.body" = "Bu mesaj görüntülenemiyor. Nova E2E'ın eski bir sürümünü kullanıyor olabilirsiniz.";
-"content.system.unknown_message_received.body" = "You have received a message that can't be displayed. You may be using an older version of Nova E2E.";
+"content.system.unknown_message.body" = "Bu mesaj görüntülenemiyor. Nova E²E'ın eski bir sürümünü kullanıyor olabilirsiniz.";
+"content.system.unknown_message_received.body" = "You have received a message that can't be displayed. You may be using an older version of Nova E²E.";
 
 // user removed from team
 "content.system.user_removed_from_team" = "This user is no longer available";
@@ -790,7 +790,7 @@
 "connection_request.title" = "%@'a bağlan"; // check UPPERCASE implementation in code
 
 // Default connect message to be shown
-"missive.connection_request.default_message" = "Selam %@,\nHaydi Nova E2E'da bağlanalım.\n%@";
+"missive.connection_request.default_message" = "Selam %@,\nHaydi Nova E²E'da bağlanalım.\n%@";
 
 "connection_request_pending_title" = "Bağlantı İsteği";
 "connection_request.send_button_title" = "Bağlan";
@@ -803,9 +803,9 @@
 "error.connection.federation_denied_message" = "Your backend does not federate with the backend of %@. You can not connect with them.";
 
 // Save image errors
-"library.alert.permission_warning.title" = "Nova E2E'ın Fotoğraflarınıza erişmesi gerekiyor";
-"library.alert.permission_warning.restrictions.explaination" = "Nova E2E, kitaplığınıza erişemiyor çünkü kısıtlamalar bulunuyor.";
-"library.alert.permission_warning.not_allowed.explaination" = "Ayarlar'a gidin ve Nova E2E'ın fotoğraflarınıza erişmesine izin verin.";
+"library.alert.permission_warning.title" = "Nova E²E'ın Fotoğraflarınıza erişmesi gerekiyor";
+"library.alert.permission_warning.restrictions.explaination" = "Nova E²E, kitaplığınıza erişemiyor çünkü kısıtlamalar bulunuyor.";
+"library.alert.permission_warning.not_allowed.explaination" = "Ayarlar'a gidin ve Nova E²E'ın fotoğraflarınıza erişmesine izin verin.";
 
 // Voice
 "voice.status.one_to_one.incoming" = "%@\nArıyor";
@@ -834,17 +834,17 @@
 "voice.end_call_button.title" = "Çağrıyı Sonlandır";
 "voice.pick_up_button.title" = "Kabul et";
 "voice.calling.title" = "Calling...";
-"voice.call_error.unsupported_version.title" = "Lütfen Nova E2E'ı güncelleyin";
-"voice.call_error.unsupported_version.message" = "Bu Nova E2E sürümü tarafından desteklenmeyen bir çağrı aldınız.\nApp Store'daki en son sürümü edinin.";
+"voice.call_error.unsupported_version.title" = "Lütfen Nova E²E'ı güncelleyin";
+"voice.call_error.unsupported_version.message" = "Bu Nova E²E sürümü tarafından desteklenmeyen bir çağrı aldınız.\nApp Store'daki en son sürümü edinin.";
 "voice.call_error.unsupported_version.dismiss" = "Sonra";
 
 "voice.alert.call_in_progress.title" = "Arama sürüyor";
 "voice.alert.call_in_progress.message" = "Tek seferde sadece bir arama yapabilirsiniz";
 "voice.alert.call_in_progress.confirm" = "TAMAM";
 
-"voice.alert.microphone_warning.title" = "Nova E2E needs access to the microphone";
+"voice.alert.microphone_warning.title" = "Nova E²E needs access to the microphone";
 
-"voice.alert.camera_warning.title" = "Nova E2E needs access to the camera";
+"voice.alert.camera_warning.title" = "Nova E²E needs access to the camera";
 
 "voice.top_overlay.tap_to_return" = "Aramaya dönmek için dokunun";
 "voice.top_overlay.accessibility_title" = "Devam eden arama";
@@ -1106,16 +1106,16 @@
 "profile.details.partner" = "external";
 "profile.details.federated" = "Federe";
 "profile.details.blocking_reason" = "This user is blocked due to legal hold. [LEARN MORE](%@)";
-"profile.details.identity_warning" = "Get certainty about %@’s identity before connecting.\nNova E2E’s Support team will never reach out to you in the app.";
-"profile.details.requested_identity_warning" = "Please verify the person's identity before accepting the connection request.\nNova E2E’s Support team will never reach out to you in the app.";
+"profile.details.identity_warning" = "Get certainty about %@’s identity before connecting.\nNova E²E’s Support team will never reach out to you in the app.";
+"profile.details.requested_identity_warning" = "Please verify the person's identity before accepting the connection request.\nNova E²E’s Support team will never reach out to you in the app.";
 "profile.details.report_misuse" = "Report misuse";
 "profile.details.title.unavailable" = "Name not available";
 
 // Device list
 "profile.devices.title" = "Cihazlar";
-"profile.devices.fingerprint_message_unencrypted" = "%@, Nova E2E'ın eski bir versiyonunu kullanıyor. Hiçbir cihaz burada gösterilmiyor.";
+"profile.devices.fingerprint_message_unencrypted" = "%@, Nova E²E'ın eski bir versiyonunu kullanıyor. Hiçbir cihaz burada gösterilmiyor.";
 "profile.devices.no_device_data" = "No device data available.";
-"profile.devices.fingerprint_message.title" = "Nova E2E her cihaza eşsiz bir parmak izi verir. %@ ile karşılaştırın ve konuşmayı doğrulayın.";
+"profile.devices.fingerprint_message.title" = "Nova E²E her cihaza eşsiz bir parmak izi verir. %@ ile karşılaştırın ve konuşmayı doğrulayın.";
 "profile.devices.fingerprint_message.link" = "Neden konuşmaları doğrulamalıyız?";
 
 // Device detail
@@ -1212,7 +1212,7 @@
 "self.profile" = "Profil";
 "self.account" = "Hesap";
 "self.help_center" = "Destek";
-"self.help_center.support_website" = "Nova E2E Destek İnternet Sitesi";
+"self.help_center.support_website" = "Nova E²E Destek İnternet Sitesi";
 "self.help_center.contact_support" = "Destek Hizmetlerine Ulaşın";
 "self.about" = "Hakkında";
 "self.sign_out" = "Çıkış Yap";
@@ -1225,7 +1225,7 @@
 "about.legal.title" = "Legal";
 "about.tos.title" = "Kullanım Şartları";
 "about.privacy.title" = "Gizlilik Politikası";
-"about.website.title" = "Nova E2E İnternet Sitesi";
+"about.website.title" = "Nova E²E İnternet Sitesi";
 "about.copyright.title" = "© Avegando AI Labs LLC · based on Wire © Wire Swiss GmbH (GPL-3.0)";
 
 // Self new devices
@@ -1301,7 +1301,7 @@
 
 "self.settings.account_picture_group.theme" = "Tema";
 
-"self.settings.device_details.fingerprint.subtitle" = "Nova E2E her cihaza kendine has bir parmak izi verir. Cihazlarınızı ve konuşmalarınızı doğrulamak için parmak izlerinizi karşılaştırın.";
+"self.settings.device_details.fingerprint.subtitle" = "Nova E²E her cihaza kendine has bir parmak izi verir. Cihazlarınızı ve konuşmalarınızı doğrulamak için parmak izlerinizi karşılaştırın.";
 "self.settings.device_details.reset_session.subtitle" = "Parmak izleri eşleşmezse, her iki tarafta da yeni şifreleme anahtarları oluşturmak için oturumu sıfırlayın.";
 "self.settings.device_details.remove_device.subtitle" = "Eğer bu cihazı kullanmayı bıraktıysanız, cihazı kaldırın. Ardından cihazdan otomatik olarak çıkış yapılacaktır.";
 "self.settings.device_details.reset_session.success" = "Oturum sıfırlandı";
@@ -1327,13 +1327,13 @@
 
 // Analytics
 "self.settings.privacy_analytics.title" = "Anonim kullanım verileri gönder";
-"self.settings.privacy_analytics_menu.description.title" = "Kullanım verileri, Nova E2E'ın uygulamanın nasıl kullanıldığını ve nasıl geliştirilebileceğini anlamasını sağlar. Veriler anonimdir ve iletişiminizin içeriğini (mesajlar, dosyalar veya aramalar gibi) içermez.";
+"self.settings.privacy_analytics_menu.description.title" = "Kullanım verileri, Nova E²E'ın uygulamanın nasıl kullanıldığını ve nasıl geliştirilebileceğini anlamasını sağlar. Veriler anonimdir ve iletişiminizin içeriğini (mesajlar, dosyalar veya aramalar gibi) içermez.";
 
 "self.settings.receiveNews_and_offers.title" = "Receive Newsletter";
-"self.settings.receiveNews_and_offers.description.title" = "Receive news and product updates from Nova E2E via email.";
+"self.settings.receiveNews_and_offers.description.title" = "Receive news and product updates from Nova E²E via email.";
 
 "self.settings.privacy_analytics.alert.title" = "Consent to share user data";
-"self.settings.privacy_analytics.alert.message" = "Help to improve Nova E2E by sharing your usage data via a pseudonymous ID. The data is neither linked to your personal information nor shared with third parties besides Nova E2E Group. It includes, for example, when you use a feature, your app version, device type, or your operating system. This data will be deleted at the latest after 365 days. Find further details in our Privacy Policy. You can revoke your consent at any time.";
+"self.settings.privacy_analytics.alert.message" = "Help to improve Nova E²E by sharing your usage data via a pseudonymous ID. The data is neither linked to your personal information nor shared with third parties besides Nova E²E Group. It includes, for example, when you use a feature, your app version, device type, or your operating system. This data will be deleted at the latest after 365 days. Find further details in our Privacy Policy. You can revoke your consent at any time.";
 "self.settings.privacy_analytics.alert.button.agree" = "Agree";
 "self.settings.privacy_analytics.alert.button.decline" = "Reddet";
 "self.settings.privacy_analytics.alert.button.privacyPolicy" = "Gizlilik Politikası";
@@ -1373,12 +1373,12 @@
 "self.settings.sound_menu.message.title" = "Mesaj Sesi";
 "self.settings.sound_menu.ping.title" = "Ping";
 "self.settings.sound_menu.ringtones.title" = "Zil Sesleri";
-"self.settings.sound_menu.sounds.wire_sound" = "Nova E2E";
+"self.settings.sound_menu.sounds.wire_sound" = "Nova E²E";
 "self.settings.sound_menu.sounds.none" = "Hiçbiri";
 
 "self.settings.callkit.title" = "Aramalar";
 "self.settings.callkit.caption" = "iOS ile Paylaş";
-"self.settings.callkit.description" = "Nova E2E aramalarını, kilit ekranında ve iOS arama geçmişinde göster. Eğer iCloud aktifse, arama geçmişiniz Apple ile paylaşılır.";
+"self.settings.callkit.description" = "Nova E²E aramalarını, kilit ekranında ve iOS arama geçmişinde göster. Eğer iCloud aktifse, arama geçmişiniz Apple ile paylaşılır.";
 
 "self.settings.mute_other_call.caption" = "Silence other calls";
 "self.settings.mute_other_call.description" = "Enable to silence incoming calls when you are already in an ongoing call.";
@@ -1386,9 +1386,9 @@
 "self.settings.vbr.title" = "Değişken Bit Hızı Kodlaması";
 "self.settings.vbr.description" = "This makes audio calls use less data and work better on slower networks. Turn off to use constant bitrate encoding (CBR). This setting only affects 1:1 calls; conference calls always use CBR encoding.";
 
-"self.settings.sound_menu.sounds.wire_call" = "Nova E2E Araması";
-"self.settings.sound_menu.sounds.wire_message" = "Nova E2E Mesajı";
-"self.settings.sound_menu.sounds.wire_ping" = "Nova E2E Pingi";
+"self.settings.sound_menu.sounds.wire_call" = "Nova E²E Araması";
+"self.settings.sound_menu.sounds.wire_message" = "Nova E²E Mesajı";
+"self.settings.sound_menu.sounds.wire_ping" = "Nova E²E Pingi";
 
 // By popular demand
 "self.settings.popular_demand.title" = "Yoğun talep üzerine";
@@ -1442,7 +1442,7 @@
 "self.settings.privacy_security.lock_app.subtitle.none" = "Şifreni girerek şifreyi aç.";
 "self.settings.privacy_security.lock_app.subtitle.custom_app_lock_reminder" = "If forgotten, your passcode can not be recovered.";
 
-"self.settings.privacy_security.lock_app.description" = "Nova E2E'ın kilidini aç";
+"self.settings.privacy_security.lock_app.description" = "Nova E²E'ın kilidini aç";
 "self.settings.privacy_security.lock_password.description.unlock" = "Unlock with your password.";
 "self.settings.privacy_security.lock_password.description.wrong_password" = "Yanlış şifre. Lütfen tekrar deneyin.";
 "self.settings.privacy_security.lock_password.description.wrong_offline_password" = "Wrong password. If you recently changed your password, connect to the internet and try again.";
@@ -1465,9 +1465,9 @@
 "self.settings.advanced.debugging_tools.first_unread_conversation.title" = "Find first unread conversation";
 "self.settings.advanced.debugging_tools.show_user_id.title" = "User ID'mi göster";
 "self.settings.advanced.debugging_tools.enter_debug_command.title" = "Enter debug command";
-"self.settings.advanced.troubleshooting.submit_debug.subtitle" = "Bu bilgi, Nova E2E Desteği arama sorunlarını tanılamanıza ve genel uygulama deneyimini geliştirmenize yardımcı olur.";
+"self.settings.advanced.troubleshooting.submit_debug.subtitle" = "Bu bilgi, Nova E²E Desteği arama sorunlarını tanılamanıza ve genel uygulama deneyimini geliştirmenize yardımcı olur.";
 "self.settings.advanced.reset_push_token.title" = "Bildirim Sıfırlama Belirteci";
-"self.settings.advanced.reset_push_token.subtitle" = "Eğer anlık bildirimler ile sorun yaşıyorsanız, Nova E2E Destek sizden jetonu sıfırlamanızı isteyebilir.";
+"self.settings.advanced.reset_push_token.subtitle" = "Eğer anlık bildirimler ile sorun yaşıyorsanız, Nova E²E Destek sizden jetonu sıfırlamanızı isteyebilir.";
 "self.settings.advanced.reset_push_token_alert.title" = "Anlık Belirteş sıfırlandı";
 "self.settings.advanced.reset_push_token_alert.message" = "Bildirimleri birkaç saniye içinde geri yüklenecektir.";
 
@@ -1477,10 +1477,10 @@
 // Technical Report
 "self.settings.technical_report_section.title" = "Hata Ayıklama Raporu";
 "self.settings.technical_report.send_report" = "Send Report";
-"self.settings.technical_report.share_report" = "Share Report Via Nova E2E";
+"self.settings.technical_report.share_report" = "Share Report Via Nova E²E";
 "self.settings.technical_report.mail.subject" = "Issue report";
 "self.settings.technical_report.include_log" = "Detaylı günlüğü ekle";
-"self.settings.technical_report.info" = "If you encounter unexpected behaviour or a bug while using Nova E2E, you can send a bug report to our support team from here. The bug report could contain personal information. \n\nYou can also share your debug logs directly with your team admin via Nova E2E.";
+"self.settings.technical_report.info" = "If you encounter unexpected behaviour or a bug while using Nova E²E, you can send a bug report to our support team from here. The bug report could contain personal information. \n\nYou can also share your debug logs directly with your team admin via Nova E²E.";
 "self.settings.technical_report.privacy_warning" = "Detaylı günlükler kişisel verilerinizi içerebilir";
 "self.settings.technical_report.no_mail_alert" = "Posta istemcisi algılanmadı. \"Tamam\" düğmesine dokunun ve günlükleri aşağıdakilere manuel olarak gönderin: ";
 
@@ -1491,11 +1491,11 @@
 
 // Share Debug Report Banner
 "self.settings.share_debug_report.banner.title" = "Having trouble?";
-"self.settings.share_debug_report.banner.message" = "To improve Nova E2E's quality, please send us your feedback and let us know about any problems.";
+"self.settings.share_debug_report.banner.message" = "To improve Nova E²E's quality, please send us your feedback and let us know about any problems.";
 "self.settings.share_debug_report.creating_report" = "Creating debug report...";
 "self.settings.share_debug_report.action_sheet.title" = "Having trouble?";
-"self.settings.share_debug_report.action_sheet.message" = "You can send your report to Nova E2E support, share it with your administrator directly via Nova E2E or any other app.";
-"self.settings.share_debug_report.action_sheet.share_via_wire" = "Share via Nova E2E";
+"self.settings.share_debug_report.action_sheet.message" = "You can send your report to Nova E²E support, share it with your administrator directly via Nova E²E or any other app.";
+"self.settings.share_debug_report.action_sheet.share_via_wire" = "Share via Nova E²E";
 "self.settings.share_debug_report.action_sheet.send_email" = "Send email to Support";
 "self.settings.share_debug_report.action_sheet.share" = "Share";
 
@@ -1548,10 +1548,10 @@
 
 // Landing screen
 
-"landing.header" = "Nova E2E. Log in or create a personal account.";
+"landing.header" = "Nova E²E. Log in or create a personal account.";
 "landing.welcome_message" = "Trying to create a Pro or Enterprise account for your business or organization?";
 "landing.welcome_submessage" = "Unfortunately, that's not possible in the app - once you have created your team, you can log in here";
-"landing.create_account.title" = "Create a Nova E2E personal account";
+"landing.create_account.title" = "Create a Nova E²E personal account";
 "landing.create_account.infotitle" = "Chat with friends and family?";
 "landing.create_account.subtitle" = "Arkadaş grupları ile özel olarak sohbet et\U00A0and\U00A0family";
 "landing.create_team.title" = "Pro";
@@ -1602,7 +1602,7 @@
 "guest_room.error.generic.message" = "İnternet bağlantınızı kontrol edin ve tekrar deneyin";
 
 "guest_room.link.header.title" = "Guest Links";
-"guest_room.link.header.subtitle" = "Invite others with a link to this conversation. Anyone with the link can join the conversation, even if they don’t have Nova E2E.";
+"guest_room.link.header.subtitle" = "Invite others with a link to this conversation. Anyone with the link can join the conversation, even if they don’t have Nova E²E.";
 "guest_room.link.not_allowed.for_self_team.explanation" = "Generating guest links is not allowed in your team.";
 "guest_room.link.not_allowed.for_other_team.explanation" = "You can't generate a guest link in this conversation, as it has been created by someone from another team and this team is not allowed to use guest links.";
 "guest_room.link.disabled.for_other_team.explanation" = "You can't disable the guest option in this conversation, as it has been created by someone from another team.";
@@ -1620,7 +1620,7 @@
 "guest_room.actions.share_link" = "Bağlantıyı Paylaş";
 "guest_room.actions.revoke_link" = "Bağlantıyı Kaldır…";
 
-"guest_room.share.message" = "Nova E2E ile ilgili bir sohbette bana katılın:\n%@";
+"guest_room.share.message" = "Nova E²E ile ilgili bir sohbette bana katılın:\n%@";
 
 "guest_room.expiration.hours_left" = "%@ saat kaldı";
 "guest_room.expiration.less_than_minutes_left" = "%@ dakikadan az kaldı";
@@ -1654,7 +1654,7 @@
 "registration.verify_email.resend.instructions" = "E-posta gelmedi mi?";
 "registration.verify_email.resend.button_title" = "Yeniden gönder";
 
-"registration.no_history.hero" = "Nova E2E'ı bu aygıtta ilk defa kullanıyorsunuz.";
+"registration.no_history.hero" = "Nova E²E'ı bu aygıtta ilk defa kullanıyorsunuz.";
 "registration.no_history.subtitle" = "Gizlilik nedenleriyle, konuşma geçmişiniz burada görünmeyecek.";
 "registration.no_history.got_it" = "TAMAM";
 
@@ -1665,7 +1665,7 @@
 
 // SSO – Company Login
 "login.sso.alert.title" = "Kurumsal Giriş";
-"login.sso.alert.message.sso_and_email" = "Lütfen e-postanızı veya SSO kodunuzu girin. E-postanız kurumsal bir Nova E2E kurulumuyla eşleşiyorsa, bu uygulama o sunucuya bağlanacaktır.";
+"login.sso.alert.message.sso_and_email" = "Lütfen e-postanızı veya SSO kodunuzu girin. E-postanız kurumsal bir Nova E²E kurulumuyla eşleşiyorsa, bu uygulama o sunucuya bağlanacaktır.";
 "login.sso.alert.message.sso_only" = "Lütfen SSO kodunu girin:";
 "login.sso.alert.action" = "Giriş yapın";
 "login.sso.alert.text_field.placeholder.sso_and_email" = "email or SSO access code";
@@ -1682,7 +1682,7 @@
 "login.sso.error.alert.invalid_format.message.sso_only" = "Lütfen geçerli bir SSO kodu girin.";
 "login.sso.error.alert.invalid_format.message.sso_and_email" = "Lütfen geçerli bir e-posta veya SSO kodu girin.";
 "login.sso.error.alert.domain_not_registered.message" = "Bu e-posta, kurumsal giriş için kullanılamaz. Devam etmek için lütfen SSO kodunu girin.";
-"login.sso.error.alert.domain_associated_with_wrong_server.message" = "This email is linked to a different server, but the app can only be connected to one server at a time. Please log out of all Nova E2E accounts on this device and try to login again.";
+"login.sso.error.alert.domain_associated_with_wrong_server.message" = "This email is linked to a different server, but the app can only be connected to one server at a time. Please log out of all Nova E²E accounts on this device and try to login again.";
 "login.sso.error.alert.unknown.message" = "Lütfen daha sonra tekrar dene.";
 "login.sso.backend_switch.title" = "Yönlendiriliyor...";
 "login.sso.backend_switch.subtitle" = "Özel kurumsal hizmetinize yönlendiriliyorsunuz.";
@@ -1692,7 +1692,7 @@
 "sso_identity_changed.message" = "This account was used with a different identity provider. Continuing will delete all conversations from this device.\nTo keep your data, select Cancel, then log in with your previous identity provider.";
 "sso_identity_changed.delete_data_and_continue" = "Delete data and continue";
 
-"registration.no_history.logged_out.hero" = "Bu cihazdan daha önce Nova E2E kullanmışsınız.";
+"registration.no_history.logged_out.hero" = "Bu cihazdan daha önce Nova E²E kullanmışsınız.";
 "registration.no_history.logged_out.subtitle" = "Bu sürede gönderilen mesajlar gözükmeyecektir.";
 "registration.no_history.logged_out.got_it" = "TAMAM";
 
@@ -1700,8 +1700,8 @@
 "registration.enter_name.hero" = "Size nasıl seslenmeliyiz?";
 "registration.enter_name.placeholder" = "Tam adınız";
 
-"registration.terms_of_use.title" = "Nova E2E'a hoş geldiniz.";
-"registration.terms_of_use.terms" = "Devam ederek Nova E2E Kullanım Şartlarını kabul ediyorsunuz.";
+"registration.terms_of_use.title" = "Nova E²E'a hoş geldiniz.";
+"registration.terms_of_use.terms" = "Devam ederek Nova E²E Kullanım Şartlarını kabul ediyorsunuz.";
 "registration.terms_of_use.terms.link" = "Kullanım Şartları";
 "registration.terms_of_use.agree" = "Kabul ediyorum";
 
@@ -1723,7 +1723,7 @@
 "registration.personal.title" = "Hesap oluşturun";
 "registration.signin.title" = "Giriş yapın";
 "registration.signin.too_many_devices.title" = "Çok Fazla Cihaz";
-"registration.signin.too_many_devices.subtitle" = "Nova E2E'ı bu cihazda kullanmak için diğer cihazlarınızdan birini silin.";
+"registration.signin.too_many_devices.subtitle" = "Nova E²E'ı bu cihazda kullanmak için diğer cihazlarınızdan birini silin.";
 "registration.signin.too_many_devices.manage_button.title" = "Cihazları yönet";
 "registration.signin.too_many_devices.sign_out_button.title" = "Çıkış yap";
 
@@ -1733,7 +1733,7 @@
 "registration.signin.alert.password_needed.message" = "Giriş yapmak için lütfen şifrenizi giriniz.";
 
 "registration.signin.e2ei.title" = "End-to-end identity certificate";
-"registration.signin.e2ei.subtitle" = "Your team now uses end-to-end identity to make Nova E2E's usage more secure.\n\n Enter your identity provider's credentials in the next step to automatically get a verification certificate for this device.";
+"registration.signin.e2ei.subtitle" = "Your team now uses end-to-end identity to make Nova E²E's usage more secure.\n\n Enter your identity provider's credentials in the next step to automatically get a verification certificate for this device.";
 "registration.signin.e2ei.learn_more" = "[Learn more](%@)";
 "registration.signin.e2ei.get_certificate_button.title" = "Get Certificate";
 "registration.signin.e2ei.error.alert.title" = "Bir şeyler yanlış gitti";
@@ -1751,7 +1751,7 @@
 "update_e2ei_certificate.subtitle" = "The certificate is updated and your device is verified.";
 
 "registration.signin.username.title" = "Your username";
-"registration.signin.username.message" = "Enter your username. It helps others to find you in Nova E2E and connect with you.";
+"registration.signin.username.message" = "Enter your username. It helps others to find you in Nova E²E and connect with you.";
 "registration.signin.username.placeholder" = "username";
 "registration.signin.username.unknown_error.title" = "Couldn't update username";
 "registration.signin.username.unknown_error.message" = "Lütfen daha sonra tekrar dene.";
@@ -1779,7 +1779,7 @@
 "signin.email.missing_password.subtitle" = "Devam etmek için e-posta adresinizi ve şifrenizi girin.";
 
 "registration.add_email_password.hero.title" = "E-posta adresinizi ve parolanızı ekleyin";
-"registration.add_email_password.hero.paragraph" = "Birden çok cihazda Nova E2E kullanmanıza imkan tanır.";
+"registration.add_email_password.hero.paragraph" = "Birden çok cihazda Nova E²E kullanmanıza imkan tanır.";
 
 "registration.email_invitation.title" = "Davetiye";
 "registration.email_invitation.hero.title" = "Merhaba, %@";
@@ -1796,7 +1796,7 @@
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Username takeover screen
-"registration.select_handle.takeover.subtitle" = "Nova E2E üzerinden size özel isminizi hemen alın.";
+"registration.select_handle.takeover.subtitle" = "Nova E²E üzerinden size özel isminizi hemen alın.";
 "registration.select_handle.takeover.subtitle_link" = "Daha fazla bilgi";
 
 "registration.select_handle.takeover.choose_own" = "Kendinizinkini seçin";
@@ -1832,7 +1832,7 @@
 "error.conversation.cannot_remove" = "Katılımcının kaldırılması başarısız oldu";
 "error.conversation.too_many_members" = "Sohbet dolu";
 "error.conversation.offline" = "İnternet bağlantınızla ilgili bir sorun var gibi görünüyor. Lütfen çalıştığından emin olun.";
-"error.conversation.oneonone.cannot_start" = "You can't start the conversation with %@ right now. %@ needs to open Nova E2E or log in again first. Please try again later.";
+"error.conversation.oneonone.cannot_start" = "You can't start the conversation with %@ right now. %@ needs to open Nova E²E or log in again first. Please try again later.";
 "error.conversation.missing_legalhold_consent" = "Due to legal hold, only team members can be added to this conversation";
 "error.message.send.missing_legalhold_consent" = "You cannot send this message because you have at least one outdated device that does not support legal hold. Please update all your devices or remove them from the app settings";
 "error.message.send.title" = "Messages cannot be sent";
@@ -1844,19 +1844,19 @@
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Those are used by the backend to localize APNS
-"push.notification.new_user" = "%@ Nova E2E'a katıldı";
+"push.notification.new_user" = "%@ Nova E²E'a katıldı";
 "push.notification.new_message" = "Yeni Mesaj";
 
 // Force Update
 "force.update.title" = "Güncelleme gerekli";
-"force.update.message" = "Yeni özellikleri kaçırıyorsun.\nApp Store'dan Nova E2E'ın en güncel versiyonunu indir.";
+"force.update.message" = "Yeni özellikleri kaçırıyorsun.\nApp Store'dan Nova E²E'ın en güncel versiyonunu indir.";
 "force.update.ok_button" = "App Store'a git";
 
 // Feature configs
 "feature_config.alert.generic_title" = "Team settings changed";
 
 // Feature configs: file sharing
-"feature_config.update.file_sharing.alert.title" = "There has been a change in Nova E2E";
+"feature_config.update.file_sharing.alert.title" = "There has been a change in Nova E²E";
 "feature_config.update.file_sharing.alert.message.disabled" = "Sharing and receiving files of any type is now disabled.";
 "feature_config.update.file_sharing.alert.message.enabled" = "Sharing and receiving files of any type is now enabled.";
 "feature_config.file_sharing_restrictions.file" = "Receiving files is prohibited";
@@ -1871,14 +1871,14 @@
 
 "feature_config.conference_calling_restrictions.admins.alert.title" = "Upgrade to Enterprise";
 "feature_config.conference_calling_restrictions.admins.alert.message" = "Your team is currently on the free Basic plan. Upgrade to Enterprise to access features such as starting conference calls.";
-"feature_config.conference_calling_restrictions.admins.alert.message.learn_more" = "Learn more about Nova E2E’s pricing";
+"feature_config.conference_calling_restrictions.admins.alert.message.learn_more" = "Learn more about Nova E²E’s pricing";
 "feature_config.conference_calling_restrictions.admins.alert.action.upgrade" = "Upgrade now";
 
 "feature_config.conference_calling_restrictions.members.alert.title" = "Feature unavailable";
 "feature_config.conference_calling_restrictions.members.alert.message" = "To start a conference call, your team needs to upgrade to the Enterprise plan.";
 
 "feature_config.conference_calling_restrictions.personal.alert.title" = "Feature unavailable";
-"feature_config.conference_calling_restrictions.personal.alert.message" = "The option to initiate a conference call is only available in the paid version of Nova E2E.";
+"feature_config.conference_calling_restrictions.personal.alert.message" = "The option to initiate a conference call is only available in the paid version of Nova E²E.";
 
 // Feature configs: self-deleting messages
 "feature_config.alert.self_deleting_messages.message.disabled" = "Self-deleting messages are disabled.";
@@ -1891,12 +1891,12 @@
 
 // Feature configs: mlsE2EId
 "feature_config.alert.mls_e2ei.title" = "End-to-end identity certificate";
-"feature_config.alert.mls_e2ei.message" = "As of today, your team uses end-to-end identity to make Nova E2E’s usage more secure and practicable.\nEnter your identity provider’s credentials in the next step to automatically get a verification certificate for this device.";
+"feature_config.alert.mls_e2ei.message" = "As of today, your team uses end-to-end identity to make Nova E²E’s usage more secure and practicable.\nEnter your identity provider’s credentials in the next step to automatically get a verification certificate for this device.";
 "feature_config.alert.mls_e2ei.button.get_certificate" = "Get Certificate";
 "feature_config.alert.mls_e2ei.button.remind_me_later" = "Remind Me Later";
 "feature_config.alert.mls_e2ei.button.learn_more" = "Daha Fazla";
 "feature_config.alert.mls_e2ei.button.ok" = "TAMAM";
-"feature_config.alert.mls_e2ei.reminder_message" = "You can get the certificate in your 'Nova E2E Settings' during the next %@. Open 'Devices' and select 'Get Certificate' for your current device.";
+"feature_config.alert.mls_e2ei.reminder_message" = "You can get the certificate in your 'Nova E²E Settings' during the next %@. Open 'Devices' and select 'Get Certificate' for your current device.";
 "feature_config.alert.mls_e2ei.update_message" = "The end-to-end identity certificate for this device expires soon. To keep your communication secure, update your certificate now.\nEnter your identity provider’s credentials in the next step to update the certificate automatically.";
 "feature_config.alert.mls_e2ei.alert.update_certificate.title" = "End-to-end identity certificate";
 "failed_to_get_certificate.alert.title" = "Certificate couldn’t be issued.";
@@ -1922,7 +1922,7 @@
 
 // Jailbroken alert
 "jailbrokendevice.alert.title" = "Jailbreak(root) algılandı";
-"jailbrokendevice.alert.message" = "For security reasons, Nova E2E can't be used on this device. Any existing Nova E2E data has been erased.";
+"jailbrokendevice.alert.message" = "For security reasons, Nova E²E can't be used on this device. Any existing Nova E²E data has been erased.";
 
 // Database Loading Failure alert
 "databaseloadingfailure.alert.title" = "Update Data storage";
@@ -1943,7 +1943,7 @@
 "giphy.cancel" = "iptal";
 "giphy.search_placeholder" = "Giphy'de ara";
 
-"invite_banner.title" = "Arkadaşlarını Nova E2E'a getir!";
+"invite_banner.title" = "Arkadaşlarını Nova E²E'a getir!";
 "invite_banner.message" = "Aramaların, mesajların, çizimlerin, GIF'lerin ve daha fazlasının özel olarak veya gruplarda tadını çıkar.";
 "invite_banner.invite_button_title" = "Daha fazla kişi davet et";
 
@@ -2050,11 +2050,11 @@
 "url_action.join_conversation.error.alert.invalid_password.message" = "Password is incorrect, please try again.";
 
 // Deep Link
-"url_action.invalid_user.title" = "Nova E2E bu kişiyi bulamıyor.";
+"url_action.invalid_user.title" = "Nova E²E bu kişiyi bulamıyor.";
 "url_action.invalid_user.message" = "Bu hesapla izniniz olmayabilir veya artık mevcut değil.";
 
-"url_action.invalid_conversation.title" = "Nova E2E bu sohbeti açamıyor.";
-"url_action.invalid_conversation.message" = "Bu hesapla izniniz olmayabilir veya kişi Nova E2E'da olmayabilir.";
+"url_action.invalid_conversation.title" = "Nova E²E bu sohbeti açamıyor.";
+"url_action.invalid_conversation.message" = "Bu hesapla izniniz olmayabilir veya kişi Nova E²E'da olmayabilir.";
 
 "url_action.authorization_required.title" = "Yetkilendirme gerekli.";
 "url_action.authorization_required.message" = "Bu içeriği görüntülemek için giriş yapmalısınız.";
@@ -2110,7 +2110,7 @@
 "account_deleted_session_expired_alert.message" = "Uygulama sunucuyla uzun süre iletişim kurmadı veya oturumunuz uzaktan geçersiz kılındı.";
 
 "account_deleted_missing_passcode_alert.title" = "No device passcode";
-"account_deleted_missing_passcode_alert.message" = "In order to use Nova E2E, please set a passcode in your device settings.";
+"account_deleted_missing_passcode_alert.message" = "In order to use Nova E²E, please set a passcode in your device settings.";
 "account_limit_alert.title.remove_one" = "Remove an account";
 "account_limit_alert.title.remove_two" = "Remove 2 accounts";
 "account_limit_alert.message.max_one.remove_one" = "You can only use one account at once on this device. Log out of this account or select Later to log out of the other account.\nCreate a backup to preserve your conversation history.";
@@ -2146,21 +2146,21 @@
 
 // Custom app lock - unlock
 "unlock.textfield.placeholder" = "Parolanızı girin";
-"unlock.title_label" = "Enter passcode to unlock Nova E2E";
+"unlock.title_label" = "Enter passcode to unlock Nova E²E";
 "unlock.wipe_button" = "Forgot your app lock passcode?";
 "unlock.error_label" = "Yanlış Şifre";
 "unlock.submit_button.title" = "Kilidi aç";
 
 // Custom app lock - warning screen
-"warning_screen.title_label" = "Nova E2E'da bir değişiklik oldu";
-"warning_screen.main_info.forced_applock" = "Your organization needs to lock your app when Nova E2E is not in use to keep the team safe.";
-"warning_screen.info_label.forced_applock" = "Next time, unlock Nova E2E the same way you unlock your phone.";
-"warning_screen.info_label.non_forced_applock" = "Your organization does not need app lock anymore. From now, you can access Nova E2E without any obstacles.";
+"warning_screen.title_label" = "Nova E²E'da bir değişiklik oldu";
+"warning_screen.main_info.forced_applock" = "Your organization needs to lock your app when Nova E²E is not in use to keep the team safe.";
+"warning_screen.info_label.forced_applock" = "Next time, unlock Nova E²E the same way you unlock your phone.";
+"warning_screen.info_label.non_forced_applock" = "Your organization does not need app lock anymore. From now, you can access Nova E²E without any obstacles.";
 
 // Wipe database
 
 "wipe_database.title_label" = "Forgot your app lock passcode?";
-"wipe_database.info_label" = "The data stored on this device can only be accessed with your app lock passcode. If you have forgotten your passpcode, you can reset this device. Please enter your Nova E2E account password to reset this device and log in again. By resetting your device,";
+"wipe_database.info_label" = "The data stored on this device can only be accessed with your app lock passcode. If you have forgotten your passpcode, you can reset this device. Please enter your Nova E²E account password to reset this device and log in again. By resetting your device,";
 "wipe_database.info_label.highlighted" = "all local data and messages for this account will be permanently deleted.";
 
 "wipe_database.button.title" = "Reset Device";
@@ -2180,10 +2180,10 @@
 
 // MARK: - App lock module
 
-"appLockModule.message.faceID" = "Yüz Tanıma veya Şifre ile Nova E2E'ın Kilidini Açın";
-"appLockModule.message.touchID" = "Lütfen Nova E2E'ın Touch ID veya şifre ile kilidini açın";
-"appLockModule.message.passcode" = "Şifre ile Nova E2E'ın Kilidini Açın";
-"appLockModule.message.passcodeUnavailable" = "To unlock Nova E2E, turn on Passcode in your device settings";
+"appLockModule.message.faceID" = "Yüz Tanıma veya Şifre ile Nova E²E'ın Kilidini Açın";
+"appLockModule.message.touchID" = "Lütfen Nova E²E'ın Touch ID veya şifre ile kilidini açın";
+"appLockModule.message.passcode" = "Şifre ile Nova E²E'ın Kilidini Açın";
+"appLockModule.message.passcodeUnavailable" = "To unlock Nova E²E, turn on Passcode in your device settings";
 "appLockModule.unlockButton.title" = "Kilidi aç";
 "appLockModule.goToSettingsButton.title" = "Ayarlara git";
 

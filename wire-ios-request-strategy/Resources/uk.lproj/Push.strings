@@ -215,7 +215,7 @@
 "push.notification.reaction.oneonone.nousername" = "Комусь %@ ваше повідомлення";
 
 // NEW USER (no alert title for this)
-"push.notification.new_user" = "%@ тільки що приєднався(-лася) до Nova E2E";
+"push.notification.new_user" = "%@ тільки що приєднався(-лася) до Nova E²E";
 
 // OTHER
 "push.notification.action.message.open" = "Вiдкрити";

@@ -48,15 +48,15 @@ internal enum L10n {
       }
       internal enum OpenApp {
         /// Open this account in the Nova E2E app then try again.
-        internal static let message = L10n.tr("Localizable", "share_extension.error.open_app.message", fallback: "Open this account in the Nova E2E app then try again.")
+        internal static let message = L10n.tr("Localizable", "share_extension.error.open_app.message", fallback: "Open this account in the Nova E²E app then try again.")
         /// Open app
         internal static let title = L10n.tr("Localizable", "share_extension.error.open_app.title", fallback: "Open app")
       }
       internal enum UpdateRequired {
         /// Your Nova E2E server needs to be updated. Please notify your system administrator.
-        internal static let obsoleteBackend = L10n.tr("Localizable", "share_extension.error.update_required.obsolete_backend", fallback: "Your Nova E2E server needs to be updated. Please notify your system administrator.")
+        internal static let obsoleteBackend = L10n.tr("Localizable", "share_extension.error.update_required.obsolete_backend", fallback: "Your Nova E²E server needs to be updated. Please notify your system administrator.")
         /// You are missing out on new features. Get the latest version of Nova E2E to continue using the app with this account.
-        internal static let obsoleteClient = L10n.tr("Localizable", "share_extension.error.update_required.obsolete_client", fallback: "You are missing out on new features. Get the latest version of Nova E2E to continue using the app with this account.")
+        internal static let obsoleteClient = L10n.tr("Localizable", "share_extension.error.update_required.obsolete_client", fallback: "You are missing out on new features. Get the latest version of Nova E²E to continue using the app with this account.")
         /// Update required
         internal static let title = L10n.tr("Localizable", "share_extension.error.update_required.title", fallback: "Update required")
       }
@@ -115,7 +115,7 @@ internal enum L10n {
       /// Close
       internal static let closeButton = L10n.tr("Localizable", "share_extension.not_signed_in.close_button", fallback: "Close")
       /// You need to sign into Nova E2E before you can share anything
-      internal static let title = L10n.tr("Localizable", "share_extension.not_signed_in.title", fallback: "You need to sign into Nova E2E before you can share anything")
+      internal static let title = L10n.tr("Localizable", "share_extension.not_signed_in.title", fallback: "You need to sign into Nova E²E before you can share anything")
     }
     internal enum Preparing {
       /// Preparing…
@@ -124,7 +124,7 @@ internal enum L10n {
     internal enum PrivacySecurity {
       internal enum LockApp {
         /// Unlock Nova E2E
-        internal static let description = L10n.tr("Localizable", "share_extension.privacy_security.lock_app.description", fallback: "Unlock Nova E2E")
+        internal static let description = L10n.tr("Localizable", "share_extension.privacy_security.lock_app.description", fallback: "Unlock Nova E²E")
       }
     }
     internal enum SendButton {
@@ -149,10 +149,10 @@ internal enum L10n {
       /// Reveal passcode
       internal static let revealPasscode = L10n.tr("Localizable", "share_extension.unlock.reveal_passcode", fallback: "Reveal passcode")
       /// Enter passcode to unlock Nova E2E
-      internal static let titleLabel = L10n.tr("Localizable", "share_extension.unlock.title_label", fallback: "Enter passcode to unlock Nova E2E")
+      internal static let titleLabel = L10n.tr("Localizable", "share_extension.unlock.title_label", fallback: "Enter passcode to unlock Nova E²E")
       internal enum Alert {
         /// Open Nova E2E to create a passcode
-        internal static let message = L10n.tr("Localizable", "share_extension.unlock.alert.message", fallback: "Open Nova E2E to create a passcode")
+        internal static let message = L10n.tr("Localizable", "share_extension.unlock.alert.message", fallback: "Open Nova E²E to create a passcode")
       }
       internal enum SubmitButton {
         /// unlock

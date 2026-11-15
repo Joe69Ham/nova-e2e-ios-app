@@ -62,7 +62,7 @@
 
 "peoplepicker.upgrade_banner.headline" = "Channels are available for team members.";
 "peoplepicker.upgrade_banner.subheadline" = "Create a team and start collaborating for free!";
-"peoplepicker.upgrade_banner.button.title" = "Create Nova E2E Team";
+"peoplepicker.upgrade_banner.button.title" = "Create Nova E²E Team";
 
 "peoplepicker.group.title.singular" = "Select Participants";
 "peoplepicker.group.title.plural" = "Select Participants (%d)";
@@ -87,8 +87,8 @@
 "peoplepicker.no_matching_results.action.learn_more" = "Lue lisää";
 "peoplepicker.no_matching_results.action.manage_apps" = "Manage Apps";
 
-"peoplepicker.no_matching_results.message.users" = "Find people in Nova E2E by name or @username";
-"peoplepicker.no_matching_results.message.usersAndFederation" = "Find people in Nova E2E by name or @username\n\nFind people on another domain by @username@domainname";
+"peoplepicker.no_matching_results.message.users" = "Find people in Nova E²E by name or @username";
+"peoplepicker.no_matching_results.message.usersAndFederation" = "Find people in Nova E²E by name or @username\n\nFind people on another domain by @username@domainname";
 "peoplepicker.no_matching_results.message.users_all_added" = "Everyone’s here.";
 "peoplepicker.no_matching_results.message.apps" = "No results.";
 "peoplepicker.no_matching_results.message.apps_not_enabled_admin" = "Apps are helpers that can improve your workflow.";
@@ -339,11 +339,11 @@
 "conversation.call.many_participants_confirmation.call" = "Puhelu";
 
 "conversation.connection_view.in_address_book" = "yhteystiedoissa";
-"conversation.connection_view.encryption_info" = "Communication in Nova E2E is always end-to-end encrypted. Everything you send and receive in this conversation is only accessible to you and your contact.";
+"conversation.connection_view.encryption_info" = "Communication in Nova E²E is always end-to-end encrypted. Everything you send and receive in this conversation is only accessible to you and your contact.";
 "conversation.connection_view.wire_cells.encryption_info" = "Messages and calls are always end-to-end encrypted, whereas files and folders are secured in transit and encrypted at rest.";
 "conversation.connection_view.sensitive_information_warning" = "Please still be careful with who you share sensitive information.";
-"conversation.connection_view.welcome.title.wire" = "Communication in Nova E2E is always end-to-end encrypted.";
-"conversation.connection_view.welcome.title.wire_cells" = "Communication in Nova E2E is always secured.";
+"conversation.connection_view.welcome.title.wire" = "Communication in Nova E²E is always end-to-end encrypted.";
+"conversation.connection_view.welcome.title.wire_cells" = "Communication in Nova E²E is always secured.";
 "conversation.connection_view.welcome.message.wire_channel" = "Everything you send and receive in this channel is only accessible to you and other participants.\n\nPlease still be careful with who you share sensitive information.";
 "conversation.connection_view.welcome.message.wire_group" = "Everything you send and receive in this conversation is only accessible to you and other participants.\n\nPlease still be careful with who you share sensitive information.";
 "conversation.connection_view.welcome.message.wire_one_on_one" = "Everything you send and receive in this conversation is only accessible to you and your contact.\n\nPlease still be careful with who you share sensitive information.";
@@ -444,16 +444,16 @@
 "image.edit_image" = "Muokkaa kuvaa";
 
 // Camera access
-"camera_access.denied" = "Nova E2E needs access to the camera";
-"video_call.camera_access.denied" = "Nova E2E doesn’t have access to the camera";
+"camera_access.denied" = "Nova E²E needs access to the camera";
+"video_call.camera_access.denied" = "Nova E²E doesn’t have access to the camera";
 "camera_access.denied.instruction" = "";
 "camera_access.denied.open_settings" = "Salli se Wiren asetuksissa";
 
 // Camera and photos access, keyboard
 "keyboard_photos_access.denied.keyboard.settings" = "Asetukset";
-"keyboard_photos_access.denied.keyboard.camera_and_photos" = "Nova E2E needs access to your\ncamera and photos."; // split text on two lines for a better text balance
-"keyboard_photos_access.denied.keyboard.photos" = "Nova E2E needs access to your photos.";
-"keyboard_photos_access.denied.keyboard.camera" = "Nova E2E needs access to your camera.";
+"keyboard_photos_access.denied.keyboard.camera_and_photos" = "Nova E²E needs access to your\ncamera and photos."; // split text on two lines for a better text balance
+"keyboard_photos_access.denied.keyboard.photos" = "Nova E²E needs access to your photos.";
+"keyboard_photos_access.denied.keyboard.camera" = "Nova E²E needs access to your camera.";
 "keyboard_photos_access.denied.keyboard.ongoing_call" = "You can’t access the camera while you are on a video call.";
 
 // Camera Controls
@@ -467,7 +467,7 @@
 "location.unauthorized_alert.settings" = "Asetukset";
 
 "location.error.alert.title" = "Location can’t be sent.";
-"location.error.alert.description" = "Nova E2E can’t get your location at the moment. Check if you allowed Nova E2E to access your location in your device settings.";
+"location.error.alert.description" = "Nova E²E can’t get your location at the moment. Check if you allowed Nova E²E to access your location in your device settings.";
 
 // Twitter
 "twitter_status.on_twitter" = "%@ Twitterissä";
@@ -535,16 +535,16 @@
 
 // MLS Migration
 "content.system.mls_migration.started.description" = "The standard messaging protocol is changing from Proteus to the new Messaging Layer Security (MLS).";
-"content.system.mls_migration.started.update_latest_version" = "Ensure you use the latest version of Nova E2E to be ready for MLS and continue communicating seamlessly.";
-"content.system.mls_migration.started.update_with_date" = "Update Nova E2E until %@ to be ready for MLS and continue communicating seamlessly.";
+"content.system.mls_migration.started.update_latest_version" = "Ensure you use the latest version of Nova E²E to be ready for MLS and continue communicating seamlessly.";
+"content.system.mls_migration.started.update_with_date" = "Update Nova E²E until %@ to be ready for MLS and continue communicating seamlessly.";
 
-"content.system.mls_migration.finalized.done" = "This conversation now uses the new Messaging Layer Security (MLS) protocol. To communicate seamlessly, always use the latest version of Nova E2E on your devices.";
+"content.system.mls_migration.finalized.done" = "This conversation now uses the new Messaging Layer Security (MLS) protocol. To communicate seamlessly, always use the latest version of Nova E²E on your devices.";
 "content.system.mls_migration.join_afterwards" = "You haven’t updated this device for a while. In the meantime, the standard messaging protocol changed from Proteus to Messaging Layer Security (MLS). Due to this change, some messages may not appear here.";
 "content.system.mls_migration.ongoing_call" = "Due to migration to MLS, you might have issues with your current call. If that's the case, hang up and call again.";
 "content.system.mls_migration.learn_more" = "Learn more about MLS";
 "content.system.mls_migration.potentialGap" = "You haven’t updated this device for a while. In the meantime, the standard messaging protocol changed from Proteus to Messaging Layer Security (MLS). Due to this change, some messages may not appear here.";
 "content.system.mls_migration.mls_not_supported_by_otherUser" = "You can't communicate with %@ anymore, as you two now use different protocols. When %@ gets an update, you can call and send messages and files again.";
-"content.system.mls_migration.mls_not_supported_by_you" = "You can’t communicate with %@ anymore, as your device doesn’t support the suitable protocol. [**Download the latest MLS Nova E2E version**](%@) to call, and send messages and files again.";
+"content.system.mls_migration.mls_not_supported_by_you" = "You can’t communicate with %@ anymore, as your device doesn’t support the suitable protocol. [**Download the latest MLS Nova E²E version**](%@) to call, and send messages and files again.";
 
 // Link attachment messages
 
@@ -634,7 +634,7 @@
 "content.system.channel.with_name.title" = "%@ started the channel";
 "content.system.channel.with_name.title-you" = "%@ started the channel";
 
-"content.system.channel.invite.title" = "This channel is open to anyone outside of your team, even if they don’t have Nova E2E. Share this link to invite others to the channel:";
+"content.system.channel.invite.title" = "This channel is open to anyone outside of your team, even if they don’t have Nova E²E. Share this link to invite others to the channel:";
 "content.system.channel.invite.button" = "Copy Channel link";
 
 "content.system.channel.guest.joined" = "%@ joined the channel";
@@ -700,8 +700,8 @@
 "content.system.session_reset.other" = "%@ was unable to decrypt some of your messages but has solved the issue. This affected all conversations you share together.";
 "content.system.session_reset.self" = "You were unable to decrypt some of your messages but you solved the issue. This affected all conversations.";
 
-"content.system.unknown_message.body" = "This message can’t be displayed. You may be using an older version of Nova E2E.";
-"content.system.unknown_message_received.body" = "You have received a message that can't be displayed. You may be using an older version of Nova E2E.";
+"content.system.unknown_message.body" = "This message can’t be displayed. You may be using an older version of Nova E²E.";
+"content.system.unknown_message_received.body" = "You have received a message that can't be displayed. You may be using an older version of Nova E²E.";
 
 // user removed from team
 "content.system.user_removed_from_team" = "This user is no longer available";
@@ -803,9 +803,9 @@
 "error.connection.federation_denied_message" = "Your backend does not federate with the backend of %@. You can not connect with them.";
 
 // Save image errors
-"library.alert.permission_warning.title" = "Nova E2E needs access to your Photos";
-"library.alert.permission_warning.restrictions.explaination" = "Nova E2E cannot access your library because restrictions are enabled.";
-"library.alert.permission_warning.not_allowed.explaination" = "Go to Settings and allow Nova E2E to access your photos.";
+"library.alert.permission_warning.title" = "Nova E²E needs access to your Photos";
+"library.alert.permission_warning.restrictions.explaination" = "Nova E²E cannot access your library because restrictions are enabled.";
+"library.alert.permission_warning.not_allowed.explaination" = "Go to Settings and allow Nova E²E to access your photos.";
 
 // Voice
 "voice.status.one_to_one.incoming" = "%@\ncalling";
@@ -834,17 +834,17 @@
 "voice.end_call_button.title" = "End Call";
 "voice.pick_up_button.title" = "Hyväksy";
 "voice.calling.title" = "Calling...";
-"voice.call_error.unsupported_version.title" = "Please update Nova E2E";
-"voice.call_error.unsupported_version.message" = "You received a call that isn't supported by this version of Nova E2E.\nGet the latest version in the App Store.";
+"voice.call_error.unsupported_version.title" = "Please update Nova E²E";
+"voice.call_error.unsupported_version.message" = "You received a call that isn't supported by this version of Nova E²E.\nGet the latest version in the App Store.";
 "voice.call_error.unsupported_version.dismiss" = "Myöhemmin";
 
 "voice.alert.call_in_progress.title" = "Puhelu käynnissä";
 "voice.alert.call_in_progress.message" = "Sinulla voi olla vain yksi aktiivinen puhelu kerrallaan";
 "voice.alert.call_in_progress.confirm" = "OK";
 
-"voice.alert.microphone_warning.title" = "Nova E2E needs access to the microphone";
+"voice.alert.microphone_warning.title" = "Nova E²E needs access to the microphone";
 
-"voice.alert.camera_warning.title" = "Nova E2E needs access to the camera";
+"voice.alert.camera_warning.title" = "Nova E²E needs access to the camera";
 
 "voice.top_overlay.tap_to_return" = "Tap to return to call";
 "voice.top_overlay.accessibility_title" = "Käynnissä oleva puhelu";
@@ -1106,8 +1106,8 @@
 "profile.details.partner" = "external";
 "profile.details.federated" = "Federated";
 "profile.details.blocking_reason" = "This user is blocked due to legal hold. [LEARN MORE](%@)";
-"profile.details.identity_warning" = "Get certainty about %@’s identity before connecting.\nNova E2E’s Support team will never reach out to you in the app.";
-"profile.details.requested_identity_warning" = "Please verify the person's identity before accepting the connection request.\nNova E2E’s Support team will never reach out to you in the app.";
+"profile.details.identity_warning" = "Get certainty about %@’s identity before connecting.\nNova E²E’s Support team will never reach out to you in the app.";
+"profile.details.requested_identity_warning" = "Please verify the person's identity before accepting the connection request.\nNova E²E’s Support team will never reach out to you in the app.";
 "profile.details.report_misuse" = "Report misuse";
 "profile.details.title.unavailable" = "Name not available";
 
@@ -1115,7 +1115,7 @@
 "profile.devices.title" = "Laitteet";
 "profile.devices.fingerprint_message_unencrypted" = "%@ käyttää vanhempaa versiota Wirestä. Laitteita ei näytetä täällä.";
 "profile.devices.no_device_data" = "No device data available.";
-"profile.devices.fingerprint_message.title" = "Nova E2E gives every device a unique fingerprint. Compare them with %@ and verify your conversation.";
+"profile.devices.fingerprint_message.title" = "Nova E²E gives every device a unique fingerprint. Compare them with %@ and verify your conversation.";
 "profile.devices.fingerprint_message.link" = "Miksi vahvistaa keskusteluja?";
 
 // Device detail
@@ -1301,7 +1301,7 @@
 
 "self.settings.account_picture_group.theme" = "Theme";
 
-"self.settings.device_details.fingerprint.subtitle" = "Nova E2E antaa jokaiselle laitteelle yksilöllisen sormenjäljen. Vertaa niitä ja varmenna laitteesi ja keskustelusi.";
+"self.settings.device_details.fingerprint.subtitle" = "Nova E²E antaa jokaiselle laitteelle yksilöllisen sormenjäljen. Vertaa niitä ja varmenna laitteesi ja keskustelusi.";
 "self.settings.device_details.reset_session.subtitle" = "Jos sormenjäljet eivät täsmää, nollaa istunto luodaksesi uudet salausavaimet molemmille osapuolille.";
 "self.settings.device_details.remove_device.subtitle" = "Poista tämä laite jos olet lakannut käyttämästä sitä. Sinut kirjataan ulos tästä laitteesta välittömästi.";
 "self.settings.device_details.reset_session.success" = "Istunto on nollattu";
@@ -1327,13 +1327,13 @@
 
 // Analytics
 "self.settings.privacy_analytics.title" = "Lähetä anonyymiä käyttötietoa";
-"self.settings.privacy_analytics_menu.description.title" = "Usage data allows Nova E2E to understand how the app is being used and how it can be improved. The data is anonymous and does not include the content of your communications (such as messages, files or calls).";
+"self.settings.privacy_analytics_menu.description.title" = "Usage data allows Nova E²E to understand how the app is being used and how it can be improved. The data is anonymous and does not include the content of your communications (such as messages, files or calls).";
 
 "self.settings.receiveNews_and_offers.title" = "Receive Newsletter";
-"self.settings.receiveNews_and_offers.description.title" = "Receive news and product updates from Nova E2E via email.";
+"self.settings.receiveNews_and_offers.description.title" = "Receive news and product updates from Nova E²E via email.";
 
 "self.settings.privacy_analytics.alert.title" = "Consent to share user data";
-"self.settings.privacy_analytics.alert.message" = "Help to improve Nova E2E by sharing your usage data via a pseudonymous ID. The data is neither linked to your personal information nor shared with third parties besides Nova E2E Group. It includes, for example, when you use a feature, your app version, device type, or your operating system. This data will be deleted at the latest after 365 days. Find further details in our Privacy Policy. You can revoke your consent at any time.";
+"self.settings.privacy_analytics.alert.message" = "Help to improve Nova E²E by sharing your usage data via a pseudonymous ID. The data is neither linked to your personal information nor shared with third parties besides Nova E²E Group. It includes, for example, when you use a feature, your app version, device type, or your operating system. This data will be deleted at the latest after 365 days. Find further details in our Privacy Policy. You can revoke your consent at any time.";
 "self.settings.privacy_analytics.alert.button.agree" = "Agree";
 "self.settings.privacy_analytics.alert.button.decline" = "Kieltäydy";
 "self.settings.privacy_analytics.alert.button.privacyPolicy" = "Yksityisyyskäytännöt";
@@ -1373,7 +1373,7 @@
 "self.settings.sound_menu.message.title" = "Tekstin merkkiääni";
 "self.settings.sound_menu.ping.title" = "Pinggaa";
 "self.settings.sound_menu.ringtones.title" = "Soittoäänet";
-"self.settings.sound_menu.sounds.wire_sound" = "Nova E2E";
+"self.settings.sound_menu.sounds.wire_sound" = "Nova E²E";
 "self.settings.sound_menu.sounds.none" = "Ei mitään";
 
 "self.settings.callkit.title" = "Soittaa";
@@ -1386,9 +1386,9 @@
 "self.settings.vbr.title" = "Vaihteleva bittitaajuus";
 "self.settings.vbr.description" = "This makes audio calls use less data and work better on slower networks. Turn off to use constant bitrate encoding (CBR). This setting only affects 1:1 calls; conference calls always use CBR encoding.";
 
-"self.settings.sound_menu.sounds.wire_call" = "Nova E2E Puhelu";
-"self.settings.sound_menu.sounds.wire_message" = "Nova E2E Viesti";
-"self.settings.sound_menu.sounds.wire_ping" = "Nova E2E Pingi";
+"self.settings.sound_menu.sounds.wire_call" = "Nova E²E Puhelu";
+"self.settings.sound_menu.sounds.wire_message" = "Nova E²E Viesti";
+"self.settings.sound_menu.sounds.wire_ping" = "Nova E²E Pingi";
 
 // By popular demand
 "self.settings.popular_demand.title" = "Yleisön pyynnöstä";
@@ -1436,13 +1436,13 @@
 "self.settings.privacy_contacts_menu.description_disabled.title" = "Tämä auttaa sinua löytämään tuttuja. Me anonymisoimme kaiken tiedon ja emme jaa sitä kenellekään muulle. Anna lupa Asetuksista > Yksityisyys > Yhteystiedot.";
 
 "self.settings.privacy_security.lock_app" = "Lukitse Salasanalla";
-"self.settings.privacy_security.lock_app.subtitle.lock_description" = "Lock Nova E2E after %@ in the background.";
+"self.settings.privacy_security.lock_app.subtitle.lock_description" = "Lock Nova E²E after %@ in the background.";
 "self.settings.privacy_security.lock_app.subtitle.touch_id" = "Unlock with Touch ID or enter your passcode.";
 "self.settings.privacy_security.lock_app.subtitle.face_id" = "Unlock with Face ID or enter your passcode.";
 "self.settings.privacy_security.lock_app.subtitle.none" = "Unlock by entering your passcode.";
 "self.settings.privacy_security.lock_app.subtitle.custom_app_lock_reminder" = "If forgotten, your passcode can not be recovered.";
 
-"self.settings.privacy_security.lock_app.description" = "Avata Nova E2E";
+"self.settings.privacy_security.lock_app.description" = "Avata Nova E²E";
 "self.settings.privacy_security.lock_password.description.unlock" = "Unlock with your password.";
 "self.settings.privacy_security.lock_password.description.wrong_password" = "Väärä salasana. Yritä uudelleen.";
 "self.settings.privacy_security.lock_password.description.wrong_offline_password" = "Wrong password. If you recently changed your password, connect to the internet and try again.";
@@ -1465,7 +1465,7 @@
 "self.settings.advanced.debugging_tools.first_unread_conversation.title" = "Find first unread conversation";
 "self.settings.advanced.debugging_tools.show_user_id.title" = "Show my user ID";
 "self.settings.advanced.debugging_tools.enter_debug_command.title" = "Enter debug command";
-"self.settings.advanced.troubleshooting.submit_debug.subtitle" = "This information helps Nova E2E Support diagnose calling problems and improve the overall app experience.";
+"self.settings.advanced.troubleshooting.submit_debug.subtitle" = "This information helps Nova E²E Support diagnose calling problems and improve the overall app experience.";
 "self.settings.advanced.reset_push_token.title" = "Palauta Push-ilmoitusten tunnus";
 "self.settings.advanced.reset_push_token.subtitle" = "Jos kohtaat ongelmia push-ilmoitusten kanssa. Wiren Tuki voi pyytää sinua nollaamaan tämän tunnuksen.";
 "self.settings.advanced.reset_push_token_alert.title" = "Push-tunnus on nollattu";
@@ -1477,10 +1477,10 @@
 // Technical Report
 "self.settings.technical_report_section.title" = "Debug Report";
 "self.settings.technical_report.send_report" = "Send Report";
-"self.settings.technical_report.share_report" = "Share Report Via Nova E2E";
+"self.settings.technical_report.share_report" = "Share Report Via Nova E²E";
 "self.settings.technical_report.mail.subject" = "Issue report";
 "self.settings.technical_report.include_log" = "Sisällytä yksityiskohtainen loki";
-"self.settings.technical_report.info" = "If you encounter unexpected behaviour or a bug while using Nova E2E, you can send a bug report to our support team from here. The bug report could contain personal information. \n\nYou can also share your debug logs directly with your team admin via Nova E2E.";
+"self.settings.technical_report.info" = "If you encounter unexpected behaviour or a bug while using Nova E²E, you can send a bug report to our support team from here. The bug report could contain personal information. \n\nYou can also share your debug logs directly with your team admin via Nova E²E.";
 "self.settings.technical_report.privacy_warning" = "Yksityiskohtaiset logit voivat sisältää henkilökohtaista tietoa";
 "self.settings.technical_report.no_mail_alert" = "No mail client detected. Tap \"OK\" and send logs manually to: ";
 
@@ -1491,11 +1491,11 @@
 
 // Share Debug Report Banner
 "self.settings.share_debug_report.banner.title" = "Having trouble?";
-"self.settings.share_debug_report.banner.message" = "To improve Nova E2E's quality, please send us your feedback and let us know about any problems.";
+"self.settings.share_debug_report.banner.message" = "To improve Nova E²E's quality, please send us your feedback and let us know about any problems.";
 "self.settings.share_debug_report.creating_report" = "Creating debug report...";
 "self.settings.share_debug_report.action_sheet.title" = "Having trouble?";
-"self.settings.share_debug_report.action_sheet.message" = "You can send your report to Nova E2E support, share it with your administrator directly via Nova E2E or any other app.";
-"self.settings.share_debug_report.action_sheet.share_via_wire" = "Share via Nova E2E";
+"self.settings.share_debug_report.action_sheet.message" = "You can send your report to Nova E²E support, share it with your administrator directly via Nova E²E or any other app.";
+"self.settings.share_debug_report.action_sheet.share_via_wire" = "Share via Nova E²E";
 "self.settings.share_debug_report.action_sheet.send_email" = "Send email to Support";
 "self.settings.share_debug_report.action_sheet.share" = "Share";
 
@@ -1548,10 +1548,10 @@
 
 // Landing screen
 
-"landing.header" = "Nova E2E. Log in or create a personal account.";
+"landing.header" = "Nova E²E. Log in or create a personal account.";
 "landing.welcome_message" = "Trying to create a Pro or Enterprise account for your business or organization?";
 "landing.welcome_submessage" = "Unfortunately, that's not possible in the app - once you have created your team, you can log in here";
-"landing.create_account.title" = "Create a Nova E2E personal account";
+"landing.create_account.title" = "Create a Nova E²E personal account";
 "landing.create_account.infotitle" = "Chat with friends and family?";
 "landing.create_account.subtitle" = "Chat privately with groups of friends\U00A0and\U00A0family";
 "landing.create_team.title" = "Pro";
@@ -1602,7 +1602,7 @@
 "guest_room.error.generic.message" = "Check your connection and try again";
 
 "guest_room.link.header.title" = "Guest Links";
-"guest_room.link.header.subtitle" = "Invite others with a link to this conversation. Anyone with the link can join the conversation, even if they don’t have Nova E2E.";
+"guest_room.link.header.subtitle" = "Invite others with a link to this conversation. Anyone with the link can join the conversation, even if they don’t have Nova E²E.";
 "guest_room.link.not_allowed.for_self_team.explanation" = "Generating guest links is not allowed in your team.";
 "guest_room.link.not_allowed.for_other_team.explanation" = "You can't generate a guest link in this conversation, as it has been created by someone from another team and this team is not allowed to use guest links.";
 "guest_room.link.disabled.for_other_team.explanation" = "You can't disable the guest option in this conversation, as it has been created by someone from another team.";
@@ -1620,7 +1620,7 @@
 "guest_room.actions.share_link" = "Share Link";
 "guest_room.actions.revoke_link" = "Revoke Link…";
 
-"guest_room.share.message" = "Join me in a conversation on Nova E2E:\n%@";
+"guest_room.share.message" = "Join me in a conversation on Nova E²E:\n%@";
 
 "guest_room.expiration.hours_left" = "%@h left";
 "guest_room.expiration.less_than_minutes_left" = "Less than %@m left";
@@ -1654,7 +1654,7 @@
 "registration.verify_email.resend.instructions" = "Etkö saanut sähköpostiviestiä?";
 "registration.verify_email.resend.button_title" = "Lähetä uudelleen";
 
-"registration.no_history.hero" = "Käytät Nova E2Eä ensimmäistä kertaa tällä laitteella.";
+"registration.no_history.hero" = "Käytät Nova E²Eä ensimmäistä kertaa tällä laitteella.";
 "registration.no_history.subtitle" = "Tietosuojasyistä keskusteluhistoriasi ei näy täällä.";
 "registration.no_history.got_it" = "OK";
 
@@ -1665,7 +1665,7 @@
 
 // SSO – Company Login
 "login.sso.alert.title" = "Enterprise Login";
-"login.sso.alert.message.sso_and_email" = "Please enter your email or SSO code. If your email matches an enterprise installation of Nova E2E, this app will connect to that server.";
+"login.sso.alert.message.sso_and_email" = "Please enter your email or SSO code. If your email matches an enterprise installation of Nova E²E, this app will connect to that server.";
 "login.sso.alert.message.sso_only" = "Please enter your SSO code:";
 "login.sso.alert.action" = "Kirjaudu sisään";
 "login.sso.alert.text_field.placeholder.sso_and_email" = "email or SSO access code";
@@ -1682,7 +1682,7 @@
 "login.sso.error.alert.invalid_format.message.sso_only" = "Please enter a valid SSO access code";
 "login.sso.error.alert.invalid_format.message.sso_and_email" = "Please enter a valid email or SSO access code";
 "login.sso.error.alert.domain_not_registered.message" = "This email cannot be used for enterprise login. Please enter the SSO code to proceed.";
-"login.sso.error.alert.domain_associated_with_wrong_server.message" = "This email is linked to a different server, but the app can only be connected to one server at a time. Please log out of all Nova E2E accounts on this device and try to login again.";
+"login.sso.error.alert.domain_associated_with_wrong_server.message" = "This email is linked to a different server, but the app can only be connected to one server at a time. Please log out of all Nova E²E accounts on this device and try to login again.";
 "login.sso.error.alert.unknown.message" = "Yritä myöhemmin uudelleen.";
 "login.sso.backend_switch.title" = "Redirecting...";
 "login.sso.backend_switch.subtitle" = "You are being redirected to your dedicated enterprise service.";
@@ -1692,7 +1692,7 @@
 "sso_identity_changed.message" = "This account was used with a different identity provider. Continuing will delete all conversations from this device.\nTo keep your data, select Cancel, then log in with your previous identity provider.";
 "sso_identity_changed.delete_data_and_continue" = "Delete data and continue";
 
-"registration.no_history.logged_out.hero" = "Olet käyttänyt Nova E2Eä tällä laitteella aiemmin.";
+"registration.no_history.logged_out.hero" = "Olet käyttänyt Nova E²Eä tällä laitteella aiemmin.";
 "registration.no_history.logged_out.subtitle" = "Sillä välin lähetetyt viestit eivät näy.";
 "registration.no_history.logged_out.got_it" = "OK";
 
@@ -1733,7 +1733,7 @@
 "registration.signin.alert.password_needed.message" = "Please enter your Password in order to log in.";
 
 "registration.signin.e2ei.title" = "End-to-end identity certificate";
-"registration.signin.e2ei.subtitle" = "Your team now uses end-to-end identity to make Nova E2E's usage more secure.\n\n Enter your identity provider's credentials in the next step to automatically get a verification certificate for this device.";
+"registration.signin.e2ei.subtitle" = "Your team now uses end-to-end identity to make Nova E²E's usage more secure.\n\n Enter your identity provider's credentials in the next step to automatically get a verification certificate for this device.";
 "registration.signin.e2ei.learn_more" = "[Learn more](%@)";
 "registration.signin.e2ei.get_certificate_button.title" = "Get Certificate";
 "registration.signin.e2ei.error.alert.title" = "Jokin meni pieleen";
@@ -1751,7 +1751,7 @@
 "update_e2ei_certificate.subtitle" = "The certificate is updated and your device is verified.";
 
 "registration.signin.username.title" = "Your username";
-"registration.signin.username.message" = "Enter your username. It helps others to find you in Nova E2E and connect with you.";
+"registration.signin.username.message" = "Enter your username. It helps others to find you in Nova E²E and connect with you.";
 "registration.signin.username.placeholder" = "username";
 "registration.signin.username.unknown_error.title" = "Couldn't update username";
 "registration.signin.username.unknown_error.message" = "Yritä myöhemmin uudelleen.";
@@ -1832,7 +1832,7 @@
 "error.conversation.cannot_remove" = "Removing the participant failed";
 "error.conversation.too_many_members" = "The conversation is full";
 "error.conversation.offline" = "Vaikuttaa että Internet-yhteydessäsi on jokin ongelma. Varmista, että se toimii.";
-"error.conversation.oneonone.cannot_start" = "You can't start the conversation with %@ right now. %@ needs to open Nova E2E or log in again first. Please try again later.";
+"error.conversation.oneonone.cannot_start" = "You can't start the conversation with %@ right now. %@ needs to open Nova E²E or log in again first. Please try again later.";
 "error.conversation.missing_legalhold_consent" = "Due to legal hold, only team members can be added to this conversation";
 "error.message.send.missing_legalhold_consent" = "You cannot send this message because you have at least one outdated device that does not support legal hold. Please update all your devices or remove them from the app settings";
 "error.message.send.title" = "Messages cannot be sent";
@@ -1856,7 +1856,7 @@
 "feature_config.alert.generic_title" = "Team settings changed";
 
 // Feature configs: file sharing
-"feature_config.update.file_sharing.alert.title" = "There has been a change in Nova E2E";
+"feature_config.update.file_sharing.alert.title" = "There has been a change in Nova E²E";
 "feature_config.update.file_sharing.alert.message.disabled" = "Sharing and receiving files of any type is now disabled.";
 "feature_config.update.file_sharing.alert.message.enabled" = "Sharing and receiving files of any type is now enabled.";
 "feature_config.file_sharing_restrictions.file" = "Receiving files is prohibited";
@@ -1871,14 +1871,14 @@
 
 "feature_config.conference_calling_restrictions.admins.alert.title" = "Upgrade to Enterprise";
 "feature_config.conference_calling_restrictions.admins.alert.message" = "Your team is currently on the free Basic plan. Upgrade to Enterprise to access features such as starting conference calls.";
-"feature_config.conference_calling_restrictions.admins.alert.message.learn_more" = "Learn more about Nova E2E’s pricing";
+"feature_config.conference_calling_restrictions.admins.alert.message.learn_more" = "Learn more about Nova E²E’s pricing";
 "feature_config.conference_calling_restrictions.admins.alert.action.upgrade" = "Upgrade now";
 
 "feature_config.conference_calling_restrictions.members.alert.title" = "Feature unavailable";
 "feature_config.conference_calling_restrictions.members.alert.message" = "To start a conference call, your team needs to upgrade to the Enterprise plan.";
 
 "feature_config.conference_calling_restrictions.personal.alert.title" = "Feature unavailable";
-"feature_config.conference_calling_restrictions.personal.alert.message" = "The option to initiate a conference call is only available in the paid version of Nova E2E.";
+"feature_config.conference_calling_restrictions.personal.alert.message" = "The option to initiate a conference call is only available in the paid version of Nova E²E.";
 
 // Feature configs: self-deleting messages
 "feature_config.alert.self_deleting_messages.message.disabled" = "Self-deleting messages are disabled.";
@@ -1891,12 +1891,12 @@
 
 // Feature configs: mlsE2EId
 "feature_config.alert.mls_e2ei.title" = "End-to-end identity certificate";
-"feature_config.alert.mls_e2ei.message" = "As of today, your team uses end-to-end identity to make Nova E2E’s usage more secure and practicable.\nEnter your identity provider’s credentials in the next step to automatically get a verification certificate for this device.";
+"feature_config.alert.mls_e2ei.message" = "As of today, your team uses end-to-end identity to make Nova E²E’s usage more secure and practicable.\nEnter your identity provider’s credentials in the next step to automatically get a verification certificate for this device.";
 "feature_config.alert.mls_e2ei.button.get_certificate" = "Get Certificate";
 "feature_config.alert.mls_e2ei.button.remind_me_later" = "Remind Me Later";
 "feature_config.alert.mls_e2ei.button.learn_more" = "Lisätietoja";
 "feature_config.alert.mls_e2ei.button.ok" = "OK";
-"feature_config.alert.mls_e2ei.reminder_message" = "You can get the certificate in your 'Nova E2E Settings' during the next %@. Open 'Devices' and select 'Get Certificate' for your current device.";
+"feature_config.alert.mls_e2ei.reminder_message" = "You can get the certificate in your 'Nova E²E Settings' during the next %@. Open 'Devices' and select 'Get Certificate' for your current device.";
 "feature_config.alert.mls_e2ei.update_message" = "The end-to-end identity certificate for this device expires soon. To keep your communication secure, update your certificate now.\nEnter your identity provider’s credentials in the next step to update the certificate automatically.";
 "feature_config.alert.mls_e2ei.alert.update_certificate.title" = "End-to-end identity certificate";
 "failed_to_get_certificate.alert.title" = "Certificate couldn’t be issued.";
@@ -1922,7 +1922,7 @@
 
 // Jailbroken alert
 "jailbrokendevice.alert.title" = "Jailbreak detected";
-"jailbrokendevice.alert.message" = "For security reasons, Nova E2E can't be used on this device. Any existing Nova E2E data has been erased.";
+"jailbrokendevice.alert.message" = "For security reasons, Nova E²E can't be used on this device. Any existing Nova E²E data has been erased.";
 
 // Database Loading Failure alert
 "databaseloadingfailure.alert.title" = "Update Data storage";
@@ -2050,11 +2050,11 @@
 "url_action.join_conversation.error.alert.invalid_password.message" = "Password is incorrect, please try again.";
 
 // Deep Link
-"url_action.invalid_user.title" = "Nova E2E can't find this person.";
+"url_action.invalid_user.title" = "Nova E²E can't find this person.";
 "url_action.invalid_user.message" = "You may not have permission with this account or it no longer exists.";
 
-"url_action.invalid_conversation.title" = "Nova E2E can't open this conversation.";
-"url_action.invalid_conversation.message" = "You may not have permission with this account or the person may not be on Nova E2E.";
+"url_action.invalid_conversation.title" = "Nova E²E can't open this conversation.";
+"url_action.invalid_conversation.message" = "You may not have permission with this account or the person may not be on Nova E²E.";
 
 "url_action.authorization_required.title" = "Authorization required.";
 "url_action.authorization_required.message" = "You need to log in to view this content.";
@@ -2110,7 +2110,7 @@
 "account_deleted_session_expired_alert.message" = "The application did not communicate with the server for a long period of time, or your session has been remotely invalidated.";
 
 "account_deleted_missing_passcode_alert.title" = "No device passcode";
-"account_deleted_missing_passcode_alert.message" = "In order to use Nova E2E, please set a passcode in your device settings.";
+"account_deleted_missing_passcode_alert.message" = "In order to use Nova E²E, please set a passcode in your device settings.";
 "account_limit_alert.title.remove_one" = "Remove an account";
 "account_limit_alert.title.remove_two" = "Remove 2 accounts";
 "account_limit_alert.message.max_one.remove_one" = "You can only use one account at once on this device. Log out of this account or select Later to log out of the other account.\nCreate a backup to preserve your conversation history.";
@@ -2146,21 +2146,21 @@
 
 // Custom app lock - unlock
 "unlock.textfield.placeholder" = "Enter your passcode";
-"unlock.title_label" = "Enter passcode to unlock Nova E2E";
+"unlock.title_label" = "Enter passcode to unlock Nova E²E";
 "unlock.wipe_button" = "Forgot your app lock passcode?";
 "unlock.error_label" = "Wrong passcode";
 "unlock.submit_button.title" = "Avaa lukitus";
 
 // Custom app lock - warning screen
-"warning_screen.title_label" = "There was a change in Nova E2E";
-"warning_screen.main_info.forced_applock" = "Your organization needs to lock your app when Nova E2E is not in use to keep the team safe.";
-"warning_screen.info_label.forced_applock" = "Next time, unlock Nova E2E the same way you unlock your phone.";
-"warning_screen.info_label.non_forced_applock" = "Your organization does not need app lock anymore. From now, you can access Nova E2E without any obstacles.";
+"warning_screen.title_label" = "There was a change in Nova E²E";
+"warning_screen.main_info.forced_applock" = "Your organization needs to lock your app when Nova E²E is not in use to keep the team safe.";
+"warning_screen.info_label.forced_applock" = "Next time, unlock Nova E²E the same way you unlock your phone.";
+"warning_screen.info_label.non_forced_applock" = "Your organization does not need app lock anymore. From now, you can access Nova E²E without any obstacles.";
 
 // Wipe database
 
 "wipe_database.title_label" = "Forgot your app lock passcode?";
-"wipe_database.info_label" = "The data stored on this device can only be accessed with your app lock passcode. If you have forgotten your passpcode, you can reset this device. Please enter your Nova E2E account password to reset this device and log in again. By resetting your device,";
+"wipe_database.info_label" = "The data stored on this device can only be accessed with your app lock passcode. If you have forgotten your passpcode, you can reset this device. Please enter your Nova E²E account password to reset this device and log in again. By resetting your device,";
 "wipe_database.info_label.highlighted" = "all local data and messages for this account will be permanently deleted.";
 
 "wipe_database.button.title" = "Reset Device";
@@ -2180,10 +2180,10 @@
 
 // MARK: - App lock module
 
-"appLockModule.message.faceID" = "Unlock Nova E2E with Face ID or Passcode";
-"appLockModule.message.touchID" = "Avaa Nova E2E Touch tunnuksella tai Salasanalla";
-"appLockModule.message.passcode" = "Unlock Nova E2E with Passcode";
-"appLockModule.message.passcodeUnavailable" = "To unlock Nova E2E, turn on Passcode in your device settings";
+"appLockModule.message.faceID" = "Unlock Nova E²E with Face ID or Passcode";
+"appLockModule.message.touchID" = "Avaa Nova E²E Touch tunnuksella tai Salasanalla";
+"appLockModule.message.passcode" = "Unlock Nova E²E with Passcode";
+"appLockModule.message.passcodeUnavailable" = "To unlock Nova E²E, turn on Passcode in your device settings";
 "appLockModule.unlockButton.title" = "Avaa lukitus";
 "appLockModule.goToSettingsButton.title" = "Mene Asetuksiin";
 

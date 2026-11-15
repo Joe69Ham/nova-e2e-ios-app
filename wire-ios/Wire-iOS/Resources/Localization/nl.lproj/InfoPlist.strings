@@ -16,13 +16,13 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-"NSContactsUsageDescription" = "Geef Nova E2E toegang tot je contacten om je te verbinden met andere mensen. We anonimiseren deze gegevens en delen het met niemand anders.";
-"NSMicrophoneUsageDescription" = "Geef Nova E2E toegang tot je microfoon zodat je met andere mensen kunt praten en audio-berichten kunt sturen.";
-"NSLocationWhenInUseUsageDescription" = "Geef Nova E2E toegang tot je locatie, zodat je je locatie kunt versturen naar anderen.";
-"NSCameraUsageDescription" = "Geef Nova E2E toegang tot je camera zodat je videogesprekken kunt voeren en foto's kunt sturen.";
+"NSContactsUsageDescription" = "Geef Nova E²E toegang tot je contacten om je te verbinden met andere mensen. We anonimiseren deze gegevens en delen het met niemand anders.";
+"NSMicrophoneUsageDescription" = "Geef Nova E²E toegang tot je microfoon zodat je met andere mensen kunt praten en audio-berichten kunt sturen.";
+"NSLocationWhenInUseUsageDescription" = "Geef Nova E²E toegang tot je locatie, zodat je je locatie kunt versturen naar anderen.";
+"NSCameraUsageDescription" = "Geef Nova E²E toegang tot je camera zodat je videogesprekken kunt voeren en foto's kunt sturen.";
 /* Showed after taking a picture with camera, but only when NSPhotoLibraryUsageDescription permission was declined. Asks permission for only writing to photo library. */
-"NSPhotoLibraryAddUsageDescription" = "Sta Nova E2E toe om afbeeldingen op te slaan in je foto bibliotheek.";
+"NSPhotoLibraryAddUsageDescription" = "Sta Nova E²E toe om afbeeldingen op te slaan in je foto bibliotheek.";
 /* Showed when trying to send picture from conversaiton list. Asks permissions for reading and writing to photo library */
-"NSPhotoLibraryUsageDescription" = "Allow Nova E2E to access pictures stored in photo library so you can send pictures and videos to others.";
+"NSPhotoLibraryUsageDescription" = "Allow Nova E²E to access pictures stored in photo library so you can send pictures and videos to others.";
 /* Is shown to the user when app is locked with AppLock feature on the phone that supports Face ID */
-"NSFaceIDUsageDescription" = "Voor het ontgrendelen van de Nova E2E app met Face ID, heeft wire toegang nodig tot Face ID.";
+"NSFaceIDUsageDescription" = "Voor het ontgrendelen van de Nova E²E app met Face ID, heeft wire toegang nodig tot Face ID.";

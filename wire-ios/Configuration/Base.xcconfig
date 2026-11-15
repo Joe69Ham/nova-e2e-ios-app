@@ -18,4 +18,4 @@
 
 #include "./Security-Flags.xcconfig"
 
-WIRE_PRODUCT_NAME = Nova E2E
+WIRE_PRODUCT_NAME = Nova E²E

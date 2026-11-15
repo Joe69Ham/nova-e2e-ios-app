@@ -16,13 +16,13 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-"NSContactsUsageDescription" = "Дозволити Nova E2E доступ до ваших контактів, щоб іншим людям простіше було вас знайти. Ми анонімізуємо всю інформацію перед завантаженням на наш сервер і не ділимося нею з ніким іншим.";
-"NSMicrophoneUsageDescription" = "Дозволити Nova E2E доступ до вашого мікрофону для здійснення дзвінків та надсилання аудіоповідомлень.";
-"NSLocationWhenInUseUsageDescription" = "Дозволити Nova E2E доступ до визначення вашого розташування, щоб можна було поділитися ним з іншими користувачами.";
-"NSCameraUsageDescription" = "Дозволити Nova E2E доступ до вашої камери для здійснення відеодзвінків та надсилання фотографій.";
+"NSContactsUsageDescription" = "Дозволити Nova E²E доступ до ваших контактів, щоб іншим людям простіше було вас знайти. Ми анонімізуємо всю інформацію перед завантаженням на наш сервер і не ділимося нею з ніким іншим.";
+"NSMicrophoneUsageDescription" = "Дозволити Nova E²E доступ до вашого мікрофону для здійснення дзвінків та надсилання аудіоповідомлень.";
+"NSLocationWhenInUseUsageDescription" = "Дозволити Nova E²E доступ до визначення вашого розташування, щоб можна було поділитися ним з іншими користувачами.";
+"NSCameraUsageDescription" = "Дозволити Nova E²E доступ до вашої камери для здійснення відеодзвінків та надсилання фотографій.";
 /* Showed after taking a picture with camera, but only when NSPhotoLibraryUsageDescription permission was declined. Asks permission for only writing to photo library. */
-"NSPhotoLibraryAddUsageDescription" = "Дозволити Nova E2E зберігати картинки у вашій фототеці.";
+"NSPhotoLibraryAddUsageDescription" = "Дозволити Nova E²E зберігати картинки у вашій фототеці.";
 /* Showed when trying to send picture from conversaiton list. Asks permissions for reading and writing to photo library */
-"NSPhotoLibraryUsageDescription" = "Дозволити Nova E2E доступ до картинок та відео, збережених у фототеці, щоб їх можна було надсилати іншим співрозмовникам.";
+"NSPhotoLibraryUsageDescription" = "Дозволити Nova E²E доступ до картинок та відео, збережених у фототеці, щоб їх можна було надсилати іншим співрозмовникам.";
 /* Is shown to the user when app is locked with AppLock feature on the phone that supports Face ID */
-"NSFaceIDUsageDescription" = "Дозволити Nova E2E доступ до функції Face ID, щоб авторизуватися в додатку.";
+"NSFaceIDUsageDescription" = "Дозволити Nova E²E доступ до функції Face ID, щоб авторизуватися в додатку.";

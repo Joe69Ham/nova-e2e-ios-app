@@ -45,11 +45,11 @@
 "logout.alert.keep_data_button" = "Выйти и сохранить историю";
 "logout.alert.cancel" = "Отмена";
 
-"create_account_or_team.title" = "У вас нет аккаунта Nova E2E?";
+"create_account_or_team.title" = "У вас нет аккаунта Nova E²E?";
 "create_account_or_team.button" = "Создать аккаунт или команду";
 "create_account.button" = "Создать аккаунт";
 
-"account_type_selector.title" = "Как вы будете использовать Nova E2E?";
+"account_type_selector.title" = "Как вы будете использовать Nova E²E?";
 "account_type_selector.option_team.title" = "Для совместной работы";
 "account_type_selector.option_team.subtitle" = "Работайте безопасно вместе со своей командой.";
 "account_type_selector.option_team.feature0" = "Общайтесь с коллегами и делитесь документами через одно приложение";
@@ -61,7 +61,7 @@
 "account_type_selector.option_personal.feature1" = "Всегда бесплатно";
 "account_type_selector.option_personal.button" = "Создать личный аккаунт";
 
-"on_prem_user_login.title" = "Приветствуем вас в Nova E2E Enterprise для %@!";
+"on_prem_user_login.title" = "Приветствуем вас в Nova E²E Enterprise для %@!";
 "on_prem_user_login.message" = "Введите пароль для входа";
 "on_prem_user_login.alert.title" = "Внутренний бэкэнд";
 "on_prem_user_login.alert.message.backend-name" = "Название бэкэнда";
@@ -98,9 +98,9 @@
 "verification_code.resend_code" = "Отправить код еще раз";
 "verification_code.resend_code_after_seconds" = "Повторная отправка кода (ожидание: %@)";
 
-"authentication.no_history.title" = "Вы впервые используете Nova E2E на этом устройстве.";
+"authentication.no_history.title" = "Вы впервые используете Nova E²E на этом устройстве.";
 "authentication.no_history.message" = "История бесед не отображается в целях обеспечения конфиденциальности.";
-"authentication.missing_history.title" = "Вы уже использовали Nova E2E на этом устройстве.";
+"authentication.missing_history.title" = "Вы уже использовали Nova E²E на этом устройстве.";
 "authentication.missing_history.message" = "Сообщения, отправленные пока устройствоне использовалось, отображаться не будут.";
 "authentication.no_history.confirm" = "OK";
 
@@ -132,12 +132,12 @@
 "authentication.error.how_to_delete_account" = "Как удалить личный аккаунт";
 
 "obsolete_client.alert.title" = "Необходимо обновление";
-"obsolete_client.alert.message" = "Вы упускаете новые возможности.\nПолучите последнюю версию Nova E2E в App Store.";
+"obsolete_client.alert.message" = "Вы упускаете новые возможности.\nПолучите последнюю версию Nova E²E в App Store.";
 "obsolete_client.alert.ok_button" = "Перейти в App Store";
 "obsolete_client.alert.switch_accounts" = "Сменить аккаунт";
 
 "obsolete_client_multibackend.alert.title" = "Требуется обновление";
-"obsolete_client_multibackend.alert.message" = "Вы упускаете новые возможности.\n Получите последнюю версию Nova E2E, чтобы продолжить работу с этим аккаунтом.";
+"obsolete_client_multibackend.alert.message" = "Вы упускаете новые возможности.\n Получите последнюю версию Nova E²E, чтобы продолжить работу с этим аккаунтом.";
 
 "obsolete.alert.update_button" = "Обновить";
 "obsolete.alert.switch_accounts" = "Сменить аккаунт";
@@ -147,7 +147,7 @@
 
 "obsolete_backend.alert.title" = "Версия сервера не поддерживается";
 "obsolete_backend.alert.message" = "Версия сервера не поддерживается этим приложением.  Пожалуйста, обратитесь к системному администратору.";
-"obsolete_backend_multibackend.alert.message" = "Ваш сервер Nova E2E нуждается в обновлении. Пожалуйста, сообщите об этом вашему системному администратору.";
+"obsolete_backend_multibackend.alert.message" = "Ваш сервер Nova E²E нуждается в обновлении. Пожалуйста, сообщите об этом вашему системному администратору.";
 
 // Registration
 

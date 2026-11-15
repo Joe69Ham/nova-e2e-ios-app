@@ -254,7 +254,7 @@
 "conversation.wireCells.shareLink.password.removeConfirmation.message" = "Любой, у кого есть ссылка, может открыть файл и просмотреть его содержимое.";
 "conversation.wireCells.shareLink.password.removeConfirmation.button" = "Удалить";
 "conversation.wireCells.shareLink.password.noAccessToExisting.title" = "Нет доступа к существующему паролю";
-"conversation.wireCells.shareLink.password.noAccessToExisting.message" = "После переустановки Nova E2E вы не сможете скопировать установленный пароль. Тем не менее, он по-прежнему действителен.\n\nЕсли вы не сохранили пароль, измените его и повторно поделитесь обновленной ссылкой.";
+"conversation.wireCells.shareLink.password.noAccessToExisting.message" = "После переустановки Nova E²E вы не сможете скопировать установленный пароль. Тем не менее, он по-прежнему действителен.\n\nЕсли вы не сохранили пароль, измените его и повторно поделитесь обновленной ссылкой.";
 "conversation.wireCells.shareLink.password.noAccessToExisting.button" = "Изменить пароль";
 "conversation.wireCells.shareLink.password.unableToCreatePassword.title" = "Не удается создать защищенную паролем ссылку";
 "conversation.wireCells.shareLink.password.unableToCreatePassword.message" = "Проверьте подключение к сети и повторите попытку.";
@@ -319,7 +319,7 @@
 "conversation.wireCells.filter.owner.navigationTitle" = "Фильтровать по владельцу";
 "conversation.wireCells.filter.sharedLink.navigationTitle" = "Фильтровать по ссылке";
 "conversation.wireCells.filter.sharedLink.option.withLink" = "С публичной ссылкой";
-"conversation.wireCells.filter.sharedLink.option.withLinkDescription" = "Опубликовано мной за пределами Nova E2E";
+"conversation.wireCells.filter.sharedLink.option.withLinkDescription" = "Опубликовано мной за пределами Nova E²E";
 "conversation.wireCells.filter.sharedLink.option.withoutLink" = "Нет публичной ссылки";
 "conversation.wireCells.filter.fileType.navigationTitle" = "Фильтровать по типу файла";
 "conversation.wireCells.filter.fileType.typeName.pdf" = "PDF-файлы";
