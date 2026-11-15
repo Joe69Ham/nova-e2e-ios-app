@@ -193,9 +193,9 @@ final class ShareExtensionViewController: SLComposeServiceViewController {
         item.rightBarButtonItem?.accessibilityIdentifier = Locators.ShareExtensionPage.sendButtonOnShareExtension
             .rawValue
         let logoView = UIImageView(
-            image: UIImage(named: "wire-logo-letter")?
+            // Nova E2E: Schild der Web-App in Originalfarben (keine eingefärbte Silhouette)
+            image: UIImage(named: "nova-schild-frei")?
                 .downscaling(to: iconSize)
-                .withRenderingMode(.alwaysTemplate)
         )
         logoView.tintColor = UIColor.Wire.primaryLabel
         item.titleView = logoView

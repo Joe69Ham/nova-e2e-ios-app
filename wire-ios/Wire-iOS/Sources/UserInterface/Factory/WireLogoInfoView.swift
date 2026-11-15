@@ -42,7 +42,7 @@ final class WireLogoInfoView: UIView {
     }()
 
     let wireLogo: UIImageView = {
-        let logo = UIImageView(image: UIImage(named: "wire-logo-letter"))
+        let logo = UIImageView(image: UIImage(named: "nova-schild-frei")) // Nova E2E: Schild der Web-App
         logo.accessibilityIdentifier = "ProgressView.Logo"
         return logo
     }()
