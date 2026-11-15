@@ -45,11 +45,11 @@
 "logout.alert.keep_data_button" = "Log Out and Keep History";
 "logout.alert.cancel" = "取消";
 
-"create_account_or_team.title" = "还没有 Wire 账户？";
+"create_account_or_team.title" = "还没有 Nova E2E 账户？";
 "create_account_or_team.button" = "创建账户或团队";
 "create_account.button" = "创建账户";
 
-"account_type_selector.title" = "您将如何使用 Wire？";
+"account_type_selector.title" = "您将如何使用 Nova E2E？";
 "account_type_selector.option_team.title" = "用于协作";
 "account_type_selector.option_team.subtitle" = "与您的团队安全合作。";
 "account_type_selector.option_team.feature0" = "通过一个应用与同事沟通并共享文档";
@@ -61,7 +61,7 @@
 "account_type_selector.option_personal.feature1" = "始终免费";
 "account_type_selector.option_personal.button" = "创建个人账户";
 
-"on_prem_user_login.title" = "欢迎来到 %@ 的 Wire 企业版！";
+"on_prem_user_login.title" = "欢迎来到 %@ 的 Nova E2E 企业版！";
 "on_prem_user_login.message" = "键入密码来登录";
 "on_prem_user_login.alert.title" = "本地后端";
 "on_prem_user_login.alert.message.backend-name" = "后端名称：";
@@ -98,9 +98,9 @@
 "verification_code.resend_code" = "重新发送代码";
 "verification_code.resend_code_after_seconds" = "Resend Code (wait: %@)";
 
-"authentication.no_history.title" = "这是您第一次在此设备使用Wire。";
+"authentication.no_history.title" = "这是您第一次在此设备使用Nova E2E。";
 "authentication.no_history.message" = "基于隐私考虑，您的历史聊天记录将不会被显示。";
-"authentication.missing_history.title" = "您曾在此设备使用过Wire。";
+"authentication.missing_history.title" = "您曾在此设备使用过Nova E2E。";
 "authentication.missing_history.message" = "这段期间发送的信息将不会显示出来。";
 "authentication.no_history.confirm" = "好";
 
@@ -132,12 +132,12 @@
 "authentication.error.how_to_delete_account" = "如何删除私人账户";
 
 "obsolete_client.alert.title" = "必要更新";
-"obsolete_client.alert.message" = "您错过了新功能。\n请在 App Store 获取最新版本的 Wire。";
+"obsolete_client.alert.message" = "您错过了新功能。\n请在 App Store 获取最新版本的 Nova E2E。";
 "obsolete_client.alert.ok_button" = "到App Store";
 "obsolete_client.alert.switch_accounts" = "切换账户";
 
 "obsolete_client_multibackend.alert.title" = "需要更新";
-"obsolete_client_multibackend.alert.message" = "您将错过新功能。\n请获取最新版本的 Wire，以便继续通过此账户使用该应用。";
+"obsolete_client_multibackend.alert.message" = "您将错过新功能。\n请获取最新版本的 Nova E2E，以便继续通过此账户使用该应用。";
 
 "obsolete.alert.update_button" = "更新";
 "obsolete.alert.switch_accounts" = "切换账户";
@@ -147,7 +147,7 @@
 
 "obsolete_backend.alert.title" = "不支持服务器版本";
 "obsolete_backend.alert.message" = "此应用不支持该服务器版本。请联系您的系统管理员。";
-"obsolete_backend_multibackend.alert.message" = "您的 Wire 服务器需要更新。请通知您的系统管理员。";
+"obsolete_backend_multibackend.alert.message" = "您的 Nova E2E 服务器需要更新。请通知您的系统管理员。";
 
 // Registration
 

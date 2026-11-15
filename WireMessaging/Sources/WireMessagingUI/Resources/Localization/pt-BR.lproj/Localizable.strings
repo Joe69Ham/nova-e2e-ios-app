@@ -254,7 +254,7 @@
 "conversation.wireCells.shareLink.password.removeConfirmation.message" = "Anyone with the link can open the file and view its contents.";
 "conversation.wireCells.shareLink.password.removeConfirmation.button" = "Remover";
 "conversation.wireCells.shareLink.password.noAccessToExisting.title" = "No access to existing password";
-"conversation.wireCells.shareLink.password.noAccessToExisting.message" = "After reinstalling Wire, you can't copy the set password. Yet, it is still valid.\n\nIf you didn't save the password, change it and reshare the updated link.";
+"conversation.wireCells.shareLink.password.noAccessToExisting.message" = "After reinstalling Nova E2E, you can't copy the set password. Yet, it is still valid.\n\nIf you didn't save the password, change it and reshare the updated link.";
 "conversation.wireCells.shareLink.password.noAccessToExisting.button" = "Change password";
 "conversation.wireCells.shareLink.password.unableToCreatePassword.title" = "Unable to create password-secured link";
 "conversation.wireCells.shareLink.password.unableToCreatePassword.message" = "Please check your network connection and try again.";
@@ -319,7 +319,7 @@
 "conversation.wireCells.filter.owner.navigationTitle" = "Filter by owner";
 "conversation.wireCells.filter.sharedLink.navigationTitle" = "Filter by link sharing";
 "conversation.wireCells.filter.sharedLink.option.withLink" = "Has public link";
-"conversation.wireCells.filter.sharedLink.option.withLinkDescription" = "Shared by me outside Wire";
+"conversation.wireCells.filter.sharedLink.option.withLinkDescription" = "Shared by me outside Nova E2E";
 "conversation.wireCells.filter.sharedLink.option.withoutLink" = "No public link";
 "conversation.wireCells.filter.fileType.navigationTitle" = "Filter by file type";
 "conversation.wireCells.filter.fileType.typeName.pdf" = "PDFs";

@@ -16,13 +16,13 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-"NSContactsUsageDescription" = "Allow Wire to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.";
-"NSMicrophoneUsageDescription" = "Luba Wire’le ligipääs oma mikrofonile, et saaksid teistega rääkida ja häälsõnumeid saata.";
-"NSLocationWhenInUseUsageDescription" = "Luba Wire’le ligipääs oma asukohale, et saaksid oma asukohta teistele saata.";
-"NSCameraUsageDescription" = "Luba Wire’le ligipääs oma kaamerale, et saaksid teha videokõnesid ja saata fotosid.";
+"NSContactsUsageDescription" = "Allow Nova E2E to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.";
+"NSMicrophoneUsageDescription" = "Luba Nova E2E’le ligipääs oma mikrofonile, et saaksid teistega rääkida ja häälsõnumeid saata.";
+"NSLocationWhenInUseUsageDescription" = "Luba Nova E2E’le ligipääs oma asukohale, et saaksid oma asukohta teistele saata.";
+"NSCameraUsageDescription" = "Luba Nova E2E’le ligipääs oma kaamerale, et saaksid teha videokõnesid ja saata fotosid.";
 /* Showed after taking a picture with camera, but only when NSPhotoLibraryUsageDescription permission was declined. Asks permission for only writing to photo library. */
-"NSPhotoLibraryAddUsageDescription" = "Luba Wire’l salvestada pildistatud fotod sinu pildikogusse.";
+"NSPhotoLibraryAddUsageDescription" = "Luba Nova E2E’l salvestada pildistatud fotod sinu pildikogusse.";
 /* Showed when trying to send picture from conversaiton list. Asks permissions for reading and writing to photo library */
-"NSPhotoLibraryUsageDescription" = "Allow Wire to access pictures stored in photo library so you can send pictures and videos to others.";
+"NSPhotoLibraryUsageDescription" = "Allow Nova E2E to access pictures stored in photo library so you can send pictures and videos to others.";
 /* Is shown to the user when app is locked with AppLock feature on the phone that supports Face ID */
-"NSFaceIDUsageDescription" = "Audentimiseks luba Wire'e juurdepääs Face ID funktsioonile.";
+"NSFaceIDUsageDescription" = "Audentimiseks luba Nova E2E'e juurdepääs Face ID funktsioonile.";

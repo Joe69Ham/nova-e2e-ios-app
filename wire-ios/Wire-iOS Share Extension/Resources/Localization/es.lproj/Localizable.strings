@@ -33,16 +33,16 @@
 "share_extension.sending_progress.title" = "Enviando …";
 "share_extension.preparing.title" = "Preparando ...";
 "share_extension.no_internet_connection.title" = "No hay conexión a Internet";
-"share_extension.not_signed_in.title" = "Para compartir contenidos debes registrarte en Wire";
+"share_extension.not_signed_in.title" = "Para compartir contenidos debes registrarte en Nova E2E";
 "share_extension.not_signed_in.close_button" = "Cerrar";
 
 // Custom app lock - unlock
-"share_extension.unlock.title_label" = "Introducir contraseña para desbloquear Wire";
+"share_extension.unlock.title_label" = "Introducir contraseña para desbloquear Nova E2E";
 "share_extension.unlock.submit_button.title" = "desbloquear";
 "share_extension.unlock.textfield.placeholder" = "Introduce tu contraseña";
 "share_extension.unlock.hint_label" = "Contraseña";
 "share_extension.unlock.error_label" = "Contraseña incorrecta";
-"share_extension.unlock.alert.message" = "Abrir Wire para crear una contraseña";
+"share_extension.unlock.alert.message" = "Abrir Nova E2E para crear una contraseña";
 "share_extension.unlock.reveal_passcode" = "Mostrar contraseña";
 
 // Timeout
@@ -55,7 +55,7 @@
 
 "share_extension.error.conversation_does_not_exist.message" = "Por favor, seleccione una conversación para compartir";
 
-"share_extension.privacy_security.lock_app.description" = "Desbloquear Wire";
+"share_extension.privacy_security.lock_app.description" = "Desbloquear Nova E2E";
 "share_extension.logged_out.title" = "Has cerrado sesión en esta cuenta.";
 "share_extension.logged_out.message" = "Por favor, elija otra cuenta.";
 
@@ -80,8 +80,8 @@
 
 // Update required
 "share_extension.error.update_required.title" = "Actualización necesaria";
-"share_extension.error.update_required.obsolete_client" = "Te estás perdiendo nuevas funciones. Obtén la última versión de Wire para seguir usando la aplicación con esta cuenta.";
-"share_extension.error.update_required.obsolete_backend" = "Su servidor Wire necesita ser actualizado. Por favor, notifíquelo al administrador del sistema.";
+"share_extension.error.update_required.obsolete_client" = "Te estás perdiendo nuevas funciones. Obtén la última versión de Nova E2E para seguir usando la aplicación con esta cuenta.";
+"share_extension.error.update_required.obsolete_backend" = "Su servidor Nova E2E necesita ser actualizado. Por favor, notifíquelo al administrador del sistema.";
 
 "share_extension.error.open_app.title" = "Abrir app";
-"share_extension.error.open_app.message" = "Abre esta cuenta en la aplicación Wire y vuelve a intentarlo.";
+"share_extension.error.open_app.message" = "Abre esta cuenta en la aplicación Nova E2E y vuelve a intentarlo.";

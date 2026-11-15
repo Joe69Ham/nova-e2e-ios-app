@@ -21,10 +21,10 @@
 "accounts.header" = "Andere Konten";
 
 "obsolete_client_alert.title" = "Aktualisierung erforderlich";
-"obsolete_client_alert.message" = "Sie verpassen neue Funktionen.\nLaden Sie die neueste Version von Wire herunter, um die App weiterhin mit diesem Benutzerkonto zu verwenden.";
+"obsolete_client_alert.message" = "Sie verpassen neue Funktionen.\nLaden Sie die neueste Version von Nova E2E herunter, um die App weiterhin mit diesem Benutzerkonto zu verwenden.";
 
 "obsolete_server_alert.title" = "Serverversion wird nicht unterstützt";
-"obsolete_server_alert.message" = "Ihr Wire-Server muss aktualisiert werden.\nBitte informieren Sie Ihren Systemadministrator.";
+"obsolete_server_alert.message" = "Ihr Nova E2E-Server muss aktualisiert werden.\nBitte informieren Sie Ihren Systemadministrator.";
 
 "obsolete_alert.button.ok" = "OK";
 "obsolete_alert.button.update" = "Aktualisieren";

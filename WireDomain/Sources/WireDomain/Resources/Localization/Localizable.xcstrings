@@ -7,121 +7,121 @@
         "ar" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnen Sie Wire, um künftig Benachrichtigungen zu erhalten"
+            "value" : "Öffnen Sie Nova E2E, um künftig Benachrichtigungen zu erhalten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Откройте Wire, чтобы получать уведомления в будущем"
+            "value" : "Откройте Nova E2E, чтобы получать уведомления в будущем"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Open Wire to get future notifications"
+            "value" : "Open Nova E2E to get future notifications"
           }
         }
       }
@@ -1757,37 +1757,37 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انضمّ %@ لـWire"
+            "value" : "انضمّ %@ لـNova E2E"
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ sluttede sig til Wire"
+            "value" : "%@ sluttede sig til Nova E2E"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ist jetzt auch bei Wire"
+            "value" : "%@ ist jetzt auch bei Nova E2E"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ just joined Wire"
+            "value" : "%@ just joined Nova E2E"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ se unió a Wire"
+            "value" : "%@ se unió a Nova E2E"
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ liitus just Wire’ga"
+            "value" : "%@ liitus just Nova E2E’ga"
           }
         },
         "fi" : {
@@ -1799,79 +1799,79 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ vient de rejoindre Wire"
+            "value" : "%@ vient de rejoindre Nova E2E"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ è ora su Wire"
+            "value" : "%@ è ora su Nova E2E"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@がたったいまWireに参加しました"
+            "value" : "%@がたったいまNova E2Eに参加しました"
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ką tik prisijungė prie Wire"
+            "value" : "%@ ką tik prisijungė prie Nova E2E"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ heeft zich aangemeld bij Wire"
+            "value" : "%@ heeft zich aangemeld bij Nova E2E"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ właśnie dołączył do Wire"
+            "value" : "%@ właśnie dołączył do Nova E2E"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ entrou no Wire"
+            "value" : "%@ entrou no Nova E2E"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ присоединился к Wire"
+            "value" : "%@ присоединился к Nova E2E"
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ se je ravnokar pridružil(-a) Wire"
+            "value" : "%@ se je ravnokar pridružil(-a) Nova E2E"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ şimdi Wire'a katıldı"
+            "value" : "%@ şimdi Nova E2E'a katıldı"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ тільки що приєднався(-лася) до Wire"
+            "value" : "%@ тільки що приєднався(-лася) до Nova E2E"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 刚刚加入Wire"
+            "value" : "%@ 刚刚加入Nova E2E"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@剛剛加入了Wire"
+            "value" : "%@剛剛加入了Nova E2E"
           }
         }
       }

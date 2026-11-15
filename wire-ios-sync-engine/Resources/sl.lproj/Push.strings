@@ -212,7 +212,7 @@
 "push.notification.reaction.oneonone.nousername" = "Nekdo %@ tvoje sporočilo";
 
 // NEW USER (no alert title for this)
-"push.notification.new_user" = "%@ se je ravnokar pridružil(-a) Wire";
+"push.notification.new_user" = "%@ se je ravnokar pridružil(-a) Nova E2E";
 
 // OTHER
 "push.notification.action.message.open" = "Odpri";

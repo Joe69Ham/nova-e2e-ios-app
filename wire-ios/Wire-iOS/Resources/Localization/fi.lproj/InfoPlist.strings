@@ -16,13 +16,13 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-"NSContactsUsageDescription" = "Allow Wire to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.";
+"NSContactsUsageDescription" = "Allow Nova E2E to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.";
 "NSMicrophoneUsageDescription" = "Salli Wiren käyttää mikrofoniasi, jolloin voit puhua muiden käyttäjien kanssa ja lähettää ääniviestejä.";
 "NSLocationWhenInUseUsageDescription" = "Salli Wiren käyttää sijaintiasi, että voit lähettää sijaintisi muille.";
 "NSCameraUsageDescription" = "Salli Wiren käyttää kameraasi, jotta voit tehdä videopuheluja ja lähettää valokuvia.";
 /* Showed after taking a picture with camera, but only when NSPhotoLibraryUsageDescription permission was declined. Asks permission for only writing to photo library. */
-"NSPhotoLibraryAddUsageDescription" = "Allow Wire to store pictures you take in the photo library.";
+"NSPhotoLibraryAddUsageDescription" = "Allow Nova E2E to store pictures you take in the photo library.";
 /* Showed when trying to send picture from conversaiton list. Asks permissions for reading and writing to photo library */
-"NSPhotoLibraryUsageDescription" = "Allow Wire to access pictures stored in photo library so you can send pictures and videos to others.";
+"NSPhotoLibraryUsageDescription" = "Allow Nova E2E to access pictures stored in photo library so you can send pictures and videos to others.";
 /* Is shown to the user when app is locked with AppLock feature on the phone that supports Face ID */
-"NSFaceIDUsageDescription" = "In order to authenticate in the app allow Wire to access the Face ID feature.";
+"NSFaceIDUsageDescription" = "In order to authenticate in the app allow Nova E2E to access the Face ID feature.";

@@ -17,12 +17,12 @@
 //
 
 "NSContactsUsageDescription" = "Um sich mit anderen zu verbinden, den Zugriff auf Kontakte erlauben. Alle Daten werden vor dem Hochladen auf unseren Server anonymisiert und nicht mit Dritten geteilt.";
-"NSMicrophoneUsageDescription" = "Erlauben Sie Wire, auf Ihr Mikrofon zuzugreifen, um Telefonate zu führen und Audionachrichten zu senden.";
-"NSLocationWhenInUseUsageDescription" = "Erlauben Sie Wire Zugriff auf Ihren Standort, damit Sie ihn mit anderen teilen können.";
-"NSCameraUsageDescription" = "Erlauben Sie Wire Zugriff auf Ihre Kamera, damit Sie Videoanrufe tätigen und Fotos senden können.";
+"NSMicrophoneUsageDescription" = "Erlauben Sie Nova E2E, auf Ihr Mikrofon zuzugreifen, um Telefonate zu führen und Audionachrichten zu senden.";
+"NSLocationWhenInUseUsageDescription" = "Erlauben Sie Nova E2E Zugriff auf Ihren Standort, damit Sie ihn mit anderen teilen können.";
+"NSCameraUsageDescription" = "Erlauben Sie Nova E2E Zugriff auf Ihre Kamera, damit Sie Videoanrufe tätigen und Fotos senden können.";
 /* Showed after taking a picture with camera, but only when NSPhotoLibraryUsageDescription permission was declined. Asks permission for only writing to photo library. */
-"NSPhotoLibraryAddUsageDescription" = "Erlauben Sie Wire, die von Ihnen aufgenommenen Bilder im Fotoarchiv zu speichern.";
+"NSPhotoLibraryAddUsageDescription" = "Erlauben Sie Nova E2E, die von Ihnen aufgenommenen Bilder im Fotoarchiv zu speichern.";
 /* Showed when trying to send picture from conversaiton list. Asks permissions for reading and writing to photo library */
-"NSPhotoLibraryUsageDescription" = "Erlauben Sie Wire den Zugriff auf gespeicherte Bilder in der Fotomediathek, damit Sie Bilder und Videos an andere senden können.";
+"NSPhotoLibraryUsageDescription" = "Erlauben Sie Nova E2E den Zugriff auf gespeicherte Bilder in der Fotomediathek, damit Sie Bilder und Videos an andere senden können.";
 /* Is shown to the user when app is locked with AppLock feature on the phone that supports Face ID */
-"NSFaceIDUsageDescription" = "Um sich in der App zu authentifizieren, erlauben Sie Wire Zugriff auf die Face ID-Funktion.";
+"NSFaceIDUsageDescription" = "Um sich in der App zu authentifizieren, erlauben Sie Nova E2E Zugriff auf die Face ID-Funktion.";

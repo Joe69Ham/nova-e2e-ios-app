@@ -183,7 +183,7 @@
 "push.notification.connection.request" = "%@ szeretne kapcsolatba lépni";
 "push.notification.connection.request.nousername" = "Valaki szeretne kapcsolatba lépni";
 
-"push.notification.connection.accepted" = "%@ a partnered lett a Wire-ön";
+"push.notification.connection.accepted" = "%@ a partnered lett a Nova E2E-ön";
 "push.notification.connection.accepted.nousername" = "Van egy új partnered";
 
 // FAILED MESSAGE
@@ -216,7 +216,7 @@
 "push.notification.reaction.oneonone.nousername" = "Valaki %@-t küldött az üzenetedre";
 
 // NEW USER (no alert title for this)
-"push.notification.new_user" = "%@ csatlakozott a Wire-höz";
+"push.notification.new_user" = "%@ csatlakozott a Nova E2E-höz";
 
 // OTHER
 "push.notification.action.message.open" = "Megnyitás";

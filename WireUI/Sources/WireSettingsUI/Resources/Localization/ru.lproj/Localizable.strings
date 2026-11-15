@@ -23,7 +23,7 @@
 "backup.import.description" = "Текущая история на этом устройстве сохранится и будет дополнена новой резервной копией. Вы можете восстановить историю со всех ваших устройств и разных платформ, но не из другого аккаунта.";
 
 "exportBackup.title" = "Установить пароль";
-"exportBackup.description" = "Резервная копия будет сжата. Если вы используете пароль, Wire также зашифрует файл резервной копии. Обязательно храните пароль в надежном месте.";
+"exportBackup.description" = "Резервная копия будет сжата. Если вы используете пароль, Nova E2E также зашифрует файл резервной копии. Обязательно храните пароль в надежном месте.";
 "exportBackup.button" = "Создать резервную копию сейчас";
 "exportBackup.setBackupPassword.title" = "Пароль (НЕОБЯЗАТЕЛЬНО)";
 "exportBackup.setBackupPassword.placeholder" = "Введите пароль";
@@ -31,7 +31,7 @@
 
 "exportBackup.cancel.title" = "Отмена";
 "exportBackup.errorAlert.title" = "Что-то пошло не так";
-"exportBackup.errorAlert.message" = "Не удалось создать резервную копию. Пожалуйста, повторите попытку или обратитесь в службу поддержки Wire.";
+"exportBackup.errorAlert.message" = "Не удалось создать резервную копию. Пожалуйста, повторите попытку или обратитесь в службу поддержки Nova E2E.";
 "exportBackup.errorAlert.ok" = "OK";
 
 "exportBackup.creatingBackup.title" = "Создание резервной копии";
@@ -49,13 +49,13 @@
 "importBackup.alert.ok" = "OK";
 "importBackup.alert.success.message" = "Ваша история восстановлена.";
 "importBackup.alert.genericError.title" = "Что-то пошло не так";
-"importBackup.alert.genericError.message" = "Ваша история не может быть восстановлена. Пожалуйста, попробуйте еще раз или обратитесь в службу поддержки Wire.";
+"importBackup.alert.genericError.message" = "Ваша история не может быть восстановлена. Пожалуйста, попробуйте еще раз или обратитесь в службу поддержки Nova E2E.";
 "importBackup.alert.incompatibleBackupError.title" = "Несовместимая резервная копия";
-"importBackup.alert.incompatibleBackupError.message" = "Эта резервная копия была создана в более новой или устаревшей версии Wire и не может быть восстановлена.";
+"importBackup.alert.incompatibleBackupError.message" = "Эта резервная копия была создана в более новой или устаревшей версии Nova E2E и не может быть восстановлена.";
 "importBackup.alert.wrongFileError.title" = "Несовместимый файл резервной копии";
 "importBackup.alert.wrongFileError.message" = "Вы не можете восстановить историю из другой учетной записи.";
 "importBackup.alert.invalidFileError.title" = "Неверный тип файла";
-"importBackup.alert.invalidFileError.message" = "Выберите файл резервной копии Wire (.wbu, .ios_wbu или .ios-wbu).";
+"importBackup.alert.invalidFileError.message" = "Выберите файл резервной копии Nova E2E (.wbu, .ios_wbu или .ios-wbu).";
 
 "importBackup.enterPassword.title" = "Введите пароль";
 "importBackup.enterPassword.description" = "Эта резервная копия защищена паролем.";

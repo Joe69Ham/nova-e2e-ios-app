@@ -16,13 +16,13 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-"NSContactsUsageDescription" = "あなたと他のユーザーとをつなげるために、Wireに連絡先へのアクセスを許可します。全ての情報は匿名化してからサーバーにアップロードし、他のユーザーとは共有しません。";
-"NSMicrophoneUsageDescription" = "電話や音声メッセージ送信のためにWireがあなたのマイクにアクセスすることを許可してください。";
-"NSLocationWhenInUseUsageDescription" = "Wireに位置情報へのアクセスを許可することで、あなたの位置情報を送信することができます";
-"NSCameraUsageDescription" = "ビデオ通話や写真を送信するためにWireがカメラにアクセスすることを許可してください。";
+"NSContactsUsageDescription" = "あなたと他のユーザーとをつなげるために、Nova E2Eに連絡先へのアクセスを許可します。全ての情報は匿名化してからサーバーにアップロードし、他のユーザーとは共有しません。";
+"NSMicrophoneUsageDescription" = "電話や音声メッセージ送信のためにNova E2Eがあなたのマイクにアクセスすることを許可してください。";
+"NSLocationWhenInUseUsageDescription" = "Nova E2Eに位置情報へのアクセスを許可することで、あなたの位置情報を送信することができます";
+"NSCameraUsageDescription" = "ビデオ通話や写真を送信するためにNova E2Eがカメラにアクセスすることを許可してください。";
 /* Showed after taking a picture with camera, but only when NSPhotoLibraryUsageDescription permission was declined. Asks permission for only writing to photo library. */
-"NSPhotoLibraryAddUsageDescription" = "写真を保存するために、Wireがあなたのフォトライブラリにアクセスすることを許可してください。";
+"NSPhotoLibraryAddUsageDescription" = "写真を保存するために、Nova E2Eがあなたのフォトライブラリにアクセスすることを許可してください。";
 /* Showed when trying to send picture from conversaiton list. Asks permissions for reading and writing to photo library */
-"NSPhotoLibraryUsageDescription" = "Allow Wire to access pictures stored in photo library so you can send pictures and videos to others.";
+"NSPhotoLibraryUsageDescription" = "Allow Nova E2E to access pictures stored in photo library so you can send pictures and videos to others.";
 /* Is shown to the user when app is locked with AppLock feature on the phone that supports Face ID */
-"NSFaceIDUsageDescription" = "アプリで認証するために、Wire が Face ID にアクセスするのを許可します。";
+"NSFaceIDUsageDescription" = "アプリで認証するために、Nova E2E が Face ID にアクセスするのを許可します。";

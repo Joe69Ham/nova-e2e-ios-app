@@ -23,7 +23,7 @@
 "backup.import.description" = "O histórico existente neste dispositivo permanece e será concluído pelo novo backup. Você pode restaurar o histórico de todos os seus dispositivos e plataformas diferentes, mas não de outra conta.";
 
 "exportBackup.title" = "Definir senha";
-"exportBackup.description" = "O backup será compactado. Se você usar uma senha, o Wire também criptografa o arquivo de backup. Certifique-se de armazenar a senha em um lugar seguro.";
+"exportBackup.description" = "O backup será compactado. Se você usar uma senha, o Nova E2E também criptografa o arquivo de backup. Certifique-se de armazenar a senha em um lugar seguro.";
 "exportBackup.button" = "Fazer backup agora";
 "exportBackup.setBackupPassword.title" = "Senha (OPCIONAL)";
 "exportBackup.setBackupPassword.placeholder" = "Insira a senha";
@@ -31,7 +31,7 @@
 
 "exportBackup.cancel.title" = "Cancelar";
 "exportBackup.errorAlert.title" = "Algo deu errado";
-"exportBackup.errorAlert.message" = "O backup não pôde ser criado. Tente novamente ou entre em contato com o suporte do Wire.";
+"exportBackup.errorAlert.message" = "O backup não pôde ser criado. Tente novamente ou entre em contato com o suporte do Nova E2E.";
 "exportBackup.errorAlert.ok" = "OK";
 
 "exportBackup.creatingBackup.title" = "Criando backup";
@@ -49,13 +49,13 @@
 "importBackup.alert.ok" = "OK";
 "importBackup.alert.success.message" = "Seu histórico foi restaurado.";
 "importBackup.alert.genericError.title" = "Algo deu errado";
-"importBackup.alert.genericError.message" = "Seu histórico não pôde ser restaurado. Tente novamente ou entre em contato com o suporte ao cliente Wire.";
+"importBackup.alert.genericError.message" = "Seu histórico não pôde ser restaurado. Tente novamente ou entre em contato com o suporte ao cliente Nova E2E.";
 "importBackup.alert.incompatibleBackupError.title" = "Backup Incompatível";
-"importBackup.alert.incompatibleBackupError.message" = "Este backup foi criado por uma versão mais recente ou desatualizada do Wire e não pode ser restaurado aqui.";
+"importBackup.alert.incompatibleBackupError.message" = "Este backup foi criado por uma versão mais recente ou desatualizada do Nova E2E e não pode ser restaurado aqui.";
 "importBackup.alert.wrongFileError.title" = "Arquivo de backup errado";
 "importBackup.alert.wrongFileError.message" = "Você não pode restaurar o histórico de uma conta diferente.";
 "importBackup.alert.invalidFileError.title" = "Invalid file type";
-"importBackup.alert.invalidFileError.message" = "Select a Wire backup file (.wbu, .ios_wbu, or .ios-wbu)";
+"importBackup.alert.invalidFileError.message" = "Select a Nova E2E backup file (.wbu, .ios_wbu, or .ios-wbu)";
 
 "importBackup.enterPassword.title" = "Insira a senha";
 "importBackup.enterPassword.description" = "Este backup está protegido por senha.";

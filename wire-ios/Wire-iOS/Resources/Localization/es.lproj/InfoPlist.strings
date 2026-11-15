@@ -16,13 +16,13 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-"NSContactsUsageDescription" = "Permitir a Wire acceder a tus contactos te permite conectar con otros usuarios. Wire usa la información de manera anónima antes de subirla a nuestro servidor y no la compartimos con nadie.";
-"NSMicrophoneUsageDescription" = "Permite a Wire acceder al micrófono para poder hacer llamadas y enviar mensajes de audio.";
-"NSLocationWhenInUseUsageDescription" = "Permite a Wire acceder a tu ubicación para compartirla con tus contactos.";
-"NSCameraUsageDescription" = "Permite a Wire acceder a tu cámara para poder realizar videollamadas y enviar fotos.";
+"NSContactsUsageDescription" = "Permitir a Nova E2E acceder a tus contactos te permite conectar con otros usuarios. Nova E2E usa la información de manera anónima antes de subirla a nuestro servidor y no la compartimos con nadie.";
+"NSMicrophoneUsageDescription" = "Permite a Nova E2E acceder al micrófono para poder hacer llamadas y enviar mensajes de audio.";
+"NSLocationWhenInUseUsageDescription" = "Permite a Nova E2E acceder a tu ubicación para compartirla con tus contactos.";
+"NSCameraUsageDescription" = "Permite a Nova E2E acceder a tu cámara para poder realizar videollamadas y enviar fotos.";
 /* Showed after taking a picture with camera, but only when NSPhotoLibraryUsageDescription permission was declined. Asks permission for only writing to photo library. */
-"NSPhotoLibraryAddUsageDescription" = "Permite a Wire que guarde las fotos que tomas en la galería de fotos.";
+"NSPhotoLibraryAddUsageDescription" = "Permite a Nova E2E que guarde las fotos que tomas en la galería de fotos.";
 /* Showed when trying to send picture from conversaiton list. Asks permissions for reading and writing to photo library */
-"NSPhotoLibraryUsageDescription" = "Permite a Wire acceder a las imágenes almacenadas en la biblioteca de fotos para que puedas enviar imágenes y vídeos a otros.";
+"NSPhotoLibraryUsageDescription" = "Permite a Nova E2E acceder a las imágenes almacenadas en la biblioteca de fotos para que puedas enviar imágenes y vídeos a otros.";
 /* Is shown to the user when app is locked with AppLock feature on the phone that supports Face ID */
-"NSFaceIDUsageDescription" = "Para autentificarse en la aplicación, permite a Wire acceder a la función Face ID.";
+"NSFaceIDUsageDescription" = "Para autentificarse en la aplicación, permite a Nova E2E acceder a la función Face ID.";

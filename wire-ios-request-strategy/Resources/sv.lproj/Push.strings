@@ -216,7 +216,7 @@
 "push.notification.reaction.oneonone.nousername" = "Någon %@ ditt meddelande";
 
 // NEW USER (no alert title for this)
-"push.notification.new_user" = "%@ gick precis med Wire";
+"push.notification.new_user" = "%@ gick precis med Nova E2E";
 
 // OTHER
 "push.notification.action.message.open" = "Öppna";

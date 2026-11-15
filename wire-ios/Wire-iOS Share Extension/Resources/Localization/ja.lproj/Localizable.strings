@@ -33,16 +33,16 @@
 "share_extension.sending_progress.title" = "送信中…";
 "share_extension.preparing.title" = "準備中…";
 "share_extension.no_internet_connection.title" = "インターネット接続がありません";
-"share_extension.not_signed_in.title" = "共有するためにはWireにサインインする必要があります";
+"share_extension.not_signed_in.title" = "共有するためにはNova E2Eにサインインする必要があります";
 "share_extension.not_signed_in.close_button" = "閉じる";
 
 // Custom app lock - unlock
-"share_extension.unlock.title_label" = "Wireのロックを解除するためのパスコードを入力してください";
+"share_extension.unlock.title_label" = "Nova E2Eのロックを解除するためのパスコードを入力してください";
 "share_extension.unlock.submit_button.title" = "ロック解除";
 "share_extension.unlock.textfield.placeholder" = "パスコードを入力してください";
 "share_extension.unlock.hint_label" = "パスコード";
 "share_extension.unlock.error_label" = "パスコードが間違っています";
-"share_extension.unlock.alert.message" = "パスコードを作成するためにWireを開きます。";
+"share_extension.unlock.alert.message" = "パスコードを作成するためにNova E2Eを開きます。";
 "share_extension.unlock.reveal_passcode" = "パスコードを表示";
 
 // Timeout
@@ -55,7 +55,7 @@
 
 "share_extension.error.conversation_does_not_exist.message" = "共有する会話を選択してください";
 
-"share_extension.privacy_security.lock_app.description" = "Wireのロックを解除する";
+"share_extension.privacy_security.lock_app.description" = "Nova E2Eのロックを解除する";
 "share_extension.logged_out.title" = "このアカウントはログアウトされました。";
 "share_extension.logged_out.message" = "別のアカウントを選択してください";
 
@@ -80,8 +80,8 @@
 
 // Update required
 "share_extension.error.update_required.title" = "Update required";
-"share_extension.error.update_required.obsolete_client" = "You are missing out on new features. Get the latest version of Wire to continue using the app with this account.";
-"share_extension.error.update_required.obsolete_backend" = "Your Wire server needs to be updated. Please notify your system administrator.";
+"share_extension.error.update_required.obsolete_client" = "You are missing out on new features. Get the latest version of Nova E2E to continue using the app with this account.";
+"share_extension.error.update_required.obsolete_backend" = "Your Nova E2E server needs to be updated. Please notify your system administrator.";
 
 "share_extension.error.open_app.title" = "Open app";
-"share_extension.error.open_app.message" = "Open this account in the Wire app then try again.";
+"share_extension.error.open_app.message" = "Open this account in the Nova E2E app then try again.";

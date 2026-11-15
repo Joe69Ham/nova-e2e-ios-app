@@ -215,7 +215,7 @@
 "push.notification.reaction.oneonone.nousername" = "某人%@您的訊息";
 
 // NEW USER (no alert title for this)
-"push.notification.new_user" = "%@剛剛加入了Wire";
+"push.notification.new_user" = "%@剛剛加入了Nova E2E";
 
 // OTHER
 "push.notification.action.message.open" = "開啟";

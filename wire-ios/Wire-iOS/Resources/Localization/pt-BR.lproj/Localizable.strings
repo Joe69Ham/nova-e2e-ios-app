@@ -22,7 +22,7 @@
 "general.cancel" = "Cancelar";
 "general.close" = "Fechar";
 "general.back" = "Voltar";
-"general.open_settings" = "Abrir Ajustes do Wire";
+"general.open_settings" = "Abrir Ajustes do Nova E2E";
 "general.edit" = "Editar";
 "general.done" = "Pronto";
 "general.confirm" = "OK";
@@ -62,7 +62,7 @@
 
 "peoplepicker.upgrade_banner.headline" = "Channels are available for team members.";
 "peoplepicker.upgrade_banner.subheadline" = "Create a team and start collaborating for free!";
-"peoplepicker.upgrade_banner.button.title" = "Criar Equipe Wire";
+"peoplepicker.upgrade_banner.button.title" = "Criar Equipe Nova E2E";
 
 "peoplepicker.group.title.singular" = "Selecionar Participantes";
 "peoplepicker.group.title.plural" = "Selecionar Participantes (%d)";
@@ -87,8 +87,8 @@
 "peoplepicker.no_matching_results.action.learn_more" = "Saiba mais";
 "peoplepicker.no_matching_results.action.manage_apps" = "Manage Apps";
 
-"peoplepicker.no_matching_results.message.users" = "Encontre pessoas no Wire por nome ou @nomedeusuário";
-"peoplepicker.no_matching_results.message.usersAndFederation" = "Encontre pessoas no Wire por nome ou @nomedeusuario\n\nEncontre pessoas em outro domínio por @nomedeusuario@nomededominio";
+"peoplepicker.no_matching_results.message.users" = "Encontre pessoas no Nova E2E por nome ou @nomedeusuário";
+"peoplepicker.no_matching_results.message.usersAndFederation" = "Encontre pessoas no Nova E2E por nome ou @nomedeusuario\n\nEncontre pessoas em outro domínio por @nomedeusuario@nomededominio";
 "peoplepicker.no_matching_results.message.users_all_added" = "Todo mundo está aqui.";
 "peoplepicker.no_matching_results.message.apps" = "No results.";
 "peoplepicker.no_matching_results.message.apps_not_enabled_admin" = "Apps are helpers that can improve your workflow.";
@@ -225,9 +225,9 @@
 "peoplepicker.hide_search_result" = "Esconder";
 "peoplepicker.hide_search_result_progress" = "Escondendo...";
 
-"send_invitation.subject" = "Conecte-se comigo no Wire";
-"send_invitation.text" = "Eu estou no Wire, pesquise por %@ ou visite get.wire.com";
-"send_invitation_no_email.text" = "Estou no Wire. Visite get.wire.com para se conectar comigo.";
+"send_invitation.subject" = "Conecte-se comigo no Nova E2E";
+"send_invitation.text" = "Eu estou no Nova E2E, pesquise por %@ ou visite novaos.cloud/e2e";
+"send_invitation_no_email.text" = "Estou no Nova E2E. Visite novaos.cloud/e2e para se conectar comigo.";
 
 // Folders
 
@@ -311,7 +311,7 @@
 // Conversation
 "conversation.invite_more_people.title" = "Espalhe a palavra!";
 "conversation.invite_more_people.description" = "Adicionar pessoas a esta conversa";
-"conversation.invite_more_people.explanation_url" = "https://support.wire.com";
+"conversation.invite_more_people.explanation_url" = "https://novaos.cloud/e2e";
 "conversation.invite_more_people.button_title" = "Adicionar Pessoas";
 
 // Conversation names
@@ -339,11 +339,11 @@
 "conversation.call.many_participants_confirmation.call" = "Chamada";
 
 "conversation.connection_view.in_address_book" = "nos Contatos";
-"conversation.connection_view.encryption_info" = "A comunicação no Wire é sempre criptografada de ponta a ponta. Tudo o que você envia e recebe nessa conversa só é acessível para você e seu contato.";
+"conversation.connection_view.encryption_info" = "A comunicação no Nova E2E é sempre criptografada de ponta a ponta. Tudo o que você envia e recebe nessa conversa só é acessível para você e seu contato.";
 "conversation.connection_view.wire_cells.encryption_info" = "Messages and calls are always end-to-end encrypted, whereas files and folders are secured in transit and encrypted at rest.";
 "conversation.connection_view.sensitive_information_warning" = "Tenha cuidado com quem você compartilha informações confidenciais.";
-"conversation.connection_view.welcome.title.wire" = "Communication in Wire is always end-to-end encrypted.";
-"conversation.connection_view.welcome.title.wire_cells" = "Communication in Wire is always secured.";
+"conversation.connection_view.welcome.title.wire" = "Communication in Nova E2E is always end-to-end encrypted.";
+"conversation.connection_view.welcome.title.wire_cells" = "Communication in Nova E2E is always secured.";
 "conversation.connection_view.welcome.message.wire_channel" = "Everything you send and receive in this channel is only accessible to you and other participants.\n\nPlease still be careful with who you share sensitive information.";
 "conversation.connection_view.welcome.message.wire_group" = "Everything you send and receive in this conversation is only accessible to you and other participants.\n\nPlease still be careful with who you share sensitive information.";
 "conversation.connection_view.welcome.message.wire_one_on_one" = "Everything you send and receive in this conversation is only accessible to you and your contact.\n\nPlease still be careful with who you share sensitive information.";
@@ -444,16 +444,16 @@
 "image.edit_image" = "Editar imagem";
 
 // Camera access
-"camera_access.denied" = "Wire precisa acessar a câmera";
-"video_call.camera_access.denied" = "O Wire não tem acesso à câmera";
+"camera_access.denied" = "Nova E2E precisa acessar a câmera";
+"video_call.camera_access.denied" = "O Nova E2E não tem acesso à câmera";
 "camera_access.denied.instruction" = "";
-"camera_access.denied.open_settings" = "Habilite nas configurações do Wire";
+"camera_access.denied.open_settings" = "Habilite nas configurações do Nova E2E";
 
 // Camera and photos access, keyboard
 "keyboard_photos_access.denied.keyboard.settings" = "Configurações";
-"keyboard_photos_access.denied.keyboard.camera_and_photos" = "Wire precisa acessar sua \ncâmera e fotos."; // split text on two lines for a better text balance
-"keyboard_photos_access.denied.keyboard.photos" = "Wire precisa acessar suas fotos.";
-"keyboard_photos_access.denied.keyboard.camera" = "Wire precisa acessar sua câmera.";
+"keyboard_photos_access.denied.keyboard.camera_and_photos" = "Nova E2E precisa acessar sua \ncâmera e fotos."; // split text on two lines for a better text balance
+"keyboard_photos_access.denied.keyboard.photos" = "Nova E2E precisa acessar suas fotos.";
+"keyboard_photos_access.denied.keyboard.camera" = "Nova E2E precisa acessar sua câmera.";
 "keyboard_photos_access.denied.keyboard.ongoing_call" = "Você não pode acessar a câmera enquanto você estiver em uma chamada de vídeo.";
 
 // Camera Controls
@@ -462,12 +462,12 @@
 // Location
 "location.send_button.title" = "Enviar";
 "location.unauthorized_alert.title" = "Habilitar os Serviços de Localização";
-"location.unauthorized_alert.message" = "Para enviar a sua localização, habilite os Serviços de Localização e permita que o Wire acesse sua localização.";
+"location.unauthorized_alert.message" = "Para enviar a sua localização, habilite os Serviços de Localização e permita que o Nova E2E acesse sua localização.";
 "location.unauthorized_alert.cancel" = "Cancelar";
 "location.unauthorized_alert.settings" = "Configurações";
 
 "location.error.alert.title" = "Localização não pode ser enviada.";
-"location.error.alert.description" = "O Wire não consegue obter sua localização no momento. Verifique se você permitiu que o Wire acesse sua localização nas configurações do seu dispositivo.";
+"location.error.alert.description" = "O Nova E2E não consegue obter sua localização no momento. Verifique se você permitiu que o Nova E2E acesse sua localização nas configurações do seu dispositivo.";
 
 // Twitter
 "twitter_status.on_twitter" = "%@ no Twitter";
@@ -535,16 +535,16 @@
 
 // MLS Migration
 "content.system.mls_migration.started.description" = "O protocolo padrão de mensagens está mudando de Proteus para o novo Message Layer Security (MLS).";
-"content.system.mls_migration.started.update_latest_version" = "Certifique-se de usar a versão mais recente do Wire para estar pronto para MLS e continuar a comunicação sem interrupções.";
-"content.system.mls_migration.started.update_with_date" = "Atualize o Wire até %@ para estar pronto para MLS e continuar a comunicar sem interrupções.";
+"content.system.mls_migration.started.update_latest_version" = "Certifique-se de usar a versão mais recente do Nova E2E para estar pronto para MLS e continuar a comunicação sem interrupções.";
+"content.system.mls_migration.started.update_with_date" = "Atualize o Nova E2E até %@ para estar pronto para MLS e continuar a comunicar sem interrupções.";
 
-"content.system.mls_migration.finalized.done" = "Esta conversa agora usa o novo protocolo de camada de mensagens de segurança (MLS). Para se comunicar sem problemas, use sempre a versão mais recente do Wire em seus dispositivos.";
+"content.system.mls_migration.finalized.done" = "Esta conversa agora usa o novo protocolo de camada de mensagens de segurança (MLS). Para se comunicar sem problemas, use sempre a versão mais recente do Nova E2E em seus dispositivos.";
 "content.system.mls_migration.join_afterwards" = "Você não atualizou este dispositivo por um tempo. Enquanto isso, o protocolo de mensagens padrão mudou de Proteus para Messaging Layer Security (MLS). Devido a essa mudança, algumas mensagens podem não aparecer aqui.";
 "content.system.mls_migration.ongoing_call" = "Devido à migração para MLS, você pode ter problemas com sua chamada atual. Se for esse o caso, desligue e ligue novamente.";
 "content.system.mls_migration.learn_more" = "Aprender mais sobre MLS";
 "content.system.mls_migration.potentialGap" = "Você não atualizou este dispositivo por um tempo. Enquanto isso, o protocolo de mensagens padrão mudou de Proteus para Messaging Layer Security (MLS). Devido a essa mudança, algumas mensagens podem não aparecer aqui.";
 "content.system.mls_migration.mls_not_supported_by_otherUser" = "Você não pode mais se comunicar com %@ . Agora vocês dois usam protocolos diferentes. Quando %@ receber uma atualização, você poderá ligar e enviar mensagens e arquivos novamente.";
-"content.system.mls_migration.mls_not_supported_by_you" = "Você não pode mais se comunicar com %@ , pois seu dispositivo não é compatível com o protocolo adequado. [**Baixe a versão mais recente do MLS Wire**](%@) para ligar e enviar mensagens e arquivos novamente.";
+"content.system.mls_migration.mls_not_supported_by_you" = "Você não pode mais se comunicar com %@ , pois seu dispositivo não é compatível com o protocolo adequado. [**Baixe a versão mais recente do MLS Nova E2E**](%@) para ligar e enviar mensagens e arquivos novamente.";
 
 // Link attachment messages
 
@@ -634,7 +634,7 @@
 "content.system.channel.with_name.title" = "%@ iniciou o canal";
 "content.system.channel.with_name.title-you" = "%@ iniciou o canal";
 
-"content.system.channel.invite.title" = "Este canal está aberto para qualquer pessoa fora da sua equipe, mesmo se não tiver Wire. Compartilhe este link para convidar outros usuários para o canal:";
+"content.system.channel.invite.title" = "Este canal está aberto para qualquer pessoa fora da sua equipe, mesmo se não tiver Nova E2E. Compartilhe este link para convidar outros usuários para o canal:";
 "content.system.channel.invite.button" = "Copiar link do canal";
 
 "content.system.channel.guest.joined" = "%@ entrou no canal";
@@ -700,8 +700,8 @@
 "content.system.session_reset.other" = "%@ não conseguiu descriptografar algumas de suas mensagens, mas resolveu o problema. Isso afetou todas as conversas que vocês compartilham.";
 "content.system.session_reset.self" = "Você não conseguiu descriptografar algumas de suas mensagens, mas resolveu o problema. Isso afetou todas as conversas.";
 
-"content.system.unknown_message.body" = "Esta mensagem não pode ser exibida. Você pode estar usando uma versão antiga do Wire.";
-"content.system.unknown_message_received.body" = "You have received a message that can't be displayed. You may be using an older version of Wire.";
+"content.system.unknown_message.body" = "Esta mensagem não pode ser exibida. Você pode estar usando uma versão antiga do Nova E2E.";
+"content.system.unknown_message_received.body" = "You have received a message that can't be displayed. You may be using an older version of Nova E2E.";
 
 // user removed from team
 "content.system.user_removed_from_team" = "This user is no longer available";
@@ -790,7 +790,7 @@
 "connection_request.title" = "Conectar a %@"; // check UPPERCASE implementation in code
 
 // Default connect message to be shown
-"missive.connection_request.default_message" = "Olá %@,\nVamos nos conectar no Wire.\n%@";
+"missive.connection_request.default_message" = "Olá %@,\nVamos nos conectar no Nova E2E.\n%@";
 
 "connection_request_pending_title" = "Solicitação de Conexão";
 "connection_request.send_button_title" = "Conectar";
@@ -803,9 +803,9 @@
 "error.connection.federation_denied_message" = "Seu backend não federa com o backend de %@. Você não pode se conectar a eles.";
 
 // Save image errors
-"library.alert.permission_warning.title" = "Wire precisa acessar suas Fotos";
-"library.alert.permission_warning.restrictions.explaination" = "O Wire não pode acessar sua biblioteca pois as restrições estão habilitadas.";
-"library.alert.permission_warning.not_allowed.explaination" = "Vá para Ajustes e permita que o Wire acesse suas fotos.";
+"library.alert.permission_warning.title" = "Nova E2E precisa acessar suas Fotos";
+"library.alert.permission_warning.restrictions.explaination" = "O Nova E2E não pode acessar sua biblioteca pois as restrições estão habilitadas.";
+"library.alert.permission_warning.not_allowed.explaination" = "Vá para Ajustes e permita que o Nova E2E acesse suas fotos.";
 
 // Voice
 "voice.status.one_to_one.incoming" = "%@\nchamando";
@@ -834,17 +834,17 @@
 "voice.end_call_button.title" = "Terminar Chamada";
 "voice.pick_up_button.title" = "Aceitar";
 "voice.calling.title" = "Chamando...";
-"voice.call_error.unsupported_version.title" = "Por favor, atualize o Wire";
-"voice.call_error.unsupported_version.message" = "Você recebeu uma chamada que não é suportada por esta versão do Wire.\nAtualize para a versão mais recente na App Store.";
+"voice.call_error.unsupported_version.title" = "Por favor, atualize o Nova E2E";
+"voice.call_error.unsupported_version.message" = "Você recebeu uma chamada que não é suportada por esta versão do Nova E2E.\nAtualize para a versão mais recente na App Store.";
 "voice.call_error.unsupported_version.dismiss" = "Mais tarde";
 
 "voice.alert.call_in_progress.title" = "Chamada em andamento";
 "voice.alert.call_in_progress.message" = "Você pode ter apenas uma chamada ativa de cada vez";
 "voice.alert.call_in_progress.confirm" = "OK";
 
-"voice.alert.microphone_warning.title" = "Wire precisa de acesso ao microfone";
+"voice.alert.microphone_warning.title" = "Nova E2E precisa de acesso ao microfone";
 
-"voice.alert.camera_warning.title" = "Wire precisa acessar a câmera";
+"voice.alert.camera_warning.title" = "Nova E2E precisa acessar a câmera";
 
 "voice.top_overlay.tap_to_return" = "Toque para retornar à chamada";
 "voice.top_overlay.accessibility_title" = "Chamada em curso";
@@ -1106,16 +1106,16 @@
 "profile.details.partner" = "externo";
 "profile.details.federated" = "Federado";
 "profile.details.blocking_reason" = "Este usuário está bloqueado devido à retenção legal. [SAIBA MAIS](%@)";
-"profile.details.identity_warning" = "Get certainty about %@’s identity before connecting.\nWire’s Support team will never reach out to you in the app.";
-"profile.details.requested_identity_warning" = "Please verify the person's identity before accepting the connection request.\nWire’s Support team will never reach out to you in the app.";
+"profile.details.identity_warning" = "Get certainty about %@’s identity before connecting.\nNova E2E’s Support team will never reach out to you in the app.";
+"profile.details.requested_identity_warning" = "Please verify the person's identity before accepting the connection request.\nNova E2E’s Support team will never reach out to you in the app.";
 "profile.details.report_misuse" = "Report misuse";
 "profile.details.title.unavailable" = "Nome indisponível";
 
 // Device list
 "profile.devices.title" = "Dispositivos";
-"profile.devices.fingerprint_message_unencrypted" = "%@ está usando uma versão antiga do Wire. Nenhum dispositivo será mostrado aqui.";
+"profile.devices.fingerprint_message_unencrypted" = "%@ está usando uma versão antiga do Nova E2E. Nenhum dispositivo será mostrado aqui.";
 "profile.devices.no_device_data" = "Não há dados do dispositivo disponíveis.";
-"profile.devices.fingerprint_message.title" = "O Wire fornece para cada dispositivo uma única impressão digital. Compare-as com %@ e verifique a sua conversa.";
+"profile.devices.fingerprint_message.title" = "O Nova E2E fornece para cada dispositivo uma única impressão digital. Compare-as com %@ e verifique a sua conversa.";
 "profile.devices.fingerprint_message.link" = "Por que verificar conversas?";
 
 // Device detail
@@ -1212,7 +1212,7 @@
 "self.profile" = "Perfil";
 "self.account" = "Conta";
 "self.help_center" = "Suporte";
-"self.help_center.support_website" = "Site de suporte do Wire";
+"self.help_center.support_website" = "Site de suporte do Nova E2E";
 "self.help_center.contact_support" = "Entre em contato com o suporte";
 "self.about" = "Sobre";
 "self.sign_out" = "Sair";
@@ -1225,8 +1225,8 @@
 "about.legal.title" = "Informações Legais";
 "about.tos.title" = "Termos de uso";
 "about.privacy.title" = "Política de privacidade";
-"about.website.title" = "Site do Wire";
-"about.copyright.title" = "© Wire Swiss GmbH";
+"about.website.title" = "Site do Nova E2E";
+"about.copyright.title" = "© Nova E2E Swiss GmbH";
 
 // Self new devices
 "self.new_device_alert.title" = "Sua conta foi usada em:";
@@ -1301,7 +1301,7 @@
 
 "self.settings.account_picture_group.theme" = "Tema";
 
-"self.settings.device_details.fingerprint.subtitle" = "Wire dá uma impressão digital única a cada dispositivo. Compare-os e verifique seus dispositivos e conversas.";
+"self.settings.device_details.fingerprint.subtitle" = "Nova E2E dá uma impressão digital única a cada dispositivo. Compare-os e verifique seus dispositivos e conversas.";
 "self.settings.device_details.reset_session.subtitle" = "Se as impressões digitais não corresponderem, redefina a sessão para gerar novas chaves de criptografia em ambos os lados.";
 "self.settings.device_details.remove_device.subtitle" = "Remova este dispositivo se você tiver parado de usá-lo. Sua sessão será encerrada nesse dispositivo imediatamente.";
 "self.settings.device_details.reset_session.success" = "A sessão foi redefinida";
@@ -1327,13 +1327,13 @@
 
 // Analytics
 "self.settings.privacy_analytics.title" = "Enviar dados de uso anônimos";
-"self.settings.privacy_analytics_menu.description.title" = "Os dados de uso permitem que o Wire entenda como o aplicativo está sendo usado e como ele pode ser melhorado. Os dados são anônimos e não incluem o conteúdo de suas comunicações (como mensagens, arquivos ou chamadas).";
+"self.settings.privacy_analytics_menu.description.title" = "Os dados de uso permitem que o Nova E2E entenda como o aplicativo está sendo usado e como ele pode ser melhorado. Os dados são anônimos e não incluem o conteúdo de suas comunicações (como mensagens, arquivos ou chamadas).";
 
 "self.settings.receiveNews_and_offers.title" = "Receber nosso Boletim Informativo";
-"self.settings.receiveNews_and_offers.description.title" = "Receba novidades e atualizações de produtos do Wire por e-mail.";
+"self.settings.receiveNews_and_offers.description.title" = "Receba novidades e atualizações de produtos do Nova E2E por e-mail.";
 
 "self.settings.privacy_analytics.alert.title" = "Consentimento para compartilhar dados de usuário";
-"self.settings.privacy_analytics.alert.message" = "Ajude a melhorar o Wire compartilhando seus dados de uso através de um ID pseudônimo. Os dados não estão vinculados às suas informações pessoais nem compartilhados com terceiros além do Wire Group. Ele inclui, por exemplo, quando você usa um recurso, a sua versão do aplicativo, o tipo de dispositivo ou o seu sistema operacional. Esses dados serão excluídos, o mais tardar, após 365 dias. Encontre mais detalhes na nossa Política de Privacidade. Você pode revogar seu consentimento a qualquer momento.";
+"self.settings.privacy_analytics.alert.message" = "Ajude a melhorar o Nova E2E compartilhando seus dados de uso através de um ID pseudônimo. Os dados não estão vinculados às suas informações pessoais nem compartilhados com terceiros além do Nova E2E Group. Ele inclui, por exemplo, quando você usa um recurso, a sua versão do aplicativo, o tipo de dispositivo ou o seu sistema operacional. Esses dados serão excluídos, o mais tardar, após 365 dias. Encontre mais detalhes na nossa Política de Privacidade. Você pode revogar seu consentimento a qualquer momento.";
 "self.settings.privacy_analytics.alert.button.agree" = "Concordo";
 "self.settings.privacy_analytics.alert.button.decline" = "Rejeitar";
 "self.settings.privacy_analytics.alert.button.privacyPolicy" = "Política de privacidade";
@@ -1373,12 +1373,12 @@
 "self.settings.sound_menu.message.title" = "Tom de alerta";
 "self.settings.sound_menu.ping.title" = "Ping";
 "self.settings.sound_menu.ringtones.title" = "Toques";
-"self.settings.sound_menu.sounds.wire_sound" = "Wire";
+"self.settings.sound_menu.sounds.wire_sound" = "Nova E2E";
 "self.settings.sound_menu.sounds.none" = "Nenhum";
 
 "self.settings.callkit.title" = "Chamadas";
 "self.settings.callkit.caption" = "Compartilhar com o iOS";
-"self.settings.callkit.description" = "Mostrar as chamadas do Wire na tela de bloqueio e no histórico de chamadas do iOS. Se o Icloud estiver ativado, o histórico de chamadas é compartilhado com a Apple.";
+"self.settings.callkit.description" = "Mostrar as chamadas do Nova E2E na tela de bloqueio e no histórico de chamadas do iOS. Se o Icloud estiver ativado, o histórico de chamadas é compartilhado com a Apple.";
 
 "self.settings.mute_other_call.caption" = "Silenciar outras chamadas";
 "self.settings.mute_other_call.description" = "Ative para silenciar as chamadas recebidas quando você já estiver em uma chamada em andamento.";
@@ -1386,9 +1386,9 @@
 "self.settings.vbr.title" = "Codificação com Taxa de Bits Variável";
 "self.settings.vbr.description" = "Isso faz com que as chamadas de áudio usem menos dados e funcionem melhor em redes mais lentas. Desligue para usar a codificação de taxa de bits constante (CBR). Essa configuração afeta apenas chamadas 1:1; as chamadas em conferência sempre usam a codificação CBR.";
 
-"self.settings.sound_menu.sounds.wire_call" = "Chamada do Wire";
-"self.settings.sound_menu.sounds.wire_message" = "Mensagem do Wire";
-"self.settings.sound_menu.sounds.wire_ping" = "Ping do Wire";
+"self.settings.sound_menu.sounds.wire_call" = "Chamada do Nova E2E";
+"self.settings.sound_menu.sounds.wire_message" = "Mensagem do Nova E2E";
+"self.settings.sound_menu.sounds.wire_ping" = "Ping do Nova E2E";
 
 // By popular demand
 "self.settings.popular_demand.title" = "Por demanda popular";
@@ -1436,13 +1436,13 @@
 "self.settings.privacy_contacts_menu.description_disabled.title" = "Isso ajuda a você se conectar com outros. Nós tornamos secretas todas as informações e não compartilhamos com ninguém. Permita o acesso em Ajustes > Privacidade > Contatos.";
 
 "self.settings.privacy_security.lock_app" = "Bloquear Com Código";
-"self.settings.privacy_security.lock_app.subtitle.lock_description" = "Bloqueie o Wire após %@ no fundo.";
+"self.settings.privacy_security.lock_app.subtitle.lock_description" = "Bloqueie o Nova E2E após %@ no fundo.";
 "self.settings.privacy_security.lock_app.subtitle.touch_id" = "Debloqueie com o Touch ID ou digite sua senha.";
 "self.settings.privacy_security.lock_app.subtitle.face_id" = "Desbloqueie com Face ID ou digite seu código de acesso";
 "self.settings.privacy_security.lock_app.subtitle.none" = "Desbloquear digitando sua senha.";
 "self.settings.privacy_security.lock_app.subtitle.custom_app_lock_reminder" = "Se esquecida, sua senha não pode ser recuperada.";
 
-"self.settings.privacy_security.lock_app.description" = "Desbloquear Wire";
+"self.settings.privacy_security.lock_app.description" = "Desbloquear Nova E2E";
 "self.settings.privacy_security.lock_password.description.unlock" = "Desbloqueie com sua senha.";
 "self.settings.privacy_security.lock_password.description.wrong_password" = "Senha incorreta. Por favor, tente novamente.";
 "self.settings.privacy_security.lock_password.description.wrong_offline_password" = "Senha incorreta. Se você alterou sua senha recentemente, conecte-se à internet e tente novamente.";
@@ -1465,9 +1465,9 @@
 "self.settings.advanced.debugging_tools.first_unread_conversation.title" = "Encontrar a primeira conversa não lida";
 "self.settings.advanced.debugging_tools.show_user_id.title" = "Exibir meu ID de usuário";
 "self.settings.advanced.debugging_tools.enter_debug_command.title" = "Digite o comando de depuração";
-"self.settings.advanced.troubleshooting.submit_debug.subtitle" = "Essas informações ajudam o Suporte Wire a diagnosticar problemas de chamadas e melhorar a experiência geral do aplicativo.";
+"self.settings.advanced.troubleshooting.submit_debug.subtitle" = "Essas informações ajudam o Suporte Nova E2E a diagnosticar problemas de chamadas e melhorar a experiência geral do aplicativo.";
 "self.settings.advanced.reset_push_token.title" = "Redefinir Token de Notificações Push";
-"self.settings.advanced.reset_push_token.subtitle" = "Se você tiver problemas com notificações, o Suporte do Wire pode solicitar que você redefinir esse token.";
+"self.settings.advanced.reset_push_token.subtitle" = "Se você tiver problemas com notificações, o Suporte do Nova E2E pode solicitar que você redefinir esse token.";
 "self.settings.advanced.reset_push_token_alert.title" = "Token de notificações foi redefinido";
 "self.settings.advanced.reset_push_token_alert.message" = "As notificações serão restauradas em poucos segundos.";
 
@@ -1477,10 +1477,10 @@
 // Technical Report
 "self.settings.technical_report_section.title" = "Relatório de depuração";
 "self.settings.technical_report.send_report" = "Enviar Relatório";
-"self.settings.technical_report.share_report" = "Compartilhar relatório via Wire";
+"self.settings.technical_report.share_report" = "Compartilhar relatório via Nova E2E";
 "self.settings.technical_report.mail.subject" = "Issue report";
 "self.settings.technical_report.include_log" = "Incluir o log detalhado";
-"self.settings.technical_report.info" = "Se você encontrar comportamentos inesperados ou algum bug enquanto usa Wire, você pode enviar um relatório de bug para a nossa equipe de suporte a partir daqui. O relatório de erros pode conter informações pessoais. \n\nVocê também pode compartilhar seus logs de depuração diretamente com o administrador da sua equipe via Wire.";
+"self.settings.technical_report.info" = "Se você encontrar comportamentos inesperados ou algum bug enquanto usa Nova E2E, você pode enviar um relatório de bug para a nossa equipe de suporte a partir daqui. O relatório de erros pode conter informações pessoais. \n\nVocê também pode compartilhar seus logs de depuração diretamente com o administrador da sua equipe via Nova E2E.";
 "self.settings.technical_report.privacy_warning" = "Registros detalhados podem conter dados pessoais";
 "self.settings.technical_report.no_mail_alert" = "Nenhum cliente de e-mail detectado. Toque em \"OK\" e envie os registros manualmente para: ";
 
@@ -1491,11 +1491,11 @@
 
 // Share Debug Report Banner
 "self.settings.share_debug_report.banner.title" = "Having trouble?";
-"self.settings.share_debug_report.banner.message" = "To improve Wire's quality, please send us your feedback and let us know about any problems.";
+"self.settings.share_debug_report.banner.message" = "To improve Nova E2E's quality, please send us your feedback and let us know about any problems.";
 "self.settings.share_debug_report.creating_report" = "Creating debug report...";
 "self.settings.share_debug_report.action_sheet.title" = "Having trouble?";
-"self.settings.share_debug_report.action_sheet.message" = "You can send your report to Wire support, share it with your administrator directly via Wire or any other app.";
-"self.settings.share_debug_report.action_sheet.share_via_wire" = "Share via Wire";
+"self.settings.share_debug_report.action_sheet.message" = "You can send your report to Nova E2E support, share it with your administrator directly via Nova E2E or any other app.";
+"self.settings.share_debug_report.action_sheet.share_via_wire" = "Share via Nova E2E";
 "self.settings.share_debug_report.action_sheet.send_email" = "Send email to Support";
 "self.settings.share_debug_report.action_sheet.share" = "Share";
 
@@ -1548,10 +1548,10 @@
 
 // Landing screen
 
-"landing.header" = "Wire. Inicie a sessão ou crie uma conta pessoal.";
+"landing.header" = "Nova E2E. Inicie a sessão ou crie uma conta pessoal.";
 "landing.welcome_message" = "Tentando criar uma conta Pro ou Enterprise para a sua empresa ou organização?";
 "landing.welcome_submessage" = "Infelizmente, isso não é possível no aplicativo - assim que você criar sua equipe, você poderá entrar aqui";
-"landing.create_account.title" = "Crie uma conta pessoal do Wire";
+"landing.create_account.title" = "Crie uma conta pessoal do Nova E2E";
 "landing.create_account.infotitle" = "Conversar com amigos e família?";
 "landing.create_account.subtitle" = "Converse em privado com grupos de amigos\U00A0e\U00A0família";
 "landing.create_team.title" = "Pro";
@@ -1602,7 +1602,7 @@
 "guest_room.error.generic.message" = "Verifique sua conexão e tente novamente";
 
 "guest_room.link.header.title" = "Links de Convidados";
-"guest_room.link.header.subtitle" = "Convide outras pessoas com um link para esta conversa. Qualquer pessoa com o link pode participar da conversa, mesmo que não possuam o Wire.";
+"guest_room.link.header.subtitle" = "Convide outras pessoas com um link para esta conversa. Qualquer pessoa com o link pode participar da conversa, mesmo que não possuam o Nova E2E.";
 "guest_room.link.not_allowed.for_self_team.explanation" = "A geração de links de convidados não é permitida em sua equipe.";
 "guest_room.link.not_allowed.for_other_team.explanation" = "Você não pode gerar um link de convidado nesta conversa, pois ele foi criado por alguém de outra equipe e essa equipe não tem permissão para usar links de convidado.";
 "guest_room.link.disabled.for_other_team.explanation" = "Você não pode desativar a opção de convidado nesta conversa, pois ela foi criada por alguém de outra equipe.";
@@ -1620,7 +1620,7 @@
 "guest_room.actions.share_link" = "Compartilhar Link";
 "guest_room.actions.revoke_link" = "Desativar Link…";
 
-"guest_room.share.message" = "Junte-se a mim em uma conversa no Wire:\n%@";
+"guest_room.share.message" = "Junte-se a mim em uma conversa no Nova E2E:\n%@";
 
 "guest_room.expiration.hours_left" = "%@h saiu";
 "guest_room.expiration.less_than_minutes_left" = "Menos de %@m restantes";
@@ -1654,7 +1654,7 @@
 "registration.verify_email.resend.instructions" = "Não recebeu a mensagem de verificação?";
 "registration.verify_email.resend.button_title" = "Re-enviar";
 
-"registration.no_history.hero" = "É a primeira vez que você está usando o Wire nesse dispositivo.";
+"registration.no_history.hero" = "É a primeira vez que você está usando o Nova E2E nesse dispositivo.";
 "registration.no_history.subtitle" = "Por questões de privacidade, o seu histórico de conversa não aparecerá aqui.";
 "registration.no_history.got_it" = "OK";
 
@@ -1665,7 +1665,7 @@
 
 // SSO – Company Login
 "login.sso.alert.title" = "Iniciar Sessão Empresarial";
-"login.sso.alert.message.sso_and_email" = "Por favor, insira seu e-mail ou código SSO. Se o seu e-mail corresponder a uma instalação empresarial do Wire, este aplicativo irá se conectar a esse servidor.";
+"login.sso.alert.message.sso_and_email" = "Por favor, insira seu e-mail ou código SSO. Se o seu e-mail corresponder a uma instalação empresarial do Nova E2E, este aplicativo irá se conectar a esse servidor.";
 "login.sso.alert.message.sso_only" = "Por favor, digite o seu código SSO:";
 "login.sso.alert.action" = "Iniciar sessão";
 "login.sso.alert.text_field.placeholder.sso_and_email" = "e-mail ou código de acesso SSO";
@@ -1682,7 +1682,7 @@
 "login.sso.error.alert.invalid_format.message.sso_only" = "Por favor, insira um código de acesso SSO válido";
 "login.sso.error.alert.invalid_format.message.sso_and_email" = "Por favor, insira um e-mail válido ou código de acesso SSO";
 "login.sso.error.alert.domain_not_registered.message" = "Este e-mail não pode ser usado para o acesso corporativo. Por favor, insira o código SSO para continuar.";
-"login.sso.error.alert.domain_associated_with_wrong_server.message" = "Este email está vinculado a um servidor diferente, mas o aplicativo só pode ser conectado a um servidor de cada vez. Por favor, saia de todas as contas do Wire neste dispositivo e tente fazer login novamente.";
+"login.sso.error.alert.domain_associated_with_wrong_server.message" = "Este email está vinculado a um servidor diferente, mas o aplicativo só pode ser conectado a um servidor de cada vez. Por favor, saia de todas as contas do Nova E2E neste dispositivo e tente fazer login novamente.";
 "login.sso.error.alert.unknown.message" = "Por favor, tente novamente mais tarde.";
 "login.sso.backend_switch.title" = "Redirecionando...";
 "login.sso.backend_switch.subtitle" = "Você está sendo redirecionado para o serviço de empresa dedicado.";
@@ -1692,7 +1692,7 @@
 "sso_identity_changed.message" = "This account was used with a different identity provider. Continuing will delete all conversations from this device.\nTo keep your data, select Cancel, then log in with your previous identity provider.";
 "sso_identity_changed.delete_data_and_continue" = "Delete data and continue";
 
-"registration.no_history.logged_out.hero" = "Você não usou o Wire nesse dispositivo antes.";
+"registration.no_history.logged_out.hero" = "Você não usou o Nova E2E nesse dispositivo antes.";
 "registration.no_history.logged_out.subtitle" = "Mensagens enviadas nesse meio tempo não irão aparecer.";
 "registration.no_history.logged_out.got_it" = "OK";
 
@@ -1700,8 +1700,8 @@
 "registration.enter_name.hero" = "Como você quer ser chamado?";
 "registration.enter_name.placeholder" = "Seu nome completo";
 
-"registration.terms_of_use.title" = "Bem-vindo ao Wire.";
-"registration.terms_of_use.terms" = "Continuando, você concorda com os termos de uso do Wire.";
+"registration.terms_of_use.title" = "Bem-vindo ao Nova E2E.";
+"registration.terms_of_use.terms" = "Continuando, você concorda com os termos de uso do Nova E2E.";
 "registration.terms_of_use.terms.link" = "Termos de uso";
 "registration.terms_of_use.agree" = "Eu aceito";
 
@@ -1723,7 +1723,7 @@
 "registration.personal.title" = "Criar uma conta";
 "registration.signin.title" = "Iniciar sessão";
 "registration.signin.too_many_devices.title" = "Muitos dispositivos";
-"registration.signin.too_many_devices.subtitle" = "Remova um de seus outros dispostos para começar a usar o Wire neste.";
+"registration.signin.too_many_devices.subtitle" = "Remova um de seus outros dispostos para começar a usar o Nova E2E neste.";
 "registration.signin.too_many_devices.manage_button.title" = "Gerenciar dispositivos";
 "registration.signin.too_many_devices.sign_out_button.title" = "Sair";
 
@@ -1733,7 +1733,7 @@
 "registration.signin.alert.password_needed.message" = "Por favor, digite sua senha para entrar.";
 
 "registration.signin.e2ei.title" = "Certificado de identidade ponto a ponto";
-"registration.signin.e2ei.subtitle" = "Sua equipe agora usa a identidade ponta-a-ponta para tornar o uso do Wire mais seguro.\n\n Digite as credenciais do seu provedor de identidade no próximo passo para obter automaticamente um certificado de verificação para este dispositivo.";
+"registration.signin.e2ei.subtitle" = "Sua equipe agora usa a identidade ponta-a-ponta para tornar o uso do Nova E2E mais seguro.\n\n Digite as credenciais do seu provedor de identidade no próximo passo para obter automaticamente um certificado de verificação para este dispositivo.";
 "registration.signin.e2ei.learn_more" = "[Saiba mais](%@)";
 "registration.signin.e2ei.get_certificate_button.title" = "Obter certificado";
 "registration.signin.e2ei.error.alert.title" = "Algo deu errado";
@@ -1751,7 +1751,7 @@
 "update_e2ei_certificate.subtitle" = "O certificado foi atualizado e seu dispositivo foi verificado.";
 
 "registration.signin.username.title" = "Seu nome de usuário";
-"registration.signin.username.message" = "Insira seu nome de usuário. Isso ajuda outras pessoas a encontrá-lo no Wire e a se conectar com você.";
+"registration.signin.username.message" = "Insira seu nome de usuário. Isso ajuda outras pessoas a encontrá-lo no Nova E2E e a se conectar com você.";
 "registration.signin.username.placeholder" = "nome de usuário";
 "registration.signin.username.unknown_error.title" = "Impossível atualizar nome de usuário";
 "registration.signin.username.unknown_error.message" = "Por favor, tente novamente mais tarde.";
@@ -1779,7 +1779,7 @@
 "signin.email.missing_password.subtitle" = "Digite seu endereço de e-mail e senha para continuar.";
 
 "registration.add_email_password.hero.title" = "Adicione seu e-mail e uma senha";
-"registration.add_email_password.hero.paragraph" = "Isso permite que você use Wire em vários dispositivos.";
+"registration.add_email_password.hero.paragraph" = "Isso permite que você use Nova E2E em vários dispositivos.";
 
 "registration.email_invitation.title" = "Convite";
 "registration.email_invitation.hero.title" = "Olá, %@";
@@ -1796,7 +1796,7 @@
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Username takeover screen
-"registration.select_handle.takeover.subtitle" = "Revindicar seu nome único no Wire.";
+"registration.select_handle.takeover.subtitle" = "Revindicar seu nome único no Nova E2E.";
 "registration.select_handle.takeover.subtitle_link" = "Mais informação";
 
 "registration.select_handle.takeover.choose_own" = "Escolha o seu";
@@ -1832,7 +1832,7 @@
 "error.conversation.cannot_remove" = "Remover o participante falhou";
 "error.conversation.too_many_members" = "A conversa está cheia";
 "error.conversation.offline" = "Parece que há um problema com sua conexão de Internet. Por favor, verifique se tudo está funcionando.";
-"error.conversation.oneonone.cannot_start" = "Você não pode iniciar a conversa com %@ agora. %@ precisa abrir o Wire ou entrar novamente. Tente novamente mais tarde.";
+"error.conversation.oneonone.cannot_start" = "Você não pode iniciar a conversa com %@ agora. %@ precisa abrir o Nova E2E ou entrar novamente. Tente novamente mais tarde.";
 "error.conversation.missing_legalhold_consent" = "Devido à retenção legal, apenas membros da equipe podem ser adicionados a esta conversa";
 "error.message.send.missing_legalhold_consent" = "Você não pode enviar esta mensagem porque tem pelo menos um dispositivo desatualizado que não é compatível com a retenção legal. Atualize todos os seus dispositivos ou remova-os das configurações do aplicativo";
 "error.message.send.title" = "As mensagens não podem ser enviadas";
@@ -1844,19 +1844,19 @@
 
 // +++++++++++++++++++++++++++++++++++++++++++++++++++++
 // Those are used by the backend to localize APNS
-"push.notification.new_user" = "%@ entrou no Wire";
+"push.notification.new_user" = "%@ entrou no Nova E2E";
 "push.notification.new_message" = "Nova mensagem";
 
 // Force Update
 "force.update.title" = "Atualização necessária";
-"force.update.message" = "Você está perdendo novas funcionalidades. \nObtenha a última versão do Wire na App Store.";
+"force.update.message" = "Você está perdendo novas funcionalidades. \nObtenha a última versão do Nova E2E na App Store.";
 "force.update.ok_button" = "Vá para a App Store";
 
 // Feature configs
 "feature_config.alert.generic_title" = "As configurações de equipe foram alteradas";
 
 // Feature configs: file sharing
-"feature_config.update.file_sharing.alert.title" = "Houve uma mudança no Wire";
+"feature_config.update.file_sharing.alert.title" = "Houve uma mudança no Nova E2E";
 "feature_config.update.file_sharing.alert.message.disabled" = "Compartilhar e receber arquivos de qualquer tipo agora está desativado.";
 "feature_config.update.file_sharing.alert.message.enabled" = "Compartilhar e receber arquivos de qualquer tipo agora está ativado.";
 "feature_config.file_sharing_restrictions.file" = "Receber arquivos é proibido";
@@ -1871,14 +1871,14 @@
 
 "feature_config.conference_calling_restrictions.admins.alert.title" = "Atualizar para o plano Empresarial";
 "feature_config.conference_calling_restrictions.admins.alert.message" = "Sua equipe está atualmente no plano Básico gratuito. Atualize para o plano Empresarial para ter acesso a recursos como iniciar chamadas em conferência.";
-"feature_config.conference_calling_restrictions.admins.alert.message.learn_more" = "Saiba mais sobre os preços do Wire";
+"feature_config.conference_calling_restrictions.admins.alert.message.learn_more" = "Saiba mais sobre os preços do Nova E2E";
 "feature_config.conference_calling_restrictions.admins.alert.action.upgrade" = "Atualizar agora";
 
 "feature_config.conference_calling_restrictions.members.alert.title" = "Recurso indisponível";
 "feature_config.conference_calling_restrictions.members.alert.message" = "Para iniciar uma chamada em conferência, sua equipe precisa ser atualizada para o plano Empresarial.";
 
 "feature_config.conference_calling_restrictions.personal.alert.title" = "Recurso indisponível";
-"feature_config.conference_calling_restrictions.personal.alert.message" = "A opção de iniciar uma chamada em conferência está disponível apenas na versão paga do Wire.";
+"feature_config.conference_calling_restrictions.personal.alert.message" = "A opção de iniciar uma chamada em conferência está disponível apenas na versão paga do Nova E2E.";
 
 // Feature configs: self-deleting messages
 "feature_config.alert.self_deleting_messages.message.disabled" = "A auto-exclusão de mensagens está desabilitada.";
@@ -1891,12 +1891,12 @@
 
 // Feature configs: mlsE2EId
 "feature_config.alert.mls_e2ei.title" = "Certificado de identidade ponto a ponto";
-"feature_config.alert.mls_e2ei.message" = "A partir de hoje, sua equipe usa a identidade de ponta a ponta para tornar o uso do Wire mais seguro e praticável.\nDigite as credenciais do seu provedor de identidade no próximo passo para obter automaticamente um certificado de verificação para este dispositivo.";
+"feature_config.alert.mls_e2ei.message" = "A partir de hoje, sua equipe usa a identidade de ponta a ponta para tornar o uso do Nova E2E mais seguro e praticável.\nDigite as credenciais do seu provedor de identidade no próximo passo para obter automaticamente um certificado de verificação para este dispositivo.";
 "feature_config.alert.mls_e2ei.button.get_certificate" = "Obter certificado";
 "feature_config.alert.mls_e2ei.button.remind_me_later" = "Lembrar mais tarde";
 "feature_config.alert.mls_e2ei.button.learn_more" = "Saiba Mais";
 "feature_config.alert.mls_e2ei.button.ok" = "OK";
-"feature_config.alert.mls_e2ei.reminder_message" = "Você pode obter o certificado em sua 'Configurações Wire' durante a próxima %@. Abra 'Dispositivos' e selecione 'Obter Certificado' para o seu dispositivo atual.";
+"feature_config.alert.mls_e2ei.reminder_message" = "Você pode obter o certificado em sua 'Configurações Nova E2E' durante a próxima %@. Abra 'Dispositivos' e selecione 'Obter Certificado' para o seu dispositivo atual.";
 "feature_config.alert.mls_e2ei.update_message" = "O certificado de identidade de ponta a ponta deste dispositivo expira em breve. Para manter sua comunicação segura, atualize seu certificado agora.\nInsira as credenciais do seu provedor de identidade no próximo passo para atualizar o certificado automaticamente.";
 "feature_config.alert.mls_e2ei.alert.update_certificate.title" = "Certificado de identidade ponto a ponto";
 "failed_to_get_certificate.alert.title" = "O certificado não pôde ser emitido.";
@@ -1922,7 +1922,7 @@
 
 // Jailbroken alert
 "jailbrokendevice.alert.title" = "Jailbreak detectado";
-"jailbrokendevice.alert.message" = "Por motivos de segurança, o Wire não pode ser usado neste dispositivo. Todos os dados existentes do Wire foram apagados.";
+"jailbrokendevice.alert.message" = "Por motivos de segurança, o Nova E2E não pode ser usado neste dispositivo. Todos os dados existentes do Nova E2E foram apagados.";
 
 // Database Loading Failure alert
 "databaseloadingfailure.alert.title" = "Atualizar armazenamento de dados";
@@ -1943,7 +1943,7 @@
 "giphy.cancel" = "cancelar";
 "giphy.search_placeholder" = "Pesquisa Giphy";
 
-"invite_banner.title" = "Traga seus amigos para o Wire!";
+"invite_banner.title" = "Traga seus amigos para o Nova E2E!";
 "invite_banner.message" = "Desfrute de chamadas, mensagens, desenhos, GIFs e muito mais em privado ou com grupos.";
 "invite_banner.invite_button_title" = "Convidar mais pessoas";
 
@@ -2050,11 +2050,11 @@
 "url_action.join_conversation.error.alert.invalid_password.message" = "A senha está incorreta, tente novamente.";
 
 // Deep Link
-"url_action.invalid_user.title" = "O Wire não pode encontrar esta pessoa.";
+"url_action.invalid_user.title" = "O Nova E2E não pode encontrar esta pessoa.";
 "url_action.invalid_user.message" = "Talvez você não tenha permissão com essa conta, ou ela não existe mais.";
 
-"url_action.invalid_conversation.title" = "O Wire não pode abrir esta conversa.";
-"url_action.invalid_conversation.message" = "Você pode não ter permissão com esta conta ou a pessoa não pode estar no Wire.";
+"url_action.invalid_conversation.title" = "O Nova E2E não pode abrir esta conversa.";
+"url_action.invalid_conversation.message" = "Você pode não ter permissão com esta conta ou a pessoa não pode estar no Nova E2E.";
 
 "url_action.authorization_required.title" = "Autorização necessária.";
 "url_action.authorization_required.message" = "Você precisa fazer login para ver este conteúdo.";
@@ -2110,7 +2110,7 @@
 "account_deleted_session_expired_alert.message" = "O aplicativo não se comunicou com o servidor por um longo período ou sua sessão foi invalidada remotamente.";
 
 "account_deleted_missing_passcode_alert.title" = "Sem código de acesso do dispositivo";
-"account_deleted_missing_passcode_alert.message" = "Para usar o Wire, defina um código de acesso nas configurações do seu dispositivo.";
+"account_deleted_missing_passcode_alert.message" = "Para usar o Nova E2E, defina um código de acesso nas configurações do seu dispositivo.";
 "account_limit_alert.title.remove_one" = "Remove an account";
 "account_limit_alert.title.remove_two" = "Remove 2 accounts";
 "account_limit_alert.message.max_one.remove_one" = "You can only use one account at once on this device. Log out of this account or select Later to log out of the other account.\nCreate a backup to preserve your conversation history.";
@@ -2146,21 +2146,21 @@
 
 // Custom app lock - unlock
 "unlock.textfield.placeholder" = "Digite sua senha";
-"unlock.title_label" = "Insira a senha para desbloquear o Wire";
+"unlock.title_label" = "Insira a senha para desbloquear o Nova E2E";
 "unlock.wipe_button" = "Esqueceu sua senha de bloqueio de aplicativo?";
 "unlock.error_label" = "Senha incorreta";
 "unlock.submit_button.title" = "Desbloquear";
 
 // Custom app lock - warning screen
-"warning_screen.title_label" = "Houve uma mudança no Wire";
-"warning_screen.main_info.forced_applock" = "Sua organização precisa bloquear seu aplicativo quando o Wire não estiver em uso para manter a equipe segura.";
-"warning_screen.info_label.forced_applock" = "Da próxima vez, desbloqueie o Wire da mesma maneira que desbloqueia seu telefone.";
-"warning_screen.info_label.non_forced_applock" = "Sua organização não precisa mais de bloqueio de aplicativo. A partir de agora, você pode acessar o Wire sem quaisquer obstáculos.";
+"warning_screen.title_label" = "Houve uma mudança no Nova E2E";
+"warning_screen.main_info.forced_applock" = "Sua organização precisa bloquear seu aplicativo quando o Nova E2E não estiver em uso para manter a equipe segura.";
+"warning_screen.info_label.forced_applock" = "Da próxima vez, desbloqueie o Nova E2E da mesma maneira que desbloqueia seu telefone.";
+"warning_screen.info_label.non_forced_applock" = "Sua organização não precisa mais de bloqueio de aplicativo. A partir de agora, você pode acessar o Nova E2E sem quaisquer obstáculos.";
 
 // Wipe database
 
 "wipe_database.title_label" = "Esqueceu sua senha de bloqueio do aplicativo?";
-"wipe_database.info_label" = "Os dados armazenados neste dispositivo só podem ser acessados com sua senha de bloqueio de aplicativos. Se você esqueceu sua senha, você pode redefinir este dispositivo. Por favor, insira a senha da sua conta do Wire para redefinir este dispositivo e entrar novamente. Redefinindo o seu dispositivo,";
+"wipe_database.info_label" = "Os dados armazenados neste dispositivo só podem ser acessados com sua senha de bloqueio de aplicativos. Se você esqueceu sua senha, você pode redefinir este dispositivo. Por favor, insira a senha da sua conta do Nova E2E para redefinir este dispositivo e entrar novamente. Redefinindo o seu dispositivo,";
 "wipe_database.info_label.highlighted" = "todos os dados e mensagens locais desta conta serão excluídos permanentemente.";
 
 "wipe_database.button.title" = "Redefinir dispositivo";
@@ -2180,10 +2180,10 @@
 
 // MARK: - App lock module
 
-"appLockModule.message.faceID" = "Desbloqueie o Wire com Face ID ou Código de Acesso";
-"appLockModule.message.touchID" = "Desbloqueie o Wire com Touch ID ou Código de Acesso";
-"appLockModule.message.passcode" = "Desbloqueie o Wire com Código de Acesso";
-"appLockModule.message.passcodeUnavailable" = "Para desbloquear o Wire, ative o código de acesso nas configurações do dispositivo";
+"appLockModule.message.faceID" = "Desbloqueie o Nova E2E com Face ID ou Código de Acesso";
+"appLockModule.message.touchID" = "Desbloqueie o Nova E2E com Touch ID ou Código de Acesso";
+"appLockModule.message.passcode" = "Desbloqueie o Nova E2E com Código de Acesso";
+"appLockModule.message.passcodeUnavailable" = "Para desbloquear o Nova E2E, ative o código de acesso nas configurações do dispositivo";
 "appLockModule.unlockButton.title" = "Desbloquear";
 "appLockModule.goToSettingsButton.title" = "Vá para os ajustes";
 

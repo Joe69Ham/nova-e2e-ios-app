@@ -45,11 +45,11 @@
 "logout.alert.keep_data_button" = "Cerrar sesión y mantener historial";
 "logout.alert.cancel" = "Cancelar";
 
-"create_account_or_team.title" = "¿No tienes una cuenta Wire?";
+"create_account_or_team.title" = "¿No tienes una cuenta Nova E2E?";
 "create_account_or_team.button" = "Crear una cuenta o equipo";
 "create_account.button" = "Crear una cuenta";
 
-"account_type_selector.title" = "¿Cómo usarás Wire?";
+"account_type_selector.title" = "¿Cómo usarás Nova E2E?";
 "account_type_selector.option_team.title" = "Para colaboración";
 "account_type_selector.option_team.subtitle" = "Trabaje de forma segura con su equipo.";
 "account_type_selector.option_team.feature0" = "Para comunicar con compañeros y compartir documentos a través de una sola aplicación";
@@ -61,7 +61,7 @@
 "account_type_selector.option_personal.feature1" = "Siempre gratis";
 "account_type_selector.option_personal.button" = "Crear cuenta personal";
 
-"on_prem_user_login.title" = "¡Bienvenido a Wire Enterprise para %@!";
+"on_prem_user_login.title" = "¡Bienvenido a Nova E2E Enterprise para %@!";
 "on_prem_user_login.message" = "Introduce tu contraseña para iniciar sesión";
 "on_prem_user_login.alert.title" = "Backend on-premise";
 "on_prem_user_login.alert.message.backend-name" = "Nombre del backend:";
@@ -98,9 +98,9 @@
 "verification_code.resend_code" = "Reenviar código";
 "verification_code.resend_code_after_seconds" = "Resend Code (wait: %@)";
 
-"authentication.no_history.title" = "Es la primera vez que usas Wire en este dispositivo.";
+"authentication.no_history.title" = "Es la primera vez que usas Nova E2E en este dispositivo.";
 "authentication.no_history.message" = "Por motivos de privacidad, tu historial de chat no aparecerá aquí.";
-"authentication.missing_history.title" = "Ya has utilizado Wire en este dispositivo antes.";
+"authentication.missing_history.title" = "Ya has utilizado Nova E2E en este dispositivo antes.";
 "authentication.missing_history.message" = "Los mensajes enviados durante el intervalo de inactividad no aparecerán.";
 "authentication.no_history.confirm" = "OK";
 
@@ -132,12 +132,12 @@
 "authentication.error.how_to_delete_account" = "Cómo eliminar una cuenta privada";
 
 "obsolete_client.alert.title" = "Actualización necesaria";
-"obsolete_client.alert.message" = "Te estás perdiendo nuevas funciones.\nObtén la última versión de Wire en la App Store.";
+"obsolete_client.alert.message" = "Te estás perdiendo nuevas funciones.\nObtén la última versión de Nova E2E en la App Store.";
 "obsolete_client.alert.ok_button" = "Ir a la App Store";
 "obsolete_client.alert.switch_accounts" = "Cambiar cuentas";
 
 "obsolete_client_multibackend.alert.title" = "Actualización necesaria";
-"obsolete_client_multibackend.alert.message" = "Te estás perdiendo nuevas funciones.\nObtén la última versión de Wire para seguir usando la aplicación con esta cuenta.";
+"obsolete_client_multibackend.alert.message" = "Te estás perdiendo nuevas funciones.\nObtén la última versión de Nova E2E para seguir usando la aplicación con esta cuenta.";
 
 "obsolete.alert.update_button" = "Actualizar";
 "obsolete.alert.switch_accounts" = "Cambiar cuentas";
@@ -147,7 +147,7 @@
 
 "obsolete_backend.alert.title" = "Versión del servidor no soportada";
 "obsolete_backend.alert.message" = "La versión del servidor no es compatible con esta aplicación. Póngase en contacto con el administrador del sistema.";
-"obsolete_backend_multibackend.alert.message" = "Su servidor Wire necesita ser actualizado. Por favor, notifíquelo al administrador del sistema.";
+"obsolete_backend_multibackend.alert.message" = "Su servidor Nova E2E necesita ser actualizado. Por favor, notifíquelo al administrador del sistema.";
 
 // Registration
 
