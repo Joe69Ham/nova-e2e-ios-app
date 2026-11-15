@@ -942,12 +942,12 @@ internal enum L10n {
     internal enum GroupDetails {
       internal enum Conversation {
         internal enum Participants {
-          /// all devices have a valid end-to-end identity certificate
-          internal static let allDevicesHaveValidCertificates = L10n.tr("Accessibility", "groupDetails.conversation.participants.allDevicesHaveValidCertificates", fallback: "all devices have a valid end-to-end identity certificate")
+          /// all devices have a valid end‑to‑end identity certificate
+          internal static let allDevicesHaveValidCertificates = L10n.tr("Accessibility", "groupDetails.conversation.participants.allDevicesHaveValidCertificates", fallback: "all devices have a valid end‑to‑end identity certificate")
           /// all devices are verified (Proteus)
           internal static let allDevicesProteusVerified = L10n.tr("Accessibility", "groupDetails.conversation.participants.allDevicesProteusVerified", fallback: "all devices are verified (Proteus)")
-          /// all your devices have a valid end-to-end identity certificate
-          internal static let allYourDevicesHaveValidCertificates = L10n.tr("Accessibility", "groupDetails.conversation.participants.allYourDevicesHaveValidCertificates", fallback: "all your devices have a valid end-to-end identity certificate")
+          /// all your devices have a valid end‑to‑end identity certificate
+          internal static let allYourDevicesHaveValidCertificates = L10n.tr("Accessibility", "groupDetails.conversation.participants.allYourDevicesHaveValidCertificates", fallback: "all your devices have a valid end‑to‑end identity certificate")
           /// all your devices are verified (Proteus)
           internal static let allYourDevicesProteusVerified = L10n.tr("Accessibility", "groupDetails.conversation.participants.allYourDevicesProteusVerified", fallback: "all your devices are verified (Proteus)")
         }
@@ -2575,9 +2575,9 @@ internal enum L10n {
         internal enum Mls {
           /// This conversation is no longer verified, as at least one participant started using a new device or has an invalid certificate.
           internal static let conversationIsDegraded = L10n.tr("Localizable", "content.system.mls.conversation_is_degraded", fallback: "This conversation is no longer verified, as at least one participant started using a new device or has an invalid certificate.")
-          /// All devices are verified by End-to-end Identity. [Learn more](%@)
+          /// All devices are verified by End‑to‑end Identity. [Learn more](%@)
           internal static func conversationIsVerified(_ p1: Any) -> String {
-            return L10n.tr("Localizable", "content.system.mls.conversation_is_verified", String(describing: p1), fallback: "All devices are verified by End-to-end Identity. [Learn more](%@)")
+            return L10n.tr("Localizable", "content.system.mls.conversation_is_verified", String(describing: p1), fallback: "All devices are verified by End‑to‑end Identity. [Learn more](%@)")
           }
         }
         internal enum MlsMigration {
@@ -2733,8 +2733,8 @@ internal enum L10n {
         }
       }
       internal enum ConnectionView {
-        /// Communication in Nova E²E is always end-to-end encrypted. Everything you send and receive in this conversation is only accessible to you and your contact.
-        internal static let encryptionInfo = L10n.tr("Localizable", "conversation.connection_view.encryption_info", fallback: "Communication in Nova E²E is always end-to-end encrypted. Everything you send and receive in this conversation is only accessible to you and your contact.")
+        /// Communication in Nova E²E is always end‑to‑end encrypted. Everything you send and receive in this conversation is only accessible to you and your contact.
+        internal static let encryptionInfo = L10n.tr("Localizable", "conversation.connection_view.encryption_info", fallback: "Communication in Nova E²E is always end‑to‑end encrypted. Everything you send and receive in this conversation is only accessible to you and your contact.")
         /// in Contacts
         internal static let inAddressBook = L10n.tr("Localizable", "conversation.connection_view.in_address_book", fallback: "in Contacts")
         /// Please still be careful with who you share sensitive information.
@@ -2743,10 +2743,10 @@ internal enum L10n {
           /// Learn more
           internal static let learnMore = L10n.tr("Localizable", "conversation.connection_view.welcome.learn_more", fallback: "Learn more")
           internal enum Message {
-            /// Messages and calls are always end-to-end encrypted, whereas files and folders are secured in transit and encrypted at rest.
+            /// Messages and calls are always end‑to‑end encrypted, whereas files and folders are secured in transit and encrypted at rest.
             /// 
             /// Please still be careful with who you share sensitive information.
-            internal static let wireCells = L10n.tr("Localizable", "conversation.connection_view.welcome.message.wire_cells", fallback: "Messages and calls are always end-to-end encrypted, whereas files and folders are secured in transit and encrypted at rest.\n\nPlease still be careful with who you share sensitive information.")
+            internal static let wireCells = L10n.tr("Localizable", "conversation.connection_view.welcome.message.wire_cells", fallback: "Messages and calls are always end‑to‑end encrypted, whereas files and folders are secured in transit and encrypted at rest.\n\nPlease still be careful with who you share sensitive information.")
             /// Everything you send and receive in this channel is only accessible to you and other participants.
             /// 
             /// Please still be careful with who you share sensitive information.
@@ -2761,15 +2761,15 @@ internal enum L10n {
             internal static let wireOneOnOne = L10n.tr("Localizable", "conversation.connection_view.welcome.message.wire_one_on_one", fallback: "Everything you send and receive in this conversation is only accessible to you and your contact.\n\nPlease still be careful with who you share sensitive information.")
           }
           internal enum Title {
-            /// Communication in Nova E²E is always end-to-end encrypted.
-            internal static let wire = L10n.tr("Localizable", "conversation.connection_view.welcome.title.wire", fallback: "Communication in Nova E²E is always end-to-end encrypted.")
+            /// Communication in Nova E²E is always end‑to‑end encrypted.
+            internal static let wire = L10n.tr("Localizable", "conversation.connection_view.welcome.title.wire", fallback: "Communication in Nova E²E is always end‑to‑end encrypted.")
             /// Communication in Nova E²E is always secured.
             internal static let wireCells = L10n.tr("Localizable", "conversation.connection_view.welcome.title.wire_cells", fallback: "Communication in Nova E²E is always secured.")
           }
         }
         internal enum WireCells {
-          /// Messages and calls are always end-to-end encrypted, whereas files and folders are secured in transit and encrypted at rest.
-          internal static let encryptionInfo = L10n.tr("Localizable", "conversation.connection_view.wire_cells.encryption_info", fallback: "Messages and calls are always end-to-end encrypted, whereas files and folders are secured in transit and encrypted at rest.")
+          /// Messages and calls are always end‑to‑end encrypted, whereas files and folders are secured in transit and encrypted at rest.
+          internal static let encryptionInfo = L10n.tr("Localizable", "conversation.connection_view.wire_cells.encryption_info", fallback: "Messages and calls are always end‑to‑end encrypted, whereas files and folders are secured in transit and encrypted at rest.")
         }
       }
       internal enum Create {
@@ -3511,8 +3511,8 @@ internal enum L10n {
             internal static let serialNumber = L10n.tr("Localizable", "device.details.section.e2ei.serial_number", fallback: "Serial Number")
             /// Show Certificate Details
             internal static let showCertificateDetails = L10n.tr("Localizable", "device.details.section.e2ei.show_certificate_details", fallback: "Show Certificate Details")
-            /// End-to-end Identity Certificate
-            internal static let title = L10n.tr("Localizable", "device.details.section.e2ei.title", fallback: "End-to-end Identity Certificate")
+            /// End‑to‑end Identity Certificate
+            internal static let title = L10n.tr("Localizable", "device.details.section.e2ei.title", fallback: "End‑to‑end Identity Certificate")
             /// Update Certificate
             internal static let updateCertificate = L10n.tr("Localizable", "device.details.section.e2ei.update_certificate", fallback: "Update Certificate")
             internal enum Status {
@@ -3797,22 +3797,22 @@ internal enum L10n {
           }
         }
         internal enum MlsE2ei {
-          /// As of today, your team uses end-to-end identity to make Nova E²E’s usage more secure and practicable.
+          /// As of today, your team uses end‑to‑end identity to make Nova E²E’s usage more secure and practicable.
           /// Enter your identity provider’s credentials in the next step to automatically get a verification certificate for this device.
-          internal static let message = L10n.tr("Localizable", "feature_config.alert.mls_e2ei.message", fallback: "As of today, your team uses end-to-end identity to make Nova E²E’s usage more secure and practicable.\nEnter your identity provider’s credentials in the next step to automatically get a verification certificate for this device.")
+          internal static let message = L10n.tr("Localizable", "feature_config.alert.mls_e2ei.message", fallback: "As of today, your team uses end‑to‑end identity to make Nova E²E’s usage more secure and practicable.\nEnter your identity provider’s credentials in the next step to automatically get a verification certificate for this device.")
           /// You can get the certificate in your 'Nova E²E Settings' during the next %@. Open 'Devices' and select 'Get Certificate' for your current device.
           internal static func reminderMessage(_ p1: Any) -> String {
             return L10n.tr("Localizable", "feature_config.alert.mls_e2ei.reminder_message", String(describing: p1), fallback: "You can get the certificate in your 'Nova E²E Settings' during the next %@. Open 'Devices' and select 'Get Certificate' for your current device.")
           }
-          /// End-to-end identity certificate
-          internal static let title = L10n.tr("Localizable", "feature_config.alert.mls_e2ei.title", fallback: "End-to-end identity certificate")
-          /// The end-to-end identity certificate for this device expires soon. To keep your communication secure, update your certificate now.
+          /// End‑to‑end identity certificate
+          internal static let title = L10n.tr("Localizable", "feature_config.alert.mls_e2ei.title", fallback: "End‑to‑end identity certificate")
+          /// The end‑to‑end identity certificate for this device expires soon. To keep your communication secure, update your certificate now.
           /// Enter your identity provider’s credentials in the next step to update the certificate automatically.
-          internal static let updateMessage = L10n.tr("Localizable", "feature_config.alert.mls_e2ei.update_message", fallback: "The end-to-end identity certificate for this device expires soon. To keep your communication secure, update your certificate now.\nEnter your identity provider’s credentials in the next step to update the certificate automatically.")
+          internal static let updateMessage = L10n.tr("Localizable", "feature_config.alert.mls_e2ei.update_message", fallback: "The end‑to‑end identity certificate for this device expires soon. To keep your communication secure, update your certificate now.\nEnter your identity provider’s credentials in the next step to update the certificate automatically.")
           internal enum Alert {
             internal enum UpdateCertificate {
-              /// End-to-end identity certificate
-              internal static let title = L10n.tr("Localizable", "feature_config.alert.mls_e2ei.alert.update_certificate.title", fallback: "End-to-end identity certificate")
+              /// End‑to‑end identity certificate
+              internal static let title = L10n.tr("Localizable", "feature_config.alert.mls_e2ei.alert.update_certificate.title", fallback: "End‑to‑end identity certificate")
             }
           }
           internal enum Button {
@@ -4043,8 +4043,8 @@ internal enum L10n {
         internal static let title = L10n.tr("Localizable", "group_details.conversation_members_header.title", fallback: "Conversation members")
       }
       internal enum ConversationVerificationStatus {
-        /// Verified (End-to-end Identity)
-        internal static let e2ei = L10n.tr("Localizable", "group_details.conversation_verification_status.e2ei", fallback: "Verified (End-to-end Identity)")
+        /// Verified (End‑to‑end Identity)
+        internal static let e2ei = L10n.tr("Localizable", "group_details.conversation_verification_status.e2ei", fallback: "Verified (End‑to‑end Identity)")
         /// Verified (Proteus)
         internal static let proteus = L10n.tr("Localizable", "group_details.conversation_verification_status.proteus", fallback: "Verified (Proteus)")
       }
@@ -5553,12 +5553,12 @@ internal enum L10n {
           internal static func learnMore(_ p1: Any) -> String {
             return L10n.tr("Localizable", "registration.signin.e2ei.learn_more", String(describing: p1), fallback: "[Learn more](%@)")
           }
-          /// Your team now uses end-to-end identity to make Nova E²E's usage more secure.
+          /// Your team now uses end‑to‑end identity to make Nova E²E's usage more secure.
           /// 
           ///  Enter your identity provider's credentials in the next step to automatically get a verification certificate for this device.
-          internal static let subtitle = L10n.tr("Localizable", "registration.signin.e2ei.subtitle", fallback: "Your team now uses end-to-end identity to make Nova E²E's usage more secure.\n\n Enter your identity provider's credentials in the next step to automatically get a verification certificate for this device.")
-          /// End-to-end identity certificate
-          internal static let title = L10n.tr("Localizable", "registration.signin.e2ei.title", fallback: "End-to-end identity certificate")
+          internal static let subtitle = L10n.tr("Localizable", "registration.signin.e2ei.subtitle", fallback: "Your team now uses end‑to‑end identity to make Nova E²E's usage more secure.\n\n Enter your identity provider's credentials in the next step to automatically get a verification certificate for this device.")
+          /// End‑to‑end identity certificate
+          internal static let title = L10n.tr("Localizable", "registration.signin.e2ei.title", fallback: "End‑to‑end identity certificate")
           internal enum Error {
             internal enum Alert {
               /// Failed to retrieve certificate
@@ -5653,8 +5653,8 @@ internal enum L10n {
         internal static let logOut = L10n.tr("Localizable", "revoked_certificate.alert.log_out", fallback: "Log out")
         /// Log out to reduce security risks. Then log in again, get a new certificate, and reset your password. If you keep using this device, your conversations are no longer verified.
         internal static let message = L10n.tr("Localizable", "revoked_certificate.alert.message", fallback: "Log out to reduce security risks. Then log in again, get a new certificate, and reset your password. If you keep using this device, your conversations are no longer verified.")
-        /// End-to-end certificate revoked
-        internal static let title = L10n.tr("Localizable", "revoked_certificate.alert.title", fallback: "End-to-end certificate revoked")
+        /// End‑to‑end certificate revoked
+        internal static let title = L10n.tr("Localizable", "revoked_certificate.alert.title", fallback: "End‑to‑end certificate revoked")
       }
     }
     internal enum SecuredGuestLinkWithPassword {
@@ -6599,10 +6599,10 @@ internal enum L10n {
     }
     internal enum UpdateCertificate {
       internal enum Alert {
-        /// The end-to-end identity certificate for this device has expired. Enter your identity provider’s credentials in the next step to update the certificate automatically.
-        internal static let expiredMessage = L10n.tr("Localizable", "update_certificate.alert.expired-message", fallback: "The end-to-end identity certificate for this device has expired. Enter your identity provider’s credentials in the next step to update the certificate automatically.")
-        /// The end-to-end identity certificate for this device expires soon. To keep your communication secure, update your certificate now. Enter your identity provider’s credentials in the next step to update the certificate automatically.
-        internal static let message = L10n.tr("Localizable", "update_certificate.alert.message", fallback: "The end-to-end identity certificate for this device expires soon. To keep your communication secure, update your certificate now. Enter your identity provider’s credentials in the next step to update the certificate automatically.")
+        /// The end‑to‑end identity certificate for this device has expired. Enter your identity provider’s credentials in the next step to update the certificate automatically.
+        internal static let expiredMessage = L10n.tr("Localizable", "update_certificate.alert.expired-message", fallback: "The end‑to‑end identity certificate for this device has expired. Enter your identity provider’s credentials in the next step to update the certificate automatically.")
+        /// The end‑to‑end identity certificate for this device expires soon. To keep your communication secure, update your certificate now. Enter your identity provider’s credentials in the next step to update the certificate automatically.
+        internal static let message = L10n.tr("Localizable", "update_certificate.alert.message", fallback: "The end‑to‑end identity certificate for this device expires soon. To keep your communication secure, update your certificate now. Enter your identity provider’s credentials in the next step to update the certificate automatically.")
         /// Update certificate
         internal static let title = L10n.tr("Localizable", "update_certificate.alert.title", fallback: "Update certificate")
       }
