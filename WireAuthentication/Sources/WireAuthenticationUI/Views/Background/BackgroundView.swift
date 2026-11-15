@@ -17,20 +17,14 @@
 //
 
 import SwiftUI
+import WireDesign
 
 public struct BackgroundView: View {
     public init() {}
 
     public var body: some View {
-        GeometryReader { geometry in
-            Image(ImageResource(name: "background", bundle: .module))
-                .resizable()
-                .scaledToFill()
-                .frame(width: geometry.size.width, height: geometry.size.height)
-                .clipped()
-                .background(.black)
-        }
-        .ignoresSafeArea()
+        // Nova E2E: ruhiger Quallen-Hintergrund statt des Wire-Hintergrundbilds
+        NovaBackdropView()
     }
 }
 

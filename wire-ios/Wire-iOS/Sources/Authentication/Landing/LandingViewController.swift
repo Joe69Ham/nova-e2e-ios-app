@@ -16,6 +16,7 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
+import SwiftUI
 import UIKit
 import WireCommonComponents
 import WireDesign
@@ -264,6 +265,7 @@ final class LandingViewController: AuthenticationStepViewController {
         super.viewDidLoad()
         view.backgroundColor = SemanticColors.View.backgroundDefault
 
+        configureNovaBackdrop()
         configureSubviews()
         configureConstraints()
 
@@ -302,6 +304,27 @@ final class LandingViewController: AuthenticationStepViewController {
 
     func configure(with featureProvider: AuthenticationFeatureProvider) {
         enterpriseLoginButton.isHidden = !featureProvider.allowDirectCompanyLogin
+    }
+
+    /// Nova E2E: ruhiger Quallen-Hintergrund hinter dem gesamten Inhalt.
+    /// Der Hintergrund ist immer dunkel, deshalb zeigt dieser Bildschirm seine Texte im dunklen Stil.
+    private func configureNovaBackdrop() {
+        overrideUserInterfaceStyle = .dark
+
+        let backdropController = UIHostingController(rootView: NovaBackdropView())
+        backdropController.view.backgroundColor = .clear
+        backdropController.view.isUserInteractionEnabled = false
+        backdropController.view.translatesAutoresizingMaskIntoConstraints = false
+
+        addChild(backdropController)
+        view.insertSubview(backdropController.view, at: 0)
+        NSLayoutConstraint.activate([
+            backdropController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            backdropController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            backdropController.view.topAnchor.constraint(equalTo: view.topAnchor),
+            backdropController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+        backdropController.didMove(toParent: self)
     }
 
     private func configureSubviews() {
