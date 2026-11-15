@@ -1,11 +1,11 @@
 {
-    "title": "Chala Federation Environment",
+    "title": "Nova E2E",
     "endpoints": {
-        "backendURL": "https://nginz-https.chala.wire.link",
-        "backendWSURL": "https://nginz-ssl.chala.wire.link",
-        "blackListURL": "https://clientblacklist.wire.com/staging",
-        "teamsURL": "https://teams.chala.wire.link",
-        "accountsURL": "https://account.chala.wire.link",
-        "websiteURL": "https://wire.com"
+        "backendURL": "https://nginz-https.e2e.novaos.cloud",
+        "backendWSURL": "https://nginz-ssl.e2e.novaos.cloud",
+        "blackListURL": "https://webapp.e2e.novaos.cloud/client-blacklist",
+        "teamsURL": "https://teams.e2e.novaos.cloud",
+        "accountsURL": "https://account.e2e.novaos.cloud",
+        "websiteURL": "https://novaos.cloud/e2e"
     }
 }

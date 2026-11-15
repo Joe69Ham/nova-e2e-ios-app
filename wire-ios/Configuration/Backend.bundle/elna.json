@@ -1,11 +1,11 @@
 {
-    "title": "Elna Federation Environment",
+    "title": "Nova E2E",
     "endpoints": {
-        "backendURL": "https://nginz-https.elna.wire.link",
-        "backendWSURL": "https://nginz-ssl.elna.wire.link",
-        "blackListURL": "https://clientblacklist.wire.com/staging",
-        "teamsURL": "https://teams.elna.wire.link",
-        "accountsURL": "https://account.elna.wire.link",
-        "websiteURL": "https://wire.com"
+        "backendURL": "https://nginz-https.e2e.novaos.cloud",
+        "backendWSURL": "https://nginz-ssl.e2e.novaos.cloud",
+        "blackListURL": "https://webapp.e2e.novaos.cloud/client-blacklist",
+        "teamsURL": "https://teams.e2e.novaos.cloud",
+        "accountsURL": "https://account.e2e.novaos.cloud",
+        "websiteURL": "https://novaos.cloud/e2e"
     }
 }

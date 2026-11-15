@@ -1,11 +1,11 @@
 {
-    "title": "Diya Federation Environment",
+    "title": "Nova E2E",
     "endpoints": {
-        "backendURL": "https://nginz-https.diya.wire.link",
-        "backendWSURL": "https://nginz-ssl.diya.wire.link",
-        "blackListURL": "https://clientblacklist.wire.com/staging",
-        "teamsURL": "https://teams.diya.wire.link",
-        "accountsURL": "https://account.diya.wire.link",
-        "websiteURL": "https://wire.com"
+        "backendURL": "https://nginz-https.e2e.novaos.cloud",
+        "backendWSURL": "https://nginz-ssl.e2e.novaos.cloud",
+        "blackListURL": "https://webapp.e2e.novaos.cloud/client-blacklist",
+        "teamsURL": "https://teams.e2e.novaos.cloud",
+        "accountsURL": "https://account.e2e.novaos.cloud",
+        "websiteURL": "https://novaos.cloud/e2e"
     }
 }
