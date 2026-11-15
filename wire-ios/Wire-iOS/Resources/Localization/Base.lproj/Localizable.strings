@@ -2273,3 +2273,10 @@ to reset this device and log in again";
 
 // Nova E2E: „Mehr“-Knopf der Chatliste (Web novaMore)
 "nova.more" = "More";
+
+// Nova E2E: Profilfarben wie Web (preferencesAccountAccentColor*)
+"nova.accent_color.platinum" = "Platinum";
+"nova.accent_color.silver" = "Silver";
+"nova.accent_color.champagne" = "Champagne";
+"nova.accent_color.titanium" = "Titanium";
+"nova.accent_color.graphite" = "Graphite";

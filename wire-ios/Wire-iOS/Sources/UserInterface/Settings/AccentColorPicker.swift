@@ -34,7 +34,8 @@ struct AccentColorPicker: View {
     }
 
     @ViewBuilder private var accentColorList: some View {
-        List(AccentColor.allCases, id: \.self) { color in
+        // Nova E2E: Profilfarben wie in der Web-App (Platin, Silber, Champagner, Titan, Graphit)
+        List(NovaWebColors.useWebProfileColors ? NovaWebColors.profileColorOrder : AccentColor.allCases, id: \.self) { color in
             Button {
                 selectedColor = color
                 onColorSelect?(color)
@@ -57,7 +58,9 @@ struct AccentColorPicker: View {
         HStack {
             // Color view
             Circle()
-                .fill(Color(uiColor: color.uiColor))
+                .fill(Color(uiColor: NovaWebColors.useWebProfileColors
+                        ? NovaWebColors.profileColor(color) ?? color.uiColor
+                        : color.uiColor))
                 .frame(width: colorViewSize, height: colorViewSize)
                 .padding(.trailing, 10)
             Text(color.name)

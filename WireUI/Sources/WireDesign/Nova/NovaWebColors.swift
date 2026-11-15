@@ -17,6 +17,7 @@
 //
 
 import UIKit
+import WireFoundation
 
 /// Nova E2E: Farben aus der Web-App (`src/style/foundation/novae2e.less`, Block „nova-silber“, Joe 14.11.2026).
 ///
@@ -46,6 +47,25 @@ public enum NovaWebColors {
     public static let securityText = UIColor(novaHex: 0xE6E9EC)
     /// `--green-background: rgba(255, 255, 255, 0.035)`
     public static let securityBackground = UIColor(novaHex: 0xFFFFFF, alpha: 0.035)
+
+    /// Profilfarben der Web-App (Joe, 14.11.2026; novae2e.less `--nova-profile-*`, User.ts `ACCENT_COLOR`):
+    /// fünf Töne der Silberwelt statt der Wire-Farben. Reihenfolge wie im Web-Auswahlfeld. Lila bietet das Web nicht an.
+    /// Mit `false` wieder die Wire-Profilfarben (abgeschaltet, nicht gelöscht).
+    public static let useWebProfileColors = true
+
+    /// Platin, Silber, Champagner, Titan, Graphit
+    public static let profileColorOrder: [WireAccentColor] = [.turquoise, .blue, .amber, .red, .green]
+
+    public static func profileColor(_ accentColor: WireAccentColor) -> UIColor? {
+        switch accentColor {
+        case .turquoise: UIColor(novaHex: 0xEEF1F4) // --nova-profile-platin
+        case .blue: UIColor(novaHex: 0xC4CBD2) // --nova-profile-silber
+        case .amber: UIColor(novaHex: 0xDCCAA6) // --nova-profile-champagner
+        case .red: UIColor(novaHex: 0x9C9A94) // --nova-profile-titan
+        case .green: UIColor(novaHex: 0x6F777F) // --nova-profile-graphit
+        case .purple: nil
+        }
+    }
 
 }
 

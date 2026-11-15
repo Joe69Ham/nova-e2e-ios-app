@@ -17,12 +17,24 @@
 //
 
 import WireDataModel
+import WireDesign
 import WireFoundation
 
 extension AccentColor {
 
     var name: String {
         typealias AccentColor = L10n.Localizable.Self.Settings.AccountPictureGroup.AccentColor
+        // Nova E2E: Namen der Web-Profilfarben (preferencesAccountAccentColor*)
+        if NovaWebColors.useWebProfileColors {
+            return switch self {
+            case .turquoise: String(localized: "nova.accent_color.platinum", defaultValue: "Platinum")
+            case .blue: String(localized: "nova.accent_color.silver", defaultValue: "Silver")
+            case .amber: String(localized: "nova.accent_color.champagne", defaultValue: "Champagne")
+            case .red: String(localized: "nova.accent_color.titanium", defaultValue: "Titanium")
+            case .green: String(localized: "nova.accent_color.graphite", defaultValue: "Graphite")
+            case .purple: AccentColor.purple
+            }
+        }
         switch self {
         case .blue:
             return AccentColor.blue
