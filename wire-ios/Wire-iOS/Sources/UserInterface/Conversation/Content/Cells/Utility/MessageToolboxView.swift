@@ -367,16 +367,24 @@ final class MessageToolboxView: UIView {
             statusImageView.image = UIImage(resource: .sending)
             statusContainerView.accessibilityLabel = L10n.Accessibility.Conversation.MessageStatus.sending
         case .sent:
-            statusImageView.image = UIImage(resource: .sent)
+            statusImageView.image = NovaTicks.isEnabled
+                ? NovaTicks.image(count: 1, color: NovaTicks.greyColor)
+                : UIImage(resource: .sent)
             statusContainerView.accessibilityLabel = L10n.Accessibility.Conversation.MessageStatus.sent
         case .delivered:
-            statusImageView.image = UIImage(resource: .delivered)
+            statusImageView.image = NovaTicks.isEnabled
+                ? NovaTicks.image(count: 2, color: NovaTicks.greyColor)
+                : UIImage(resource: .delivered)
             statusContainerView.accessibilityLabel = L10n.Accessibility.Conversation.MessageStatus.delivered
         case .seen:
-            statusImageView.image = UIImage(resource: .seen)
+            statusImageView.image = NovaTicks.isEnabled
+                ? NovaTicks.image(count: 2, color: NovaTicks.readColor)
+                : UIImage(resource: .seen)
             statusContainerView.accessibilityLabel = L10n.Accessibility.Conversation.MessageStatus.seen
         case let .seenByMultiple(count):
-            statusImageView.image = UIImage(resource: .seen)
+            statusImageView.image = NovaTicks.isEnabled
+                ? NovaTicks.image(count: 2, color: NovaTicks.readColor)
+                : UIImage(resource: .seen)
             statusLabel.isHidden = false
             statusLabel.text = "\(count)"
             statusContainerView.accessibilityLabel = L10n.Accessibility.Conversation.MessageStatus.seenByMultiple(count)
