@@ -28,6 +28,9 @@
  * Battery: limited frames per second, stops while the page is hidden, a single still frame with reduced motion.
  * Joe, 15.11.2026: clearly more visible - brighter characters with more contrast, larger jellyfish, a stronger pulse
  * (the bell squeezes harder and lights up while it squeezes) and tentacles that swing wider and faster.
+ * Joe, 15.11.2026 (option spread, sign-in and loading screen): spread over the whole screen instead of pure chance
+ * (which left one side empty and let small ones clump at the bottom): both sides, uneven gaps, no clumps; larger ones
+ * swim a little faster and brighter (depth), so now and then two pass each other, and they gently keep apart.
  */
 
                                    
@@ -47,6 +50,8 @@
                 
                                                                                                               
                
+                                                                                                                    
+                  
  
 
 const DEFAULTS                   = {
@@ -58,6 +63,7 @@ const DEFAULTS                   = {
   size: [0.12, 0.2],
   dots: true,
   swim: 0,
+  spread: false,
 };
 
 // characters by role (bell: dense letters and digits; arms: medium; tentacles: thin)
@@ -112,9 +118,18 @@ const hash = (a        , b        )         => {
   return (h >>> 0) / 4294967296;
 };
 
-function makeJelly(W        , H        , o                  , rnd              , anywhere         )        {
+                 
+             
+             
+             
+ 
+
+function makeJelly(W        , H        , o                  , rnd              , anywhere         , place        = {})        {
   const short = Math.min(W, H);
-  const r = short * (o.size[0] + rnd() * (o.size[1] - o.size[0]));
+  // without spread every random number is drawn in the same order as before (the chat background stays as it is)
+  const r = place.r ?? short * (o.size[0] + rnd() * (o.size[1] - o.size[0]));
+  // spread: 0 = the smallest (far away: slower, a little dimmer), 1 = the largest (near: faster, brighter)
+  const depth = Math.max(0, Math.min(1, (r / short - o.size[0]) / Math.max(0.001, o.size[1] - o.size[0])));
   const nT = 7 + Math.floor(rnd() * 5);
   const tentacles             = [];
   for (let i = 0; i < nT; i++) {
@@ -134,21 +149,27 @@ function makeJelly(W        , H        , o                  , rnd              ,
   const heading = (rnd() - 0.5) * 1.1;
   // swimming: the speed is set so that a jellyfish crosses the screen height in about o.swim seconds on average
   // (0.67 = mean push of one pulse cycle, see step)
-  const crossing = o.swim > 0 ? o.swim * (0.85 + rnd() * 0.45) : 0;
+  const crossing =
+    o.swim > 0
+      ? o.spread
+        ? o.swim * (1.2 - 0.38 * depth) * (0.94 + rnd() * 0.12)
+        : o.swim * (0.85 + rnd() * 0.45)
+      : 0;
   return {
-    x: W * (0.08 + rnd() * 0.84),
-    y: anywhere ? rnd() * H : H + r * (1.5 + rnd() * 2),
+    x: place.x ?? W * (0.08 + rnd() * 0.84),
+    y: place.y ?? (anywhere ? rnd() * H : H + r * (1.5 + rnd() * 2)),
     r,
     heading,
     speed: crossing > 0 ? H / crossing / 0.67 : short * (0.012 + rnd() * 0.012),
     period: 2.8 + rnd() * 1.8,
     phase: rnd(),
-    shade: 0.85 + rnd() * 0.15,
+    shade: o.spread ? 0.84 + 0.16 * depth : 0.85 + rnd() * 0.15,
     arms,
     tentacles,
     seed: Math.floor(rnd() * 1e9),
     h0: heading * 0.7,
-    wander: 0.35 + rnd() * 0.25,
+    // spread: the curves of the path a little wider (a touch more alive, same frame rate)
+    wander: o.spread ? 0.42 + rnd() * 0.3 : 0.35 + rnd() * 0.25,
     wf1: 0.05 + rnd() * 0.04,
     wf2: 0.11 + rnd() * 0.06,
     p1: rnd() * Math.PI * 2,
@@ -189,6 +210,100 @@ function startAsciiJellies(canvas                   , options                   
   const glintFill = `rgba(236, 240, 244, ${0.95 * o.opacity})`;
   const font = `${o.fontSize}px ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace`;
 
+  // spread: free room around a bell at (x, y) with radius r, in px (negative = it would overlap). A jellyfish trails
+  // its tentacles below the bell, so a place under another one counts closer than one beside it. The very middle
+  // (logo and greeting) is kept a little clearer.
+  const room = (x        , y        , r        , others         , self        ) => {
+    let free = Math.hypot(x - W / 2, (y - H * 0.45) * 1.2) - r - Math.min(W, H) * 0.1;
+    for (const k of others) {
+      if (k === self) {
+        continue;
+      }
+      const dy = y - k.y;
+      free = Math.min(free, Math.hypot(x - k.x, dy > 0 ? dy * 0.75 : dy) - r - k.r);
+    }
+    return free;
+  };
+  // the side (0 = left, 1 = right) with fewer jellyfish on the screen or on their way in; at a tie a random one
+  const emptierSide = (others         , self        ) => {
+    let left = 0;
+    let right = 0;
+    for (const k of others) {
+      if (k !== self && k.y > -k.r * 2) {
+        if (k.x < W / 2) {
+          left++;
+        } else {
+          right++;
+        }
+      }
+    }
+    return left === right ? (rnd() < 0.5 ? 0 : 1) : left < right ? 0 : 1;
+  };
+  // a place around the middle of the left or right half, the whole bell inside the screen (narrow phones too)
+  const sideX = (side        , r        ) => {
+    const x = W * ((side === 0 ? 0.27 : 0.73) + (rnd() - 0.5) * 0.3);
+    // 1.25 radii: the bell also stays inside while it leans
+    return Math.max(Math.min(r * 1.25, W / 2), Math.min(Math.max(W - r * 1.25, W / 2), x));
+  };
+  // among a few places on that side the one with enough room; beyond enough room chance decides (uneven gaps)
+  const pick = (side        , y        , r        , others         , tries        , self        )        => {
+    const short = Math.min(W, H);
+    let best        = {x: sideX(side, r), y, r};
+    let bestScore = -Infinity;
+    for (let k = 0; k < tries; k++) {
+      const x = sideX(side, r);
+      const score = Math.min(room(x, y, r, others, self), short * 0.3) + rnd() * short * 0.04;
+      if (score > bestScore) {
+        bestScore = score;
+        best = {x, y, r};
+      }
+    }
+    return best;
+  };
+  // spread: one loop of a jellyfish = the screen height plus the short way in below and out above (there the arms and
+  // tentacles fade, see drawJelly); all of them share it at a steady distance
+  const loopGap = (count        ) => {
+    const short = Math.min(W, H);
+    return (H + short * ((o.size[0] + o.size[1]) / 2) * 2.4) / Math.max(1, count);
+  };
+  // spread: start already at that steady distance (no gap later on): sizes evenly from large to small, heights from
+  // the top down with some play (uneven gaps) and in random order, each on the emptier side; the lowest may still be
+  // just below the edge, on its way in
+  const spreadOut = (count        ) => {
+    const short = Math.min(W, H);
+    const gap = loopGap(count);
+    const heights           = [];
+    for (let i = 0; i < count; i++) {
+      heights.push(H * 0.08 + gap * (i + (rnd() - 0.5) * 0.35));
+    }
+    for (let i = heights.length - 1; i > 0; i--) {
+      const k = Math.floor(rnd() * (i + 1));
+      [heights[i], heights[k]] = [heights[k], heights[i]];
+    }
+    const placed          = [];
+    for (let i = 0; i < count; i++) {
+      const f = count > 1 ? 1 - i / (count - 1) : 0.6;
+      const r = short * (o.size[0] + (o.size[1] - o.size[0]) * (0.06 + 0.88 * f));
+      placed.push(makeJelly(W, H, o, rnd, true, pick(emptierSide(placed), heights[i], r, placed, 12)));
+    }
+    return placed;
+  };
+  // spread: a jellyfish that has left the screen at the top comes back from below on the emptier side, the steady
+  // distance (with some play) after the lowest one, so the screen never runs empty and they never enter together.
+  // Its size stays about the same (the mix of near and far ones stays).
+  const respawn = (j       ) => {
+    const short = Math.min(W, H);
+    const r = Math.max(short * o.size[0], Math.min(short * o.size[1], j.r * (0.92 + rnd() * 0.16)));
+    let lowest = -Infinity;
+    for (const k of jellies) {
+      if (k !== j) {
+        lowest = Math.max(lowest, k.y);
+      }
+    }
+    const y = Math.max(H + r * 1.05, lowest + loopGap(jellies.length) * (0.8 + rnd() * 0.4));
+    Object.assign(j, makeJelly(W, H, o, rnd, false, pick(emptierSide(jellies, j), y, r, jellies, 10, j)));
+  };
+
   const layout = () => {
     W = Math.max(1, canvas.clientWidth);
     H = Math.max(1, canvas.clientHeight);
@@ -205,8 +320,12 @@ function startAsciiJellies(canvas                   , options                   
     kind = new Uint8Array(cols * rows);
     const count = Math.max(1, Math.min(o.maxCount, Math.round((W * H * o.density) / 1e6)));
     jellies = [];
-    for (let i = 0; i < count; i++) {
-      jellies.push(makeJelly(W, H, o, rnd, true));
+    if (o.spread) {
+      jellies = spreadOut(count);
+    } else {
+      for (let i = 0; i < count; i++) {
+        jellies.push(makeJelly(W, H, o, rnd, true));
+      }
     }
     dashes = [];
     dotLayer = null;
@@ -292,6 +411,8 @@ function startAsciiJellies(canvas                   , options                   
         }
       }
     }
+    // spread: once the bell has left the screen at the top, its arms and tentacles fade out (then it comes back below)
+    const trail = o.spread ? Math.max(0, Math.min(1, (j.y + j.r * 1.25) / (j.r * 1.05))) : 1;
     // oral arms: short and thick, slow ripples
     const armLen = j.r * (1.35 + 0.4 * c);
     for (const a of j.arms) {
@@ -301,7 +422,7 @@ function startAsciiJellies(canvas                   , options                   
         const w = (1 - f * 0.55) * cw * 1.3;
         for (const off of [-w, 0, w]) {
           const [px, py] = world(u + off, skirt + s);
-          put(px, py, (0.62 - 0.26 * f) * j.shade, 2);
+          put(px, py, (0.62 - 0.26 * f) * j.shade * trail, 2);
         }
       }
     }
@@ -315,7 +436,7 @@ function startAsciiJellies(canvas                   , options                   
         }
         const u = tn.base * rx * (1 - 0.26 * c) + j.r * tn.amp * f ** 1.4 * Math.sin(t * 2.3 - f * tn.wave * Math.PI + tn.phase);
         const [px, py] = world(u, skirt + s);
-        put(px, py, (0.56 - 0.3 * f) * j.shade, 3);
+        put(px, py, (0.56 - 0.3 * f) * j.shade * trail, 3);
       }
     }
     return c;
@@ -328,14 +449,37 @@ function startAsciiJellies(canvas                   , options                   
     j.y -= Math.cos(j.heading) * v * dt;
     if (o.swim > 0) {
       // calm, curved path across the whole screen; near a side edge it turns gently back towards the middle
-      const back = j.x < W * 0.12 ? 0.55 : j.x > W * 0.88 ? -0.55 : 0;
-      const target = j.h0 + j.wander * Math.sin(t * j.wf1 + j.p1) + 0.16 * Math.sin(t * j.wf2 + j.p2) + back;
+      // spread: the turn starts before the bell touches the edge (on a narrow phone 12 % is less than a bell radius)
+      // and grows the deeper the jellyfish is in the edge zone, so the curves of its path cannot carry it out
+      const edge = o.spread ? Math.max(W * 0.12, j.r * 1.5) : W * 0.12;
+      const deep = o.spread ? 1.2 * Math.min(1, Math.max(edge - j.x, j.x - (W - edge), 0) / edge) : 0;
+      const back = j.x < edge ? 0.55 + deep : j.x > W - edge ? -0.55 - deep : 0;
+      // spread: two that come close turn gently apart sideways; they may still pass each other (different speeds)
+      let apart = 0;
+      if (o.spread) {
+        for (const k of jellies) {
+          if (k === j) {
+            continue;
+          }
+          const dx = j.x - k.x;
+          const near = (j.r + k.r) * 1.9;
+          const d = Math.hypot(dx, (j.y - k.y) * 0.6);
+          if (d < near) {
+            apart += (dx !== 0 ? Math.sign(dx) : j.seed % 2 ? 1 : -1) * (1 - d / near) * 0.7;
+          }
+        }
+      }
+      const target = j.h0 + j.wander * Math.sin(t * j.wf1 + j.p1) + 0.16 * Math.sin(t * j.wf2 + j.p2) + back + apart;
       j.heading += (Math.max(-1.15, Math.min(1.15, target)) - j.heading) * Math.min(1, dt * 0.6);
     } else {
       j.heading += Math.sin(j.phase * 40 + j.y * 0.002) * 0.05 * dt;
     }
-    if (j.y < -j.r * 4.5 || j.x < -j.r * 3 || j.x > W + j.r * 3) {
-      Object.assign(j, makeJelly(W, H, o, rnd, false));
+    if (j.y < -j.r * (o.spread ? 1.25 : 4.5) || j.x < -j.r * 3 || j.x > W + j.r * 3) {
+      if (o.spread) {
+        respawn(j);
+      } else {
+        Object.assign(j, makeJelly(W, H, o, rnd, false));
+      }
     }
   };
 

@@ -260,6 +260,7 @@ final class ConversationListViewController: UIViewController {
         stackView.addArrangedSubview(contentContainer)
 
         createViewConstraints()
+        setupNovaListJellies()
 
         setupTitleView()
         updateNavigationItem()
@@ -458,6 +459,51 @@ final class ConversationListViewController: UIViewController {
             .listViewModel.selectedFilter == .none
         filterLabel.text = L10n.Localizable.ConversationList.FilterLabel.text(selectedFilterLabel)
         filterLabel.accessibilityIdentifier = selectedFilterAccessibilityIdentifier
+    }
+
+    /// Nova E2E: Quallen hinter der Chatliste (Joe, Build-10-Feedback), abschaltbar in Einstellungen → Optionen →
+    /// Chat-Darstellung, aus im Stromsparmodus und bei „Bewegung reduzieren“. Ausgeschaltet wird die Ansicht entfernt,
+    /// damit nichts im Hintergrund weiterläuft.
+    @objc
+    func novaUpdateListJellies() {
+        let tag = 0x0E11
+        let vorhanden = contentContainer.viewWithTag(tag)
+        guard NovaChatListJellies.shouldShow else {
+            vorhanden?.removeFromSuperview()
+            return
+        }
+        guard vorhanden == nil else { return }
+        let quallen = NovaWebJelliesView(mode: .list)
+        quallen.tag = tag
+        quallen.translatesAutoresizingMaskIntoConstraints = false
+        contentContainer.insertSubview(quallen, at: 0)
+        NSLayoutConstraint.activate([
+            quallen.topAnchor.constraint(equalTo: contentContainer.topAnchor),
+            quallen.bottomAnchor.constraint(equalTo: contentContainer.bottomAnchor),
+            quallen.leadingAnchor.constraint(equalTo: contentContainer.leadingAnchor),
+            quallen.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor)
+        ])
+    }
+
+    private func setupNovaListJellies() {
+        novaUpdateListJellies()
+        for name in [
+            NovaChatListJellies.didChange,
+            Notification.Name.NSProcessInfoPowerStateDidChange,
+            UIAccessibility.reduceMotionStatusDidChangeNotification
+        ] {
+            NotificationCenter.default.addObserver(
+                self,
+                selector: #selector(novaUpdateListJelliesOnMain),
+                name: name,
+                object: nil
+            )
+        }
+    }
+
+    @objc
+    private func novaUpdateListJelliesOnMain() {
+        DispatchQueue.main.async { [weak self] in self?.novaUpdateListJellies() }
     }
 
     private func setupListContentController() {

@@ -88,8 +88,10 @@ enum NovaGlass {
         return NovaRoundView(content: perle)
     }
 
-    /// Trennlinie der Chatliste wie Vorschau (.conversation-list-cell::after): 1 pt, Weiß 6 %, ab 74 pt bis 8 pt vor rechts
+    /// Trennlinie der Chatliste wie Vorschau (.conversation-list-cell::after): 1 pt, Weiß 6 %, bis 8 pt vor rechts.
+    /// Beginnt unter dem Namen (Web: 74 pt bei 40-pt-Bild; mit den größeren Zeilen 16 + 48 + 16 = 80 pt)
     static let useListSeparator = true
+    static var listSeparatorLeading: CGFloat { ConversationListItemView.useLargeRows ? 80 : 74 }
 
     static func addListSeparator(to view: UIView) {
         let linie = UIView()
@@ -98,7 +100,7 @@ enum NovaGlass {
         linie.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(linie)
         NSLayoutConstraint.activate([
-            linie.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 74),
+            linie.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: listSeparatorLeading),
             linie.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
             linie.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             linie.heightAnchor.constraint(equalToConstant: 1)

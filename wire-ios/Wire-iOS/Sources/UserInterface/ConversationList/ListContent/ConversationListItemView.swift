@@ -31,6 +31,13 @@ final class ConversationListItemView: UIView {
 
     static let minHeight: CGFloat = 64
 
+    /// Nova E2E (Joe, Build-10-Feedback): Zeilen etwas größer wie bei WhatsApp – Bild 48 pt statt 32, Zeile mindestens
+    /// 76 pt, 12 pt Luft oben/unten, Name 17 pt halbfett. `useLargeRows` = false: Wire-Größen.
+    static let useLargeRows = true
+    static var rowMinHeight: CGFloat { useLargeRows ? 76 : minHeight }
+    static var avatarSize: CGFloat { useLargeRows ? 48 : .ConversationAvatarView.iconSize }
+    static var verticalPadding: CGFloat { useLargeRows ? 12 : 8 }
+
     // Please use `updateForConversation:` to set conversation.
     private var conversation: (
         ConversationGroupAvatarViewConversation &
@@ -147,7 +154,7 @@ final class ConversationListItemView: UIView {
 
         NSLayoutConstraint.activate([
             // height
-            heightAnchor.constraint(greaterThanOrEqualToConstant: ConversationListItemView.minHeight),
+            heightAnchor.constraint(greaterThanOrEqualToConstant: ConversationListItemView.rowMinHeight),
 
             // avatar
             avatarView.leadingAnchor.constraint(
@@ -157,20 +164,20 @@ final class ConversationListItemView: UIView {
             avatarView.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 8),
             avatarView.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -8),
             avatarView.centerYAnchor.constraint(equalTo: centerYAnchor),
-            avatarView.heightAnchor.constraint(equalToConstant: .ConversationAvatarView.iconSize),
-            avatarView.widthAnchor.constraint(equalToConstant: .ConversationAvatarView.iconSize),
+            avatarView.heightAnchor.constraint(equalToConstant: ConversationListItemView.avatarSize),
+            avatarView.widthAnchor.constraint(equalToConstant: ConversationListItemView.avatarSize),
 
             // content stack
             contentStack.leadingAnchor.constraint(
                 equalTo: avatarView.trailingAnchor,
                 constant: CGFloat.ConversationList.horizontalMargin
             ),
-            contentStack.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+            contentStack.topAnchor.constraint(equalTo: topAnchor, constant: ConversationListItemView.verticalPadding),
             contentStack.trailingAnchor.constraint(
                 equalTo: trailingAnchor,
                 constant: -CGFloat.ConversationList.horizontalMargin
             ),
-            contentStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8)
+            contentStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -ConversationListItemView.verticalPadding)
         ])
     }
 
@@ -204,7 +211,8 @@ final class ConversationListItemView: UIView {
 
     private func setupStyle() {
         titleField.textColor = SemanticColors.Label.textDefault
-        backgroundColor = SemanticColors.View.backgroundUserCell
+        // Nova E2E: durchsichtig, damit die Quallen hinter der Liste sichtbar sind
+        backgroundColor = NovaGlass.useListCards ? .clear : SemanticColors.View.backgroundUserCell
         if NovaGlass.useListSeparator {
             NovaGlass.addListSeparator(to: self)
         } else {
@@ -220,7 +228,9 @@ final class ConversationListItemView: UIView {
     }
 
     private func configureFont() {
-        titleField.font = FontSpec(.normal, .semibold).font!
+        titleField.font = Self.useLargeRows
+            ? UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: 17, weight: .semibold))
+            : FontSpec(.normal, .semibold).font!
     }
 
     // MARK: - Observer

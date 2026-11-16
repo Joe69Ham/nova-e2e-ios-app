@@ -43,6 +43,8 @@ public final class NovaWebJelliesView: UIView, WKNavigationDelegate {
         case loader
         /// hinter den Nachrichten (`NovaChatJellies.tsx`)
         case chat
+        /// hinter der Chatliste (Nova E2E, mehrere Quallen, abschaltbar)
+        case list
     }
 
     private let webView: WKWebView
