@@ -286,6 +286,7 @@ public final class MainTabBarController<
 
     public override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        novaFixPageSafeArea()
         updateNovaBottomNav(animated: false)
     }
 
@@ -390,20 +391,40 @@ public final class MainTabBarController<
         novaHidePage()
         addChild(page)
         page.view.frame = view.bounds
-        page.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        page.view.autoresizingMask = []
         if let bar = novaBottomNav {
+            view.insertSubview(novaPageBackdrop, belowSubview: bar)
             view.insertSubview(page.view, belowSubview: bar)
         } else {
+            view.addSubview(novaPageBackdrop)
             view.addSubview(page.view)
         }
         page.didMove(toParent: self)
         novaShownPage = tab
+        novaFixPageSafeArea()
+    }
+
+    /// Hintergrund unter der Statusleiste, solange eine Nova-Seite übergelegt ist
+    private let novaPageBackdrop = UIView()
+
+    /// Die übergelegte Seite bekommt von UIKit keinen Rand für die Statusleiste (Kopfzeile rutschte darunter,
+    /// Simulator-Test 16.11.) – sie beginnt deshalb selbst unter der Statusleiste, darüber liegt ihr Hintergrund.
+    private func novaFixPageSafeArea() {
+        guard let tab = novaShownPage, let page = novaNavigationController(for: tab) else { return }
+        let top = view.window?.safeAreaInsets.top ?? view.safeAreaInsets.top
+        let frame = CGRect(x: 0, y: top, width: view.bounds.width, height: max(0, view.bounds.height - top))
+        if page.view.frame != frame { page.view.frame = frame }
+        novaPageBackdrop.frame = view.bounds
+        novaPageBackdrop.backgroundColor = page.viewControllers.first?.view.backgroundColor ?? .black
+        let bottom = max(0, (view.window?.safeAreaInsets.bottom ?? 0) - (page.view.safeAreaInsets.bottom - page.additionalSafeAreaInsets.bottom))
+        if page.additionalSafeAreaInsets.bottom != bottom { page.additionalSafeAreaInsets.bottom = bottom }
     }
 
     private func novaHidePage() {
         guard let tab = novaShownPage, let page = novaNavigationController(for: tab) else { return }
         novaShownPage = nil
         page.willMove(toParent: nil)
+        novaPageBackdrop.removeFromSuperview()
         page.view.removeFromSuperview()
         page.removeFromParent()
     }
