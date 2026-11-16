@@ -28,6 +28,22 @@ enum NovaPage {
     static let nameColor = UIColor(red: 0xEE / 255, green: 0xF1 / 255, blue: 0xF4 / 255, alpha: 1)
     static let hintColor = UIColor(red: 222 / 255, green: 228 / 255, blue: 234 / 255, alpha: 0.62)
 
+    /// Kopfzeile direkt am Eintrag der Seite: gilt auch, wenn die Seite über die Chatliste gelegt wird und
+    /// `viewWillAppear` nicht kommt (Joe, Build 11: Titel sprang zwischen fett/normal)
+    static func applyHeaderAppearance(to item: UINavigationItem) {
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithDefaultBackground()
+        appearance.backgroundColor = ColorTheme.Backgrounds.surface
+        appearance.shadowColor = .clear
+        appearance.titleTextAttributes = [
+            .font: UIFont.systemFont(ofSize: 20, weight: .bold),
+            .foregroundColor: titleColor
+        ]
+        item.standardAppearance = appearance
+        item.scrollEdgeAppearance = appearance
+        item.compactAppearance = appearance
+    }
+
     /// Navigationsleiste wie `ConversationListViewController.configureNavigationBarAppearance` (Nova-Zweig)
     static func applyHeaderAppearance(to navigationController: UINavigationController?) {
         guard let navigationBar = navigationController?.navigationBar else { return }
@@ -44,6 +60,10 @@ enum NovaPage {
         navigationBar.scrollEdgeAppearance = appearance
         navigationBar.compactAppearance = appearance
     }
+
+    /// Profilbild oben links auf den Startseiten (Chats, Anrufe, Kontakte, Einstellungen). Joe, Build-11-Feedback:
+    /// entfernt, weil doppelt – unten rechts bei „Einstellungen“ reicht (abgeschaltet, nicht gelöscht).
+    static let showsProfilePearl = false
 
     /// Eigenes Profilbild als Perle mit silbernem Ring (36 pt, `.nova-list-top__me`); Tippen öffnet das Profil
     static func makeProfilePearl(userSession: UserSession, action: @escaping () -> Void) -> UIBarButtonItem {

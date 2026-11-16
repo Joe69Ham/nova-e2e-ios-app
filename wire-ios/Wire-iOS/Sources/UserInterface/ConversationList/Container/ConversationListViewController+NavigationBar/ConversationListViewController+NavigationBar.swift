@@ -115,10 +115,12 @@ extension ConversationListViewController: ConversationListContainerViewModelDele
         let stackView = UIStackView()
         stackView.spacing = 4
 
-        // avatar
-        let accountImageView = makeAccountImageView()
-        stackView.addArrangedSubview(accountImageView)
-        self.accountImageView = accountImageView
+        // avatar (Nova E2E: mit der unteren Leiste nicht mehr oben links, siehe NovaPage.showsProfilePearl)
+        if !NovaNavigation.useBottomNav || NovaPage.showsProfilePearl {
+            let accountImageView = makeAccountImageView()
+            stackView.addArrangedSubview(accountImageView)
+            self.accountImageView = accountImageView
+        }
 
         // legal hold
         switch viewModel.selfUserLegalHoldSubject.legalHoldStatus {
@@ -144,7 +146,7 @@ extension ConversationListViewController: ConversationListContainerViewModelDele
             stackView.addArrangedSubview(imageView)
         }
 
-        navigationItem.leftBarButtonItems = [.init(customView: stackView)]
+        navigationItem.leftBarButtonItems = stackView.arrangedSubviews.isEmpty ? [] : [.init(customView: stackView)]
     }
 
     func setupLeftNavigationBarButtonItems_SplitView() {
