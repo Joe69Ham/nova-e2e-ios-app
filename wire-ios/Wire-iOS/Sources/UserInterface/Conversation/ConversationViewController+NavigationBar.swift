@@ -191,10 +191,45 @@ extension ConversationViewController {
             return [joinCallButton]
         } else if conversation.isCallOngoing {
             return []
+        } else if NovaChatHeader.isEnabled {
+            return [UIBarButtonItem(customView: novaHeaderButtons())]
         } else {
             let barButtonItem = UIBarButtonItem(customView: callButtonContainerView)
             return [barButtonItem]
         }
+    }
+
+    /// Nova E2E: Kopfzeile wie im Web (Joe, Build-10-Feedback) – runde Glas-Knöpfe Suche, Video, Anruf,
+    /// 6 pt Abstand (`.conversation-title-bar` in der Vorschau, gemessen 16.11.2026)
+    private func novaHeaderButtons() -> UIView {
+        var knoepfe: [UIButton] = []
+        if shouldShowCollectionsButton {
+            knoepfe.append(NovaChatHeader.makeButton(symbol: "magnifyingglass", label: "Suche") { [weak self] in
+                self?.onSearchButtonPressed(nil)
+            })
+        }
+        knoepfe.append(NovaChatHeader.makeButton(symbol: "video", label: "Videoanruf") { [weak self] in
+            guard let self else { return }
+            view.window?.endEditing(true)
+            let checker = PrivacyWarningChecker(conversation: conversation, alertType: .outgoingCall) { [self] in
+                self.startCallController.novaStartVideoCall(started: ConversationInputBarViewController.endEditingMessage)
+            }
+            checker.performAction()
+        })
+        let anruf = NovaChatHeader.makeButton(symbol: "phone", label: CallActions.Label.makeAudioCall) { [weak self] in
+            self?.callItemTapped()
+        }
+        anruf.accessibilityIdentifier = Locators.ActiveConversationPage.videoCallBarButton.rawValue
+        knoepfe.append(anruf)
+        knoepfe.forEach { $0.accessibilityTraits.insert(.startsMediaSession) }
+        knoepfe.first?.accessibilityTraits.remove(.startsMediaSession)
+
+        let reihe = UIStackView(arrangedSubviews: knoepfe)
+        reihe.axis = .horizontal
+        reihe.spacing = 6
+        let breite = CGFloat(knoepfe.count) * NovaChatHeader.size + CGFloat(knoepfe.count - 1) * 6
+        reihe.frame = CGRect(x: 0, y: 0, width: breite, height: NovaChatHeader.size)
+        return reihe
     }
 
     func updateRightNavigationItemsButtons() {

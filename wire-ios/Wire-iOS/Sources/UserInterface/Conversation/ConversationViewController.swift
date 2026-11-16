@@ -890,7 +890,7 @@ extension ConversationViewController: ConversationInputBarViewControllerDelegate
     }
 
     @objc
-    private func onSearchButtonPressed(_ sender: AnyObject?) {
+    func onSearchButtonPressed(_ sender: AnyObject?) {
         guard shouldShowCollectionsButton else { return }
         if collectionController == .none {
             let collections = CollectionsViewController(
