@@ -108,8 +108,6 @@
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Allow Nova E²E to access your camera so you can place video calls and send photos.</string>
-	<key>NSContactsUsageDescription</key>
-	<string>Allow Nova E²E to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>In order to authenticate in the app allow Nova E²E to access the Face ID feature.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

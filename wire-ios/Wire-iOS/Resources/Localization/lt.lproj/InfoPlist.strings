@@ -16,7 +16,6 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-"NSContactsUsageDescription" = "Leiskite „Nova E²E“ prisijungti prie jūsų kontaktų, kad galėtume sujungti jus su kitais. Prieš įkeliant į mūsų serverį visą informaciją nuasmeniname ir nesidaliname ja su trečiomis šalimis.";
 "NSMicrophoneUsageDescription" = "Leiskite Nova E²E gauti prieigą prie jūsų mikrofono, kad galėtumėte kalbėti su kitais žmonėmis ir siųsti garso žinutes.";
 "NSLocationWhenInUseUsageDescription" = "Leiskite Nova E²E gauti prieigą prie jūsų buvimo vietos, kad galėtumėte ją siųsti kitiems.";
 "NSCameraUsageDescription" = "Leiskite Nova E²E gauti prieigą prie jūsų kameros, kad galėtumėte skambinti su vaizdu ir siųsti nuotraukas.";

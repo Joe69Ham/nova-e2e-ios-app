@@ -16,7 +16,6 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-"NSContactsUsageDescription" = "Allow Nova E²E to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.";
 "NSMicrophoneUsageDescription" = "اسمح لـNova E²E بالوصول للميكروفون لتستطيع التحدث للآخرين وإرسال رسائل صوتية.";
 "NSLocationWhenInUseUsageDescription" = "اسمح لـNova E²E بالوصول لخدمات الموقع حتى تتمكن من إرسال موقعك للآخرين.";
 "NSCameraUsageDescription" = "اسمح لـNova E²E بالوصول للكاميرا حتى تتمكن من إجراء مكالمات فيديو وإرسال الصور.";
