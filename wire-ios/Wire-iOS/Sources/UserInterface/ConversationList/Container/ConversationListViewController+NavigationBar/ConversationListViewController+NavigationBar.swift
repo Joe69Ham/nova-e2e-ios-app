@@ -190,7 +190,7 @@ extension ConversationListViewController: ConversationListContainerViewModelDele
     private func setupNovaListTop() {
         let filter = listContentController.listViewModel.selectedFilter
         navigationItem.title = filter?.folderData?.name ?? String(localized: "nova.list.title", defaultValue: "Chats")
-        navigationItem.largeTitleDisplayMode = .always
+        navigationItem.largeTitleDisplayMode = NovaNavigation.useLargeListTitle ? .always : .never
 
         novaChipsHost.subviews.forEach { $0.removeFromSuperview() }
         guard novaShowsFilterChips else { return }

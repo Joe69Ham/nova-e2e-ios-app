@@ -23,6 +23,9 @@ import WireDesign
 /// `false` = Wire-Tableiste wie bisher (abgeschaltet, nicht gelöscht).
 public enum NovaNavigation {
     public static var useBottomNav = true
+    /// Kopfzeile der Chatliste: Vorschau ab 16.11.2026 (Übergabe NovaOS-Agent) EINE Zeile – Profilbild links, Titel mittig,
+    /// „…“ rechts; die eigene große Titelzeile entfällt. `true` = große Überschrift wie zuvor (abgeschaltet, nicht gelöscht).
+    public static var useLargeListTitle = false
     /// Platz, den die schwebende Leiste unten belegt (Höhe 68 + Abstand 14, `.nova-bottom-nav`)
     static let reservedHeight: CGFloat = 68 + 14
 }

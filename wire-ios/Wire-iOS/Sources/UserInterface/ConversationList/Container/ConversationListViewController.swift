@@ -277,7 +277,7 @@ final class ConversationListViewController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         // Nova E2E (N7): große Überschrift nur auf der Chatliste, nicht auf den Seiten darüber (Chat usw.)
-        if NovaNavigation.useBottomNav, mainSplitViewState == .collapsed {
+        if NovaNavigation.useBottomNav, NovaNavigation.useLargeListTitle, mainSplitViewState == .collapsed {
             navigationController?.navigationBar.prefersLargeTitles = true
         }
         configureNavigationBarAppearance()
@@ -401,6 +401,11 @@ final class ConversationListViewController: UIViewController {
                 .kern: -0.64
             ]
             appearance.shadowColor = .clear
+            // Titel mittig wie die Vorschau-Kopfzeile (eine Zeile): fett, #f3f5f7
+            appearance.titleTextAttributes = [
+                .font: UIFont.systemFont(ofSize: 20, weight: .bold),
+                .foregroundColor: UIColor(red: 0xF3 / 255, green: 0xF5 / 255, blue: 0xF7 / 255, alpha: 1)
+            ]
         }
 
         // Configure appearance for different states
