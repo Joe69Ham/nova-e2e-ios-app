@@ -118,6 +118,10 @@ final class AppRootRouter {
 
     @MainActor
     func start() {
+        // Nova E2E: Ladebildschirm beim Kaltstart, wenn ein Konto angemeldet ist (NovaLoader)
+        if let account = sessionManager.accountManager.selectedAccount {
+            NovaLoader.showAtLaunch(in: mainWindow, name: account.userName)
+        }
         showInitial()
     }
 
@@ -228,6 +232,14 @@ extension AppRootRouter: AppStateCalculatorDelegate {
         let completion = { [weak self] in
             completion()
             self?.applicationDidTransition(to: appState)
+        }
+
+        // Nova E2E: statt der App kommt etwas anderes (Anmeldung, Sperre, Fehler): Ladebildschirm sofort weg
+        switch appState {
+        case .authenticated, .loading, .headless, .migrating:
+            break
+        default:
+            NovaLoader.dismissNow()
         }
 
         switch appState {
@@ -478,6 +490,9 @@ extension AppRootRouter: AppStateCalculatorDelegate {
 
         replaceRootViewController(by: authenticatedRouter.zClientViewController) { [weak self] in
             completion()
+            if let self {
+                NovaLoader.sessionReady(userSession, appWindow: self.mainWindow)
+            }
             self?.presentAccountLimitAlertIfNeeded()
         }
     }

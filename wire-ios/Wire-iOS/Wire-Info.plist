@@ -156,11 +156,11 @@
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
-		<string>Black</string>
+		<string>NovaLoaderBackground</string>
 		<key>UIImageName</key>
-		<string>Wire/Shield</string>
+		<string>nova-start-logo</string>
 		<key>UIImageRespectsSafeAreaInsets</key>
-		<true/>
+		<false/>
 	</dict>
 	<key>UIPrerenderedIcon</key>
 	<true/>
