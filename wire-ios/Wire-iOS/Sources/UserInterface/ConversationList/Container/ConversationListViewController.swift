@@ -374,6 +374,7 @@ final class ConversationListViewController: UIViewController {
 
         if let searchBar = novaSearchController?.searchBar {
             searchBar.searchBarStyle = .minimal
+            NovaGlass.styleSearchField(searchBar.searchTextField)
             searchBar.sizeToFit()
             let searchRow = UIView()
             searchBar.translatesAutoresizingMaskIntoConstraints = false

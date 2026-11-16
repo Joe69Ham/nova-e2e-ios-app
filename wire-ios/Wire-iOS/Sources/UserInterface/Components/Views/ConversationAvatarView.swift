@@ -34,6 +34,15 @@ final class ConversationAvatarView: UIView {
         return view
     }()
 
+    /// Nova E2E: Uhr für offene Kontaktanfragen
+    lazy var pendingClockView: UIView = {
+        let view = NovaGlass.pendingClockView()
+        addSubview(view)
+        view.fitIn(view: self)
+        view.isHidden = true
+        return view
+    }()
+
     lazy var groupIconAvatarView: ConversationGroupAvatarView = {
         let view = ConversationGroupAvatarView()
         addSubview(view)
@@ -58,9 +67,17 @@ final class ConversationAvatarView: UIView {
         case let .conversation(conversation: conversation) where conversation.conversationType == .oneOnOne:
             let users = conversation.stableRandomParticipants.filter { !$0.isSelfUser }
             configureForOneOnOne(users)
+        case let .conversation(conversation: conversation)
+            where NovaGlass.usePendingClock && conversation.conversationType == .connection:
+            // Nova E2E: offene Kontaktanfrage – Uhr im runden Feld wie in der Web-Vorschau statt leerem Quadrat
+            configureForOneOnOne([])
+            connectAvatarView.isHidden = true
+            pendingClockView.isHidden = false
+            return
         default:
             configureForOneOnOne([])
         }
+        pendingClockView.isHidden = true
     }
 
     private func configureForGroup(_ conversation: any ConversationGroupAvatarViewConversation) {

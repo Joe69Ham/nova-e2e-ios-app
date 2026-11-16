@@ -85,8 +85,9 @@ extension ConversationListViewController: ConversationListContainerViewModelDele
         accountImageView.accessibilityTraits = .button
         accountImageView.accessibilityHint = L10n.Accessibility.ConversationsList.AccountButton.hint
         accountImageView.translatesAutoresizingMaskIntoConstraints = false
-        accountImageView.widthAnchor.constraint(equalToConstant: 28).isActive = true
-        accountImageView.heightAnchor.constraint(equalToConstant: 28).isActive = true
+        let avatarSize: CGFloat = NovaNavigation.useBottomNav ? 36 : 28
+        accountImageView.widthAnchor.constraint(equalToConstant: avatarSize).isActive = true
+        accountImageView.heightAnchor.constraint(equalToConstant: avatarSize).isActive = true
 
         let design = AccountImageViewDesign()
         accountImageView.imageBorderWidth = design.borderWidth
@@ -95,13 +96,14 @@ extension ConversationListViewController: ConversationListContainerViewModelDele
         accountImageView.busyColor = design.availabilityIndicator.busyColor
         accountImageView.awayColor = design.availabilityIndicator.awayColor
         accountImageView.availabilityIndicatorBackgroundColor = design.availabilityIndicator.backgroundViewColor
+        if NovaNavigation.useBottomNav {
+            // Nova E2E: Profilbild-Perle wie .nova-list-top__me (silberner Ring)
+            accountImageView.imageBorderWidth = 1.5
+            accountImageView.imageBorderColor = UIColor(red: 235 / 255, green: 240 / 255, blue: 245 / 255, alpha: 0.5)
+        }
 
         let tapGestureRecognizer = UITapGestureRecognizer(target: self, action: #selector(presentProfile))
         accountImageView.addGestureRecognizer(tapGestureRecognizer)
-
-        accountImageView.translatesAutoresizingMaskIntoConstraints = false
-        accountImageView.widthAnchor.constraint(equalToConstant: 28).isActive = true
-        accountImageView.heightAnchor.constraint(equalToConstant: 28).isActive = true
 
         return accountImageView
     }
@@ -364,6 +366,7 @@ extension ConversationListViewController: ConversationListContainerViewModelDele
             moreButton.showsMenuAsPrimaryAction = true
             moreButton.menu = UIMenu(children: [folderAction, archiveAction])
             moreButton.accessibilityLabel = String(localized: "nova.more", defaultValue: "More")
+            NovaGlass.stylePearl(moreButton, size: 40)
             navigationItem.rightBarButtonItems?.insert(UIBarButtonItem(customView: moreButton), at: 0)
         }
 

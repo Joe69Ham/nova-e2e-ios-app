@@ -58,9 +58,20 @@ final class ConversationListItemView: UIView {
 
     var selected = false {
         didSet {
+            if NovaGlass.useListCards {
+                // Nova E2E: Auswahl als Glas-Karte mit silberner Kante (.conversation-list-cell--active)
+                backgroundColor = .clear
+                NovaGlass.setCard(on: self, visible: selected)
+                return
+            }
             backgroundColor = selected ? SemanticColors.View.backgroundUserCellHightLighted : SemanticColors.View
                 .backgroundUserCell
         }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        NovaGlass.layoutCard(in: self) // Nova E2E: Glas-Karte mitführen
     }
 
     var visualDrawerOffset: CGFloat = 0 {

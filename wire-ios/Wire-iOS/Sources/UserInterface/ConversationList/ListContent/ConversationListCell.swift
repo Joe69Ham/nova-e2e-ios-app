@@ -139,7 +139,7 @@ final class ConversationListCell: SwipeMenuCollectionCell,
 
     override var isSelected: Bool {
         didSet {
-            if isIPadRegular() {
+            if isIPadRegular() || NovaGlass.useListCards {
                 itemView.selected = isSelected || isHighlighted
             }
         }
@@ -147,7 +147,7 @@ final class ConversationListCell: SwipeMenuCollectionCell,
 
     override var isHighlighted: Bool {
         didSet {
-            if isIPadRegular() {
+            if isIPadRegular() || NovaGlass.useListCards {
                 itemView.selected = isSelected || isHighlighted
             } else {
                 itemView.selected = isHighlighted
