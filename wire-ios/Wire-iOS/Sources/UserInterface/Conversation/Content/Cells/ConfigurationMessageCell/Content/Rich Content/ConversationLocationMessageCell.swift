@@ -45,7 +45,8 @@ final class ConversationLocationMessageCell: UIView, ConversationMessageCell, Co
     private let containerView = UIView()
     private let obfuscationView = ObfuscationView(icon: .locationPin)
     private let addressContainerView = UIView()
-    private let addressLabel = UILabel()
+    /// Nova E2E (Joe, Build-13-Test): Koordinaten per langem Drücken markier- und kopierbar (Textfeld nur lesbar)
+    private let addressLabel = UITextView()
     private let openButton = UIButton(type: .system)
     private var contentStack: UIStackView?
 
@@ -85,7 +86,13 @@ final class ConversationLocationMessageCell: UIView, ConversationMessageCell, Co
         containerView.isAccessibilityElement = true
         containerView.accessibilityIdentifier = Locators.ActiveConversationPage.locationMap.rawValue
 
-        addressLabel.numberOfLines = 0
+        addressLabel.isEditable = false
+        addressLabel.isSelectable = true
+        addressLabel.isScrollEnabled = false
+        addressLabel.backgroundColor = .clear
+        addressLabel.textContainerInset = .zero
+        addressLabel.textContainer.lineFragmentPadding = 0
+        addressLabel.dataDetectorTypes = []
 
         var knopf = UIButton.Configuration.plain()
         knopf.title = String(localized: "nova.location.open_in_maps", defaultValue: "Open in Maps")
@@ -142,10 +149,9 @@ final class ConversationLocationMessageCell: UIView, ConversationMessageCell, Co
         addressContainerView.isHidden = object.isObfuscated
 
         // immer die Koordinaten; einen mitgeschickten Namen (ältere Clients) darüber
-        let koordinaten = String(
-            format: "%.5f, %.5f",
-            object.location.coordinate.latitude,
-            object.location.coordinate.longitude
+        let koordinaten = NovaLocationText.coordinates(
+            latitude: object.location.coordinate.latitude,
+            longitude: object.location.coordinate.longitude
         )
         let text = if let name = object.location.name, !name.isEmpty { "\(name)\n\(koordinaten)" } else { koordinaten }
         addressLabel.text = text

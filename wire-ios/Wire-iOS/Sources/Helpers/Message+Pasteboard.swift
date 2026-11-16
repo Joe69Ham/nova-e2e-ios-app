@@ -36,11 +36,22 @@ extension ZMConversationMessage {
             }
 
             UIPasteboard.general.setMediaAsset(mediaAsset)
-        } else if isLocation {
-            if let locationName = locationMessageData?.name {
-                pasteboard.string = locationName
-            }
+        } else if isLocation, let location = locationMessageData {
+            // Nova E2E (Joe, Build-13-Test): Koordinaten als Text „48.137154, 11.576124“ – direkt in Karten-Suche
+            // einfügbar. Standort-Nachrichten haben seit Build 13 keinen Ortsnamen mehr.
+            pasteboard.string = NovaLocationText.coordinates(
+                latitude: Double(location.latitude),
+                longitude: Double(location.longitude)
+            )
         }
     }
 
+}
+
+/// Nova E2E: einheitliches Koordinaten-Format (Punkt als Dezimaltrenner, 6 Nachkommastellen, unabhängig von der Sprache)
+enum NovaLocationText {
+    static func coordinates(latitude: Double, longitude: Double) -> String {
+        let posix = Locale(identifier: "en_US_POSIX")
+        return String(format: "%.6f, %.6f", locale: posix, latitude, longitude)
+    }
 }
