@@ -372,7 +372,7 @@ final class SettingsPropertyFactory {
             return SettingsBlockProperty(
                 propertyName: propertyName,
                 getAction: { _ in
-                    let disableCallKit: Bool = Settings.shared[.disableCallKit] ?? false
+                    let disableCallKit: Bool = Settings.shared[.disableCallKit] ?? true // Nova E2E: Standard AUS
                     return SettingsPropertyValue(disableCallKit)
                 },
                 setAction: { _, value, _  in

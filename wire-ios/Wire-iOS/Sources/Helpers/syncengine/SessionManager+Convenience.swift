@@ -54,7 +54,8 @@ extension SessionManager {
     }
 
     func updateCallNotificationStyleFromSettings() {
-        let isCallKitDisabled = Settings.shared[.disableCallKit] == true || SecurityFlags.forceCallKitDisabled.isEnabled
+        // Nova E2E: ohne Einstellung ist „Mit iOS teilen“ aus (Joe, 16.11.2026)
+        let isCallKitDisabled = (Settings.shared[.disableCallKit] ?? true) || SecurityFlags.forceCallKitDisabled.isEnabled
         let isCallKitEnabled = !isCallKitDisabled
         let hasAudioPermissions = AVCaptureDevice.authorizationStatus(for: AVMediaType.audio) == AVAuthorizationStatus
             .authorized

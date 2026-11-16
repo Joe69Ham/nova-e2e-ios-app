@@ -2324,6 +2324,8 @@ to reset this device and log in again";
 
 /* Nova E2E: warning before message previews are turned on */
 "nova.preview.warning.title" = "Show message previews?";
-"nova.preview.warning.message" = "If you turn on previews, sender and message are visible on the lock screen and are stored by the operating system in Notification Center. Anyone holding your device can read them. Nova cannot prevent this.";
+"nova.preview.warning.message" = "Sender and message will then be visible on the lock screen and stored by the operating system in Notification Center. Anyone who has your device in their hands can read them. The content is decrypted only on your device and never passes through Apple or Google.";
 "nova.preview.warning.cancel" = "Cancel";
-"nova.preview.warning.confirm" = "Turn on anyway";
+"nova.preview.warning.confirm" = "Show previews";
+"nova.callkit.warning.message" = "Calls will then appear in the iOS call history. If iCloud is on, this history is shared with Apple.";
+"nova.callkit.warning.confirm" = "Turn on anyway";
