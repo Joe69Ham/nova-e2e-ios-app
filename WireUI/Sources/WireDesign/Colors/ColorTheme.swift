@@ -214,6 +214,7 @@ public enum ColorTheme {
     public enum OwnChatBubbles {
 
         public static func primary(_ accentColor: WireAccentColor) -> UIColor {
+            if NovaBubbleColor.isEnabled { return NovaBubbleColor.current.ownFill }
             guard !NovaWebColors.useWebAccent else { return NovaWebColors.accent800 }
             return switch accentColor {
             case .blue:
@@ -274,7 +275,9 @@ public enum ColorTheme {
 
     public enum OthersChatBubbles {
         /// light gray 20 / dark gray 90
-        public static let primary = UIColor(light: .gray20, dark: .gray90)
+        public static var primary: UIColor {
+            NovaBubbleColor.isEnabled ? NovaBubbleColor.othersFill : UIColor(light: .gray20, dark: .gray90)
+        }
         public static let onPrimary = UIColor(light: .black, dark: .white)
 
         /// white / dark gray 95

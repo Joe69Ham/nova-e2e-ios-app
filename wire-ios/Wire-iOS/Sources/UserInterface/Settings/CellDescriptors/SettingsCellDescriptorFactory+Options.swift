@@ -29,6 +29,7 @@ extension SettingsCellDescriptorFactory {
 
     var optionsGroup: any SettingsCellDescriptorType {
         let descriptors = [
+            novaChatAppearanceSection,
             notificationVisibleSection,
             chatHeadsSection,
             soundAlertSection,
@@ -60,6 +61,14 @@ extension SettingsCellDescriptorFactory {
     }
 
     // MARK: - Sections
+
+    /// Nova E2E: Blasenfarbe und Quallen-Hintergrund (Joe, Build-10-Feedback)
+    private var novaChatAppearanceSection: SettingsSectionDescriptorType {
+        let cell = SettingsExternalScreenCellDescriptor(title: "Chat-Darstellung") {
+            NovaChatAppearanceViewController()
+        }
+        return SettingsSectionDescriptor(cellDescriptors: [cell], header: "Darstellung", footer: nil)
+    }
 
     private var notificationVisibleSection: SettingsSectionDescriptorType {
         let notificationToggle = SettingsPropertyToggleCellDescriptor(

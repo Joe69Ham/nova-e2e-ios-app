@@ -48,6 +48,16 @@ final class ConversationMessageContainerView: UIView {
             } else {
                 .clear
             }
+            // Nova E2E: feiner Glas-Rand um die halbdurchsichtige Blase (NovaBubbleColor)
+            if NovaBubbleColor.isEnabled, isBubble {
+                layer.borderWidth = 1
+                layer.borderColor = switch bubbleStyle {
+                case .otherMessage: NovaBubbleColor.othersBorder.cgColor
+                case .ownMessage: NovaBubbleColor.current.ownBorder.cgColor
+                }
+            } else {
+                layer.borderWidth = 0
+            }
             setNeedsLayout()
         }
     }
