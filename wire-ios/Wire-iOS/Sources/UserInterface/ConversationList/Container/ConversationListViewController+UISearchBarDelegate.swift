@@ -23,4 +23,15 @@ extension ConversationListViewController: UISearchBarDelegate {
         searchBar.text = ""
         applySearchText()
     }
+
+    // Nova E2E: eigenständiges Suchfeld (ohne UISearchController) – gleiche Verzögerung wie updateSearchResults
+    func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
+        guard navigationItem.searchController == nil else { return }
+        NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(applySearchText), object: nil)
+        perform(#selector(applySearchText), with: nil, afterDelay: 0.2)
+    }
+
+    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+        searchBar.resignFirstResponder()
+    }
 }

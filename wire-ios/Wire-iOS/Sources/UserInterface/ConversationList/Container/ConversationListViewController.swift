@@ -53,8 +53,10 @@ final class ConversationListViewController: UIViewController {
     // Nova E2E (N7): Filter-Chips und Suche als eigene Zeilen unter der Überschrift (Reihenfolge wie Vorschau:
     // Überschrift, Chips, Suche). Der iOS-26-Platz `largeSubtitleView` zeigte die Chips neben der Suche nicht an (Build 7).
     lazy var novaChipsHost = UIView()
-    private var novaSearchController: UISearchController?
-    private var listSearchController: UISearchController? { navigationItem.searchController ?? novaSearchController }
+    /// Nova E2E: eigenständiges Suchfeld in der Zeile unter den Chips. Ein UISearchController nahm das Feld beim
+    /// Antippen aus der Zeile (Feld verschwand, Eingabe filterte nicht – Simulator 16.11.).
+    private var novaSearchBar: UISearchBar?
+    private var listSearchBar: UISearchBar? { navigationItem.searchController?.searchBar ?? novaSearchBar }
 
     private lazy var filterLabel: UILabel = {
         let label = UILabel()
@@ -372,7 +374,7 @@ final class ConversationListViewController: UIViewController {
         ])
         stackView.insertArrangedSubview(chipsRow, at: 0)
 
-        if let searchBar = novaSearchController?.searchBar {
+        if let searchBar = novaSearchBar {
             searchBar.searchBarStyle = .minimal
             NovaGlass.styleSearchField(searchBar.searchTextField)
             searchBar.sizeToFit()
@@ -573,19 +575,27 @@ final class ConversationListViewController: UIViewController {
 
     private func setupSearchController() {
         let filter = listContentController.listViewModel.selectedFilter
+        if NovaNavigation.useBottomNav {
+            let searchBar = UISearchBar()
+            searchBar.isTranslucent = false
+            searchBar.searchTextField.accessibilityIdentifier =
+                Self.makeSearchController().searchBar.searchTextField.accessibilityIdentifier
+            searchBar.delegate = self
+            searchBar.placeholder = Self.searchPlaceholderText(for: filter)
+            novaSearchBar = searchBar
+            clipboardDelegate = ClipboardRestrictedTextFieldDelegate.restrictSearchBarIfNeeded(
+                searchBar,
+                isContextMenuAllowed: SecurityFlags.clipboard.isEnabled
+            )
+            return
+        }
         let searchController = Self.makeSearchController()
         searchController.searchBar.delegate = self
         searchController.searchResultsUpdater = self
         searchController.searchBar.placeholder = Self.searchPlaceholderText(for: filter)
-        if NovaNavigation.useBottomNav {
-            searchController.hidesNavigationBarDuringPresentation = false
-            novaSearchController = searchController
-            definesPresentationContext = true
-        } else {
-            navigationItem.searchController = searchController
-            navigationItem.preferredSearchBarPlacement = .stacked
-            navigationItem.hidesSearchBarWhenScrolling = false
-        }
+        navigationItem.searchController = searchController
+        navigationItem.preferredSearchBarPlacement = .stacked
+        navigationItem.hidesSearchBarWhenScrolling = false
 
         clipboardDelegate = ClipboardRestrictedTextFieldDelegate.restrictSearchBarIfNeeded(
             searchController.searchBar,
@@ -649,18 +659,17 @@ final class ConversationListViewController: UIViewController {
         configureEmptyPlaceholder()
 
         let filter = listContentController.listViewModel.selectedFilter
-        listSearchController?.searchBar.placeholder = Self.searchPlaceholderText(for: filter)
+        listSearchBar?.placeholder = Self.searchPlaceholderText(for: filter)
 
         // This should actually be done as a result of an empty list of conversations, not directly when selecting a
         // filter.
-        listSearchController?.searchBar.isEnabled = !isEmptyPlaceholderVisible
+        listSearchBar?.isEnabled = !isEmptyPlaceholderVisible
 
     }
 
     @objc
     func applySearchText() {
-        let searchText = listSearchController?
-            .searchBar
+        let searchText = listSearchBar?
             .text?
             .trimmingCharacters(in: .whitespaces)
             .lowercased() ?? ""
