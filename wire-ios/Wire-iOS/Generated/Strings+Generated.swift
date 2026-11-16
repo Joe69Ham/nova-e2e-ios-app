@@ -4887,6 +4887,18 @@ internal enum L10n {
     internal enum Nova {
       /// More
       internal static let more = L10n.tr("Localizable", "nova.more", fallback: "More")
+      internal enum About {
+        /// © 2026 AVEGANDO AI LABS LLC
+        internal static let copyright = L10n.tr("Localizable", "nova.about.copyright", fallback: "© 2026 AVEGANDO AI LABS LLC")
+        internal enum Support {
+          /// Contact support
+          internal static let contact = L10n.tr("Localizable", "nova.about.support.contact", fallback: "Contact support")
+          /// Support
+          internal static let title = L10n.tr("Localizable", "nova.about.support.title", fallback: "Support")
+          /// Support website
+          internal static let website = L10n.tr("Localizable", "nova.about.support.website", fallback: "Support website")
+        }
+      }
       internal enum AccentColor {
         /// Champagne
         internal static let champagne = L10n.tr("Localizable", "nova.accent_color.champagne", fallback: "Champagne")
@@ -4905,9 +4917,60 @@ internal enum L10n {
         /// 1:1
         internal static let directs = L10n.tr("Localizable", "nova.filter.directs", fallback: "1:1")
       }
+      internal enum Invite {
+        /// I’m on Nova E²E. Join me: %@
+        internal static func message(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "nova.invite.message", String(describing: p1), fallback: "I’m on Nova E²E. Join me: %@")
+        }
+        /// I’m on Nova E²E.
+        /// Create your account: %@
+        internal static func messageNoHandle(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "nova.invite.message_no_handle", String(describing: p1), fallback: "I’m on Nova E²E.\nCreate your account: %@")
+        }
+      }
+      internal enum Licenses {
+        /// GPL-3.0 license text
+        internal static let gplText = L10n.tr("Localizable", "nova.licenses.gpl_text", fallback: "GPL-3.0 license text")
+        /// Open-source licenses
+        internal static let title = L10n.tr("Localizable", "nova.licenses.title", fallback: "Open-source licenses")
+        /// Nova E²E is based on Wire, © Wire Swiss GmbH.
+        internal static let wire = L10n.tr("Localizable", "nova.licenses.wire", fallback: "Nova E²E is based on Wire, © Wire Swiss GmbH.")
+        internal enum License {
+          /// This program is free software. You can redistribute and modify it under the terms of the GNU General Public License, version 3 (GPL-3.0). It comes without any warranty.
+          internal static let body = L10n.tr("Localizable", "nova.licenses.license.body", fallback: "This program is free software. You can redistribute and modify it under the terms of the GNU General Public License, version 3 (GPL-3.0). It comes without any warranty.")
+          /// License
+          internal static let title = L10n.tr("Localizable", "nova.licenses.license.title", fallback: "License")
+        }
+      }
       internal enum List {
         /// Chats
         internal static let title = L10n.tr("Localizable", "nova.list.title", fallback: "Chats")
+      }
+      internal enum Plus {
+        /// Add contact
+        internal static let addContact = L10n.tr("Localizable", "nova.plus.add_contact", fallback: "Add contact")
+        /// Invite friends
+        internal static let invite = L10n.tr("Localizable", "nova.plus.invite", fallback: "Invite friends")
+        /// New chat
+        internal static let newChat = L10n.tr("Localizable", "nova.plus.new_chat", fallback: "New chat")
+        /// New group
+        internal static let newGroup = L10n.tr("Localizable", "nova.plus.new_group", fallback: "New group")
+        internal enum AddContact {
+          /// Send a contact request
+          internal static let hint = L10n.tr("Localizable", "nova.plus.add_contact.hint", fallback: "Send a contact request")
+        }
+        internal enum Invite {
+          /// Share your personal link
+          internal static let hint = L10n.tr("Localizable", "nova.plus.invite.hint", fallback: "Share your personal link")
+        }
+        internal enum NewChat {
+          /// Find a person by name or username
+          internal static let hint = L10n.tr("Localizable", "nova.plus.new_chat.hint", fallback: "Find a person by name or username")
+        }
+        internal enum NewGroup {
+          /// Several people in one conversation
+          internal static let hint = L10n.tr("Localizable", "nova.plus.new_group.hint", fallback: "Several people in one conversation")
+        }
       }
     }
     internal enum OpenLink {
