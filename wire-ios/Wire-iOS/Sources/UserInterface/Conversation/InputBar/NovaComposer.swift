@@ -234,7 +234,8 @@ final class NovaInputMenuView: UIView {
                 stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
                 stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
                 stack.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor),
-                heightAnchor.constraint(equalToConstant: 82)
+                // Symbol 46 + Abstand 4 + zwei Zeilen Namen
+                heightAnchor.constraint(equalToConstant: 96)
             ])
             items.forEach { stack.addArrangedSubview(tile(for: $0, width: 64)) }
 
@@ -334,8 +335,7 @@ private final class NovaMenuTile: UIControl {
         titel.font = .systemFont(ofSize: 11, weight: .medium)
         titel.textAlignment = .center
         titel.numberOfLines = 2
-        titel.adjustsFontSizeToFitWidth = true
-        titel.minimumScaleFactor = 0.85
+        titel.lineBreakMode = .byWordWrapping
         titel.translatesAutoresizingMaskIntoConstraints = false
         addSubview(titel)
 
@@ -363,7 +363,8 @@ private final class NovaMenuTile: UIControl {
         switch title {
         case "Bild hinzufügen": "Bild"
         case "Datei senden": "Datei"
-        case "Selbstlöschende Nachricht": "Selbstlöschend"
+        // zweizeilig, damit nichts abgeschnitten wird (Joe, Build-13-Test)
+        case "Selbstlöschende Nachricht": "Selbst-\nlöschend"
         case "Foto aufnehmen": "Kamera"
         case "Video aufnehmen": "Video"
         case "Jemanden erwähnen": "Erwähnen"
