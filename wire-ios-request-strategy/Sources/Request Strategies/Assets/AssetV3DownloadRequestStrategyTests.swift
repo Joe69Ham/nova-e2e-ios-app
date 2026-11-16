@@ -395,7 +395,7 @@ extension AssetV3DownloadRequestStrategyTests {
             let request = self.sut.nextRequest(for: self.apiVersion)
             let response = ZMTransportResponse(
                 payload: [] as ZMTransportData,
-                httpStatus: 404,
+                httpStatus: 400, // Nova E²E: 404 no longer deletes, see test below
                 transportSessionError: .none,
                 apiVersion: self.apiVersion.rawValue
             )
@@ -408,6 +408,50 @@ extension AssetV3DownloadRequestStrategyTests {
         syncMOC.performGroupedAndWait {
             // THEN
             XCTAssertTrue(message.isZombieObject)
+        }
+    }
+
+    // Nova E²E: the server removes files after the retention period and answers 404.
+    // The message must stay and be marked as not found, and it must not be requested again.
+    func testThatItKeepsMessageAndMarksItNotFound_404_V3() {
+        let message: ZMAssetClientMessage = syncMOC.performGroupedAndWait {
+            // GIVEN
+            let (msg, _, _, _) = self.createFileMessageWithAssetId(in: self.conversation)!
+            msg.requestFileDownload()
+            return msg
+        }
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+
+        syncMOC.performGroupedAndWait {
+            let request = self.sut.nextRequest(for: self.apiVersion)
+            let response = ZMTransportResponse(
+                payload: [] as ZMTransportData,
+                httpStatus: 404,
+                transportSessionError: .none,
+                apiVersion: self.apiVersion.rawValue
+            )
+
+            // WHEN
+            request?.complete(with: response)
+        }
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+
+        syncMOC.performGroupedAndWait {
+            // THEN
+            XCTAssertFalse(message.isZombieObject)
+            XCTAssertEqual(message.transferState, .notFound)
+            XCTAssertFalse(message.isDownloading)
+        }
+
+        // WHEN the UI asks again (image cells do this every time they are shown)
+        syncMOC.performGroupedAndWait {
+            message.requestFileDownload()
+        }
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+
+        syncMOC.performGroupedAndWait {
+            // THEN no new request is created
+            XCTAssertNil(self.sut.nextRequest(for: self.apiVersion))
         }
     }
 

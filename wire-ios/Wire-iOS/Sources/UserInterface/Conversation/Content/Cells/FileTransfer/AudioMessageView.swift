@@ -73,6 +73,19 @@ final class AudioMessageView: UIView, TransferView {
 
     private let loadingView = ThreeDotsLoadingView()
 
+    /// Nova E²E: shown when the audio file is no longer on the server (HTTP 404)
+    private let notAvailableLabel: UILabel = {
+        let label = UILabel()
+        label.font = .smallSemiboldFont
+        label.textColor = SemanticColors.Label.textDefault
+        label.numberOfLines = 2
+        label.adjustsFontSizeToFitWidth = true
+        label.minimumScaleFactor = 0.8
+        label.text = L10n.Localizable.Content.File.notAvailable
+        label.accessibilityIdentifier = "AudioNotAvailableLabel"
+        return label
+    }()
+
     private var allViews: [UIView] = []
 
     private var expectingDownload: Bool = false
@@ -110,7 +123,8 @@ final class AudioMessageView: UIView, TransferView {
             downloadProgressView,
             playerProgressView,
             waveformProgressView,
-            loadingView
+            loadingView,
+            notAvailableLabel
         ]
         allViews.forEach(addSubview)
 
@@ -137,7 +151,8 @@ final class AudioMessageView: UIView, TransferView {
             downloadProgressView,
             playerProgressView,
             waveformProgressView,
-            loadingView
+            loadingView,
+            notAvailableLabel
         ].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
 
         NSLayoutConstraint.activate([
@@ -168,7 +183,11 @@ final class AudioMessageView: UIView, TransferView {
             waveformProgressView.heightAnchor.constraint(equalToConstant: 32),
 
             loadingView.centerXAnchor.constraint(equalTo: centerXAnchor),
-            loadingView.centerYAnchor.constraint(equalTo: centerYAnchor)
+            loadingView.centerYAnchor.constraint(equalTo: centerYAnchor),
+
+            notAvailableLabel.leftAnchor.constraint(equalTo: leftAnchor, constant: 12),
+            notAvailableLabel.rightAnchor.constraint(equalTo: rightAnchor, constant: -12),
+            notAvailableLabel.centerYAnchor.constraint(equalTo: centerYAnchor)
         ])
     }
 
@@ -239,6 +258,7 @@ final class AudioMessageView: UIView, TransferView {
         switch state {
         case .obfuscated: visibleViews = []
         case .unavailable: visibleViews = [loadingView]
+        case .notFound: visibleViews = [notAvailableLabel] // Nova E²E
         case .downloading, .uploading:
             visibleViews.append(downloadProgressView)
             downloadProgressView.setProgress(fileMessageData.progress, animated: !isInitial)
@@ -427,6 +447,9 @@ final class AudioMessageView: UIView, TransferView {
                 downloadProgressView.setProgress(0, animated: false)
                 delegate?.transferView(self, didSelect: .cancel)
             }
+
+        case .notFound:
+            return // Nova E²E: nothing to play or retry
         }
     }
 

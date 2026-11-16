@@ -710,6 +710,7 @@
 "content.file.downloading" = "Herunterladen…";
 "content.file.upload_failed" = "Hochladen fehlgeschlagen";
 "content.file.upload_cancelled" = "Hochladen abgebrochen";
+"content.file.not_available" = "Nicht mehr verfügbar, beim Absender neu anfordern";
 "content.file.upload_video" = "Videos";
 "content.file.take_video" = "Video aufnehmen";
 "content.file.browse" = "Durchsuchen";

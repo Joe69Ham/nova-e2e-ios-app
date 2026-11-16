@@ -53,6 +53,18 @@ final class VideoMessageView: UIView, TransferView {
 
     private let loadingView = ThreeDotsLoadingView()
 
+    /// Nova E²E: shown when the video is no longer on the server (HTTP 404)
+    private let notAvailableLabel: UILabel = {
+        let label = UILabel()
+        label.font = .smallSemiboldFont
+        label.textColor = SemanticColors.Label.textDefault
+        label.numberOfLines = 0
+        label.textAlignment = .center
+        label.text = L10n.Localizable.Content.File.notAvailable
+        label.accessibilityIdentifier = "VideoNotAvailableLabel"
+        return label
+    }()
+
     private var allViews: [UIView] = []
     private var state: FileMessageViewState = .unavailable
 
@@ -79,7 +91,15 @@ final class VideoMessageView: UIView, TransferView {
 
         loadingView.isHidden = true
 
-        self.allViews = [previewImageView, playButton, bottomGradientView, progressView, timeLabel, loadingView]
+        self.allViews = [
+            previewImageView,
+            playButton,
+            bottomGradientView,
+            progressView,
+            timeLabel,
+            loadingView,
+            notAvailableLabel
+        ]
         allViews.forEach(addSubview)
 
         createConstraints()
@@ -101,7 +121,8 @@ final class VideoMessageView: UIView, TransferView {
             playButton,
             bottomGradientView,
             timeLabel,
-            loadingView
+            loadingView,
+            notAvailableLabel
         ].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
 
         let sizeConstraint = widthAnchor.constraint(equalTo: heightAnchor, constant: 4 / 3)
@@ -136,7 +157,11 @@ final class VideoMessageView: UIView, TransferView {
                 timeLabel.bottomAnchor.constraint(equalTo: bottomGradientView.bottomAnchor, constant: -16),
 
                 loadingView.centerXAnchor.constraint(equalTo: previewImageView.centerXAnchor),
-                loadingView.centerYAnchor.constraint(equalTo: previewImageView.centerYAnchor)
+                loadingView.centerYAnchor.constraint(equalTo: previewImageView.centerYAnchor),
+
+                notAvailableLabel.centerYAnchor.constraint(equalTo: previewImageView.centerYAnchor),
+                notAvailableLabel.leadingAnchor.constraint(equalTo: previewImageView.leadingAnchor, constant: 16),
+                notAvailableLabel.trailingAnchor.constraint(equalTo: previewImageView.trailingAnchor, constant: -16)
             ]
         )
     }
@@ -180,6 +205,10 @@ final class VideoMessageView: UIView, TransferView {
 
         guard state != .unavailable else {
             return [loadingView]
+        }
+
+        guard state != .notFound else {
+            return [previewImageView, notAvailableLabel]
         }
 
         var visibleViews: [UIView] = [playButton, previewImageView]
@@ -260,6 +289,9 @@ final class VideoMessageView: UIView, TransferView {
             } else {
                 delegate?.transferView(self, didSelect: .present)
             }
+
+        case .notFound:
+            return // Nova E²E: nothing to play or retry
         }
     }
 

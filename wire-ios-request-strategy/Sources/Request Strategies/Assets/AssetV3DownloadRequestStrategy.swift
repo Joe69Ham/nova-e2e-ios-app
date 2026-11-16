@@ -89,6 +89,9 @@ public final class AssetV3DownloadRequestStrategy: AbstractRequestStrategy, ZMDo
             guard let self else { return }
             guard let object = try? managedObjectContext.existingObject(with: objectID) else { return }
             guard let message = object as? ZMAssetClientMessage, !message.hasDownloadedFile else { return }
+            // Nova E²E: a file that the server reported as gone (404) is not requested again.
+            // Image cells request the download every time they are shown, so this also prevents a request loop.
+            guard message.transferState != .notFound else { return }
             message.isDownloading = true
             assetDownstreamObjectSync.whiteListObject(message)
             RequestAvailableNotification.notifyNewRequestsAvailable(self)
@@ -122,6 +125,15 @@ public final class AssetV3DownloadRequestStrategy: AbstractRequestStrategy, ZMDo
 
         if response.result == .success {
             decryptSuccess = storeAndDecrypt(data: response.rawData!, for: assetClientMessage)
+        }
+//        Nova E²E: the server removes message files after the retention period (30 days) and then answers 404.
+//        Keep the message and mark the file as no longer available instead of deleting the whole message,
+//        so the conversation shows "No longer available, ask the sender to send it again".
+        else if response.result == .permanentError, response.httpStatus == 404 {
+            zmLog.debug("asset not found on remote (404), keeping message and marking it as not found")
+            assetClientMessage.updateTransferState(.notFound, synchronize: false)
+            managedObjectContext.enqueueDelayedSave()
+            return
         }
 //        When the backend redirects to the cloud service to get the image, it could be that the
 //        network bandwidth of the device is really bad. If the time interval is pretty long before

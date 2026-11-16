@@ -160,6 +160,7 @@ final class FileTransferView: UIView, TransferView {
         }
 
         actionButton.isUserInteractionEnabled = true
+        bottomLabel.numberOfLines = 1
 
         switch fileMessageData.transferState {
 
@@ -196,6 +197,12 @@ final class FileTransferView: UIView, TransferView {
             let secondLine = fileSizeAttributed + dot + attributedStatusText
             topLabel.attributedText = firstLine
             bottomLabel.attributedText = secondLine
+        case .notFound:
+            // Nova E²E: file no longer on the server, show the hint instead of size and type
+            let statusText = L10n.Localizable.Content.File.notAvailable && labelFont && labelTextColor
+            topLabel.attributedText = fileNameAttributed
+            bottomLabel.attributedText = statusText
+            bottomLabel.numberOfLines = 2
         }
 
         topLabel.accessibilityValue = topLabel.attributedText?.string ?? ""
@@ -221,7 +228,7 @@ final class FileTransferView: UIView, TransferView {
         case .uploading, .downloading:
             visibleViews.append(progressView)
             progressView.setProgress(message.fileMessageData!.progress, animated: !isInitial)
-        case .uploaded, .downloaded:
+        case .uploaded, .downloaded, .notFound:
             visibleViews.append(contentsOf: [fileTypeIconView])
         default:
             break
@@ -273,6 +280,9 @@ final class FileTransferView: UIView, TransferView {
             } else {
                 delegate?.transferView(self, didSelect: .present)
             }
+
+        case .notFound:
+            return // Nova E²E: nothing to open or retry
         }
     }
 }

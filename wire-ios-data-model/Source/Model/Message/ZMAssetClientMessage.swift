@@ -183,7 +183,7 @@ public class ZMAssetClientMessage: ZMOTRMessage {
         switch transferState {
         case .uploading:
             transferState = .uploadingFailed
-        case .uploaded, .uploadingCancelled, .uploadingFailed:
+        case .uploaded, .uploadingCancelled, .uploadingFailed, .notFound:
             break
         }
     }
@@ -317,6 +317,10 @@ public enum AssetTransferState: Int16 {
     case uploaded
     case uploadingFailed
     case uploadingCancelled
+    /// Nova E²E, receiver side only: the file is no longer on the server (HTTP 404, e.g. removed after
+    /// the retention period). Set locally by the download strategy, never synchronized to other clients.
+    /// Stored in the existing Int16 attribute `transferState` (raw value 4), no Core Data model change.
+    case notFound
 }
 
 @objc

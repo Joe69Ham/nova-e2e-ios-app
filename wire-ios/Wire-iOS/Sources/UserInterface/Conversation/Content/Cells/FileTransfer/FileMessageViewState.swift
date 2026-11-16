@@ -52,6 +52,8 @@ enum FileMessageViewState {
 
     case obfuscated
 
+    case notFound /// Nova E²E: file no longer on the server (HTTP 404)
+
     // Value mapping from message consolidated state (transfer state, previewData, fileURL) to FileMessageViewState
     static func fromConversationMessage(_ message: ZMConversationMessage) -> FileMessageViewState? {
         guard
@@ -95,6 +97,8 @@ enum FileMessageViewState {
             } else {
                 return .unavailable
             }
+        case .notFound:
+            return .notFound
         }
     }
 
@@ -158,6 +162,17 @@ enum FileMessageViewState {
 
     func viewsStateForFile() -> FileMessageViewViewsState? {
         type(of: self).viewsStateForCellStateForFileMessage[self]
+    }
+
+}
+
+extension ZMConversationMessage {
+
+    /// Nova E²E: true when the file of this message is no longer on the server
+    /// (HTTP 404, e.g. removed after the retention period). File, video and audio views use
+    /// `FileMessageViewState.notFound`; the image cell uses this property.
+    var isAssetNotFoundOnServer: Bool {
+        (self as? ZMAssetClientMessage)?.transferState == .notFound
     }
 
 }

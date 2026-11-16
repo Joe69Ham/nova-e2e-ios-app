@@ -710,6 +710,7 @@
 "content.file.downloading" = "Downloading…";
 "content.file.upload_failed" = "Upload failed";
 "content.file.upload_cancelled" = "Upload cancelled";
+"content.file.not_available" = "No longer available, ask the sender to send it again";
 "content.file.upload_video" = "Videos";
 "content.file.take_video" = "Record a video";
 "content.file.browse" = "Browse";

@@ -51,6 +51,31 @@ final class ConversationImageMessageCell: UIView, ConversationMessageCell, Conte
     private let obfuscationView = ObfuscationView(icon: .photo)
     private let restrictionView = ImageMessageRestrictionView()
 
+    /// Nova E²E: shown instead of the image when the file is no longer on the server (HTTP 404)
+    private lazy var notAvailableView: UIView = {
+        let label = UILabel()
+        label.font = .smallSemiboldFont
+        label.textColor = SemanticColors.Label.textDefault
+        label.numberOfLines = 0
+        label.textAlignment = .center
+        label.adjustsFontSizeToFitWidth = true
+        label.minimumScaleFactor = 0.6
+        label.text = L10n.Localizable.Content.File.notAvailable
+        label.translatesAutoresizingMaskIntoConstraints = false
+
+        let view = UIView()
+        view.accessibilityIdentifier = "ImageNotAvailableView"
+        view.addSubview(label)
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
+            label.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+            label.topAnchor.constraint(greaterThanOrEqualTo: view.topAnchor, constant: 4),
+            label.bottomAnchor.constraint(lessThanOrEqualTo: view.bottomAnchor, constant: -4),
+            label.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+        ])
+        return view
+    }()
+
     private var aspectConstraint: NSLayoutConstraint?
     private var widthConstraint: NSLayoutConstraint?
     private var heightConstraint: NSLayoutConstraint?
@@ -138,6 +163,8 @@ final class ConversationImageMessageCell: UIView, ConversationMessageCell, Conte
         } else if !object.message.canBeShared {
             setup(restrictionView)
             restrictionView.configure()
+        } else if object.message.isAssetNotFoundOnServer {
+            setup(notAvailableView)
         } else {
             setup(imageResourceView)
             imageResourceView.contentMode = .scaleAspectFill
