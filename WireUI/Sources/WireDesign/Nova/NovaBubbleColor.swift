@@ -36,6 +36,17 @@ public enum NovaBubbleColor: String, CaseIterable {
 
     public static let isEnabled = true
     public static let defaultsKey = "nova.chat.bubbleColor"
+    public static let bubblesKey = "nova.chat.bubbles"
+
+    /// Schalter „Blasen“ in Chat-Darstellung (Joe, 16.11.2026): Standard AUS. Aus = Nachrichten ohne Blasen wie im Web
+    /// (eigene rechts, andere links, kein Hintergrund, kein Rand); an = Glas-Blasen in der gewählten Farbe.
+    public static var bubblesOn: Bool {
+        get { UserDefaults.standard.object(forKey: bubblesKey) as? Bool ?? false }
+        set {
+            UserDefaults.standard.set(newValue, forKey: bubblesKey)
+            NotificationCenter.default.post(name: didChange, object: nil)
+        }
+    }
     /// wird gesendet, wenn die Farbe gewechselt wurde
     public static let didChange = Notification.Name("NovaBubbleColorDidChange")
 
@@ -74,16 +85,22 @@ public enum NovaBubbleColor: String, CaseIterable {
         }
     }
 
-    /// Füllung der eigenen Blase (halbdurchsichtig)
+    /// Füllung der eigenen Blase (halbdurchsichtig; ohne Blasen durchsichtig)
     public var ownFill: UIColor {
-        swatch.withAlphaComponent(self == .silber ? 0.2 : 0.24)
+        guard Self.bubblesOn else { return .clear }
+        return swatch.withAlphaComponent(self == .silber ? 0.2 : 0.24)
     }
 
     /// Rand der eigenen Blase
     public var ownBorder: UIColor {
-        swatch.withAlphaComponent(self == .silber ? 0.22 : 0.4)
+        guard Self.bubblesOn else { return .clear }
+        return swatch.withAlphaComponent(self == .silber ? 0.22 : 0.4)
     }
 
-    public static let othersFill = UIColor(white: 1, alpha: 0.08)
-    public static let othersBorder = UIColor(white: 1, alpha: 0.11)
+    /// Vorschau-Farbe in der Auswahl (immer sichtbar)
+    public var swatchFill: UIColor { swatch.withAlphaComponent(self == .silber ? 0.2 : 0.24) }
+    public var swatchBorder: UIColor { swatch.withAlphaComponent(self == .silber ? 0.22 : 0.4) }
+
+    public static var othersFill: UIColor { bubblesOn ? UIColor(white: 1, alpha: 0.08) : .clear }
+    public static var othersBorder: UIColor { bubblesOn ? UIColor(white: 1, alpha: 0.11) : .clear }
 }

@@ -44,9 +44,15 @@ enum NovaChatListJellies {
 /// Nova E2E: Einstellungen → Optionen → Chat-Darstellung: Blasenfarbe und Quallen-Hintergrund.
 final class NovaChatAppearanceViewController: UITableViewController {
 
-    private enum Section: Int, CaseIterable {
+    private enum Section: CaseIterable {
+        case bubbleSwitch
         case bubbles
         case background
+    }
+
+    /// Farbauswahl nur, wenn Blasen an sind
+    private var sections: [Section] {
+        NovaBubbleColor.bubblesOn ? [.bubbleSwitch, .bubbles, .background] : [.bubbleSwitch, .background]
     }
 
     init() {
@@ -66,27 +72,30 @@ final class NovaChatAppearanceViewController: UITableViewController {
     }
 
     override func numberOfSections(in tableView: UITableView) -> Int {
-        Section.allCases.count
+        sections.count
     }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        switch Section(rawValue: section) {
+        switch sections[section] {
         case .bubbles: NovaBubbleColor.allCases.count
         default: 1
         }
     }
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        switch Section(rawValue: section) {
+        switch sections[section] {
+        case .bubbleSwitch: "Nachrichten"
         case .bubbles: "Farbe deiner Blasen"
-        default: "Hintergrund"
+        case .background: "Hintergrund"
         }
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        switch Section(rawValue: section) {
+        switch sections[section] {
+        case .bubbleSwitch:
+            "Aus: Nachrichten ohne Blasen wie im Web, deine rechts, andere links. An: Nachrichten als leichte Glas-Blasen."
         case .bubbles: "Deine Nachrichten erscheinen als leichtes Glas in dieser Farbe. Gilt nur auf diesem Gerät."
-        default: "Im Stromsparmodus und bei „Bewegung reduzieren“ bleiben die Quallen automatisch aus."
+        case .background: "Im Stromsparmodus und bei „Bewegung reduzieren“ bleiben die Quallen automatisch aus."
         }
     }
 
@@ -98,14 +107,24 @@ final class NovaChatAppearanceViewController: UITableViewController {
         cell.accessoryType = .none
         cell.selectionStyle = .default
 
-        switch Section(rawValue: indexPath.section) {
+        switch sections[indexPath.section] {
+        case .bubbleSwitch:
+            content.text = "Blasen"
+            let schalter = UISwitch()
+            schalter.isOn = NovaBubbleColor.bubblesOn
+            schalter.addAction(UIAction { [weak self] action in
+                NovaBubbleColor.bubblesOn = (action.sender as? UISwitch)?.isOn ?? false
+                self?.tableView.reloadData()
+            }, for: .valueChanged)
+            cell.accessoryView = schalter
+            cell.selectionStyle = .none
         case .bubbles:
             let farbe = NovaBubbleColor.allCases[indexPath.row]
             content.text = farbe.title
             content.image = Self.swatch(farbe)
             cell.accessoryType = farbe == NovaBubbleColor.current ? .checkmark : .none
             cell.accessibilityTraits = farbe == NovaBubbleColor.current ? [.button, .selected] : .button
-        default:
+        case .background:
             content.text = "Quallen in der Chatliste"
             let schalter = UISwitch()
             schalter.isOn = NovaChatListJellies.isOn
@@ -123,9 +142,9 @@ final class NovaChatAppearanceViewController: UITableViewController {
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        guard Section(rawValue: indexPath.section) == .bubbles else { return }
+        guard sections[indexPath.section] == .bubbles else { return }
         NovaBubbleColor.current = NovaBubbleColor.allCases[indexPath.row]
-        tableView.reloadSections(IndexSet(integer: Section.bubbles.rawValue), with: .none)
+        tableView.reloadSections(IndexSet(integer: indexPath.section), with: .none)
     }
 
     /// kleine Glas-Blase in der Farbe als Vorschau
@@ -136,9 +155,9 @@ final class NovaChatAppearanceViewController: UITableViewController {
             let pfad = UIBezierPath(roundedRect: rect, cornerRadius: 9)
             UIColor(white: 0.08, alpha: 1).setFill()
             pfad.fill()
-            farbe.ownFill.setFill()
+            farbe.swatchFill.setFill()
             pfad.fill()
-            farbe.ownBorder.setStroke()
+            farbe.swatchBorder.setStroke()
             pfad.lineWidth = 1
             pfad.stroke()
         }
