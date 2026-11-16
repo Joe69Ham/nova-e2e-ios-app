@@ -230,6 +230,18 @@ final class AudioRecorder: NSObject, AudioRecorderType {
 
             UIApplication.shared.isIdleTimerDisabled = true
 
+            // Nova E2E: Aufnahme braucht eine Sitzung mit Mikrofon. Hat etwas anderes die Kategorie umgestellt
+            // (Build 11: Ping auf .ambient), nahm der Rekorder nur Stille auf – flache Welle, kurze Datei.
+            let sitzung = AVAudioSession.sharedInstance()
+            if sitzung.category != .playAndRecord && sitzung.category != .record {
+                do {
+                    try sitzung.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
+                    try sitzung.setActive(true)
+                } catch {
+                    WireLogger.ui.error("Audio-Sitzung für Aufnahme nicht einstellbar: \(error)")
+                }
+            }
+
             self.recordTimerCallback?(0)
             self.setupDisplayLink()
 

@@ -16,16 +16,17 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-import AVFoundation
+import AudioToolbox
 import avs
 import WireLogging
 import WireSyncEngine
 
 /// Nova E2E: Ping-Ton (Joe, Build-10-Feedback: „Ping wird angezeigt, macht aber keinen Ton“).
 ///
-/// Spielt `ping_from_me` / `ping_from_them` selbst ab, unabhängig vom AVS-Medienmanager (dessen Wiedergabe am Gerät
-/// stumm blieb). Kategorie `.ambient`: mischt mit anderer Wiedergabe und bleibt bei Lautlos stumm.
-/// Die Einstellung „Töne“ (Alle / Einige / Keine) gilt weiter.
+/// Spielt den Ping als System-Ton (Audio Toolbox) ab. Das fasst die Audio-Sitzung der App NICHT an: Build 11 stellte
+/// sie für den Ping auf `.ambient` um, danach nahm die Sprachnachricht nichts mehr auf (flache Welle, Joe 16.11.2026).
+/// System-Töne bleiben bei Lautlos stumm. Die Einstellung „Töne“ (Alle / Einige / Keine) gilt weiter.
+/// Die Töne sind die Wire-Pings (`ping_from_me` / `ping_from_them`) als CAF (IMA4) neben dieser Datei.
 enum NovaPingSound {
 
     static let isEnabled = true
@@ -34,30 +35,28 @@ enum NovaPingSound {
     /// Entschlüsselung kommt er oft später an, dann blieb er stumm).
     static let incomingMaxAge: TimeInterval = 10
 
-    private static var player: AVAudioPlayer?
+    private static var soundIDs: [String: SystemSoundID] = [:]
 
     static func play(fromSelf: Bool) {
         guard AVSMediaManager.sharedInstance()?.intensityLevel != AVSIntensityLevel.none else { return }
-        let name = fromSelf ? "ping_from_me" : "ping_from_them"
-        guard let url = Bundle.main.url(forResource: name, withExtension: "m4a", subdirectory: "audio-notifications")
-        else {
-            WireLogger.avs.warn("NovaPingSound: \(name).m4a fehlt")
-            return
-        }
+        let name = fromSelf ? "nova_ping_from_me" : "nova_ping_from_them"
         DispatchQueue.main.async {
-            do {
-                let session = AVAudioSession.sharedInstance()
-                if session.category != .playAndRecord {
-                    try session.setCategory(.ambient, options: [.mixWithOthers])
-                    try session.setActive(true)
-                }
-                let neu = try AVAudioPlayer(contentsOf: url)
-                neu.prepareToPlay()
-                neu.play()
-                player = neu
-            } catch {
-                WireLogger.avs.warn("NovaPingSound: \(error.localizedDescription)")
+            if let id = soundIDs[name] {
+                AudioServicesPlaySystemSound(id)
+                return
             }
+            guard let url = Bundle.main.url(forResource: name, withExtension: "caf") else {
+                WireLogger.avs.warn("NovaPingSound: \(name).caf fehlt")
+                return
+            }
+            var id: SystemSoundID = 0
+            let status = AudioServicesCreateSystemSoundID(url as CFURL, &id)
+            guard status == kAudioServicesNoError else {
+                WireLogger.avs.warn("NovaPingSound: Ton nicht ladbar (\(status))")
+                return
+            }
+            soundIDs[name] = id
+            AudioServicesPlaySystemSound(id)
         }
     }
 }
