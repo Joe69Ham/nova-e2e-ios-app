@@ -75,8 +75,13 @@ class RoundedBadge: UIButton {
         }
     }
 
+    /// Nova E2E: fester Radius statt Pille (Kennzeichen „offene Anfrage“ wie Vorschau); nil = Wire-Pille
+    var novaCornerRadius: CGFloat? {
+        didSet { updateCornerRadius() }
+    }
+
     func updateCornerRadius() {
-        layer.cornerRadius = ceil(bounds.height / 2.0)
+        layer.cornerRadius = novaCornerRadius ?? ceil(bounds.height / 2.0)
     }
 
     @available(*, unavailable)

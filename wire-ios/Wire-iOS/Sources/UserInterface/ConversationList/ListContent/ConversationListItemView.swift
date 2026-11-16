@@ -205,7 +205,11 @@ final class ConversationListItemView: UIView {
     private func setupStyle() {
         titleField.textColor = SemanticColors.Label.textDefault
         backgroundColor = SemanticColors.View.backgroundUserCell
-        addBorder(for: .bottom)
+        if NovaGlass.useListSeparator {
+            NovaGlass.addListSeparator(to: self)
+        } else {
+            addBorder(for: .bottom)
+        }
     }
 
     private func setupSubtitleField() {
@@ -350,6 +354,9 @@ final class ConversationListItemView: UIView {
                                                      let message = player.sourceMessage,
                                                      message.conversationLike === conversation {
             .playingMedia
+        } else if NovaGlass.usePendingClock, conversation.conversationType == .connection {
+            // Nova E2E: eigene offene Anfrage zeigt rechts die Uhr wie die Web-Vorschau
+            status.icon(for: conversation) ?? .pendingConnection
         } else {
             status.icon(for: conversation)
         }

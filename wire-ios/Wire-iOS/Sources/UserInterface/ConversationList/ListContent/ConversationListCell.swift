@@ -97,7 +97,10 @@ final class ConversationListCell: SwipeMenuCollectionCell,
         setNeedsUpdateConstraints()
 
         AVSMediaManagerClientChangeNotification.add(self)
-        addBorder(for: .bottom)
+        // Nova E2E: eine eingerückte Linie wie Vorschau (in ConversationListItemView) statt zwei voller Linien
+        if !NovaGlass.useListSeparator {
+            addBorder(for: .bottom)
+        }
     }
 
     override func drawerScrollingEnded(withOffset offset: CGFloat) {

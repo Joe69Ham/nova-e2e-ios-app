@@ -110,6 +110,8 @@ final class ConversationListAccessoryView: UIView {
 
     // MARK: - Setup Constraints
 
+    private lazy var badgeHeightConstraint = badgeView.heightAnchor.constraint(equalToConstant: 20)
+
     private func createConstraints() {
         transparentIconView.translatesAutoresizingMaskIntoConstraints = false
         translatesAutoresizingMaskIntoConstraints = false
@@ -130,7 +132,7 @@ final class ConversationListAccessoryView: UIView {
 
         NSLayoutConstraint.activate(
             [
-                badgeView.heightAnchor.constraint(equalToConstant: 20),
+                badgeHeightConstraint,
                 transparentIconViewLeading,
                 transparentIconViewTrailing,
                 expandTransparentIconViewWidthConstraint,
@@ -164,6 +166,10 @@ final class ConversationListAccessoryView: UIView {
             // TODO: [WPB-17197] update format of icon
             iconView.setTemplateIcon(.clock, size: iconSize)
             iconView.tintColor = iconTintColor
+            if NovaGlass.usePendingClock {
+                badgeView.backgroundColor = .black
+                iconView.tintColor = .white
+            }
             accessibilityValue = ConversationListVoiceOver.pendingConnection
             return iconView
         case .activeCall(false):
@@ -246,6 +252,9 @@ final class ConversationListAccessoryView: UIView {
 
         expandTransparentIconViewWidthConstraint.constant = defaultViewWidth
         expandWidthConstraint.constant = defaultViewWidth
+        badgeHeightConstraint.constant = 20
+        badgeView.novaCornerRadius = nil
+        badgeView.layer.borderWidth = 0
 
         guard let icon else {
             badgeView.isHidden = true
@@ -280,6 +289,15 @@ final class ConversationListAccessoryView: UIView {
 
         case .unreadPing, .reply, .missedCall:
             badgeView.backgroundColor = ViewColors.backgroundDefaultBlack
+
+        case .pendingConnection where NovaGlass.usePendingClock:
+            // Nova E2E: Kennzeichen wie Vorschau – 26 × 24, Radius 6, schwarz mit feinem Rand
+            badgeHeightConstraint.constant = NovaGlass.badgeSize.height
+            expandTransparentIconViewWidthConstraint.constant = NovaGlass.badgeSize.width
+            expandWidthConstraint.constant = NovaGlass.badgeSize.width
+            badgeView.novaCornerRadius = NovaGlass.badgeCornerRadius
+            badgeView.layer.borderWidth = 1
+            badgeView.layer.borderColor = NovaGlass.badgeBorderColor.cgColor
 
         default:
             transparentIconView.image = .none

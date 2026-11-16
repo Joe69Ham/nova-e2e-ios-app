@@ -80,24 +80,77 @@ enum NovaGlass {
     }
 
     /// Offene Kontaktanfrage: Uhr in einem runden Feld
+    /// Offene Kontaktanfrage wie in der Vorschau: Silber-Perle (radial #f8fafb → #c4cbd2 → #7a7f85), mit 56 % Schwarz
+    /// abgedunkelt, darauf eine weiße Uhr (Web: conversation-list-cell-left, gemessen 16.11.2026)
     static func pendingClockView() -> UIView {
-        let kreis = UIView()
-        kreis.backgroundColor = UIColor(white: 1, alpha: 0.1)
-        kreis.layer.borderWidth = 1
-        kreis.layer.borderColor = UIColor(white: 1, alpha: 0.16).cgColor
-        let uhr = UIImageView(image: UIImage(systemName: "clock"))
-        uhr.tintColor = silberHell
-        uhr.contentMode = .scaleAspectFit
-        uhr.translatesAutoresizingMaskIntoConstraints = false
-        kreis.addSubview(uhr)
+        let perle = NovaPendingPearlView()
+        perle.isAccessibilityElement = false
+        return NovaRoundView(content: perle)
+    }
+
+    /// Trennlinie der Chatliste wie Vorschau (.conversation-list-cell::after): 1 pt, Weiß 6 %, ab 74 pt bis 8 pt vor rechts
+    static let useListSeparator = true
+
+    static func addListSeparator(to view: UIView) {
+        let linie = UIView()
+        linie.backgroundColor = UIColor(white: 1, alpha: 0.06)
+        linie.isUserInteractionEnabled = false
+        linie.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(linie)
         NSLayoutConstraint.activate([
-            uhr.centerXAnchor.constraint(equalTo: kreis.centerXAnchor),
-            uhr.centerYAnchor.constraint(equalTo: kreis.centerYAnchor),
-            uhr.widthAnchor.constraint(equalTo: kreis.widthAnchor, multiplier: 0.5),
-            uhr.heightAnchor.constraint(equalTo: kreis.heightAnchor, multiplier: 0.5)
+            linie.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 74),
+            linie.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+            linie.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            linie.heightAnchor.constraint(equalToConstant: 1)
         ])
-        kreis.isAccessibilityElement = false
-        return NovaRoundView(content: kreis)
+    }
+
+    /// Kennzeichen rechts in der Zeile (Web: .conversation-list-cell-badge – 26 × 24, Radius 6, Rand #1a1d22)
+    static let badgeSize = CGSize(width: 26, height: 24)
+    static let badgeCornerRadius: CGFloat = 6
+    static let badgeBorderColor = UIColor(red: 26 / 255, green: 29 / 255, blue: 34 / 255, alpha: 1)
+
+}
+
+/// Perle mit Uhr für offene Kontaktanfragen
+private final class NovaPendingPearlView: UIView {
+
+    private let verlauf = CAGradientLayer()
+    private let schatten = CALayer()
+    private let uhr = UIImageView(image: UIImage(systemName: "clock.fill"))
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        clipsToBounds = true
+        verlauf.type = .radial
+        verlauf.colors = [
+            UIColor(red: 248 / 255, green: 250 / 255, blue: 251 / 255, alpha: 1).cgColor,
+            UIColor(red: 196 / 255, green: 203 / 255, blue: 210 / 255, alpha: 1).cgColor,
+            UIColor(red: 122 / 255, green: 127 / 255, blue: 133 / 255, alpha: 1).cgColor
+        ]
+        verlauf.locations = [0, 0.5, 1]
+        // radial-gradient(120% 120% at 30% 25%, …)
+        verlauf.startPoint = CGPoint(x: 0.3, y: 0.25)
+        verlauf.endPoint = CGPoint(x: 1.5, y: 1.45)
+        layer.addSublayer(verlauf)
+        schatten.backgroundColor = UIColor(white: 0, alpha: 0.56).cgColor
+        layer.addSublayer(schatten)
+        uhr.tintColor = .white
+        uhr.contentMode = .scaleAspectFit
+        addSubview(uhr)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        verlauf.frame = bounds
+        schatten.frame = bounds
+        let seite = round(bounds.width * 0.5)
+        uhr.frame = CGRect(x: (bounds.width - seite) / 2, y: (bounds.height - seite) / 2, width: seite, height: seite)
     }
 
 }
