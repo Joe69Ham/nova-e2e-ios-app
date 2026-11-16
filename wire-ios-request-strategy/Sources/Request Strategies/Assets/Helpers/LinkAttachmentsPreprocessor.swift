@@ -64,6 +64,11 @@ public final class LinkAttachmentsPreprocessor: LinkPreprocessor<LinkAttachment>
     }
 
     override func processLinks(in message: ZMClientMessage, text: String, excluding excludedRanges: [NSRange]) {
+        // Nova E2E (Sicherheit, „nichts geht raus“): keine automatischen Abrufe bei YouTube/SoundCloud o. Ä.
+        guard !NovaNoExternalFetch.isEnabled else {
+            didProcessMessage(message, result: [])
+            return
+        }
         linkAttachmentDetector
             .downloadLinkAttachments(inText: text, excluding: excludedRanges) { [weak self] linkAttachments in
                 self?.managedObjectContext.performGroupedBlock {
@@ -92,4 +97,11 @@ public final class LinkAttachmentsPreprocessor: LinkPreprocessor<LinkAttachment>
         managedObjectContext.enqueueDelayedSave()
     }
 
+}
+
+/// Nova E2E (Joe, Stufe 1 Sicherheit: „nichts geht raus“): Die App ruft verlinkte Seiten nie selbst ab – weder für
+/// Link-Vorschauen beim Senden (`LinkPreviewPreprocessor`) noch für YouTube-/SoundCloud-Anhänge beim Empfangen
+/// (Befund NovaOS, Übergabe Aufgabe 12).
+enum NovaNoExternalFetch {
+    static let isEnabled = true
 }

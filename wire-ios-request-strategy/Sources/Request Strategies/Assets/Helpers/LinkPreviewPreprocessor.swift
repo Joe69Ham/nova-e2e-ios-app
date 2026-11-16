@@ -48,6 +48,11 @@ public final class LinkPreviewPreprocessor: LinkPreprocessor<LinkMetadata> {
     }
 
     override func processLinks(in message: ZMClientMessage, text: String, excluding excludedRanges: [NSRange]) {
+        // Nova E2E (Sicherheit, „nichts geht raus“): keine Link-Vorschau, also kein Abruf der verlinkten Seite
+        guard !NovaNoExternalFetch.isEnabled else {
+            didProcessMessage(message, result: [])
+            return
+        }
         linkPreviewDetector.downloadLinkPreviews(inText: text, excluding: excludedRanges) { [weak self] linkPreviews in
             self?.managedObjectContext.performGroupedBlock {
                 self?.zmLog
