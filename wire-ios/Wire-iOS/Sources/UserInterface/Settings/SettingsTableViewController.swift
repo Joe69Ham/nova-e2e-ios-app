@@ -27,7 +27,7 @@ class SettingsBaseTableViewController: UIViewController {
     var tableView: UITableView
     let topSeparator = OverflowSeparatorView()
     let footerSeparator = OverflowSeparatorView()
-    private let footerContainer = UIView()
+    fileprivate let footerContainer = UIView()
 
     let settingsCoordinator: AnySettingsCoordinator
 
@@ -238,6 +238,12 @@ final class SettingsTableViewController: SettingsBaseTableViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         setupTableView()
+        // Nova E2E (Joe, Build-12-Test): Einstellungen-Tab mit demselben Hintergrund wie Chats, Anrufe, Kontakte
+        if novaUsesPageHeader {
+            NovaPageBackground.install(in: view)
+            tableView.backgroundColor = .clear
+            footerContainer.backgroundColor = .clear
+        }
 
         setupNavigationBarAccessibility()
     }

@@ -56,7 +56,7 @@ final class NovaCallsViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = ColorTheme.Backgrounds.surface
+        NovaPageBackground.install(in: view)
         NovaPage.applyHeaderAppearance(to: navigationItem)
         if NovaPage.showsProfilePearl {
             navigationItem.leftBarButtonItem = NovaPage.makeProfilePearl(userSession: userSession) { [weak self] in

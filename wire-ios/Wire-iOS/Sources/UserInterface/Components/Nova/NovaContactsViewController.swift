@@ -59,7 +59,7 @@ final class NovaContactsViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = ColorTheme.Backgrounds.surface
+        NovaPageBackground.install(in: view)
         NovaPage.applyHeaderAppearance(to: navigationItem)
         if NovaPage.showsProfilePearl {
             navigationItem.leftBarButtonItem = NovaPage.makeProfilePearl(userSession: userSession) { [weak self] in
@@ -173,7 +173,7 @@ extension NovaContactsViewController: UITableViewDataSource, UITableViewDelegate
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         guard !shown.isEmpty else { return nil }
         let header = UIView()
-        header.backgroundColor = ColorTheme.Backgrounds.surface
+        header.backgroundColor = .clear
         let label = UILabel()
         label.text = String(localized: "nova.contacts.section", defaultValue: "Contacts")
         label.font = .systemFont(ofSize: 13, weight: .semibold)
