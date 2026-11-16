@@ -28,6 +28,9 @@ extension ConversationContentViewController: UIScrollViewDelegate {
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         dataSource.didScroll(tableView: scrollView as! UITableView)
         updateScrollToBottomButtonVisibility()
+        if isScrolledToBottom, novaUnseenCount > 0 {
+            novaUnseenCount = 0
+        }
     }
 
     /// Show or hide the scroll to bottom button for the current scroll position.

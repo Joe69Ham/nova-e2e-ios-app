@@ -78,6 +78,12 @@ final class ConversationTableViewDataSource: NSObject {
     var editingMessage: ZMConversationMessage?
 
     weak var conversationCellDelegate: ConversationMessageCellDelegate?
+
+    /// Nova E2E (Joe, Build-13-Test, wie WhatsApp): nach jeder Aktualisierung der Liste gemeldet, ob eigene bzw.
+    /// fremde neue Nachrichten dazugekommen sind (eigene → nach unten scrollen, fremde → Zähler am „Nach unten“-Knopf).
+    var novaOnInsertedMessages: ((_ ownCount: Int, _ otherCount: Int) -> Void)?
+    private var novaPendingOwn = 0
+    private var novaPendingOther = 0
     weak var messageActionResponder: MessageActionResponder?
     private let getUserByIDUseCase: GetUserByIDUseCaseProtocol
 
@@ -635,6 +641,14 @@ extension ConversationTableViewDataSource: NSFetchedResultsControllerDelegate {
         if let message = anObject as? ZMConversationMessage, changeType == .insert {
             /// VoiceOver will output the announcement string from the message
             message.postAnnouncementIfNeeded()
+            // Nova E2E: nur neue Nachrichten (nicht beim Nachladen älterer), Systemzeilen zählen nicht
+            if !message.isSystem, (message.serverTimestamp?.timeIntervalSinceNow ?? 0) > -60 {
+                if message.senderUser?.isSelfUser == true {
+                    novaPendingOwn += 1
+                } else {
+                    novaPendingOther += 1
+                }
+            }
         }
     }
 
@@ -651,6 +665,14 @@ extension ConversationTableViewDataSource: NSFetchedResultsControllerDelegate {
         debouncer.call(id: nil) { [weak self] in
             self?.calculateSections { sections in
                 self?.reloadSections(newSections: sections, animated: true)
+                guard let self else { return }
+                let eigene = self.novaPendingOwn
+                let fremde = self.novaPendingOther
+                self.novaPendingOwn = 0
+                self.novaPendingOther = 0
+                if eigene > 0 || fremde > 0 {
+                    self.novaOnInsertedMessages?(eigene, fremde)
+                }
             }
         }
     }

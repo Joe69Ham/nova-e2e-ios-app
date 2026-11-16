@@ -48,6 +48,40 @@ final class ConversationContentViewController: UIViewController {
 
     /// A button that, when tapped, scrolls the conversation view to the latest messages.
     /// It appears when the user has scrolled up past a certain point in the conversation.
+    /// Nova E2E: neue Nachrichten, die beim Hochscrollen angekommen sind (Zähler am „Nach unten“-Knopf)
+    var novaUnseenCount = 0 {
+        didSet { novaUpdateUnseenBadge() }
+    }
+
+    private lazy var novaUnseenBadge: UILabel = {
+        let label = UILabel()
+        label.font = .systemFont(ofSize: 12, weight: .bold)
+        label.textColor = UIColor(red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: 1)
+        label.backgroundColor = UIColor(red: 0xDF / 255, green: 0xE4 / 255, blue: 0xE9 / 255, alpha: 1)
+        label.textAlignment = .center
+        label.layer.cornerRadius = 10
+        label.layer.masksToBounds = true
+        label.isHidden = true
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+
+    func novaUpdateUnseenBadge() {
+        if novaUnseenBadge.superview == nil, scrollToBottomButton.superview != nil {
+            view.addSubview(novaUnseenBadge)
+            NSLayoutConstraint.activate([
+                novaUnseenBadge.heightAnchor.constraint(equalToConstant: 20),
+                novaUnseenBadge.widthAnchor.constraint(greaterThanOrEqualToConstant: 20),
+                novaUnseenBadge.centerXAnchor.constraint(equalTo: scrollToBottomButton.centerXAnchor),
+                novaUnseenBadge.bottomAnchor.constraint(equalTo: scrollToBottomButton.topAnchor, constant: 6)
+            ])
+        }
+        novaUnseenBadge.text = novaUnseenCount > 99 ? "99+" : " \(novaUnseenCount) "
+        novaUnseenBadge.isHidden = novaUnseenCount == 0 || scrollToBottomButton.isHidden
+        view.bringSubviewToFront(novaUnseenBadge)
+        scrollToBottomButton.accessibilityValue = novaUnseenCount > 0 ? "\(novaUnseenCount)" : nil
+    }
+
     lazy var scrollToBottomButton = {
         let button = ZMButton(style: .scrollToBottomButtonStyle, cornerRadius: scrollToBottomButtonHeight / 2)
         let icon = UIImage(resource: .downArrow)
@@ -270,6 +304,18 @@ final class ConversationContentViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+
+        // Nova E2E (Joe, Build-13-Test): nach eigenem Senden immer ganz nach unten; neue fremde Nachrichten beim
+        // Hochscrollen nur zählen (Zähler am „Nach unten“-Knopf), nicht springen
+        dataSource.novaOnInsertedMessages = { [weak self] eigene, fremde in
+            guard let self else { return }
+            if eigene > 0 {
+                novaUnseenCount = 0
+                scrollToBottomIfNeeded()
+            } else if fremde > 0, !isScrolledToBottom {
+                novaUnseenCount += fremde
+            }
+        }
 
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 80
