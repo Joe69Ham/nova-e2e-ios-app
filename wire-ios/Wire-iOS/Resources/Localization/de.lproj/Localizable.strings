@@ -779,10 +779,10 @@
 
 // Someone pinged
 "content.ping.text" = "%@ hat gepingt";
-"content.ping.text-you" = "%@ haben gepingt";
+"content.ping.text-you" = "%@ hast gepingt";
 
 // Current user pinged
-"content.ping.text.you" = "Sie";
+"content.ping.text.you" = "Du";
 
 // Inline Player
 "content.player.unable_to_play" = "MUSIK NICHT ABSPIELBAR";
