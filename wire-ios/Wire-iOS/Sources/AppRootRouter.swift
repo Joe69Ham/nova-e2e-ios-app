@@ -491,6 +491,7 @@ extension AppRootRouter: AppStateCalculatorDelegate {
         replaceRootViewController(by: authenticatedRouter.zClientViewController) { [weak self] in
             completion()
             NovaPrivacyDefaults.applyOnce(to: userSession)
+            NovaSilentNotifications.startCleaning()
             if let self {
                 NovaLoader.sessionReady(userSession, appWindow: self.mainWindow)
             }

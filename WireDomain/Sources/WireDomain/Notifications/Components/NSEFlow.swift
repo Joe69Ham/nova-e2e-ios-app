@@ -21,6 +21,7 @@ import NeedleFoundation
 import UserNotifications
 import WireDataModel
 import WireFoundation
+import WireLogging
 import WireNetwork
 
 /// The flow for processing notification requests received
@@ -81,7 +82,16 @@ final class NSEFlow: BootstrapComponent {
         contentHandler: @escaping (UNNotificationContent) -> Void
     ) async throws {
         // Get account.
-        let payload = try ProcessNotificationRequestUseCase().invoke(request: request)
+        let payload: NotificationPayload
+        do {
+            payload = try ProcessNotificationRequestUseCase().invoke(request: request)
+        } catch {
+            // Nova E2E (Übergabe Push, Aufgabe 3): inhaltsloser Push `{"v":1}` ohne Nutzer und Ereignis-ID –
+            // für alle Konten auf dem Gerät die neuen Ereignisse abholen und lokal entschlüsseln.
+            guard NovaContentFreePush.matches(request) else { throw error }
+            try await processAllAccounts(contentHandler: contentHandler)
+            return
+        }
 
         guard let account = accountManager.account(with: payload.userID) else {
             throw Failure.accountNotFound(payload.userID)
@@ -93,6 +103,35 @@ final class NSEFlow: BootstrapComponent {
             eventID: payload.eventID,
             contentHandler: contentHandler
         )
+    }
+
+    // MARK: - Nova E2E: inhaltsloser Push
+
+    /// Verarbeitet nacheinander alle Konten. Angezeigt wird die erste echte Mitteilung; gibt es keine (nur stille
+    /// Ereignisse wie Lesebestätigungen), eine lautlose Mitteilung, die die App beim Öffnen wieder entfernt.
+    /// Ohne Filter-Berechtigung muss die Erweiterung immer etwas anzeigen.
+    private func processAllAccounts(
+        contentHandler: @escaping (UNNotificationContent) -> Void
+    ) async throws {
+        let sammler = NovaContentFreePush.Collector()
+        for account in accountManager.accounts {
+            let scope = NSEUserScope(
+                parent: self,
+                account: account,
+                backgroundTaskExecuter: backgroundTaskExecuter
+            )
+            do {
+                try await scope.processPayload(eventID: UUID()) { inhalt in
+                    sammler.offer(inhalt)
+                }
+            } catch {
+                WireLogger.notifications.warn(
+                    "content-free push: account failed: \(String(describing: error))",
+                    attributes: .newNSE, .safePublic
+                )
+            }
+        }
+        contentHandler(sammler.result ?? NovaContentFreePush.passiveContent())
     }
 
     // MARK: - Children
@@ -108,3 +147,45 @@ final class NSEFlow: BootstrapComponent {
     }
 
 }
+
+/// Nova E2E: inhaltsloser Push der Nova-Push-Brücke (`{"aps":{…,"mutable-content":1},"v":1}`, ohne Nutzer, ohne ID).
+enum NovaContentFreePush {
+
+    /// Gruppe der lautlosen Mitteilungen; die App entfernt sie beim Öffnen
+    static let silentThread = "nova.silent"
+
+    static func matches(_ request: UNNotificationRequest) -> Bool {
+        let info = request.content.userInfo
+        return info["v"] != nil && info["data"] == nil
+    }
+
+    /// Lautlos und ohne Inhalt: für stille Ereignisse (Lesebestätigung, Reaktion, Schlüsselwechsel)
+    static func passiveContent() -> UNNotificationContent {
+        let inhalt = UNMutableNotificationContent()
+        inhalt.body = "Nova E²E"
+        inhalt.sound = nil
+        inhalt.interruptionLevel = .passive
+        inhalt.threadIdentifier = silentThread
+        return inhalt
+    }
+
+    /// Nimmt die erste Mitteilung mit Text an
+    final class Collector: @unchecked Sendable {
+        private let lock = NSLock()
+        private var erste: UNNotificationContent?
+
+        func offer(_ inhalt: UNNotificationContent) {
+            lock.lock()
+            defer { lock.unlock() }
+            guard erste == nil, !(inhalt.title.isEmpty && inhalt.body.isEmpty) else { return }
+            erste = inhalt
+        }
+
+        var result: UNNotificationContent? {
+            lock.lock()
+            defer { lock.unlock() }
+            return erste
+        }
+    }
+}
+

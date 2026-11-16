@@ -18,6 +18,7 @@
 
 import Security
 import UIKit
+import UserNotifications
 import WireCommonComponents
 import WireSyncEngine
 
@@ -242,5 +243,34 @@ enum NovaLinkPrivacy {
         alert.preferredAction = abbrechen
         // Domain allein in der ersten Zeile, darunter die vollständige Adresse (nur öffentliche Schnittstellen)
         return alert
+    }
+}
+
+/// Nova E2E (Übergabe Push, Aufgabe 3): Stille Ereignisse ohne Filter-Berechtigung zeigt die Erweiterung lautlos an
+/// (Gruppe `nova.silent`, siehe `NovaContentFreePush` in WireDomain). Beim Öffnen der App werden sie wieder entfernt.
+enum NovaSilentNotifications {
+
+    static let thread = "nova.silent"
+    private static var beobachter: NSObjectProtocol?
+
+    static func startCleaning() {
+        guard beobachter == nil else { return }
+        aufraeumen()
+        beobachter = NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { _ in aufraeumen() }
+    }
+
+    private static func aufraeumen() {
+        let zentrale = UNUserNotificationCenter.current()
+        zentrale.getDeliveredNotifications { mitteilungen in
+            let ids = mitteilungen
+                .filter { $0.request.content.threadIdentifier == thread }
+                .map(\.request.identifier)
+            guard !ids.isEmpty else { return }
+            zentrale.removeDeliveredNotifications(withIdentifiers: ids)
+        }
     }
 }
