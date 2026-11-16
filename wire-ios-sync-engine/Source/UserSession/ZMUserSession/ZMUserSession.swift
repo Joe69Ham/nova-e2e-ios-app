@@ -278,7 +278,7 @@ public final class ZMUserSession: NSObject {
                     forKey: LocalNotificationDispatcher
                         .ZMShouldHideNotificationContentKey
                 ) as? NSNumber else {
-                return false
+                return true // Nova E2E: ohne Einstellung keine Vorschau (Joe, 16.11.2026)
             }
 
             return value.boolValue

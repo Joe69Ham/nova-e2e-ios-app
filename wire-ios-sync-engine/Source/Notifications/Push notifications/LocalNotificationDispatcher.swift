@@ -96,7 +96,7 @@ public class LocalNotificationDispatcher: NSObject {
     ///
     static func shouldHideNotificationContent(moc: NSManagedObjectContext?) -> Bool {
         let value = moc?.persistentStoreMetadata(forKey: ZMShouldHideNotificationContentKey) as? NSNumber
-        return value?.boolValue ?? false
+        return value?.boolValue ?? true // Nova E2E: ohne Einstellung keine Vorschau (Joe, 16.11.2026)
     }
 }
 

@@ -2319,3 +2319,9 @@
 
 // Nova E2E: Einstellungen wie Vorschau
 "nova.settings.support" = "Support";
+
+/* Nova E2E: Warnung vor dem Einschalten der Nachrichtenvorschau (Joe, 16.11.2026) */
+"nova.preview.warning.title" = "Vorschau einschalten?";
+"nova.preview.warning.message" = "Wenn du die Vorschau einschaltest, sind Absender und Nachricht auf dem Sperrbildschirm sichtbar und werden vom Betriebssystem in der Mitteilungszentrale gespeichert. Jeder, der dein Gerät in der Hand hat, kann sie dann lesen. Nova kann das nicht verhindern.";
+"nova.preview.warning.cancel" = "Abbrechen";
+"nova.preview.warning.confirm" = "Trotzdem einschalten";

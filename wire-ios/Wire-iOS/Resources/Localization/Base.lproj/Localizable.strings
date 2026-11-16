@@ -2321,3 +2321,9 @@ to reset this device and log in again";
 
 // Nova E2E: Einstellungen wie Vorschau
 "nova.settings.support" = "Support";
+
+/* Nova E2E: warning before message previews are turned on */
+"nova.preview.warning.title" = "Show message previews?";
+"nova.preview.warning.message" = "If you turn on previews, sender and message are visible on the lock screen and are stored by the operating system in Notification Center. Anyone holding your device can read them. Nova cannot prevent this.";
+"nova.preview.warning.cancel" = "Cancel";
+"nova.preview.warning.confirm" = "Turn on anyway";
