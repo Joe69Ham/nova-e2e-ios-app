@@ -61,8 +61,15 @@ final class LocationSelectionViewController: UIViewController {
 
     var sendControllerHeightConstraint: NSLayoutConstraint?
 
-    private let mapViewController = MapViewController()
-    private let geocoder = CLGeocoder()
+    /// Nova E2E (Joe, Entscheidung 16.11., Übergabe Aufgabe 12): keine Karte (Kartenkacheln kämen von Apple) und kein
+    /// `CLGeocoder` (Apple bekäme die Koordinaten). Gezeigt und gesendet werden nur die Koordinaten aus dem Gerät
+    /// samt Genauigkeit. `false` = Wire-Karte (abgeschaltet, nicht gelöscht).
+    static let novaWithoutMap = true
+
+    private lazy var mapViewController = MapViewController()
+    private lazy var geocoder = CLGeocoder()
+    private var novaLocation: CLLocation?
+    private let novaInfo = UILabel()
     private let sendViewController = LocationSendViewController()
     private var userShowedInitially = false
     private var mapDidRender = false
@@ -98,6 +105,11 @@ final class LocationSelectionViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        if Self.novaWithoutMap {
+            appLocationManager.requestLocationAuthorization()
+            view.window?.endEditing(true)
+            return
+        }
         if !appLocationManager.userLocationAuthorized {
             mapViewController.mapView.restoreLocation(animated: animated)
         }
@@ -108,12 +120,27 @@ final class LocationSelectionViewController: UIViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         appLocationManager.stopUpdatingLocation()
-        mapViewController.mapView.storeLocation()
+        if !Self.novaWithoutMap {
+            mapViewController.mapView.storeLocation()
+        }
     }
 
     // MARK: - Configuration
 
     private func configureViews() {
+        if Self.novaWithoutMap {
+            view.backgroundColor = SemanticColors.View.backgroundDefault
+            novaInfo.numberOfLines = 0
+            novaInfo.textAlignment = .center
+            novaInfo.font = .systemFont(ofSize: 17, weight: .medium)
+            novaInfo.textColor = SemanticColors.Label.textDefault
+            novaInfo.text = String(localized: "nova.location.locating", defaultValue: "Finding your location …")
+            addChild(sendViewController)
+            sendViewController.didMove(toParent: self)
+            view.addSubview(novaInfo)
+            view.addSubview(sendViewController.view)
+            return
+        }
         addChild(mapViewController)
         mapViewController.didMove(toParent: self)
 
@@ -133,6 +160,21 @@ final class LocationSelectionViewController: UIViewController {
 
     private func createConstraints() {
         guard let sendController = sendViewController.view else { return }
+        if Self.novaWithoutMap {
+            [novaInfo, sendController].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
+            sendControllerHeightConstraint = sendController.heightAnchor
+                .constraint(equalToConstant: LayoutConstants.sendControllerHeight)
+            sendControllerHeightConstraint?.isActive = false
+            NSLayoutConstraint.activate([
+                novaInfo.centerYAnchor.constraint(equalTo: view.centerYAnchor, constant: -40),
+                novaInfo.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
+                novaInfo.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
+                sendController.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                sendController.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                sendController.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            ])
+            return
+        }
 
         [mapViewController.view, sendController, locationButton].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
@@ -203,7 +245,7 @@ final class LocationSelectionViewController: UIViewController {
     }
 
     private func formatAndUpdateAddress() {
-        guard mapDidRender else { return }
+        guard !Self.novaWithoutMap, mapDidRender else { return }
         geocoder
             .reverseGeocodeLocation(
                 mapViewController.mapView.centerCoordinate
@@ -238,6 +280,19 @@ extension LocationSelectionViewController: LocationSendViewControllerDelegate {
     }
 
     func locationSendViewControllerSendButtonTapped(_ viewController: LocationSendViewController) {
+        if Self.novaWithoutMap {
+            // nur Koordinaten, kein Ortsname (kein Geocoding)
+            guard let ort = novaLocation else { return }
+            let daten: LocationData = .locationData(
+                withLatitude: Float(ort.coordinate.latitude),
+                longitude: Float(ort.coordinate.longitude),
+                name: nil,
+                zoomLevel: 16
+            )
+            delegate?.locationSelectionViewController(self, didSelectLocationWithData: daten)
+            dismiss(animated: true, completion: nil)
+            return
+        }
         let locationData = mapViewController.mapView.locationData(name: viewController.address)
         delegate?.locationSelectionViewController(self, didSelectLocationWithData: locationData)
         dismiss(animated: true, completion: nil)
@@ -269,6 +324,20 @@ extension LocationSelectionViewController: MapViewControllerDelegate {
 extension LocationSelectionViewController: AppLocationManagerDelegate {
     func didUpdateLocations(_ locations: [CLLocation]) {
         guard let newLocation = locations.first else { return }
+
+        if Self.novaWithoutMap {
+            // die genaueste Messung behalten
+            if let bisher = novaLocation, bisher.horizontalAccuracy <= newLocation.horizontalAccuracy { return }
+            novaLocation = newLocation
+            let koordinaten = String(format: "%.5f, %.5f", newLocation.coordinate.latitude, newLocation.coordinate.longitude)
+            let genauigkeit = String(
+                format: String(localized: "nova.location.accuracy", defaultValue: "Accuracy ± %d m"),
+                Int(newLocation.horizontalAccuracy.rounded())
+            )
+            novaInfo.text = "\(koordinaten)\n\(genauigkeit)"
+            sendViewController.address = koordinaten
+            return
+        }
 
         if !userShowedInitially {
             userShowedInitially = true
@@ -302,7 +371,9 @@ extension LocationSelectionViewController: AppLocationManagerDelegate {
             presentUnauthorizedAlert()
         case .authorizedAlways, .authorizedWhenInUse:
             appLocationManager.startUpdatingLocation()
-            mapViewController.mapView.showsUserLocation = true
+            if !Self.novaWithoutMap {
+                mapViewController.mapView.showsUserLocation = true
+            }
         @unknown default: break
         }
     }

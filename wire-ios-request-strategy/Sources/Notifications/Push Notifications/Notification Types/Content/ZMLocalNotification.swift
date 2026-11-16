@@ -72,6 +72,22 @@ public class ZMLocalNotification: NSObject {
         self.title = builder.titleText()
         self.body = builder.bodyText()
 
+        // Nova E2E (Joe, Übergabe Aufgaben 11/14): ohne auf DIESEM Gerät eingeschaltete Vorschau weder Absender noch
+        // Inhalt noch Anrufer-Name – auch nicht bei Mitteilungen, die die App selbst im Hintergrund erzeugt.
+        let hidden = (moc.persistentStoreMetadata(forKey: Self.ZMShouldHideNotificationContentKey) as? NSNumber)?
+            .boolValue ?? true
+        if hidden {
+            self.title = nil
+            switch builder.notificationType {
+            case .calling(.incomingCall):
+                self.body = "call.started.oneonone.nousername".pushFormatString
+            case .calling(.missedCall):
+                self.body = "call.missed.oneonone.nousername".pushFormatString
+            default:
+                self.body = "default".pushFormatString
+            }
+        }
+
         let hasTeam = ZMUser.selfUser(in: moc).hasTeam
         let encryptionAtRestEnabled = moc.encryptMessagesAtRest
 

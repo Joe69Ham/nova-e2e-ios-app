@@ -141,6 +141,15 @@ final class LinkInteractionTextView: UITextView {
     /// An alert is shown (asking the user if they wish to open the url) if the
     /// link in the specified range is a markdown link.
     fileprivate func showAlertIfNeeded(for url: URL, in range: NSRange) -> Bool {
+        // Nova E2E (Übergabe Aufgabe 16): vor jedem Web-Link fragen (Schalter „Vor dem Öffnen von Links fragen“, Standard an)
+        if NovaLinkPrivacy.asksBeforeOpening, NovaLinkPrivacy.isWebLink(url) {
+            NovaLinkPrivacy.confirmationAlert(for: url) { [weak self] in
+                guard let self else { return }
+                _ = interactionDelegate?.textView(self, open: url)
+            }.presentOverAll(animated: true)
+            return true
+        }
+
         // only show alert if the link is a markdown link
         guard isMarkdownLink(in: range) else {
             return false
@@ -171,7 +180,9 @@ extension LinkInteractionTextView: UITextViewDelegate {
         interaction: UITextItemInteraction
     ) -> Bool {
         // present system context preview
-        if  UIApplication.shared.canOpenURL(URL),
+        // Nova E2E: keine System-Vorschau für Web-Links – sie würde die Seite laden („nichts geht raus“)
+        if  !NovaLinkPrivacy.isWebLink(URL),
+            UIApplication.shared.canOpenURL(URL),
             interaction == .presentActions,
             !isMarkdownLink(in: characterRange),
             Settings.isClipboardEnabled {

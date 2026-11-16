@@ -30,6 +30,7 @@ extension SettingsCellDescriptorFactory {
     var optionsGroup: any SettingsCellDescriptorType {
         let descriptors = [
             novaChatAppearanceSection,
+            novaPrivacySection,
             notificationVisibleSection,
             chatHeadsSection,
             soundAlertSection,
@@ -68,6 +69,16 @@ extension SettingsCellDescriptorFactory {
             NovaChatAppearanceViewController()
         }
         return SettingsSectionDescriptor(cellDescriptors: [cell], header: "Darstellung", footer: nil)
+    }
+
+    /// Nova E2E: Datenschutz-Schalter, die nur auf diesem Gerät gelten (Standort in Karten öffnen)
+    private var novaPrivacySection: SettingsSectionDescriptorType {
+        let cell = SettingsExternalScreenCellDescriptor(
+            title: String(localized: "nova.privacy.title", defaultValue: "Privacy")
+        ) {
+            NovaPrivacySettingsViewController()
+        }
+        return SettingsSectionDescriptor(cellDescriptors: [cell], header: nil, footer: nil)
     }
 
     private var notificationVisibleSection: SettingsSectionDescriptorType {

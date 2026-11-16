@@ -101,10 +101,13 @@ struct ConversationCallingEventNotificationBuilder: ConversationCallingEventNoti
             "accountID": accountID.uuidString,
             "conversationID": conversationID.id.uuidString,
             "shouldRing": callContent.isIncomingCall,
-            "callerName": await makeCallKitTitle(
-                conversationID: conversationID,
-                senderID: senderID
-            ) ?? "",
+            // Nova E2E (Aufgabe 14): ohne eingeschaltete Vorschau kein Name auf dem Sperrbildschirm
+            "callerName": await context.conversationLocalStore.shouldHideNotification()
+                ? "Nova E²E"
+                : await makeCallKitTitle(
+                    conversationID: conversationID,
+                    senderID: senderID
+                ) ?? "",
             "hasVideo": callContent.isVideo
         ]
 
@@ -123,9 +126,11 @@ struct ConversationCallingEventNotificationBuilder: ConversationCallingEventNoti
         let selfUser = await context.getSelfUser()
         let selfUserID = await context.selfUserID(selfUser: selfUser)
         let callerID = context.callerID(callContent: callContent)
-        let senderName = await context.callerName(caller: caller)
-        let conversationName = await context.conversationName(conversation: conversation)
-        let teamName = await context.teamName(selfUser: selfUser)
+        // Nova E2E (Joe, Übergabe Aufgabe 14): Anrufer-Namen nur, wenn auf diesem Gerät die Vorschau eingeschaltet ist
+        let hideNames = await context.conversationLocalStore.shouldHideNotification()
+        let senderName = hideNames ? nil : await context.callerName(caller: caller)
+        let conversationName = hideNames ? nil : await context.conversationName(conversation: conversation)
+        let teamName = hideNames ? nil : await context.teamName(selfUser: selfUser)
         let isGroupConversation = await context.isGroupConversation(conversation: conversation)
 
         if callContent.isIncomingCall {

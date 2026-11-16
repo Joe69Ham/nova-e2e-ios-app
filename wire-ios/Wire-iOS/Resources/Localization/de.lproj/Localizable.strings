@@ -2327,3 +2327,16 @@
 "nova.preview.warning.confirm" = "Vorschau anzeigen";
 "nova.callkit.warning.message" = "Anrufe erscheinen dann in der Anrufliste von iOS. Ist iCloud aktiv, wird dieser Verlauf mit Apple geteilt.";
 "nova.callkit.warning.confirm" = "Trotzdem einschalten";
+"nova.location.open_in_maps" = "In Karten öffnen";
+"nova.location.locating" = "Standort wird ermittelt …";
+"nova.location.accuracy" = "Genauigkeit ± %d m";
+"nova.location.open.warning" = "Dieser Ort wird in Apple Karten geöffnet. Apple kann den Ort dann sehen.";
+"nova.location.open.confirm" = "Öffnen";
+"nova.location.allow_maps" = "Standort in Karten öffnen erlauben";
+"nova.privacy.title" = "Datenschutz";
+"nova.privacy.location.header" = "Standort";
+"nova.privacy.location.footer" = "Aus: Empfangene Standorte erscheinen nur als Koordinaten, nichts geht an Apple oder Google. An: Ein Knopf öffnet den Ort nach einer Bestätigung in Apple Karten. Gilt nur auf diesem Gerät.";
+"nova.link.warning.title" = "Link öffnen?";
+"nova.links.ask" = "Vor dem Öffnen von Links fragen";
+"nova.privacy.links.header" = "Links";
+"nova.privacy.links.footer" = "Bevor ein Link geöffnet wird, zeigt Nova die vollständige Adresse und die echte Domain. Gilt nur auf diesem Gerät.";

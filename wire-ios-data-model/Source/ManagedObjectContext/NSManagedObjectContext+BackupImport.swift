@@ -24,6 +24,9 @@ extension NSManagedObjectContext {
     func prepareToImportBackup() {
         setPersistentStoreMetadata(nil as Data?, key: ZMPersistedClientIdKey)
         setPersistentStoreMetadata(nil as Data?, key: PersistentMetadataKey.lastUpdateEventID.rawValue)
+        // Nova E2E (Übergabe Aufgabe 14): Eine importierte Sicherung bringt die Vorschau-Einstellung eines anderen
+        // Geräts nie mit – nach dem Import ist die Nachrichtenvorschau auf diesem Gerät AUS.
+        setPersistentStoreMetadata(NSNumber(value: true), key: "ZMShouldHideNotificationContentKey")
         _ = makeMetadataPersistent()
     }
 

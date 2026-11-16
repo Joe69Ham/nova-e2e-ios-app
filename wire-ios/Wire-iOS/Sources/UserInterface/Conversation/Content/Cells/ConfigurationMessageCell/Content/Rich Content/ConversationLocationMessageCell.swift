@@ -23,7 +23,8 @@ import WireLocators
 import WireSyncEngine
 
 // Nova E2E: Keine MKMapView, da Kartenkacheln von Apple-Servern geladen würden.
-// Der Standort wird nur als Text angezeigt; Tippen öffnet die externe Karten-App.
+// Der Standort wird als Koordinaten angezeigt; erst der bewusste Tipp auf „In Karten öffnen“ öffnet die Karten-App
+// (Joe, Entscheidung 16.11., Übergabe Aufgabe 12).
 final class ConversationLocationMessageCell: UIView, ConversationMessageCell, ContextMenuDelegate {
 
     struct Configuration: Equatable {
@@ -45,7 +46,8 @@ final class ConversationLocationMessageCell: UIView, ConversationMessageCell, Co
     private let obfuscationView = ObfuscationView(icon: .locationPin)
     private let addressContainerView = UIView()
     private let addressLabel = UILabel()
-    private var recognizer: UITapGestureRecognizer?
+    private let openButton = UIButton(type: .system)
+    private var contentStack: UIStackView?
 
     weak var delegate: ConversationMessageCellDelegate?
     weak var message: ZMConversationMessage?
@@ -85,11 +87,24 @@ final class ConversationLocationMessageCell: UIView, ConversationMessageCell, Co
 
         addressLabel.numberOfLines = 0
 
-        recognizer = UITapGestureRecognizer(target: self, action: #selector(openInMaps))
-        containerView.addGestureRecognizer(recognizer!)
+        var knopf = UIButton.Configuration.plain()
+        knopf.title = String(localized: "nova.location.open_in_maps", defaultValue: "Open in Maps")
+        knopf.image = UIImage(systemName: "map")
+        knopf.imagePadding = 6
+        knopf.contentInsets = .zero
+        knopf.baseForegroundColor = SemanticColors.Label.textDefault
+        openButton.configuration = knopf
+        openButton.contentHorizontalAlignment = .leading
+        openButton.addTarget(self, action: #selector(openInMaps), for: .touchUpInside)
         addSubview(containerView)
         [addressContainerView, obfuscationView].forEach(containerView.addSubview)
-        addressContainerView.addSubview(addressLabel)
+        let inhalt = UIStackView(arrangedSubviews: [addressLabel, openButton])
+        inhalt.axis = .vertical
+        inhalt.alignment = .leading
+        inhalt.spacing = 8
+        inhalt.translatesAutoresizingMaskIntoConstraints = false
+        addressContainerView.addSubview(inhalt)
+        contentStack = inhalt
         obfuscationView.isHidden = true
 
         guard let font = labelFont, let color = labelTextColor, let containerColor else { return }
@@ -107,7 +122,10 @@ final class ConversationLocationMessageCell: UIView, ConversationMessageCell, Co
         containerView.fitIn(view: self, insets: .zero)
         addressContainerView.fitIn(view: containerView)
         obfuscationView.fitIn(view: containerView)
-        addressLabel.fitIn(view: addressContainerView, insets: UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12))
+        if let inhalt = contentStack {
+            inhalt.fitIn(view: addressContainerView, insets: UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12))
+        }
+        openButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 32).isActive = true
 
         NSLayoutConstraint.activate([
             // containerView
@@ -117,19 +135,29 @@ final class ConversationLocationMessageCell: UIView, ConversationMessageCell, Co
 
     func configure(with object: Configuration, animated: Bool) {
         lastConfiguration = object
-        recognizer?.isEnabled = !object.isObfuscated
+        openButton.isEnabled = !object.isObfuscated
+        // nur wenn auf diesem Gerät erlaubt (Datenschutz → „Standort in Karten öffnen erlauben“)
+        openButton.isHidden = !NovaLocationPrivacy.allowsOpenInMaps
         obfuscationView.isHidden = !object.isObfuscated
         addressContainerView.isHidden = object.isObfuscated
 
-        let text = object.location.displayText
+        // immer die Koordinaten; einen mitgeschickten Namen (ältere Clients) darüber
+        let koordinaten = String(
+            format: "%.5f, %.5f",
+            object.location.coordinate.latitude,
+            object.location.coordinate.longitude
+        )
+        let text = if let name = object.location.name, !name.isEmpty { "\(name)\n\(koordinaten)" } else { koordinaten }
         addressLabel.text = text
         containerView.accessibilityLabel = object.isObfuscated ? nil : text
     }
 
     @objc
     private func openInMaps() {
-        guard let location = lastConfiguration?.location else { return }
-        Message.openInMaps(location)
+        guard NovaLocationPrivacy.allowsOpenInMaps, let location = lastConfiguration?.location else { return }
+        NovaLocationPrivacy.confirmOpen(from: self) {
+            Message.openInMaps(location)
+        }
     }
 
 }
