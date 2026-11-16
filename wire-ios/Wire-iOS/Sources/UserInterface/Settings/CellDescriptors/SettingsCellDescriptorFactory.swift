@@ -140,6 +140,23 @@ struct SettingsCellDescriptorFactory {
             aboutSection()
         ]
 
+        if Self.novaSettingsLayout {
+            // Nova E2E (Joe, 16.11.2026): Einträge wie die Web-Vorschau – Benutzerkonto, Geräte, Optionen,
+            // Über Nova E²E, Support ↗. „Erweitert“ und „Hilfe“ (Wire) sind abgeschaltet, nicht gelöscht.
+            // „Audio / Video“ der Vorschau hat auf dem iPhone keine Entsprechung (Mikrofon/Kamera wählt iOS).
+            topLevelElements = [
+                accountGroup(
+                    isAnalyticsTrackingAvailable: isAnalyticsTrackingAvailable,
+                    userSession: userSession,
+                    useTypeIntrinsicSizeTableView: useTypeIntrinsicSizeTableView
+                ),
+                devicesCell(),
+                optionsGroup,
+                aboutSection(),
+                novaSupportLink
+            ]
+        }
+
         if userSession.selfUser.canManageTeam {
             topLevelElements.append(manageTeamLink)
         }
@@ -363,6 +380,23 @@ struct SettingsCellDescriptorFactory {
     }
 
     static let novaAboutLayout = true
+    static let novaSettingsLayout = true
+
+    /// „Support ↗“ wie in der Vorschau: öffnet die Support-Webseite direkt
+    private var novaSupportLink: some SettingsCellDescriptorType {
+        SettingsExternalScreenCellDescriptor(
+            title: String(localized: "nova.settings.support", defaultValue: "Support"),
+            isDestructive: false,
+            presentationStyle: .modal,
+            identifier: nil,
+            presentationAction: { WireURLs.shared.support.browserControllerOrOpenExternally() },
+            previewGenerator: nil,
+            icon: .settingsSupport,
+            accessoryView: .externalLink,
+            copiableText: nil,
+            settingsTopLevelMenuItem: .support
+        )
+    }
 
     private func novaAboutSections(version: String) -> [any SettingsSectionDescriptorType] {
         let link = { (title: String, url: @escaping () -> URL) in

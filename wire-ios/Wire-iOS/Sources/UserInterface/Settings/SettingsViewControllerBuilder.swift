@@ -80,6 +80,11 @@ final class SettingsViewControllerBuilder: MainSettingsUIBuilderProtocol, MainSe
             settingsCoordinator: .init(settingsCoordinator: settingsCoordinator),
             userSession: userSession
         )
+        // Nova E2E (Joe, 16.11.2026): Kopfzeile wie Vorschau – Profilbild-Perle links, Titel fett mittig
+        if NovaNavigation.useBottomNav {
+            vc.navigationItem.leftBarButtonItem = NovaPage.makeProfilePearl(userSession: userSession) {}
+            vc.novaUsesPageHeader = true
+        }
         // Nova E2E (Joe, 15.11.2026): Karte „Haben Sie Schwierigkeiten?“ gibt es in der Web-App nicht – abgeschaltet, nicht gelöscht.
         if Self.novaShowShareDebugBanner {
             vc.footerViewController = makeShareDebugBannerVC(mainCoordinator: mainCoordinator)

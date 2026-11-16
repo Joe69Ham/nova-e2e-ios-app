@@ -2316,3 +2316,6 @@
 "nova.contacts.title" = "Kontakte";
 "nova.contacts.search" = "Personen suchen";
 "nova.contacts.section" = "Kontakte";
+
+// Nova E2E: Einstellungen wie Vorschau
+"nova.settings.support" = "Support";

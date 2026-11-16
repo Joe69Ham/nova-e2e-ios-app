@@ -2318,3 +2318,6 @@ to reset this device and log in again";
 "nova.contacts.title" = "Contacts";
 "nova.contacts.search" = "Search people";
 "nova.contacts.section" = "Contacts";
+
+// Nova E2E: Einstellungen wie Vorschau
+"nova.settings.support" = "Support";

@@ -172,6 +172,9 @@ extension SettingsBaseTableViewController: UITableViewDelegate, UITableViewDataS
 
 final class SettingsTableViewController: SettingsBaseTableViewController {
 
+    /// Nova E2E: true für die Startseite der Einstellungen (Kopfzeile wie Vorschau)
+    var novaUsesPageHeader = false
+
     let group: SettingsInternalGroupCellDescriptorType
     fileprivate var sections: [SettingsSectionDescriptorType]
     fileprivate var selfUserObserver: NSObjectProtocol!
@@ -181,6 +184,10 @@ final class SettingsTableViewController: SettingsBaseTableViewController {
         super.viewWillAppear(animated)
         setupNavigationBarTitle(group.title)
         configureNavigationBarAppearance()
+        // Nova E2E: Startseite der Einstellungen mit der Kopfzeile der Nova-Seiten (Titel fett mittig)
+        if novaUsesPageHeader {
+            NovaPage.applyHeaderAppearance(to: navigationController)
+        }
     }
 
     required init(
