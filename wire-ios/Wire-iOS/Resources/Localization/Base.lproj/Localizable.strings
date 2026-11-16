@@ -2309,3 +2309,12 @@ to reset this device and log in again";
 "nova.plus.invite.hint" = "Share your personal link";
 "nova.invite.message" = "I’m on Nova E²E. Join me: %@";
 "nova.invite.message_no_handle" = "I’m on Nova E²E.\nCreate your account: %@";
+
+// Nova E2E (N3/N4): Seiten „Anrufe“ und „Kontakte“ (Web NovaCallsView.tsx novaCallsHint, Vorschau 05/06)
+"nova.calls.title" = "Calls";
+"nova.calls.hint" = "Call a contact or group: with video or voice only.";
+"nova.calls.video" = "Video call";
+"nova.calls.voice" = "Voice call";
+"nova.contacts.title" = "Contacts";
+"nova.contacts.search" = "Search people";
+"nova.contacts.section" = "Contacts";

@@ -2307,3 +2307,12 @@
 "nova.plus.invite.hint" = "Persönlichen Link teilen";
 "nova.invite.message" = "Ich benutze Nova E²E. Komm dazu: %@";
 "nova.invite.message_no_handle" = "Ich benutze Nova E²E.\nKonto erstellen: %@";
+
+// Nova E2E (N3/N4): Seiten „Anrufe“ und „Kontakte“ (Web NovaCallsView.tsx novaCallsHint, Vorschau 05/06)
+"nova.calls.title" = "Anrufe";
+"nova.calls.hint" = "Kontakt oder Gruppe anrufen: mit Video oder nur Sprache.";
+"nova.calls.video" = "Videoanruf";
+"nova.calls.voice" = "Sprachanruf";
+"nova.contacts.title" = "Kontakte";
+"nova.contacts.search" = "Personen suchen";
+"nova.contacts.section" = "Kontakte";

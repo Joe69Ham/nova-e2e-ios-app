@@ -289,6 +289,15 @@ public final class MainTabBarController<
         updateNovaBottomNav(animated: false)
     }
 
+    // Nova E2E: auch bei Wechseln aus dem Code (z. B. Chat öffnen von Anrufe/Kontakte) die Leiste nachziehen
+    public override var selectedIndex: Int {
+        didSet { updateNovaBottomNav(animated: false) }
+    }
+
+    public override var selectedViewController: UIViewController? {
+        didSet { updateNovaBottomNav(animated: false) }
+    }
+
     // MARK: - Nova E2E: Leiste wie Vorschau-Handy-Ansicht
 
     /// Eigenes Profilbild für den Einstellungen-Tab (setzt die App)
@@ -298,6 +307,71 @@ public final class MainTabBarController<
 
     private var novaBottomNav: NovaBottomNavView?
     private var novaPlusSheet: NovaPlusSheetView?
+
+    /// N3 (Joe, 16.11.2026): Seite „Anrufe“ (setzt die App). Eigener Navigations-Stapel hinter den Wire-Bereichen,
+    /// damit `selectedContent` und Wires Tab-Reihenfolge unverändert bleiben (Index außerhalb → `.conversations`).
+    public var novaCallsUI: UIViewController? {
+        didSet { novaCallsNavigationController = novaInstallPage(novaCallsUI, in: novaCallsNavigationController) }
+    }
+
+    /// N4 (Joe, 16.11.2026): Seite „Kontakte“ (setzt die App), aufgebaut wie `novaCallsUI`.
+    public var novaContactsUI: UIViewController? {
+        didSet { novaContactsNavigationController = novaInstallPage(novaContactsUI, in: novaContactsNavigationController) }
+    }
+
+    private var novaCallsNavigationController: UINavigationController?
+    private var novaContactsNavigationController: UINavigationController?
+
+    /// Hängt den Navigations-Stapel einer Nova-Seite hinten an `viewControllers` an (nur mit Glas-Leiste).
+    private func novaInstallPage(_ page: UIViewController?, in existing: UINavigationController?) -> UINavigationController? {
+        guard NovaNavigation.useBottomNav else { return existing }
+        guard let page else {
+            existing?.setViewControllers([], animated: false)
+            return existing
+        }
+        let navigationController = existing ?? {
+            let navigationController = UINavigationController()
+            navigationController.navigationBar.isTranslucent = false
+            navigationController.delegate = novaNavVisibility
+            viewControllers = (viewControllers ?? []) + [navigationController]
+            return navigationController
+        }()
+        navigationController.setViewControllers([page], animated: false)
+        novaBottomNav?.tabs = novaBarTabs()
+        updateNovaBottomNav(animated: false)
+        return navigationController
+    }
+
+    /// Leiste wie Vorschau: links Chats, Anrufe – „+“ – rechts Kontakte, Einstellungen (Anrufe/Kontakte nur, wenn gesetzt)
+    private func novaBarTabs() -> [NovaBottomNavView.Tab] {
+        var tabs: [NovaBottomNavView.Tab] = [
+            .init(content: .content(.conversations), title: String(localized: "nova.tabBar.chats.title", bundle: .module), icon: .chat)
+        ]
+        if novaCallsNavigationController != nil || novaCallsUI != nil {
+            tabs.append(.init(content: .calls, title: String(localized: "nova.tabBar.calls.title", bundle: .module), icon: .phone))
+        }
+        if novaContactsNavigationController != nil || novaContactsUI != nil {
+            tabs.append(.init(content: .contacts, title: String(localized: "nova.tabBar.contacts.title", bundle: .module), icon: .contacts))
+        }
+        tabs.append(.init(content: .content(.settings), title: String(localized: "nova.tabBar.settings.title", bundle: .module), icon: nil))
+        return tabs
+    }
+
+    /// `true`, solange „Anrufe“ oder „Kontakte“ offen ist (`selectedContent` meldet dann `.conversations`)
+    public var novaShowsOwnPage: Bool {
+        guard let selectedViewController else { return false }
+        return selectedViewController === novaCallsNavigationController
+            || selectedViewController === novaContactsNavigationController
+    }
+
+    /// Welcher Eintrag der Leiste gerade aktiv ist (Archiv: keiner)
+    private var novaActiveTab: NovaBarTab? {
+        if let selectedViewController {
+            if selectedViewController === novaCallsNavigationController { return .calls }
+            if selectedViewController === novaContactsNavigationController { return .contacts }
+        }
+        return selectedContent == .archive ? nil : .content(selectedContent)
+    }
 
     /// N5: Einträge des „+“-Menüs (setzt die App); leer = kein „+“
     public var novaPlusEntries: [NovaPlusEntry] = [] {
@@ -334,7 +408,7 @@ public final class MainTabBarController<
     }
     private let novaNavVisibility = NovaNavVisibility()
 
-    /// N1 (Joe, 15.11.2026): Chats links, Einstellungen rechts. Anrufe, „+“ und Kontakte folgen in N3–N5.
+    /// N1 (Joe, 15.11.2026): Chats links, Einstellungen rechts; N3/N4: Anrufe links, Kontakte rechts; N5: „+“ in der Mitte.
     /// Das Archiv ist kein Tab mehr (N2), bleibt aber als unsichtbarer Bereich, den das „…“-Menü öffnet.
     /// Die Wire-Tableiste ausblenden. Ab iOS 18 reicht `tabBar.isHidden` nicht (Build 7 zeigte beide Leisten übereinander),
     /// dort gilt `setTabBarHidden`; UIKit kann sie bei Layout-Wechseln wieder einblenden, daher bei jedem Layout prüfen.
@@ -350,10 +424,7 @@ public final class MainTabBarController<
     private func setupNovaBottomNav() {
         novaHideSystemTabBar()
 
-        let bar = NovaBottomNavView(tabs: [
-            .init(content: .conversations, title: String(localized: "nova.tabBar.chats.title", bundle: .module), icon: .chat),
-            .init(content: .settings, title: String(localized: "nova.tabBar.settings.title", bundle: .module), icon: nil)
-        ])
+        let bar = NovaBottomNavView(tabs: novaBarTabs())
         bar.accessibilityLabel = String(localized: "nova.tabBar.sections", bundle: .module)
         bar.settingsAvatar = novaSettingsAvatar
         bar.onSelect = { [weak self] content in
@@ -378,12 +449,23 @@ public final class MainTabBarController<
         }
     }
 
-    private func novaSelect(_ content: MainTabBarControllerContent) {
-        if content == selectedContent, let navigationController = selectedViewController as? UINavigationController {
+    private func novaSelect(_ tab: NovaBarTab) {
+        if tab == novaActiveTab, let navigationController = selectedViewController as? UINavigationController {
             // wie ein normaler Tab: erneutes Tippen führt zur ersten Seite zurück
             navigationController.popToRootViewController(animated: true)
         }
-        selectedContent = content
+        switch tab {
+        case .calls:
+            if let novaCallsNavigationController { selectedViewController = novaCallsNavigationController }
+            updateNovaBottomNav(animated: false)
+            return
+        case .contacts:
+            if let novaContactsNavigationController { selectedViewController = novaContactsNavigationController }
+            updateNovaBottomNav(animated: false)
+            return
+        case let .content(content):
+            selectedContent = content
+        }
         if let selectedViewController {
             delegate?.tabBarController?(self, didSelect: selectedViewController)
         }
@@ -394,7 +476,7 @@ public final class MainTabBarController<
         guard let bar = novaBottomNav else { return }
         novaHideSystemTabBar()
         view.bringSubviewToFront(bar)
-        bar.setActive(selectedContent == .archive ? nil : selectedContent)
+        bar.setActive(novaActiveTab)
 
         // die Leiste belegt unten Platz auf den ersten Seiten der Bereiche
         for case let navigationController as UINavigationController in viewControllers ?? [] {

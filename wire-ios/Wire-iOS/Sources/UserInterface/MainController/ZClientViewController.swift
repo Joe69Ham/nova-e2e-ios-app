@@ -482,6 +482,10 @@ final class ZClientViewController: UIViewController {
         }
         mainTabBarController.settingsUI = settingsViewControllerBuilder
             .build(mainCoordinator: mainCoordinator)
+        // Nova E2E (N3/N4): Seiten „Anrufe“ und „Kontakte“ in der Glas-Leiste wie die Vorschau
+        if NovaNavigation.useBottomNav {
+            installNovaPages()
+        }
         if userSession.isWireDriveEnabled {
             let filesBrowserView = wireMessagingFactory.makeFilesBrowserView { [weak self] in
                 guard let self else { return .default }
@@ -944,11 +948,12 @@ final class ZClientViewController: UIViewController {
     }
 
     var isConversationViewVisible: Bool {
-        mainCoordinator.isConversationVisible
+        // Nova E2E (N3/N4): auf „Anrufe“/„Kontakte“ ist weder Chat noch Chatliste sichtbar
+        !mainTabBarController.novaShowsOwnPage && mainCoordinator.isConversationVisible
     }
 
     var isConversationListVisible: Bool {
-        mainCoordinator.isConversationListVisible
+        !mainTabBarController.novaShowsOwnPage && mainCoordinator.isConversationListVisible
     }
 
     func minimizeCallOverlay(
@@ -1087,6 +1092,36 @@ extension ZClientViewController {
                 action: { [weak self] in self?.novaShareInvite() }
             )
         ]
+    }
+
+    /// N3/N4: Seiten „Anrufe“ und „Kontakte“; Antippen einer Zeile öffnet den Chat, das Profilbild das eigene Profil
+    func installNovaPages() {
+        let openConversation: (ZMConversation) -> Void = { [weak self] conversation in
+            self?.mainCoordinator.showConversation(conversation: conversation, message: nil)
+        }
+        let openProfile: () -> Void = { [weak self] in self?.novaPresentSelfProfile() }
+        mainTabBarController.novaCallsUI = NovaCallsViewController(
+            userSession: userSession,
+            onOpenConversation: openConversation,
+            onProfile: openProfile
+        )
+        mainTabBarController.novaContactsUI = NovaContactsViewController(
+            userSession: userSession,
+            viewContext: contextProvider.viewContext,
+            onOpenConversation: openConversation,
+            onProfile: openProfile
+        )
+    }
+
+    /// Eigenes Profil wie das Profilbild der Chatliste (`presentProfile`)
+    private func novaPresentSelfProfile() {
+        Task {
+            let rootViewController = selfProfileViewControllerBuilder.build(mainCoordinator: .init(mainCoordinator: mainCoordinator))
+            let selfProfileUI = UINavigationController(rootViewController: rootViewController)
+            selfProfileUI.modalPresentationStyle = .formSheet
+            selfProfileUI.presentationController?.delegate = rootViewController
+            await mainCoordinator.presentViewController(selfProfileUI)
+        }
     }
 
     /// Personensuche (Wire-StartUI): neuer Chat bzw. Kontaktanfrage

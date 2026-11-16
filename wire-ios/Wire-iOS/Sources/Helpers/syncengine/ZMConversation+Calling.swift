@@ -41,6 +41,15 @@ extension ZMConversation {
         joinVoiceChannel(video: false)
     }
 
+    /// Nova E2E (N3): wie `startAudioCall`, aber mit Kamera (Seite „Anrufe“, Video-Knopf)
+    func novaStartVideoCall() {
+        if warnAboutNoInternetConnection() {
+            return
+        }
+
+        joinVoiceChannel(video: true)
+    }
+
     func joinCall() {
         if conversationType == .group {
             voiceChannel?.muted = true

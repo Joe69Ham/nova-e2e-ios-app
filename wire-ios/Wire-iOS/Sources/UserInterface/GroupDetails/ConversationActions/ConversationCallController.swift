@@ -55,6 +55,29 @@ final class ConversationCallController: NSObject {
         }
     }
 
+    /// Nova E2E (N3, Seite „Anrufe“): Videoanruf auf demselben Weg wie `startAudioCall` (Gruppenbestätigung ab 5 Personen,
+    /// laufenden Anruf erst bestätigen), nur mit eingeschalteter Kamera (`joinVoiceChannel(video: true)`).
+    func novaStartVideoCall(started: Completion?) {
+        let startCall = { [weak self] in
+            guard let self else { return }
+            conversation.confirmJoiningCallIfNeeded(alertPresenter: target) {
+                started?()
+                self.conversation.novaStartVideoCall()
+            }
+        }
+
+        if conversation.localParticipants.count <= confirmGroupCallParticipantsLimit {
+            startCall()
+        } else {
+            confirmGroupCall { [weak self] accepted in
+                self?.target.setNeedsStatusBarAppearanceUpdate()
+
+                guard accepted else { return }
+                startCall()
+            }
+        }
+    }
+
     func joinCall() {
         guard conversation.canJoinCall else { return }
 

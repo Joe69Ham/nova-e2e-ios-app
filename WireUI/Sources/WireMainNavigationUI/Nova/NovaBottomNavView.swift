@@ -33,16 +33,16 @@ public enum NovaNavigation {
 /// Nova E2E: schwebende Glas-Leiste unten wie `NovaNav/NovaBottomNav.tsx` und `.nova-bottom-nav*` in novae2e.less:
 /// 12 pt vom Rand, 14 pt über dem unteren Rand, Höhe 68, Radius 28, Glas (Unschärfe + Verlauf), heller Rand oben,
 /// aktiver Tab weiß mit Lichtschein und Punkt, inaktive Tabs rgba(222, 228, 234, 0.8), Beschriftung 10,5 pt.
-/// Einträge links: Chats (später Anrufe); rechts: (später Kontakte) Einstellungen mit eigenem Profilbild.
+/// Einträge links: Chats, Anrufe; rechts: Kontakte, Einstellungen mit eigenem Profilbild (N3/N4).
 final class NovaBottomNavView: UIView {
 
     struct Tab {
-        let content: MainTabBarControllerContent
+        let content: NovaBarTab
         let title: String
         let icon: NovaIcon?
     }
 
-    var onSelect: ((MainTabBarControllerContent) -> Void)?
+    var onSelect: ((NovaBarTab) -> Void)?
 
     /// N5: runder „+“-Knopf in der Mulde der Leiste (`.nova-bottom-nav__plus`)
     var onPlus: (() -> Void)?
@@ -64,8 +64,11 @@ final class NovaBottomNavView: UIView {
         didSet { buildTabs() }
     }
 
-    private(set) var tabs: [Tab] = []
-    private var active: MainTabBarControllerContent?
+    var tabs: [Tab] = [] {
+        didSet { buildTabs() }
+    }
+
+    private var active: NovaBarTab?
 
     private let shade = CAShapeLayer()
     private let blur = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
@@ -81,8 +84,8 @@ final class NovaBottomNavView: UIView {
     private static let inactive = UIColor(red: 222 / 255, green: 228 / 255, blue: 234 / 255, alpha: 0.8)
 
     init(tabs: [Tab]) {
-        self.tabs = tabs
         super.init(frame: .zero)
+        self.tabs = tabs
 
         layer.addSublayer(shade)
         shade.fillColor = UIColor.black.withAlphaComponent(0.62).cgColor
@@ -217,7 +220,7 @@ final class NovaBottomNavView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func setActive(_ content: MainTabBarControllerContent?) {
+    func setActive(_ content: NovaBarTab?) {
         active = content
         for (index, view) in stack.arrangedSubviews.compactMap({ $0 as? NovaTabButton }).enumerated() {
             view.isActive = tabs[index].content == content
@@ -267,7 +270,7 @@ final class NovaBottomNavView: UIView {
             let button = NovaTabButton(
                 title: tab.title,
                 icon: tab.icon?.image,
-                customIcon: tab.content == .settings ? settingsAvatar : nil
+                customIcon: tab.content == .content(.settings) ? settingsAvatar : nil
             )
             button.addAction(UIAction { [weak self] _ in self?.onSelect?(tab.content) }, for: .touchUpInside)
             button.isActive = tab.content == active
@@ -281,6 +284,14 @@ final class NovaBottomNavView: UIView {
         setNeedsLayout()
     }
 
+}
+
+/// Nova E2E (N3/N4): Identität eines Eintrags der Leiste. Wire-Bereiche bleiben `MainTabBarControllerContent`;
+/// Anrufe und Kontakte sind eigene Nova-Seiten (kein neuer Fall im Wire-Enum, das an vielen Stellen ausgewertet wird).
+enum NovaBarTab: Equatable {
+    case content(MainTabBarControllerContent)
+    case calls
+    case contacts
 }
 
 /// Ein Tab (`.nova-tab`): Symbol 26 × 26 (Strich-Symbol 24), darunter die Beschriftung, aktiv mit Punkt unten.
