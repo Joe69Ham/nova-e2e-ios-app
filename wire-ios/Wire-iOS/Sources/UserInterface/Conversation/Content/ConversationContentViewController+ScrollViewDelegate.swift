@@ -22,6 +22,7 @@ extension ConversationContentViewController: UIScrollViewDelegate {
 
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         removeHighlightsAndMenu()
+        novaSetJelliesVisible(false)
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
@@ -48,5 +49,6 @@ extension ConversationContentViewController: UIScrollViewDelegate {
 
     func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
         dataSource.scrollViewDidEndDecelerating(scrollView)
+        novaSetJelliesVisible(true)
     }
 }

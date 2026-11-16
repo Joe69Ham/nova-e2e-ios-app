@@ -206,6 +206,19 @@ final class ConversationContentViewController: UIViewController {
 
     private lazy var chatJellies = NovaWebJelliesView(mode: .chat)
 
+    /// Nova E2E (Joe, Build-11-Feedback: Scrollen ruckelt): Die Quallen hinter der durchsichtigen Nachrichtenliste
+    /// werden beim Scrollen ausgeblendet und danach wieder gezeigt, damit nur die Liste gezeichnet werden muss.
+    func novaSetJelliesVisible(_ visible: Bool) {
+        guard NovaJelliesStyle.useWebJellies, chatJellies.isHidden == visible else { return }
+        if visible {
+            chatJellies.alpha = 0
+            chatJellies.isHidden = false
+            UIView.animate(withDuration: 0.25) { self.chatJellies.alpha = 1 }
+        } else {
+            chatJellies.isHidden = true
+        }
+    }
+
     override func loadView() {
         view = .init()
 
@@ -737,11 +750,15 @@ extension ConversationContentViewController: UITableViewDelegate {
 
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
         startRefreshTimerIfNeeded()
+        if !decelerate {
+            novaSetJelliesVisible(true)
+        }
     }
 
     func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
         // use for example when tapping the arrow to scroll to the bottom
         startRefreshTimerIfNeeded()
+        novaSetJelliesVisible(true)
     }
 
     func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
