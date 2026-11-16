@@ -131,6 +131,11 @@ final class InputBar: UIView {
 
     /// Container for `textView`, `leftAccessoryView` and `rightAccessoryStackView`.
     private let upperContainer = UIView()
+    /// Nova E2E: Glas-Leiste und Eingabefeld wie in der Web-Vorschau (`NovaComposer`)
+    private let novaDock = NovaComposer.makeDock()
+    private let novaField = NovaComposer.makeField()
+    private lazy var buttonContainerHeightConstraint = buttonContainer.heightAnchor
+        .constraint(equalToConstant: constants.buttonsBarHeight)
     let textView = MarkdownTextView(with: DownStyle.compact)
     private let leftAccessoryView = UIView()
     private let rightAccessoryStackView: UIStackView = {
@@ -276,6 +281,9 @@ final class InputBar: UIView {
         }
 
         inputContainer.addArrangedSubview(upperContainer)
+        if NovaComposer.isEnabled {
+            [novaDock, novaField].forEach { upperContainer.addSubview($0) }
+        }
         [leftAccessoryView, textView, rightAccessoryStackView].forEach { upperContainer.addSubview($0) }
 
         if driveConfiguration != nil {
@@ -331,7 +339,12 @@ final class InputBar: UIView {
         leftAccessoryView.addSubview(view)
         NSLayoutConstraint.activate([
             view.centerYAnchor.constraint(equalTo: leftAccessoryView.centerYAnchor),
-            view.centerXAnchor.constraint(equalTo: leftAccessoryView.centerXAnchor)
+            NovaComposer.isEnabled
+                ? view.leadingAnchor.constraint(
+                    equalTo: leftAccessoryView.leadingAnchor,
+                    constant: NovaComposer.dockInset + NovaComposer.dockPadding
+                )
+                : view.centerXAnchor.constraint(equalTo: leftAccessoryView.centerXAnchor)
         ])
     }
 
@@ -365,6 +378,11 @@ final class InputBar: UIView {
             right: 4
         )
         textView.placeholderTextContainerInset = UIEdgeInsets(top: 21, left: 10, bottom: 21, right: 0)
+        if NovaComposer.isEnabled {
+            // eine Zeile mittig im 44 pt hohen Feld
+            textView.textContainerInset = UIEdgeInsets(top: 12, left: 0, bottom: 12, right: 4)
+            textView.placeholderTextContainerInset = UIEdgeInsets(top: 12, left: 0, bottom: 12, right: 0)
+        }
         textView.keyboardType = .default
         textView.keyboardAppearance = .default
         textView.tintAdjustmentMode = .automatic
@@ -373,9 +391,10 @@ final class InputBar: UIView {
         textView.backgroundColor = .clear
 
         markdownView.delegate = textView
-        if driveConfiguration?.showBanner != true {
+        if driveConfiguration?.showBanner != true, !NovaComposer.isEnabled {
             addBorder(for: .top)
         }
+        buttonRowSeparator.isHidden = NovaComposer.isEnabled
         updateReturnKey()
 
         updateInputBar(withState: inputBarState, animated: false)
@@ -417,21 +436,9 @@ final class InputBar: UIView {
             upperContainer.heightAnchor.constraint(lessThanOrEqualToConstant: 120),
             upperContainer.widthAnchor.constraint(equalTo: inputContainer.widthAnchor),
 
-            leftAccessoryView.topAnchor.constraint(equalTo: upperContainer.topAnchor),
             leftAccessoryView.leadingAnchor.constraint(equalTo: upperContainer.leadingAnchor),
-            leftAccessoryView.heightAnchor.constraint(equalToConstant: 56),
             leftAccessoryViewWidthConstraint,
-
-            rightAccessoryStackView.topAnchor.constraint(equalTo: upperContainer.topAnchor),
-            rightAccessoryStackView.trailingAnchor.constraint(equalTo: upperContainer.trailingAnchor),
-            rightAccessoryStackView.heightAnchor.constraint(equalToConstant: 56),
             rightAccessoryViewWidthConstraint,
-
-            textView.topAnchor.constraint(equalTo: upperContainer.topAnchor),
-            textView.leadingAnchor.constraint(equalTo: leftAccessoryView.trailingAnchor),
-            textView.trailingAnchor.constraint(lessThanOrEqualTo: upperContainer.trailingAnchor, constant: -16),
-            textView.trailingAnchor.constraint(equalTo: rightAccessoryStackView.leadingAnchor),
-            textView.bottomAnchor.constraint(equalTo: upperContainer.bottomAnchor),
 
             buttonRowSeparator.topAnchor.constraint(equalTo: buttonContainer.topAnchor),
             buttonRowSeparator.leadingAnchor.constraint(
@@ -457,12 +464,31 @@ final class InputBar: UIView {
             buttonContainer.bottomAnchor.constraint(equalTo: buttonContainer.superview!.bottomAnchor),
             buttonContainer.leadingAnchor.constraint(equalTo: buttonContainer.superview!.leadingAnchor),
             buttonContainer.trailingAnchor.constraint(equalTo: buttonContainer.superview!.trailingAnchor),
-            buttonContainer.heightAnchor.constraint(equalToConstant: constants.buttonsBarHeight),
+            buttonContainerHeightConstraint,
 
             buttonInnerContainer.leadingAnchor.constraint(equalTo: buttonContainer.leadingAnchor),
             buttonInnerContainer.trailingAnchor.constraint(equalTo: buttonContainer.trailingAnchor),
             rowTopInsetConstraint
         ])
+
+        if NovaComposer.isEnabled {
+            activateNovaConstraints()
+        } else {
+            NSLayoutConstraint.activate([
+                leftAccessoryView.topAnchor.constraint(equalTo: upperContainer.topAnchor),
+                leftAccessoryView.heightAnchor.constraint(equalToConstant: 56),
+
+                rightAccessoryStackView.topAnchor.constraint(equalTo: upperContainer.topAnchor),
+                rightAccessoryStackView.trailingAnchor.constraint(equalTo: upperContainer.trailingAnchor),
+                rightAccessoryStackView.heightAnchor.constraint(equalToConstant: 56),
+
+                textView.topAnchor.constraint(equalTo: upperContainer.topAnchor),
+                textView.leadingAnchor.constraint(equalTo: leftAccessoryView.trailingAnchor),
+                textView.trailingAnchor.constraint(lessThanOrEqualTo: upperContainer.trailingAnchor, constant: -16),
+                textView.trailingAnchor.constraint(equalTo: rightAccessoryStackView.leadingAnchor),
+                textView.bottomAnchor.constraint(equalTo: upperContainer.bottomAnchor)
+            ])
+        }
 
         if let driveConfiguration, driveConfiguration.showBanner {
             driveViewerAccessBanner.translatesAutoresizingMaskIntoConstraints = false
@@ -471,6 +497,42 @@ final class InputBar: UIView {
                 driveViewerAccessBanner.trailingAnchor.constraint(equalTo: inputContainer.trailingAnchor)
             ])
         }
+    }
+
+    /// Nova E2E: „+“ | Feld | Mikro/Senden in einer Glas-Leiste. Ersetzt die Wire-Abstände links/rechts und um das Textfeld.
+    private func activateNovaConstraints() {
+        [novaDock, novaField].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
+        let rand = NovaComposer.dockInset + NovaComposer.dockPadding
+        leftAccessoryViewWidthConstraint.constant = rand + NovaComposer.buttonSize
+        rightAccessoryStackView.layoutMargins = .zero
+        rightAccessoryStackView.spacing = NovaComposer.gap
+
+        NSLayoutConstraint.activate([
+            upperContainer.heightAnchor.constraint(greaterThanOrEqualToConstant: NovaComposer.dockHeight + 8),
+
+            novaDock.leadingAnchor.constraint(equalTo: upperContainer.leadingAnchor, constant: NovaComposer.dockInset),
+            novaDock.trailingAnchor.constraint(equalTo: upperContainer.trailingAnchor, constant: -NovaComposer.dockInset),
+            novaDock.topAnchor.constraint(equalTo: upperContainer.topAnchor, constant: 4),
+            novaDock.bottomAnchor.constraint(equalTo: upperContainer.bottomAnchor, constant: -4),
+
+            novaField.leadingAnchor.constraint(equalTo: leftAccessoryView.trailingAnchor, constant: NovaComposer.gap),
+            novaField.trailingAnchor.constraint(equalTo: rightAccessoryStackView.leadingAnchor, constant: -NovaComposer.gap),
+            novaField.topAnchor.constraint(equalTo: novaDock.topAnchor, constant: 9),
+            novaField.bottomAnchor.constraint(equalTo: novaDock.bottomAnchor, constant: -9),
+
+            textView.leadingAnchor.constraint(equalTo: novaField.leadingAnchor, constant: 16),
+            textView.trailingAnchor.constraint(equalTo: novaField.trailingAnchor, constant: -8),
+            textView.topAnchor.constraint(equalTo: novaField.topAnchor),
+            textView.bottomAnchor.constraint(equalTo: novaField.bottomAnchor),
+
+            // „+“ und Mikro/Senden sitzen unten in der Leiste, auch wenn das Feld mehrzeilig wird
+            leftAccessoryView.bottomAnchor.constraint(equalTo: novaDock.bottomAnchor, constant: -9),
+            leftAccessoryView.heightAnchor.constraint(equalToConstant: NovaComposer.buttonSize),
+
+            rightAccessoryStackView.trailingAnchor.constraint(equalTo: upperContainer.trailingAnchor, constant: -rand),
+            rightAccessoryStackView.bottomAnchor.constraint(equalTo: novaDock.bottomAnchor, constant: -9),
+            rightAccessoryStackView.heightAnchor.constraint(equalToConstant: NovaComposer.buttonSize)
+        ])
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -487,10 +549,12 @@ final class InputBar: UIView {
     }
 
     fileprivate func updateLeftAccessoryViewWidth() {
+        guard !NovaComposer.isEnabled else { return }
         leftAccessoryViewWidthConstraint.constant = conversationHorizontalMargins.left
     }
 
     fileprivate func updateRightAccessoryStackViewLayoutMargins() {
+        guard !NovaComposer.isEnabled else { return }
         let rightInset = (conversationHorizontalMargins.left - InputBar.rightIconSize) / 2
         rightAccessoryStackView.layoutMargins = UIEdgeInsets(top: 0, left: rightInset, bottom: 0, right: rightInset)
     }
@@ -553,6 +617,11 @@ final class InputBar: UIView {
         updatePlaceholder()
         updateReturnKey()
         rowTopInsetConstraint.constant = state.isWriting ? -constants.buttonsBarHeight : 0
+        if NovaComposer.isEnabled {
+            // die alte Werkzeugleiste liegt hinter dem „+“; die Zeile bleibt nur für Formatieren und Bearbeiten
+            buttonContainerHeightConstraint.constant = state.isWriting ? 0 : constants.buttonsBarHeight
+            buttonsView.isHidden = true
+        }
 
         let textViewChanges = {
             switch state {
@@ -614,7 +683,7 @@ final class InputBar: UIView {
 
     func updateColors() {
 
-        backgroundColor = backgroundColor(forInputBarState: inputBarState)
+        backgroundColor = NovaComposer.isEnabled ? .clear : backgroundColor(forInputBarState: inputBarState)
         buttonRowSeparator.backgroundColor = isEditing ? editingSeparatorColor : writingSeparatorColor
 
         updatePlaceholderColors()

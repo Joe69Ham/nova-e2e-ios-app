@@ -33,32 +33,38 @@ final class MarkdownBarView: UIView {
     private let stackView = UIStackView()
 
     private var enabledStateIconColor: UIColor {
-        SemanticColors.Button.textInputBarItemEnabled
+        if NovaComposer.isEnabled { return NovaComposer.iconColor }
+        return SemanticColors.Button.textInputBarItemEnabled
             .resolvedColor(with: traitCollection)
     }
 
     private var highlightedStateIconColor: UIColor {
-        SemanticColors.Button.textInputBarItemHighlighted
+        if NovaComposer.isEnabled { return NovaComposer.darkIconColor }
+        return SemanticColors.Button.textInputBarItemHighlighted
             .resolvedColor(with: traitCollection)
     }
 
     private var enabledStateBackgroundColor: UIColor {
-        SemanticColors.Button.backgroundInputBarItemEnabled
+        if NovaComposer.isEnabled { return UIColor(white: 1, alpha: 0.08) }
+        return SemanticColors.Button.backgroundInputBarItemEnabled
             .resolvedColor(with: traitCollection)
     }
 
     private var highlightedStateBackgroundColor: UIColor {
-        SemanticColors.Button.backgroundInputBarItemHighlighted
+        if NovaComposer.isEnabled { return UIColor(red: 0xDF / 255, green: 0xE4 / 255, blue: 0xE9 / 255, alpha: 1) }
+        return SemanticColors.Button.backgroundInputBarItemHighlighted
             .resolvedColor(with: traitCollection)
     }
 
     private var enabledStateBorderColor: UIColor {
-        SemanticColors.Button.borderInputBarItemEnabled
+        if NovaComposer.isEnabled { return UIColor(white: 1, alpha: 0.16) }
+        return SemanticColors.Button.borderInputBarItemEnabled
             .resolvedColor(with: traitCollection)
     }
 
     private var highlightedStateBorderColor: UIColor {
-        SemanticColors.Button.borderInputBarItemHighlighted
+        if NovaComposer.isEnabled { return UIColor(white: 1, alpha: 0.3) }
+        return SemanticColors.Button.borderInputBarItemHighlighted
             .resolvedColor(with: traitCollection)
     }
 
@@ -160,6 +166,10 @@ final class MarkdownBarView: UIView {
             stackViewTrailingConstraint
         ])
 
+        if NovaComposer.isEnabled {
+            applyNovaGlassLayout()
+        }
+
         headerButton.itemIcons = [.markdownH1, .markdownH2, .markdownH3]
         headerButton.delegate = self
         headerButton.setupView()
@@ -171,7 +181,36 @@ final class MarkdownBarView: UIView {
     /// bar becomes visible again, since `conversationHorizontalMargins` may
     /// have changed (e.g. size class change) while the bar was hidden.
     func refreshLayoutMargins() {
+        if NovaComposer.isEnabled {
+            stackView.layoutMargins = UIEdgeInsets(
+                top: 0,
+                left: NovaComposer.dockInset + NovaComposer.dockPadding,
+                bottom: 0,
+                right: NovaComposer.dockInset + NovaComposer.dockPadding
+            )
+            return
+        }
         stackView.layoutMargins = UIEdgeInsets(top: 0, left: buttonMargin, bottom: 0, right: buttonMargin)
+    }
+
+    /// Nova E2E (Joe, 16.11.2026): Formatierung im Glas-Design der Leiste – runde Glas-Knöpfe (40 pt, Rand Weiß .16,
+    /// Glas Weiß .08), aktiv silbern mit dunklem Symbol. Nur die Optik, die Funktionen bleiben.
+    private func applyNovaGlassLayout() {
+        stackView.distribution = .fill
+        stackView.spacing = 8
+        for button in buttons {
+            button.layer.cornerRadius = 20
+            button.layer.cornerCurve = .continuous
+            button.layer.maskedCorners = [
+                .layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner
+            ]
+            button.contentEdgeInsets = .zero
+            button.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                button.widthAnchor.constraint(equalToConstant: 40),
+                button.heightAnchor.constraint(equalToConstant: 40)
+            ])
+        }
     }
 
     private func setupAccessibility() {

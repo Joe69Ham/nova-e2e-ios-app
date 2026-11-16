@@ -173,6 +173,15 @@ final class ConversationInputBarViewController: UIViewController,
 
     let videoButton: IconButton = .init()
 
+    /// Nova E2E: Glas-„+“ mit Menü statt der Werkzeugleiste (`NovaComposer`)
+    lazy var novaPlusButton: UIButton = {
+        let button = NovaComposer.makePlusButton()
+        button.addTarget(self, action: #selector(novaPlusTapped), for: .touchUpInside)
+        return button
+    }()
+    var novaMenu: NovaInputMenuView?
+    var novaMenuBackdrop: UIControl?
+
     private var showDriveViewerBanner: Bool {
         conversation.isWireDriveEnabled && userSession.selfUser
             .isGuest(in: conversation)
@@ -260,7 +269,7 @@ final class ConversationInputBarViewController: UIViewController,
     private let retryUploadDraftUseCase: WireDriveRetryUploadDraftUseCaseProtocol
     let attachmentsCarouselViewModel = AttachmentsCarouselViewModel()
 
-    private var inputBarButtons: [IconButton] {
+    var inputBarButtons: [IconButton] {
         var buttonsArray: [IconButton] = []
         switch mediaShareRestrictionManager.level {
         case .none:
@@ -294,6 +303,11 @@ final class ConversationInputBarViewController: UIViewController,
         }
 
         buttonsArray.insert(hourglassButton, at: buttonsArray.startIndex)
+
+        if NovaComposer.isEnabled {
+            // das Mikro sitzt rechts in der Leiste
+            buttonsArray.removeAll { $0 === audioButton }
+        }
 
         if shouldExcludeLocationButton {
             if let index = buttonsArray.firstIndex(of: locationButton) {
@@ -597,6 +611,13 @@ final class ConversationInputBarViewController: UIViewController,
 
         sendButton.isEnabled = inputBarButtonState.sendButtonEnabled
         sendButton.isHidden = inputBarButtonState.sendButtonHidden
+        if NovaComposer.isEnabled {
+            // wie im Web: leer = Mikro, mit Text = Senden
+            let hasContent = !trimmed.isEmpty || !attachments.isEmpty
+            sendButton.isHidden = inputBarButtonState.sendButtonHidden || !hasContent
+            audioButton.isHidden = hasContent || editingMessage != nil
+            novaPlusButton.isEnabled = editingMessage == nil
+        }
         ephemeralIndicatorButton.isHidden = inputBarButtonState.ephemeralIndicatorButtonHidden
         ephemeralIndicatorButton.isEnabled = inputBarButtonState.ephemeralIndicatorButtonEnabled
 
@@ -688,6 +709,9 @@ final class ConversationInputBarViewController: UIViewController,
         mentionButton.setIcon(.mention, size: .tiny, for: .normal)
         sendButton.setIcon(.send, size: .tiny, for: .normal)
         sendButton.setIcon(.send, size: .tiny, for: .disabled)
+        if NovaComposer.isEnabled {
+            novaStyleRightButtons()
+        }
     }
 
     func selectInputControllerButton(_ button: IconButton?) {
@@ -783,7 +807,11 @@ final class ConversationInputBarViewController: UIViewController,
             do {
                 let useCase = self.userSession.makeAppendKnockMessageUseCase()
                 try useCase.invoke(in: conversation)
-                AVSMediaManager.sharedInstance().playKnockSound()
+                if NovaPingSound.isEnabled {
+                    NovaPingSound.play(fromSelf: true)
+                } else {
+                    AVSMediaManager.sharedInstance().playKnockSound()
+                }
                 self.notificationFeedbackGenerator.notificationOccurred(.success)
             } catch {
                 WireLogger.messageProcessing.warn("Failed to append knock. Reason: \(error.localizedDescription)")
@@ -1169,8 +1197,14 @@ extension ConversationInputBarViewController: UIGestureRecognizerDelegate {
 
         setupInputBar()
 
-        inputBar.setLeftAccessoryView(markdownButton)
-        inputBar.setRightAccessoryViews([ephemeralIndicatorButton, sendButton])
+        if NovaComposer.isEnabled {
+            inputBar.setLeftAccessoryView(novaPlusButton)
+            inputBar.setRightAccessoryViews([ephemeralIndicatorButton, audioButton, sendButton])
+            novaStyleRightButtons()
+        } else {
+            inputBar.setLeftAccessoryView(markdownButton)
+            inputBar.setRightAccessoryViews([ephemeralIndicatorButton, sendButton])
+        }
         addAttachmentsCarousel()
 
         view.addSubview(securityLevelView)
