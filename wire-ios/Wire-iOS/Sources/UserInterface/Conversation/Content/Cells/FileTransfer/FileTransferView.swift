@@ -282,7 +282,8 @@ final class FileTransferView: UIView, TransferView {
             }
 
         case .notFound:
-            return // Nova E²E: nothing to open or retry
+            // Nova E²E: tap retries the download once (like Android)
+            novaRetryNotFound()
         }
     }
 }

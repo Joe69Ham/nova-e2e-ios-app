@@ -28,3 +28,13 @@ protocol TransferView {
     var fileMessage: ZMConversationMessage? { get set }
     func configure(for: ZMConversationMessage, isInitial: Bool)
 }
+
+extension TransferView {
+
+    /// Nova E²E (Joe, 16.11.2026): tapping "No longer available" retries the download once (like Android).
+    /// The server also answers 404 during a short storage outage; a second 404 shows the hint again.
+    func novaRetryNotFound() {
+        (fileMessage as? ZMAssetClientMessage)?.novaRetryDownloadIfNotFound()
+    }
+
+}

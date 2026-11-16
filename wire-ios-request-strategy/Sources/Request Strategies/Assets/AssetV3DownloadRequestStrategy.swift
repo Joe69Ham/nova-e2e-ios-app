@@ -91,7 +91,12 @@ public final class AssetV3DownloadRequestStrategy: AbstractRequestStrategy, ZMDo
             guard let message = object as? ZMAssetClientMessage, !message.hasDownloadedFile else { return }
             // Nova E²E: a file that the server reported as gone (404) is not requested again.
             // Image cells request the download every time they are shown, so this also prevents a request loop.
-            guard message.transferState != .notFound else { return }
+            // Nova E²E (Joe, 16.11.2026): an explicit tap on "No longer available" retries exactly once
+            // (NovaNotFoundRetry); automatic requests stay blocked.
+            if message.transferState == .notFound {
+                guard NovaNotFoundRetry.consume(objectID) else { return }
+                message.updateTransferState(.uploaded, synchronize: false)
+            }
             message.isDownloading = true
             assetDownstreamObjectSync.whiteListObject(message)
             RequestAvailableNotification.notifyNewRequestsAvailable(self)

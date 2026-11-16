@@ -291,7 +291,8 @@ final class VideoMessageView: UIView, TransferView {
             }
 
         case .notFound:
-            return // Nova E²E: nothing to play or retry
+            // Nova E²E: tap retries the download once (like Android)
+            novaRetryNotFound()
         }
     }
 

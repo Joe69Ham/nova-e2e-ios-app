@@ -65,6 +65,9 @@ final class ConversationImageMessageCell: UIView, ConversationMessageCell, Conte
 
         let view = UIView()
         view.accessibilityIdentifier = "ImageNotAvailableView"
+        // Nova E²E (Joe, 16.11.2026): tap retries the download once (like Android)
+        view.isUserInteractionEnabled = true
+        view.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(novaRetryNotFound)))
         view.addSubview(label)
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
@@ -75,6 +78,10 @@ final class ConversationImageMessageCell: UIView, ConversationMessageCell, Conte
         ])
         return view
     }()
+
+    @objc private func novaRetryNotFound() {
+        (message as? ZMAssetClientMessage)?.novaRetryDownloadIfNotFound()
+    }
 
     private var aspectConstraint: NSLayoutConstraint?
     private var widthConstraint: NSLayoutConstraint?
