@@ -149,11 +149,29 @@ final class NovaInputMenuView: UIView {
         let action: () -> Void
     }
 
+    /// Darstellung des Menüs (Joe, Build-11-Feedback: bei offener Tastatur zu hoch → kompakter, zwei Varianten zur Wahl)
+    enum Style: String {
+        /// Liste mit Namen (wie Web), Einträge 52 pt hoch
+        case list
+        /// Variante A: eine Reihe runder Glas-Symbole mit kurzem Namen darunter, seitlich wischbar
+        case row
+        /// Variante B: Raster mit 4 Spalten, runde Glas-Symbole mit Namen darunter
+        case grid
+
+        /// Standard ab Build 13: Variante A (eine Reihe), passt auch über die offene Tastatur (Joe, TestFlight-Feedback
+        /// 16.11.: die Liste rutschte oben weg). Zum Vergleichen per `nova.composer.menuStyle` umschaltbar.
+        static var current: Style {
+            UserDefaults.standard.string(forKey: "nova.composer.menuStyle").flatMap(Style.init(rawValue:)) ?? .row
+        }
+    }
+
     private let stack = UIStackView()
     private let onClose: () -> Void
+    let style: Style
 
-    init(items: [Item], onClose: @escaping () -> Void) {
+    init(items: [Item], style: Style = .current, onClose: @escaping () -> Void) {
         self.onClose = onClose
+        self.style = style
         super.init(frame: .zero)
 
         let hintergrund = NovaGradientView(colors: [
@@ -173,25 +191,94 @@ final class NovaInputMenuView: UIView {
         layer.shadowRadius = 20
         layer.shadowOffset = CGSize(width: 0, height: 18)
 
-        stack.axis = .vertical
-        stack.spacing = 2
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
-
         NSLayoutConstraint.activate([
             hintergrund.topAnchor.constraint(equalTo: topAnchor),
             hintergrund.bottomAnchor.constraint(equalTo: bottomAnchor),
             hintergrund.leadingAnchor.constraint(equalTo: leadingAnchor),
-            hintergrund.trailingAnchor.constraint(equalTo: trailingAnchor),
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: 6),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
-            widthAnchor.constraint(greaterThanOrEqualToConstant: 236)
+            hintergrund.trailingAnchor.constraint(equalTo: trailingAnchor)
         ])
 
-        items.forEach { stack.addArrangedSubview(row(for: $0)) }
+        switch style {
+        case .list:
+            stack.axis = .vertical
+            stack.spacing = 2
+            stack.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(stack)
+            NSLayoutConstraint.activate([
+                stack.topAnchor.constraint(equalTo: topAnchor, constant: 6),
+                stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
+                stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
+                stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
+                widthAnchor.constraint(greaterThanOrEqualToConstant: 236)
+            ])
+            items.forEach { stack.addArrangedSubview(row(for: $0)) }
+
+        case .row:
+            // eine Reihe, 64 pt pro Eintrag, seitlich wischbar, wenn sie nicht ganz passt
+            let scroll = UIScrollView()
+            scroll.showsHorizontalScrollIndicator = false
+            scroll.alwaysBounceHorizontal = true
+            scroll.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(scroll)
+            stack.axis = .horizontal
+            stack.spacing = 0
+            stack.translatesAutoresizingMaskIntoConstraints = false
+            scroll.addSubview(stack)
+            NSLayoutConstraint.activate([
+                scroll.topAnchor.constraint(equalTo: topAnchor, constant: 8),
+                scroll.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
+                scroll.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
+                scroll.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
+                stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+                stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+                stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+                stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+                stack.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor),
+                heightAnchor.constraint(equalToConstant: 82)
+            ])
+            items.forEach { stack.addArrangedSubview(tile(for: $0, width: 64)) }
+
+        case .grid:
+            // Raster 4 Spalten
+            stack.axis = .vertical
+            stack.spacing = 4
+            stack.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(stack)
+            NSLayoutConstraint.activate([
+                stack.topAnchor.constraint(equalTo: topAnchor, constant: 10),
+                stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
+                stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
+                stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6)
+            ])
+            var reihe: UIStackView?
+            for (nummer, item) in items.enumerated() {
+                if nummer % 4 == 0 {
+                    let neu = UIStackView()
+                    neu.axis = .horizontal
+                    neu.distribution = .fillEqually
+                    stack.addArrangedSubview(neu)
+                    reihe = neu
+                }
+                reihe?.addArrangedSubview(tile(for: item, width: nil))
+            }
+            // letzte Reihe auffüllen, damit alle Spalten gleich breit bleiben
+            while let letzte = reihe, letzte.arrangedSubviews.count < 4 {
+                letzte.addArrangedSubview(UIView())
+            }
+        }
         accessibilityViewIsModal = true
+    }
+
+    private func tile(for item: Item, width: CGFloat?) -> UIView {
+        let kachel = NovaMenuTile(item: item)
+        if let width {
+            kachel.widthAnchor.constraint(equalToConstant: width).isActive = true
+        }
+        kachel.addAction(UIAction { [onClose] _ in
+            onClose()
+            item.action()
+        }, for: .touchUpInside)
+        return kachel
     }
 
     @available(*, unavailable)
@@ -211,6 +298,84 @@ final class NovaInputMenuView: UIView {
             item.action()
         }, for: .touchUpInside)
         return zeile
+    }
+}
+
+/// Kompakter Eintrag: rundes Glas-Symbol (46 pt) und kurzer Name darunter (11 pt)
+private final class NovaMenuTile: UIControl {
+
+    private let kreis = UIView()
+
+    init(item: NovaInputMenuView.Item) {
+        super.init(frame: .zero)
+        isEnabled = item.isEnabled
+        alpha = item.isEnabled ? 1 : 0.4
+        accessibilityLabel = item.title
+        accessibilityTraits = .button
+        isAccessibilityElement = true
+
+        kreis.isUserInteractionEnabled = false
+        kreis.layer.cornerRadius = 23
+        kreis.layer.borderWidth = 1
+        kreis.layer.borderColor = UIColor(white: 1, alpha: 0.24).cgColor
+        kreis.backgroundColor = UIColor(white: 1, alpha: 0.1)
+        kreis.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(kreis)
+
+        let symbol = UIImageView(image: item.icon)
+        symbol.tintColor = NovaComposer.iconColor
+        symbol.contentMode = .center
+        symbol.translatesAutoresizingMaskIntoConstraints = false
+        kreis.addSubview(symbol)
+
+        let titel = UILabel()
+        titel.text = Self.shortTitle(item.title)
+        titel.textColor = NovaComposer.iconColor.withAlphaComponent(0.85)
+        titel.font = .systemFont(ofSize: 11, weight: .medium)
+        titel.textAlignment = .center
+        titel.numberOfLines = 2
+        titel.adjustsFontSizeToFitWidth = true
+        titel.minimumScaleFactor = 0.85
+        titel.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(titel)
+
+        NSLayoutConstraint.activate([
+            kreis.widthAnchor.constraint(equalToConstant: 46),
+            kreis.heightAnchor.constraint(equalToConstant: 46),
+            kreis.topAnchor.constraint(equalTo: topAnchor),
+            kreis.centerXAnchor.constraint(equalTo: centerXAnchor),
+            symbol.centerXAnchor.constraint(equalTo: kreis.centerXAnchor),
+            symbol.centerYAnchor.constraint(equalTo: kreis.centerYAnchor),
+            titel.topAnchor.constraint(equalTo: kreis.bottomAnchor, constant: 4),
+            titel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
+            titel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2),
+            titel.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor)
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    /// kurze Namen unter den Symbolen
+    private static func shortTitle(_ title: String) -> String {
+        switch title {
+        case "Bild hinzufügen": "Bild"
+        case "Datei senden": "Datei"
+        case "Selbstlöschende Nachricht": "Selbstlöschend"
+        case "Foto aufnehmen": "Kamera"
+        case "Video aufnehmen": "Video"
+        case "Jemanden erwähnen": "Erwähnen"
+        case "Standort teilen": "Standort"
+        case "Formatierung ausblenden": "Aa aus"
+        case "Formatierung": "Format"
+        default: title
+        }
+    }
+
+    override var isHighlighted: Bool {
+        didSet { kreis.backgroundColor = UIColor(white: 1, alpha: isHighlighted ? 0.22 : 0.1) }
     }
 }
 

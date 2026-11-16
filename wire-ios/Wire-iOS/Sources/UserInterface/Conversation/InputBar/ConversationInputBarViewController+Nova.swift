@@ -55,6 +55,17 @@ extension ConversationInputBarViewController {
                 button.sendActions(for: .touchUpInside)
             }
         }
+        // Bild direkt aus der Mediathek (System-Auswahl außerhalb der App: schnell und ohne Mediathek-Berechtigung;
+        // die Kamera-Tastatur fragte erst Kamera und Mediathek an und startete die Kamera – langsam, Joe 16.11.)
+        let bildAusMediathek: NovaInputMenuView.Item? = sichtbar.contains(ObjectIdentifier(photoButton))
+            ? .init(
+                title: "Bild hinzufügen",
+                icon: UIImage(systemName: "photo", withConfiguration: config),
+                isEnabled: photoButton.isEnabled
+            ) { [weak self] in
+                self?.novaOpenPhotoLibrary()
+            }
+            : nil
         // Foto direkt mit der Kamera (in der alten Leiste über die Kamera-Tastatur erreichbar)
         let kamera: NovaInputMenuView.Item? = sichtbar.contains(ObjectIdentifier(photoButton))
             ? .init(
@@ -68,7 +79,7 @@ extension ConversationInputBarViewController {
         // Reihenfolge und Namen der ersten vier wie im Web-Menü, danach alle übrigen Funktionen der alten Leiste
         // (auch die aus dem alten „…“: Ping, Datei, Video, Standort)
         var liste: [NovaInputMenuView.Item?] = [
-            eintrag(photoButton, "Bild hinzufügen", "photo"),
+            bildAusMediathek,
             eintrag(uploadFileButton, "Datei senden", "paperclip"),
             eintrag(pingButton, "Ping", "rays"),
             eintrag(hourglassButton, "Selbstlöschende Nachricht", "stopwatch"),
@@ -87,6 +98,20 @@ extension ConversationInputBarViewController {
             self?.markdownButton.sendActions(for: .touchUpInside)
         })
         return liste.compactMap { $0 }
+    }
+
+    private func novaOpenPhotoLibrary() {
+        let checker = PrivacyWarningChecker(conversation: conversation) { [weak self] in
+            guard let self else { return }
+            shouldRefocusKeyboardAfterImagePickerDismiss = inputBar.textView.isFirstResponder
+            presentImagePicker(
+                sourceType: .photoLibrary,
+                mediaTypes: [UTType.movie.identifier, UTType.image.identifier],
+                allowsEditing: false,
+                pointToView: novaPlusButton
+            )
+        }
+        checker.performAction()
     }
 
     /// Kamera im Vollbild für Foto oder Video (derselbe Weg wie „Kamera“ in der Kamera-Tastatur)
@@ -127,7 +152,9 @@ extension ConversationInputBarViewController {
             // 10 pt über der Leiste, 4 pt neben ihrem linken Rand (Web: bottom 100 % + 10 px, left 4 px)
             menu.leadingAnchor.constraint(equalTo: inputBar.leadingAnchor, constant: NovaComposer.dockInset + 4),
             menu.bottomAnchor.constraint(equalTo: novaPlusButton.topAnchor, constant: -(9 + 10)),
-            menu.trailingAnchor.constraint(lessThanOrEqualTo: host.trailingAnchor, constant: -12)
+            menu.style == .list
+                ? menu.trailingAnchor.constraint(lessThanOrEqualTo: host.trailingAnchor, constant: -12)
+                : menu.trailingAnchor.constraint(equalTo: inputBar.trailingAnchor, constant: -(NovaComposer.dockInset + 4))
         ])
 
         novaMenu = menu

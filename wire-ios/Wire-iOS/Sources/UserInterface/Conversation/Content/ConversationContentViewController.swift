@@ -278,6 +278,8 @@ final class ConversationContentViewController: UIViewController {
         tableView.allowsMultipleSelection = false
         tableView.delegate = self
         tableView.separatorStyle = .none
+        // Nova E2E (Joe, Build-12-Test): keine Scroll-Leiste rechts im Chat (iOS, Android, Web gleich)
+        tableView.showsVerticalScrollIndicator = false
         tableView.delaysContentTouches = false
         tableView.keyboardDismissMode = AutomationHelper.sharedHelper
             .disableInteractiveKeyboardDismissal ? .none : .interactive
