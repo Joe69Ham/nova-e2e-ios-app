@@ -1039,7 +1039,8 @@ extension ConversationInputBarViewController: UIImagePickerControllerDelegate {
 
             if let image, let jpegData = image.jpegData(compressionQuality: 0.9) {
                 if picker.sourceType == UIImagePickerController.SourceType.camera {
-                    if mediaShareRestrictionManager.hasAccessToCameraRoll {
+                    if NovaPhotoLibrary.savesCameraCapturesAutomatically,
+                       mediaShareRestrictionManager.hasAccessToCameraRoll {
                         UIImageWriteToSavedPhotosAlbum(
                             image,
                             self,

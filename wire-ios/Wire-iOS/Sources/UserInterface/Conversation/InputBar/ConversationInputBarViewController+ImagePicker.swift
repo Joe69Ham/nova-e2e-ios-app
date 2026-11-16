@@ -116,7 +116,8 @@ extension ConversationInputBarViewController {
             return
         }
 
-        if picker.sourceType == UIImagePickerController.SourceType.camera,
+        if NovaPhotoLibrary.savesCameraCapturesAutomatically,
+           picker.sourceType == UIImagePickerController.SourceType.camera,
            UIVideoAtPathIsCompatibleWithSavedPhotosAlbum(videoTempURL.path),
            mediaShareRestrictionManager.hasAccessToCameraRoll {
             UISaveVideoAtPathToSavedPhotosAlbum(

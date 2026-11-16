@@ -290,7 +290,9 @@ extension ConversationInputBarViewController: CameraKeyboardViewControllerDelega
         isFromCamera: Bool,
         handler: @escaping (String?) -> Void
     ) {
-        guard isFromCamera,
+        // Nova E2E (Joe, 16.11.2026): Fotos aus Nova landen nie automatisch in der Galerie – nur über „Speichern“
+        guard NovaPhotoLibrary.savesCameraCapturesAutomatically,
+              isFromCamera,
               mediaShareRestrictionManager.hasAccessToCameraRoll,
               SecurityFlags.cameraRoll.isEnabled
         else { return handler(nil) }
