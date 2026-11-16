@@ -141,7 +141,8 @@ extension SoundEventListener: ZMNewUnreadMessagesObserver, ZMNewUnreadKnocksObse
     func didReceiveNewUnreadKnockMessages(_ changeInfo: NewUnreadKnockMessagesChangeInfo) {
         for message in changeInfo.messages {
 
-            let isRecentMessage = (message.serverTimestamp?.timeIntervalSinceNow ?? -Double.infinity) >= -1.0
+            let maxAge = NovaPingSound.isEnabled ? NovaPingSound.incomingMaxAge : 1.0
+            let isRecentMessage = (message.serverTimestamp?.timeIntervalSinceNow ?? -Double.infinity) >= -maxAge
             let isSilenced = message.isSilenced
             let isSentBySelfUser = message.senderUser?.isSelfUser ?? false
 
@@ -149,7 +150,12 @@ extension SoundEventListener: ZMNewUnreadMessagesObserver, ZMNewUnreadKnocksObse
                 continue
             }
 
-            playSoundIfAllowed(.incomingKnockSound)
+            if NovaPingSound.isEnabled {
+                guard soundEventWatchDog.outputAllowed else { continue }
+                NovaPingSound.play(fromSelf: false)
+            } else {
+                playSoundIfAllowed(.incomingKnockSound)
+            }
         }
     }
 
