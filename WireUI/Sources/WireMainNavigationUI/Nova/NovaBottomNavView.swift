@@ -52,12 +52,14 @@ final class NovaBottomNavView: UIView {
     var isPlusOpen = false {
         didSet {
             UIView.animate(withDuration: 0.22) {
-                self.plusButton.imageView?.transform = self.isPlusOpen ? CGAffineTransform(rotationAngle: .pi / 4) : .identity
+                // offen: das Plus wird zum ✕ (Vorschau); eigenes Bild, weil das Button-Bild beim Drehen verschwand
+                self.plusIcon.transform = self.isPlusOpen ? CGAffineTransform(rotationAngle: .pi / 4) : .identity
                 self.plusButton.layer.shadowOpacity = self.isPlusOpen ? 0.3 : 0.12
             }
         }
     }
     private let plusButton = UIButton(type: .custom)
+    private let plusIcon = UIImageView(image: NovaIcon.plus.image)
 
     /// Eigenes Profilbild für den Einstellungen-Tab (wie im Web statt eines Symbols)
     var settingsAvatar: UIView? {
@@ -166,8 +168,11 @@ final class NovaBottomNavView: UIView {
         plusButton.layer.shadowOpacity = 0.12
         plusButton.layer.shadowRadius = 9
         plusButton.layer.shadowOffset = .zero
-        plusButton.setImage(NovaIcon.plus.image, for: .normal)
-        plusButton.tintColor = .white
+        plusIcon.tintColor = .white
+        plusIcon.contentMode = .scaleAspectFit
+        plusIcon.isUserInteractionEnabled = false
+        plusIcon.frame = CGRect(x: 15, y: 15, width: 26, height: 26)
+        plusButton.addSubview(plusIcon)
         plusButton.accessibilityLabel = String(localized: "nova.plus", bundle: .module)
         plusButton.addAction(UIAction { [weak self] _ in self?.onPlus?() }, for: .touchUpInside)
         addSubview(plusButton)
