@@ -32,8 +32,32 @@ struct MessageInfo {
     var selfClientID: String
 
     var nativePush: Bool {
-        // We do not want to send pushes for delivery receipts.
-        !genericMessage.hasConfirmation
+        // Nova E2E (Übergabe Push, Aufgabe 5; gleiche Regel wie Web `novaNativePush.ts`): nur echte Nachrichten und der
+        // Beginn eines Anrufs wecken andere Geräte per Push. Reaktionen, Bearbeitungen, Löschungen, Lese-/Zustell-
+        // bestätigungen, „gelesen“/„ausblenden“/„leeren“ für eigene Geräte, alle übrigen Anrufsignale, Knopf-Aktionen
+        // usw. gehen ohne Push; offene Apps bekommen sie trotzdem sofort über ihre Verbindung. Nur Proteus kennt das Feld.
+        switch genericMessage.content {
+        case .text, .image, .asset, .knock, .location, .ephemeral, .composite, .external, .multipart:
+            return true
+        case let .calling(calling):
+            return Self.isCallStart(calling.content)
+        default:
+            return false
+        }
+    }
+
+    /// Anrufsignal der Anruf-Bibliothek (JSON): Beginn ist das Angebot, nicht die Antwort (`resp`).
+    /// Unlesbares Signal: Push behalten – ein Anruf darf nie still bleiben.
+    static func isCallStart(_ content: String) -> Bool {
+        guard
+            let data = content.data(using: .utf8),
+            let signal = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else {
+            return true
+        }
+        guard let typ = signal["type"] as? String else { return false }
+        let istAntwort = (signal["resp"] as? Bool) == true
+        return ["SETUP", "GROUPSTART", "CONFSTART"].contains(typ) && !istAntwort
     }
 
     func allSessionIds() -> [ProteusSessionID] {
