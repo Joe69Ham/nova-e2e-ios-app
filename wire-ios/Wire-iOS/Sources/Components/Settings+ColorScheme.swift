@@ -65,8 +65,10 @@ enum SettingsColorScheme: Int, CaseIterable {
         }
     }
 
+    /// Nova E2E: Standard dunkel wie die Web-App (theme-dark). Mit „System“ zeigte ein iPhone im hellen Modus Menüs mit
+    /// weißer Schrift auf hellem Grund (kaum lesbar). Hell/System bleiben in den Einstellungen wählbar.
     static var defaultPreference: SettingsColorScheme {
-        .system
+        .dark
     }
 
     var keyValueString: String {
