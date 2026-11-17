@@ -750,6 +750,7 @@
 				NetworkStatusView/NetworkStatusViewControllerTests.swift,
 				NetworkStatusView/NetworkStatusViewSnapshotTests.swift,
 				NetworkStatusView/NetworkStatusViewTests.swift,
+				NovaDuoLayoutTests.swift,
 				"NSAttributedString+DownTests.swift",
 				NSAttributedStringHighlightTests.swift,
 				OneOnOneConversationHeaderViewSnapshotTests.swift,

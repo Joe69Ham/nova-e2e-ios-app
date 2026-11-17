@@ -850,11 +850,18 @@ final class ZClientViewController: UIViewController {
     static let novaTwoColumnMinWidth: CGFloat = 600
     private var novaLastSplitSizeClass: UIUserInterfaceSizeClass?
 
+    /// Zwei Spalten nur, wenn das Fenster breit genug ist UND auch die kurze Bildschirmseite mindestens 600 pt hat
+    /// (aufgeklapptes faltbares iPhone). Ein normales iPhone im Querformat (z. B. 956 × 440 pt) bleibt einspaltig wie bisher.
+    static func novaWantsTwoColumns(windowWidth: CGFloat, screenSize: CGSize) -> Bool {
+        windowWidth >= novaTwoColumnMinWidth && min(screenSize.width, screenSize.height) >= novaTwoColumnMinWidth
+    }
+
     func novaUpdateSplitLayout(forWidth width: CGFloat) {
         guard traitCollection.userInterfaceIdiom != .pad else { return }
         // Achtung: traitOverrides.horizontalSizeClass darf nicht gelesen werden, solange nichts gesetzt ist (UIKit-Assertion,
         // Absturz beim Start) – deshalb nur setzen.
-        let ziel: UIUserInterfaceSizeClass = width >= Self.novaTwoColumnMinWidth ? .regular : .compact
+        let bildschirm = view.window?.windowScene?.screen.bounds.size ?? .zero
+        let ziel: UIUserInterfaceSizeClass = Self.novaWantsTwoColumns(windowWidth: width, screenSize: bildschirm) ? .regular : .compact
         if novaLastSplitSizeClass != ziel {
             novaLastSplitSizeClass = ziel
             mainSplitViewController.traitOverrides.horizontalSizeClass = ziel
