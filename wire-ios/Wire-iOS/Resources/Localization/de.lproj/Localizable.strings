@@ -2350,3 +2350,7 @@
 
 // Nova E2E: Gast-Links nur mit Passwort (Server-Vorgabe)
 "nova.guestlink.password_required" = "Gast-Links brauchen ein Passwort. Bitte aktualisiere Nova E²E.";
+
+/* Nova E2E: Profilbild ansehen */
+"nova.profile.picture.view" = "Ansehen";
+"nova.image.viewer.close" = "Schließen";

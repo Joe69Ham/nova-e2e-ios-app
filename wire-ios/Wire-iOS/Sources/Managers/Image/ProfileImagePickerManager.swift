@@ -23,7 +23,9 @@ import WireSyncEngine
 final class ProfileImagePickerManager: ImagePickerManager {
 
     func selectProfileImage(popoverConfiguration: PopoverPresentationControllerConfiguration) -> UIAlertController {
-        showActionSheet(popoverConfiguration: popoverConfiguration) { [weak userSession] image in
+        // Nova E2E: eigenes Profilbild für „Ansehen“ (nil ohne Bild → Option ausgeblendet)
+        let aktuellesBild = NovaImageViewer.profileImage(of: userSession.selfUser)
+        return showActionSheet(popoverConfiguration: popoverConfiguration, currentImage: aktuellesBild) { [weak userSession] image in
             guard let jpegData = image.jpegData, let session = userSession as? ZMUserSession else { return }
             do {
                 let imageDataWithoutMetadata = try jpegData.wr_removingImageMetadata()

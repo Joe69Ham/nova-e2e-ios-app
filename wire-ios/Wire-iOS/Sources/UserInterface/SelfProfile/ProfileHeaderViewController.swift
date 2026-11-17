@@ -89,6 +89,8 @@ final class ProfileHeaderViewController: UIViewController {
     private let teamNameLabel = DynamicFontLabel(style: .h4, color: LabelColors.textDefault)
     private let remainingTimeLabel = DynamicFontLabel(style: .h5, color: LabelColors.textDefault)
     let imageView = UserImageView(size: .big)
+    /// Nova E2E: Tippen zum Ansehen (nur fremde Profile mit Bild)
+    private lazy var novaViewTap = UITapGestureRecognizer(target: self, action: #selector(novaShowProfileImage))
     private let userStatusViewController: UserStatusViewController
 
     private let guestIndicatorStack = UIStackView()
@@ -364,11 +366,23 @@ final class ProfileHeaderViewController: UIViewController {
             imageView.accessibilityHint = AccountPageStrings.ProfilePicture.hint
             imageView.accessibilityTraits = .button
             imageView.isUserInteractionEnabled = true
+        } else if NovaImageViewer.profileImage(of: user) != nil {
+            // Nova E2E (Joe 18.11.2026): Profilbild anderer Kontakte antippen → groß ansehen
+            imageView.accessibilityLabel = AccountPageStrings.ProfilePicture.description
+            imageView.accessibilityHint = String(localized: "nova.profile.picture.view", defaultValue: "View")
+            imageView.accessibilityTraits = [.image, .button]
+            imageView.isUserInteractionEnabled = true
+            if novaViewTap.view == nil { imageView.addGestureRecognizer(novaViewTap) }
         } else {
             imageView.accessibilityLabel = AccountPageStrings.ProfilePicture.description
             imageView.accessibilityTraits = [.image]
             imageView.isUserInteractionEnabled = false
         }
+    }
+
+    @objc func novaShowProfileImage() {
+        guard let bild = NovaImageViewer.profileImage(of: user) else { return }
+        NovaImageViewer.present(image: bild, from: self)
     }
 
     private func updateE2EICertifiedStatus() {
@@ -525,6 +539,7 @@ extension ProfileHeaderViewController: UserObserving {
         }
         if changeInfo.imageMediumDataChanged || changeInfo.imageSmallProfileDataChanged {
             updateProfilePictureAccessibilityValue()
+            updateImageButton()
         }
     }
 }

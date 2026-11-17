@@ -55,16 +55,18 @@ class ImagePickerManager: NSObject {
     func showActionSheet(
         on viewController: UIViewController? = UIApplication.shared.topmostViewController(onlyFullScreen: false),
         popoverConfiguration: PopoverPresentationControllerConfiguration,
+        currentImage: UIImage? = nil,
         completion: @escaping (UIImage) -> Void
     ) -> UIAlertController {
         self.completion = completion
 
-        return imagePickerAlert(viewController: viewController, popoverConfiguration: popoverConfiguration)
+        return imagePickerAlert(viewController: viewController, popoverConfiguration: popoverConfiguration, currentImage: currentImage)
     }
 
     private func imagePickerAlert(
         viewController: UIViewController?,
-        popoverConfiguration: PopoverPresentationControllerConfiguration
+        popoverConfiguration: PopoverPresentationControllerConfiguration,
+        currentImage: UIImage?
     ) -> UIAlertController {
         typealias Alert = L10n.Localizable.Self.Settings.AccountPictureGroup.Alert
         let actionSheet = UIAlertController(
@@ -72,6 +74,17 @@ class ImagePickerManager: NSObject {
             message: nil,
             preferredStyle: .actionSheet
         )
+
+        // Nova E2E (Joe 18.11.2026): „Ansehen“ ganz oben, nur wenn ein Profilbild existiert
+        if let currentImage {
+            actionSheet.addAction(UIAlertAction(
+                title: String(localized: "nova.profile.picture.view", defaultValue: "View"),
+                style: .default
+            ) { _ in
+                guard let viewController else { return }
+                NovaImageViewer.present(image: currentImage, from: viewController)
+            })
+        }
 
         // Choose from gallery option, if security flag enabled
         if mediaShareRestrictionManager.isPhotoLibraryEnabled {

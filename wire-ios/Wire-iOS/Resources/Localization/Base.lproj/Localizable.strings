@@ -2352,3 +2352,7 @@ to reset this device and log in again";
 
 // Nova E2E: guest links only with password (server requirement)
 "nova.guestlink.password_required" = "Guest links need a password. Please update Nova E²E.";
+
+/* Nova E2E: Profilbild ansehen */
+"nova.profile.picture.view" = "View";
+"nova.image.viewer.close" = "Close";
