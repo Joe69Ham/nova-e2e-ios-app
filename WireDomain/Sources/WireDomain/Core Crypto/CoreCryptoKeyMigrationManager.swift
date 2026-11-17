@@ -72,11 +72,14 @@ public class CoreCryptoKeyMigrationManager: CoreCryptoKeyMigrationManagerProtoco
             attributes: .safePublic
         )
 
-        try await migrateDatabaseKeyTypeToBytes(
-            path: path,
-            oldKey: oldKey,
-            newKey: DatabaseKey(bytes: newKey)
-        )
+        // Nova E2E: Speicher nie gleichzeitig mit einem anderen Prozess öffnen (NovaKeystoreOpenLock)
+        try await NovaKeystoreOpenLock.withLock(databasePath: path) {
+            try await migrateDatabaseKeyTypeToBytes(
+                path: path,
+                oldKey: oldKey,
+                newKey: DatabaseKey(bytes: newKey)
+            )
+        }
         journal[.isCoreCryptoKeyMigrationToBytesRequired] = false
 
         WireLogger.coreCrypto.info("Core crypto key is migrated to bytes successfully", attributes: .safePublic)
@@ -84,8 +87,11 @@ public class CoreCryptoKeyMigrationManager: CoreCryptoKeyMigrationManagerProtoco
 
     public func updateKey(path: String, oldKey: Data, newKey: Data) async throws {
         do {
-            let database = try await Database.open(location: path, key: DatabaseKey(bytes: oldKey))
-            try await database.updateKey(key: DatabaseKey(bytes: newKey))
+            // Nova E2E: Speicher nie gleichzeitig mit einem anderen Prozess öffnen (NovaKeystoreOpenLock)
+            try await NovaKeystoreOpenLock.withLock(databasePath: path) {
+                let database = try await Database.open(location: path, key: DatabaseKey(bytes: oldKey))
+                try await database.updateKey(key: DatabaseKey(bytes: newKey))
+            }
         } catch {
             throw CoreCryptoKeyMigrationManagerError.failedToUpdateKey(underlyingError: error)
         }

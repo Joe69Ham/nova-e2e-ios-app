@@ -321,10 +321,20 @@ public actor CoreCryptoProvider: CoreCryptoProviderProtocol {
             attributes: .safePublic
         )
 
-        let database = try await Database.open(
-            location: configuration.path,
-            key: DatabaseKey(bytes: configuration.key)
-        )
+        // Nova E2E: nur ein Prozess öffnet (und migriert) den Speicher gleichzeitig; Ergebnis für die Reparatur merken
+        let database: Database
+        do {
+            database = try await NovaKeystoreOpenLock.withLock(databasePath: configuration.path) {
+                try await Database.open(
+                    location: configuration.path,
+                    key: DatabaseKey(bytes: configuration.key)
+                )
+            }
+            NovaKeystoreHealth.markOpened(userID: selfUserID, in: sharedUserDefaults)
+        } catch {
+            NovaKeystoreHealth.recordOpenFailure(error, userID: selfUserID, in: sharedUserDefaults)
+            throw error
+        }
         self.database = database
         let coreCrypto = try CoreCrypto(database: database)
 
