@@ -51,11 +51,12 @@ final class AuthenticationBackupReadyEventHandler: AuthenticationEventHandler {
             return nil
         }
 
-        // Prepare the backup step
-        let context: NoHistoryContext = existingAccount ? .loggedOut : .newDevice
-        let nextStep = AuthenticationFlowStep.noHistory(credentials: authenticationCredentials, context: context)
-
-        return [.hideLoadingView, .transition(nextStep, mode: .reset)]
+        // Nova E2E (Joe, 17.11.2026): das Gerät sofort registrieren (wie die Web-App), nicht erst nach „OK“ auf dem
+        // Hinweis. Sonst gibt es während des Hinweises noch keinen Empfänger auf diesem Gerät, und Nachrichten aus dieser
+        // Zeit kommen hier nie an. Der Hinweis erscheint danach einmal als Information in der Chatliste.
+        _ = authenticationCredentials
+        NovaNoHistoryHint.schedule(existingAccount ? .loggedOut : .newDevice)
+        return [.showLoadingView, .configureNotifications, .completeBackupStep(didSucceed: nil)]
     }
 
 }

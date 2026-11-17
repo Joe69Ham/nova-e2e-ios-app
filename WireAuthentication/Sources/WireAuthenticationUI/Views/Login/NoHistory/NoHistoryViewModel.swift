@@ -77,7 +77,14 @@ package final class NoHistoryViewModel: ObservableObject {
     func onAppear() {
         if didDetectDomainConflict, !didConfirmAlert {
             alert = .cloudAccountAlreadyRegistered
+            return
         }
+        // Nova E2E (Joe, 17.11.2026): Gerät sofort registrieren wie die Web-App, nicht erst nach „OK“. Solange dieser
+        // Hinweis wartet, gibt es auf dem Gerät noch keinen Empfänger – Nachrichten aus dieser Zeit kämen nie an.
+        // Der Hinweis erscheint danach einmal als Information in der Chatliste (NovaNoHistoryHint in der App).
+        guard !isLoading else { return }
+        UserDefaults.standard.set(didReauthenticate ? "loggedOut" : "newDevice", forKey: "nova.noHistoryHint.pending")
+        confirm()
     }
 
     func howToChangeEmail() {

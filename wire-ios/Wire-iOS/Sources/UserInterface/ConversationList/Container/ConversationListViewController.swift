@@ -297,6 +297,8 @@ final class ConversationListViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        // Nova E2E: Hinweis „erstes Mal auf diesem Gerät“ einmal als Information (Gerät ist schon registriert)
+        NovaNoHistoryHint.presentIfPending(from: self)
 
         if !isIPadRegular() {
             Settings.shared[.lastViewedScreen] = SettingsLastScreen.list
