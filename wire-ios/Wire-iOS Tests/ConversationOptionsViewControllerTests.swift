@@ -481,50 +481,50 @@ final class ConversationOptionsViewControllerTests: XCTestCase {
 
     // MARK: - Unit Tests
 
-    func testThatGuestLinkWithOptionalPasswordAlertShowIfApiVersionIsFourAndAbove() {
+    // Nova E2E (Joe, 17.11.2026): Gast-Links nur noch mit Passwort – keine Auswahl „ohne Passwort“ mehr.
+
+    func testThatGuestLinkCreationGoesDirectlyToPasswordScreenAndNeverCreatesALinkWithoutPassword() {
         // GIVEN
         let config = MockOptionsViewModelConfiguration(allowGuests: true)
         let viewModel = makeViewModel(config: config, apiVersion: .v4)
         let mock = MockConversationGuestOptionsViewModelDelegate()
         mock.conversationGuestOptionsViewModelSourceViewPresentGuestLinkTypeSelection_MockMethod = { _, _, _ in }
+        mock.conversationGuestOptionsViewModelPresentCreateSecureGuestLinkAnimated_MockMethod = { _, _, _ in }
         mock.conversationGuestOptionsViewModelDidUpdateState_MockMethod = { _, _ in }
         mock.conversationGuestOptionsViewModelDidReceiveError_MockMethod = { _, _ in }
         viewModel.delegate = mock
-
         mockCreateSecuredGuestLinkUseCase.invokeConversationPasswordCompletion_MockMethod = { _, _, _ in }
 
         // WHEN
         viewModel.startGuestLinkCreationFlow(from: .init())
 
         // THEN
-        XCTAssertEqual(
-            mock.conversationGuestOptionsViewModelSourceViewPresentGuestLinkTypeSelection_Invocations.count,
-            1
-        )
+        XCTAssertEqual(mock.conversationGuestOptionsViewModelPresentCreateSecureGuestLinkAnimated_Invocations.count, 1)
+        XCTAssertEqual(mock.conversationGuestOptionsViewModelSourceViewPresentGuestLinkTypeSelection_Invocations.count, 0)
+        XCTAssertTrue(mockCreateSecuredGuestLinkUseCase.invokeConversationPasswordCompletion_Invocations.allSatisfy {
+            $0.password != nil
+        })
     }
 
-    func testThatGuestLinkWithOptionalPasswordAlertIsNotShownIfApiVersionIsBelowFour() {
+    func testThatNoGuestLinkIsCreatedIfApiVersionIsBelowFour() {
         // GIVEN
         BackendInfo.apiVersion = .v3
         let config = MockOptionsViewModelConfiguration(allowGuests: true)
-        let viewModel = makeViewModel(config: config)
-
+        let viewModel = makeViewModel(config: config, apiVersion: .v3)
         let mock = MockConversationGuestOptionsViewModelDelegate()
         mock.conversationGuestOptionsViewModelSourceViewPresentGuestLinkTypeSelection_MockMethod = { _, _, _ in }
-
-        mockCreateSecuredGuestLinkUseCase.invokeConversationPasswordCompletion_MockMethod = { _, _, _ in }
-
+        mock.conversationGuestOptionsViewModelPresentCreateSecureGuestLinkAnimated_MockMethod = { _, _, _ in }
         mock.conversationGuestOptionsViewModelDidUpdateState_MockMethod = { _, _ in }
         mock.conversationGuestOptionsViewModelDidReceiveError_MockMethod = { _, _ in }
         viewModel.delegate = mock
+        mockCreateSecuredGuestLinkUseCase.invokeConversationPasswordCompletion_MockMethod = { _, _, _ in }
 
         // WHEN
         viewModel.startGuestLinkCreationFlow(from: .init())
 
         // THEN
-        XCTAssertEqual(
-            mock.conversationGuestOptionsViewModelSourceViewPresentGuestLinkTypeSelection_Invocations.count,
-            0
-        )
+        XCTAssertEqual(mockCreateSecuredGuestLinkUseCase.invokeConversationPasswordCompletion_Invocations.count, 0)
+        XCTAssertEqual(mock.conversationGuestOptionsViewModelPresentCreateSecureGuestLinkAnimated_Invocations.count, 0)
+        XCTAssertEqual(mock.conversationGuestOptionsViewModelDidReceiveError_Invocations.count, 1)
     }
 }

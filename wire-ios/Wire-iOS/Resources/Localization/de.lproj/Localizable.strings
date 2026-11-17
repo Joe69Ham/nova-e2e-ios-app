@@ -2347,3 +2347,6 @@
 "nova.keystore.recover.confirm.message" = "Nova E²E konnte die Verschlüsselung auf diesem Gerät nicht fertig einrichten. Die unfertigen Daten werden beiseitegelegt (nicht gelöscht) und das Gerät wird neu eingerichtet. Dein Konto, deine Kontakte und deine anderen Geräte sind nicht betroffen. Nachrichten von vorher können auf diesem Gerät nicht angezeigt werden.";
 "nova.keystore.recover.confirm.ok" = "Neu einrichten";
 "nova.keystore.recover.failed" = "Das Gerät konnte nicht neu eingerichtet werden. Bitte sende einen Fehlerbericht.";
+
+// Nova E2E: Gast-Links nur mit Passwort (Server-Vorgabe)
+"nova.guestlink.password_required" = "Gast-Links brauchen ein Passwort. Bitte aktualisiere Nova E²E.";

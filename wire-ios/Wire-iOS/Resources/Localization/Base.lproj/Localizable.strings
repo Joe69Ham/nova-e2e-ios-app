@@ -2349,3 +2349,6 @@ to reset this device and log in again";
 "nova.keystore.recover.confirm.message" = "Nova E²E could not finish setting up encryption on this device. The unfinished data is set aside (not deleted) and the device is set up again. Your account, contacts and other devices are not affected. Messages from before cannot be shown on this device.";
 "nova.keystore.recover.confirm.ok" = "Set up again";
 "nova.keystore.recover.failed" = "The device could not be set up again. Please send a bug report.";
+
+// Nova E2E: guest links only with password (server requirement)
+"nova.guestlink.password_required" = "Guest links need a password. Please update Nova E²E.";

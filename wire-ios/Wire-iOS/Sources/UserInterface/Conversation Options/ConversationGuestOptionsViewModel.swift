@@ -304,55 +304,36 @@ final class ConversationGuestOptionsViewModel {
         }
     }
 
-    private func createLink() {
-        let item = CancelableItem(delay: 0.4) { [weak self] in
-            self?.showLoadingCell = true
-        }
-
-        createSecureGuestLinkUseCase.invoke(conversation: conversation, password: nil) { [weak self] result in
-            guard let self else { return }
-            switch result {
-            case let .success(link):
-                self.link = link
-            case let .failure(error):
-                delegate?.conversationGuestOptionsViewModel(self, didReceiveError: error)
-            }
-
-            item.cancel()
-            showLoadingCell = false
-        }
-
-    }
-
     /// Starts the Guest Link Creation Flow
     /// - Parameter view: the source view which triggers create action
     func startGuestLinkCreationFlow(from view: UIView) {
-        if isGuestLinkWithPasswordAvailable {
-            delegate?.conversationGuestOptionsViewModel(
-                self,
-                sourceView: view,
-                presentGuestLinkTypeSelection: { [weak self] guestLinkType in
-                    guard let self else { return }
-                    switch guestLinkType {
-                    case .secure:
-                        let viewController = CreateSecureGuestLinkViewController(
-                            conversationSecureGuestLinkUseCase: createSecureGuestLinkUseCase,
-                            conversation: conversation
-                        )
+        // Nova E2E (Joe, 17.11.2026): Der Server verlangt für Gast-Links ein Passwort (API v4+). Es gibt nur noch den Weg
+        // mit Passwort; Links ohne Passwort werden nicht mehr erzeugt. Bestehende Links bleiben sichtbar und widerrufbar.
+        guard isGuestLinkWithPasswordAvailable else {
+            delegate?.conversationGuestOptionsViewModel(self, didReceiveError: NovaGuestLinkError.passwordRequired)
+            return
+        }
+        let viewController = CreateSecureGuestLinkViewController(
+            conversationSecureGuestLinkUseCase: createSecureGuestLinkUseCase,
+            conversation: conversation
+        )
+        let navigationController = viewController.wrapInNavigationController()
+        delegate?.conversationGuestOptionsViewModel(
+            self,
+            presentCreateSecureGuestLink: navigationController,
+            animated: true
+        )
+    }
 
-                        let navigationController = viewController.wrapInNavigationController()
-                        delegate?.conversationGuestOptionsViewModel(
-                            self,
-                            presentCreateSecureGuestLink: navigationController,
-                            animated: true
-                        )
-                    case .normal:
-                        createLink()
-                    }
-                }
+    /// Nova E2E: Gast-Links nur mit Passwort (Server-Vorgabe)
+    enum NovaGuestLinkError: LocalizedError {
+        case passwordRequired
+
+        var errorDescription: String? {
+            String(
+                localized: "nova.guestlink.password_required",
+                defaultValue: "Guest links need a password. Please update Nova E²E."
             )
-        } else {
-            createLink()
         }
     }
 
