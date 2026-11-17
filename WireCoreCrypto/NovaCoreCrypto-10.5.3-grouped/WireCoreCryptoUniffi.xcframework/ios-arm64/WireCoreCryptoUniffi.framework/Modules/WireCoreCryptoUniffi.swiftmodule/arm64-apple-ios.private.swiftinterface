@@ -1,0 +1,1576 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.2.4 effective-5.10 (swiftlang-6.2.4.1.4 clang-1700.6.4.2)
+// swift-module-flags: -target arm64-apple-ios16.4 -enable-objc-interop -enable-library-evolution -swift-version 5 -enforce-exclusivity=checked -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name WireCoreCryptoUniffi
+// swift-module-flags-ignorable: -no-verify-emitted-module-interface -formal-cxx-interoperability-mode=off -interface-compiler-version 6.2.4
+import Foundation
+import Swift
+@_exported import WireCoreCryptoUniffi
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+public protocol ClientIdProtocol : AnyObject, Swift.Sendable {
+  func copyBytes() -> Foundation.Data
+  func deserialize() -> WireCoreCryptoUniffi.DeserializedClientId
+}
+open class ClientId : WireCoreCryptoUniffi.ClientIdProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.ClientId.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  convenience public init(userId: WireCoreCryptoUniffi.Uuid, deviceId: WireCoreCryptoUniffi.DeviceId, domain: Swift.String)
+  @objc deinit
+  open func copyBytes() -> Foundation.Data
+  open func deserialize() -> WireCoreCryptoUniffi.DeserializedClientId
+  public static func == (self: WireCoreCryptoUniffi.ClientId, other: WireCoreCryptoUniffi.ClientId) -> Swift.Bool
+  open func hash(into hasher: inout Swift.Hasher)
+}
+extension WireCoreCryptoUniffi.ClientId : Swift.Equatable {
+}
+extension WireCoreCryptoUniffi.ClientId : Swift.Hashable {
+  open var hashValue: Swift.Int {
+    get
+  }
+}
+@_documentation(visibility: private) public struct FfiConverterTypeClientId {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.ClientId
+  public static func lower(_ value: WireCoreCryptoUniffi.ClientId) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.ClientId
+  public static func write(_ value: WireCoreCryptoUniffi.ClientId, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeClientId_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.ClientId
+@_documentation(visibility: private) public func FfiConverterTypeClientId_lower(_ value: WireCoreCryptoUniffi.ClientId) -> Swift.UnsafeMutableRawPointer
+public protocol ConversationIdProtocol : AnyObject, Swift.Sendable {
+  func copyBytes() -> Foundation.Data
+}
+open class ConversationId : WireCoreCryptoUniffi.ConversationIdProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.ConversationId.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  convenience public init(bytes: Foundation.Data)
+  @objc deinit
+  open func copyBytes() -> Foundation.Data
+  open var debugDescription: Swift.String {
+    get
+  }
+  open var description: Swift.String {
+    get
+  }
+  public static func == (self: WireCoreCryptoUniffi.ConversationId, other: WireCoreCryptoUniffi.ConversationId) -> Swift.Bool
+  open func hash(into hasher: inout Swift.Hasher)
+}
+extension WireCoreCryptoUniffi.ConversationId : Swift.CustomDebugStringConvertible {
+}
+extension WireCoreCryptoUniffi.ConversationId : Swift.CustomStringConvertible {
+}
+extension WireCoreCryptoUniffi.ConversationId : Swift.Equatable {
+}
+extension WireCoreCryptoUniffi.ConversationId : Swift.Hashable {
+  open var hashValue: Swift.Int {
+    get
+  }
+}
+@_documentation(visibility: private) public struct FfiConverterTypeConversationId {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.ConversationId
+  public static func lower(_ value: WireCoreCryptoUniffi.ConversationId) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.ConversationId
+  public static func write(_ value: WireCoreCryptoUniffi.ConversationId, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeConversationId_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.ConversationId
+@_documentation(visibility: private) public func FfiConverterTypeConversationId_lower(_ value: WireCoreCryptoUniffi.ConversationId) -> Swift.UnsafeMutableRawPointer
+public protocol CoreCryptoCancellationTokenProtocol : AnyObject, Swift.Sendable {
+  func cancel()
+}
+open class CoreCryptoCancellationToken : WireCoreCryptoUniffi.CoreCryptoCancellationTokenProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.CoreCryptoCancellationToken.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  convenience public init()
+  @objc deinit
+  open func cancel()
+}
+@_documentation(visibility: private) public struct FfiConverterTypeCoreCryptoCancellationToken {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.CoreCryptoCancellationToken
+  public static func lower(_ value: WireCoreCryptoUniffi.CoreCryptoCancellationToken) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.CoreCryptoCancellationToken
+  public static func write(_ value: WireCoreCryptoUniffi.CoreCryptoCancellationToken, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeCoreCryptoCancellationToken_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.CoreCryptoCancellationToken
+@_documentation(visibility: private) public func FfiConverterTypeCoreCryptoCancellationToken_lower(_ value: WireCoreCryptoUniffi.CoreCryptoCancellationToken) -> Swift.UnsafeMutableRawPointer
+public protocol CoreCryptoCommand : AnyObject, Swift.Sendable {
+  func execute(context: WireCoreCryptoUniffi.CoreCryptoContext) async throws
+}
+open class CoreCryptoCommandImpl : WireCoreCryptoUniffi.CoreCryptoCommand, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.CoreCryptoCommandImpl.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  @objc deinit
+  open func execute(context: WireCoreCryptoUniffi.CoreCryptoContext) async throws
+}
+@_documentation(visibility: private) public struct FfiConverterTypeCoreCryptoCommand {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> any WireCoreCryptoUniffi.CoreCryptoCommand
+  public static func lower(_ value: any WireCoreCryptoUniffi.CoreCryptoCommand) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> any WireCoreCryptoUniffi.CoreCryptoCommand
+  public static func write(_ value: any WireCoreCryptoUniffi.CoreCryptoCommand, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeCoreCryptoCommand_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> any WireCoreCryptoUniffi.CoreCryptoCommand
+@_documentation(visibility: private) public func FfiConverterTypeCoreCryptoCommand_lower(_ value: any WireCoreCryptoUniffi.CoreCryptoCommand) -> Swift.UnsafeMutableRawPointer
+public protocol CoreCryptoContextProtocol : AnyObject, Swift.Sendable {
+  func addClientsToConversation(conversationId: WireCoreCryptoUniffi.ConversationId, keyPackages: [WireCoreCryptoUniffi.KeyPackage]) async throws
+  func addCredential(credential: WireCoreCryptoUniffi.Credential) async throws -> WireCoreCryptoUniffi.CredentialRef
+  func checkCredentials() async throws
+  func commitPendingProposals(conversationId: WireCoreCryptoUniffi.ConversationId) async throws
+  func conversationCipherSuite(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.CipherSuite
+  func conversationCredential(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.CredentialRef
+  func conversationEpoch(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> Swift.UInt64
+  func conversationExists(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> Swift.Bool
+  #if compiler(>=5.3) && $NonescapableTypes
+  func createConversation(conversationId: WireCoreCryptoUniffi.ConversationId, credentialRef: WireCoreCryptoUniffi.CredentialRef, externalSender: WireCoreCryptoUniffi.ExternalSender?) async throws
+  #endif
+  func decryptMessage(conversationId: WireCoreCryptoUniffi.ConversationId, payload: Foundation.Data) async throws -> WireCoreCryptoUniffi.DecryptedMessage
+  func disableHistorySharing(conversationId: WireCoreCryptoUniffi.ConversationId) async throws
+  func e2eiConversationState(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.E2eiConversationState
+  func e2eiIsEnabled(cipherSuite: WireCoreCryptoUniffi.CipherSuite) async throws -> Swift.Bool
+  func enableHistorySharing(conversationId: WireCoreCryptoUniffi.ConversationId) async throws
+  func encryptMessage(conversationId: WireCoreCryptoUniffi.ConversationId, message: Foundation.Data) async throws -> Foundation.Data
+  func encryptTargetedMessage(conversationId: WireCoreCryptoUniffi.ConversationId, recipient: WireCoreCryptoUniffi.ClientId, policy: WireCoreCryptoUniffi.TargetedMessagePolicy, message: Foundation.Data) async throws -> Foundation.Data
+  func exportSecretKey(conversationId: WireCoreCryptoUniffi.ConversationId, keyLength: Swift.UInt32) async throws -> WireCoreCryptoUniffi.SecretKey
+  #if compiler(>=5.3) && $NonescapableTypes
+  func generateKeyPackage(credentialRef: WireCoreCryptoUniffi.CredentialRef, lifetime: Foundation.TimeInterval?) async throws -> WireCoreCryptoUniffi.KeyPackage
+  #endif
+  func getClientIds(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> [WireCoreCryptoUniffi.ClientId]
+  #if compiler(>=5.3) && $NonescapableTypes
+  func getData() async throws -> Foundation.Data?
+  #endif
+  func getDeviceIdentities(conversationId: WireCoreCryptoUniffi.ConversationId, deviceIds: [WireCoreCryptoUniffi.ClientId]) async throws -> [WireCoreCryptoUniffi.WireIdentity]
+  func getExternalSender(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.ExternalSender
+  func getKeyPackages() async throws -> [WireCoreCryptoUniffi.KeyPackageRef]
+  func getUserIdentities(conversationId: WireCoreCryptoUniffi.ConversationId, userIds: [WireCoreCryptoUniffi.Uuid]) async throws -> [WireCoreCryptoUniffi.Uuid : [WireCoreCryptoUniffi.WireIdentity]]
+  func joinByExternalCommit(groupInfo: WireCoreCryptoUniffi.GroupInfo, credentialRef: WireCoreCryptoUniffi.CredentialRef) async throws -> WireCoreCryptoUniffi.ConversationId
+  func mlsInit(clientId: WireCoreCryptoUniffi.ClientId, transport: any WireCoreCryptoUniffi.MlsTransport) async throws
+  func processWelcomeMessage(welcomeMessage: WireCoreCryptoUniffi.Welcome) async throws -> WireCoreCryptoUniffi.ConversationId
+  func proteusDecrypt(sessionId: Swift.String, ciphertext: Foundation.Data) async throws -> Foundation.Data
+  func proteusDecryptSafe(sessionId: Swift.String, ciphertext: Foundation.Data) async throws -> Foundation.Data
+  func proteusEncrypt(sessionId: Swift.String, plaintext: Foundation.Data) async throws -> Foundation.Data
+  func proteusEncryptBatched(sessions: [Swift.String], plaintext: Foundation.Data) async throws -> [Swift.String : Foundation.Data]
+  func proteusFingerprint() async throws -> Swift.String
+  func proteusFingerprintLocal(sessionId: Swift.String) async throws -> Swift.String
+  func proteusFingerprintRemote(sessionId: Swift.String) async throws -> Swift.String
+  func proteusInit() async throws
+  func proteusLastResortPrekey() async throws -> Foundation.Data
+  func proteusNewPrekey(prekeyId: Swift.UInt16) async throws -> Foundation.Data
+  func proteusNewPrekeyAuto() async throws -> WireCoreCryptoUniffi.ProteusAutoPrekeyBundle
+  func proteusSessionDelete(sessionId: Swift.String) async throws
+  func proteusSessionExists(sessionId: Swift.String) async throws -> Swift.Bool
+  func proteusSessionFromMessage(sessionId: Swift.String, envelope: Foundation.Data) async throws -> Foundation.Data
+  func proteusSessionFromPrekey(sessionId: Swift.String, prekey: Foundation.Data) async throws
+  func proteusSessionSave(sessionId: Swift.String) async throws
+  func randomBytes(len: Swift.UInt32) async throws -> Foundation.Data
+  func removeClientsFromConversation(conversationId: WireCoreCryptoUniffi.ConversationId, clients: [WireCoreCryptoUniffi.ClientId]) async throws
+  func removeCredential(credentialRef: WireCoreCryptoUniffi.CredentialRef) async throws
+  func removeKeyPackage(kpRef: WireCoreCryptoUniffi.KeyPackageRef) async throws
+  func removeKeyPackagesFor(credentialRef: WireCoreCryptoUniffi.CredentialRef) async throws
+  func setConversationCredential(conversationId: WireCoreCryptoUniffi.ConversationId, credentialRef: WireCoreCryptoUniffi.CredentialRef) async throws
+  func setData(data: Foundation.Data) async throws
+  func updateKeyingMaterial(conversationId: WireCoreCryptoUniffi.ConversationId) async throws
+  func wipeConversation(conversationId: WireCoreCryptoUniffi.ConversationId) async throws
+}
+open class CoreCryptoContext : WireCoreCryptoUniffi.CoreCryptoContextProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.CoreCryptoContext.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  @objc deinit
+  open func addClientsToConversation(conversationId: WireCoreCryptoUniffi.ConversationId, keyPackages: [WireCoreCryptoUniffi.KeyPackage]) async throws
+  open func addCredential(credential: WireCoreCryptoUniffi.Credential) async throws -> WireCoreCryptoUniffi.CredentialRef
+  open func checkCredentials() async throws
+  open func commitPendingProposals(conversationId: WireCoreCryptoUniffi.ConversationId) async throws
+  open func conversationCipherSuite(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.CipherSuite
+  open func conversationCredential(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.CredentialRef
+  open func conversationEpoch(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> Swift.UInt64
+  open func conversationExists(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> Swift.Bool
+  #if compiler(>=5.3) && $NonescapableTypes
+  open func createConversation(conversationId: WireCoreCryptoUniffi.ConversationId, credentialRef: WireCoreCryptoUniffi.CredentialRef, externalSender: WireCoreCryptoUniffi.ExternalSender? = nil) async throws
+  #endif
+  open func decryptMessage(conversationId: WireCoreCryptoUniffi.ConversationId, payload: Foundation.Data) async throws -> WireCoreCryptoUniffi.DecryptedMessage
+  open func disableHistorySharing(conversationId: WireCoreCryptoUniffi.ConversationId) async throws
+  open func e2eiConversationState(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.E2eiConversationState
+  open func e2eiIsEnabled(cipherSuite: WireCoreCryptoUniffi.CipherSuite) async throws -> Swift.Bool
+  open func enableHistorySharing(conversationId: WireCoreCryptoUniffi.ConversationId) async throws
+  open func encryptMessage(conversationId: WireCoreCryptoUniffi.ConversationId, message: Foundation.Data) async throws -> Foundation.Data
+  open func encryptTargetedMessage(conversationId: WireCoreCryptoUniffi.ConversationId, recipient: WireCoreCryptoUniffi.ClientId, policy: WireCoreCryptoUniffi.TargetedMessagePolicy, message: Foundation.Data) async throws -> Foundation.Data
+  open func exportSecretKey(conversationId: WireCoreCryptoUniffi.ConversationId, keyLength: Swift.UInt32) async throws -> WireCoreCryptoUniffi.SecretKey
+  #if compiler(>=5.3) && $NonescapableTypes
+  open func generateKeyPackage(credentialRef: WireCoreCryptoUniffi.CredentialRef, lifetime: Foundation.TimeInterval? = nil) async throws -> WireCoreCryptoUniffi.KeyPackage
+  #endif
+  open func getClientIds(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> [WireCoreCryptoUniffi.ClientId]
+  #if compiler(>=5.3) && $NonescapableTypes
+  open func getData() async throws -> Foundation.Data?
+  #endif
+  open func getDeviceIdentities(conversationId: WireCoreCryptoUniffi.ConversationId, deviceIds: [WireCoreCryptoUniffi.ClientId]) async throws -> [WireCoreCryptoUniffi.WireIdentity]
+  open func getExternalSender(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.ExternalSender
+  open func getKeyPackages() async throws -> [WireCoreCryptoUniffi.KeyPackageRef]
+  open func getUserIdentities(conversationId: WireCoreCryptoUniffi.ConversationId, userIds: [WireCoreCryptoUniffi.Uuid]) async throws -> [WireCoreCryptoUniffi.Uuid : [WireCoreCryptoUniffi.WireIdentity]]
+  open func joinByExternalCommit(groupInfo: WireCoreCryptoUniffi.GroupInfo, credentialRef: WireCoreCryptoUniffi.CredentialRef) async throws -> WireCoreCryptoUniffi.ConversationId
+  open func mlsInit(clientId: WireCoreCryptoUniffi.ClientId, transport: any WireCoreCryptoUniffi.MlsTransport) async throws
+  open func processWelcomeMessage(welcomeMessage: WireCoreCryptoUniffi.Welcome) async throws -> WireCoreCryptoUniffi.ConversationId
+  open func proteusDecrypt(sessionId: Swift.String, ciphertext: Foundation.Data) async throws -> Foundation.Data
+  open func proteusDecryptSafe(sessionId: Swift.String, ciphertext: Foundation.Data) async throws -> Foundation.Data
+  open func proteusEncrypt(sessionId: Swift.String, plaintext: Foundation.Data) async throws -> Foundation.Data
+  open func proteusEncryptBatched(sessions: [Swift.String], plaintext: Foundation.Data) async throws -> [Swift.String : Foundation.Data]
+  open func proteusFingerprint() async throws -> Swift.String
+  open func proteusFingerprintLocal(sessionId: Swift.String) async throws -> Swift.String
+  open func proteusFingerprintRemote(sessionId: Swift.String) async throws -> Swift.String
+  open func proteusInit() async throws
+  open func proteusLastResortPrekey() async throws -> Foundation.Data
+  open func proteusNewPrekey(prekeyId: Swift.UInt16) async throws -> Foundation.Data
+  open func proteusNewPrekeyAuto() async throws -> WireCoreCryptoUniffi.ProteusAutoPrekeyBundle
+  open func proteusSessionDelete(sessionId: Swift.String) async throws
+  open func proteusSessionExists(sessionId: Swift.String) async throws -> Swift.Bool
+  open func proteusSessionFromMessage(sessionId: Swift.String, envelope: Foundation.Data) async throws -> Foundation.Data
+  open func proteusSessionFromPrekey(sessionId: Swift.String, prekey: Foundation.Data) async throws
+  open func proteusSessionSave(sessionId: Swift.String) async throws
+  open func randomBytes(len: Swift.UInt32) async throws -> Foundation.Data
+  open func removeClientsFromConversation(conversationId: WireCoreCryptoUniffi.ConversationId, clients: [WireCoreCryptoUniffi.ClientId]) async throws
+  open func removeCredential(credentialRef: WireCoreCryptoUniffi.CredentialRef) async throws
+  open func removeKeyPackage(kpRef: WireCoreCryptoUniffi.KeyPackageRef) async throws
+  open func removeKeyPackagesFor(credentialRef: WireCoreCryptoUniffi.CredentialRef) async throws
+  open func setConversationCredential(conversationId: WireCoreCryptoUniffi.ConversationId, credentialRef: WireCoreCryptoUniffi.CredentialRef) async throws
+  open func setData(data: Foundation.Data) async throws
+  open func updateKeyingMaterial(conversationId: WireCoreCryptoUniffi.ConversationId) async throws
+  open func wipeConversation(conversationId: WireCoreCryptoUniffi.ConversationId) async throws
+}
+@_documentation(visibility: private) public struct FfiConverterTypeCoreCryptoContext {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.CoreCryptoContext
+  public static func lower(_ value: WireCoreCryptoUniffi.CoreCryptoContext) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.CoreCryptoContext
+  public static func write(_ value: WireCoreCryptoUniffi.CoreCryptoContext, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeCoreCryptoContext_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.CoreCryptoContext
+@_documentation(visibility: private) public func FfiConverterTypeCoreCryptoContext_lower(_ value: WireCoreCryptoUniffi.CoreCryptoContext) -> Swift.UnsafeMutableRawPointer
+public protocol CoreCryptoFfiProtocol : AnyObject, Swift.Sendable {
+  func conversationCipherSuite(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.CipherSuite
+  func conversationCredential(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.CredentialRef
+  func conversationEpoch(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> Swift.UInt64
+  func conversationExists(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> Swift.Bool
+  func e2eiConversationState(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.E2eiConversationState
+  func e2eiIsEnabled(cipherSuite: WireCoreCryptoUniffi.CipherSuite) async throws -> Swift.Bool
+  func e2eiIsPkiEnvSetup() async -> Swift.Bool
+  func exportSecretKey(conversationId: WireCoreCryptoUniffi.ConversationId, keyLength: Swift.UInt32) async throws -> WireCoreCryptoUniffi.SecretKey
+  #if compiler(>=5.3) && $NonescapableTypes
+  func findCredentials(clientId: WireCoreCryptoUniffi.ClientId?, publicKey: Foundation.Data?, cipherSuite: WireCoreCryptoUniffi.CipherSuite?, credentialType: WireCoreCryptoUniffi.CredentialType?, earliestValidity: Swift.UInt64?) async throws -> [WireCoreCryptoUniffi.CredentialRef]
+  #endif
+  func getClientIds(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> [WireCoreCryptoUniffi.ClientId]
+  func getCredentials() async throws -> [WireCoreCryptoUniffi.CredentialRef]
+  func getDeviceIdentities(conversationId: WireCoreCryptoUniffi.ConversationId, deviceIds: [WireCoreCryptoUniffi.ClientId]) async throws -> [WireCoreCryptoUniffi.WireIdentity]
+  func getExternalSender(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.ExternalSender
+  #if compiler(>=5.3) && $NonescapableTypes
+  func getPkiEnvironment() async -> WireCoreCryptoUniffi.PkiEnvironment?
+  #endif
+  func getUserIdentities(conversationId: WireCoreCryptoUniffi.ConversationId, userIds: [WireCoreCryptoUniffi.Uuid]) async throws -> [WireCoreCryptoUniffi.Uuid : [WireCoreCryptoUniffi.WireIdentity]]
+  func isHistorySharingEnabled(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> Swift.Bool
+  func proteusFingerprint() async throws -> Swift.String
+  func proteusFingerprintLocal(sessionId: Swift.String) async throws -> Swift.String
+  func proteusFingerprintRemote(sessionId: Swift.String) async throws -> Swift.String
+  func proteusSessionExists(sessionId: Swift.String) async throws -> Swift.Bool
+  func publicKey(credentialRef: WireCoreCryptoUniffi.CredentialRef) async throws -> Foundation.Data
+  func registerEpochObserver(epochObserver: any WireCoreCryptoUniffi.EpochObserver) async throws
+  func registerHistoryObserver(historyObserver: any WireCoreCryptoUniffi.HistoryObserver) async throws
+  #if compiler(>=5.3) && $NonescapableTypes
+  func setPkiEnvironment(pkiEnvironment: WireCoreCryptoUniffi.PkiEnvironment?) async
+  #endif
+  func transactionFfi(command: any WireCoreCryptoUniffi.CoreCryptoCommand) async throws
+  func transactionFfiCancellable(command: any WireCoreCryptoUniffi.CoreCryptoCommand, cancellation: WireCoreCryptoUniffi.CoreCryptoCancellationToken) async throws
+}
+open class CoreCryptoFfi : WireCoreCryptoUniffi.CoreCryptoFfiProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.CoreCryptoFfi.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  @objc deinit
+  open func conversationCipherSuite(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.CipherSuite
+  open func conversationCredential(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.CredentialRef
+  open func conversationEpoch(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> Swift.UInt64
+  open func conversationExists(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> Swift.Bool
+  open func e2eiConversationState(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.E2eiConversationState
+  open func e2eiIsEnabled(cipherSuite: WireCoreCryptoUniffi.CipherSuite) async throws -> Swift.Bool
+  open func e2eiIsPkiEnvSetup() async -> Swift.Bool
+  open func exportSecretKey(conversationId: WireCoreCryptoUniffi.ConversationId, keyLength: Swift.UInt32) async throws -> WireCoreCryptoUniffi.SecretKey
+  #if compiler(>=5.3) && $NonescapableTypes
+  open func findCredentials(clientId: WireCoreCryptoUniffi.ClientId? = nil, publicKey: Foundation.Data? = nil, cipherSuite: WireCoreCryptoUniffi.CipherSuite? = nil, credentialType: WireCoreCryptoUniffi.CredentialType? = nil, earliestValidity: Swift.UInt64? = nil) async throws -> [WireCoreCryptoUniffi.CredentialRef]
+  #endif
+  open func getClientIds(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> [WireCoreCryptoUniffi.ClientId]
+  open func getCredentials() async throws -> [WireCoreCryptoUniffi.CredentialRef]
+  open func getDeviceIdentities(conversationId: WireCoreCryptoUniffi.ConversationId, deviceIds: [WireCoreCryptoUniffi.ClientId]) async throws -> [WireCoreCryptoUniffi.WireIdentity]
+  open func getExternalSender(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.ExternalSender
+  #if compiler(>=5.3) && $NonescapableTypes
+  open func getPkiEnvironment() async -> WireCoreCryptoUniffi.PkiEnvironment?
+  #endif
+  open func getUserIdentities(conversationId: WireCoreCryptoUniffi.ConversationId, userIds: [WireCoreCryptoUniffi.Uuid]) async throws -> [WireCoreCryptoUniffi.Uuid : [WireCoreCryptoUniffi.WireIdentity]]
+  open func isHistorySharingEnabled(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> Swift.Bool
+  open func proteusFingerprint() async throws -> Swift.String
+  open func proteusFingerprintLocal(sessionId: Swift.String) async throws -> Swift.String
+  open func proteusFingerprintRemote(sessionId: Swift.String) async throws -> Swift.String
+  open func proteusSessionExists(sessionId: Swift.String) async throws -> Swift.Bool
+  open func publicKey(credentialRef: WireCoreCryptoUniffi.CredentialRef) async throws -> Foundation.Data
+  open func registerEpochObserver(epochObserver: any WireCoreCryptoUniffi.EpochObserver) async throws
+  open func registerHistoryObserver(historyObserver: any WireCoreCryptoUniffi.HistoryObserver) async throws
+  #if compiler(>=5.3) && $NonescapableTypes
+  open func setPkiEnvironment(pkiEnvironment: WireCoreCryptoUniffi.PkiEnvironment?) async
+  #endif
+  open func transactionFfi(command: any WireCoreCryptoUniffi.CoreCryptoCommand) async throws
+  open func transactionFfiCancellable(command: any WireCoreCryptoUniffi.CoreCryptoCommand, cancellation: WireCoreCryptoUniffi.CoreCryptoCancellationToken) async throws
+}
+@_documentation(visibility: private) public struct FfiConverterTypeCoreCryptoFfi {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.CoreCryptoFfi
+  public static func lower(_ value: WireCoreCryptoUniffi.CoreCryptoFfi) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.CoreCryptoFfi
+  public static func write(_ value: WireCoreCryptoUniffi.CoreCryptoFfi, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeCoreCryptoFfi_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.CoreCryptoFfi
+@_documentation(visibility: private) public func FfiConverterTypeCoreCryptoFfi_lower(_ value: WireCoreCryptoUniffi.CoreCryptoFfi) -> Swift.UnsafeMutableRawPointer
+public protocol CoreCryptoLogger : AnyObject, Swift.Sendable {
+  #if compiler(>=5.3) && $NonescapableTypes
+  func log(level: WireCoreCryptoUniffi.CoreCryptoLogLevel, message: Swift.String, context: Swift.String?) throws
+  #endif
+}
+open class CoreCryptoLoggerImpl : WireCoreCryptoUniffi.CoreCryptoLogger, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.CoreCryptoLoggerImpl.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  @objc deinit
+  #if compiler(>=5.3) && $NonescapableTypes
+  open func log(level: WireCoreCryptoUniffi.CoreCryptoLogLevel, message: Swift.String, context: Swift.String?) throws
+  #endif
+}
+@_documentation(visibility: private) public struct FfiConverterTypeCoreCryptoLogger {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> any WireCoreCryptoUniffi.CoreCryptoLogger
+  public static func lower(_ value: any WireCoreCryptoUniffi.CoreCryptoLogger) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> any WireCoreCryptoUniffi.CoreCryptoLogger
+  public static func write(_ value: any WireCoreCryptoUniffi.CoreCryptoLogger, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeCoreCryptoLogger_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> any WireCoreCryptoUniffi.CoreCryptoLogger
+@_documentation(visibility: private) public func FfiConverterTypeCoreCryptoLogger_lower(_ value: any WireCoreCryptoUniffi.CoreCryptoLogger) -> Swift.UnsafeMutableRawPointer
+public protocol CredentialProtocol : AnyObject, Swift.Sendable {
+  func earliestValidity() -> Swift.UInt64
+  func exportPem() -> Swift.String
+  func signatureScheme() -> WireCoreCryptoUniffi.SignatureScheme
+  func type() -> WireCoreCryptoUniffi.CredentialType
+}
+open class Credential : WireCoreCryptoUniffi.CredentialProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.Credential.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  @objc deinit
+  public static func basic(cipherSuite: WireCoreCryptoUniffi.CipherSuite, clientId: WireCoreCryptoUniffi.ClientId) throws -> WireCoreCryptoUniffi.Credential
+  open func earliestValidity() -> Swift.UInt64
+  open func exportPem() -> Swift.String
+  open func signatureScheme() -> WireCoreCryptoUniffi.SignatureScheme
+  open func type() -> WireCoreCryptoUniffi.CredentialType
+}
+@_documentation(visibility: private) public struct FfiConverterTypeCredential {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.Credential
+  public static func lower(_ value: WireCoreCryptoUniffi.Credential) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.Credential
+  public static func write(_ value: WireCoreCryptoUniffi.Credential, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeCredential_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.Credential
+@_documentation(visibility: private) public func FfiConverterTypeCredential_lower(_ value: WireCoreCryptoUniffi.Credential) -> Swift.UnsafeMutableRawPointer
+public protocol CredentialRefProtocol : AnyObject, Swift.Sendable {
+  func cipherSuite() -> WireCoreCryptoUniffi.CipherSuite
+  func clientId() -> WireCoreCryptoUniffi.ClientId
+  func earliestValidity() -> Swift.UInt64
+  func publicKeyHash() -> Foundation.Data
+  func signatureScheme() -> WireCoreCryptoUniffi.SignatureScheme
+  func type() -> WireCoreCryptoUniffi.CredentialType
+}
+open class CredentialRef : WireCoreCryptoUniffi.CredentialRefProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.CredentialRef.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  @objc deinit
+  open func cipherSuite() -> WireCoreCryptoUniffi.CipherSuite
+  open func clientId() -> WireCoreCryptoUniffi.ClientId
+  open func earliestValidity() -> Swift.UInt64
+  open func publicKeyHash() -> Foundation.Data
+  open func signatureScheme() -> WireCoreCryptoUniffi.SignatureScheme
+  open func type() -> WireCoreCryptoUniffi.CredentialType
+  open var debugDescription: Swift.String {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.CredentialRef : Swift.CustomDebugStringConvertible {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeCredentialRef {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.CredentialRef
+  public static func lower(_ value: WireCoreCryptoUniffi.CredentialRef) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.CredentialRef
+  public static func write(_ value: WireCoreCryptoUniffi.CredentialRef, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeCredentialRef_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.CredentialRef
+@_documentation(visibility: private) public func FfiConverterTypeCredentialRef_lower(_ value: WireCoreCryptoUniffi.CredentialRef) -> Swift.UnsafeMutableRawPointer
+public protocol DatabaseProtocol : AnyObject, Swift.Sendable {
+  #if compiler(>=5.3) && $NonescapableTypes
+  func getLocation() async -> Swift.String?
+  #endif
+  func updateKey(key: WireCoreCryptoUniffi.DatabaseKey) async throws
+}
+open class Database : WireCoreCryptoUniffi.DatabaseProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.Database.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  @objc deinit
+  #if compiler(>=5.3) && $NonescapableTypes
+  open func getLocation() async -> Swift.String?
+  #endif
+  open func updateKey(key: WireCoreCryptoUniffi.DatabaseKey) async throws
+}
+@_documentation(visibility: private) public struct FfiConverterTypeDatabase {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.Database
+  public static func lower(_ value: WireCoreCryptoUniffi.Database) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.Database
+  public static func write(_ value: WireCoreCryptoUniffi.Database, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeDatabase_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.Database
+@_documentation(visibility: private) public func FfiConverterTypeDatabase_lower(_ value: WireCoreCryptoUniffi.Database) -> Swift.UnsafeMutableRawPointer
+public protocol DatabaseKeyProtocol : AnyObject, Swift.Sendable {
+}
+open class DatabaseKey : WireCoreCryptoUniffi.DatabaseKeyProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.DatabaseKey.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  convenience public init(bytes: Foundation.Data) throws
+  @objc deinit
+  open var debugDescription: Swift.String {
+    get
+  }
+  public static func == (self: WireCoreCryptoUniffi.DatabaseKey, other: WireCoreCryptoUniffi.DatabaseKey) -> Swift.Bool
+}
+extension WireCoreCryptoUniffi.DatabaseKey : Swift.CustomDebugStringConvertible {
+}
+extension WireCoreCryptoUniffi.DatabaseKey : Swift.Equatable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeDatabaseKey {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.DatabaseKey
+  public static func lower(_ value: WireCoreCryptoUniffi.DatabaseKey) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.DatabaseKey
+  public static func write(_ value: WireCoreCryptoUniffi.DatabaseKey, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeDatabaseKey_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.DatabaseKey
+@_documentation(visibility: private) public func FfiConverterTypeDatabaseKey_lower(_ value: WireCoreCryptoUniffi.DatabaseKey) -> Swift.UnsafeMutableRawPointer
+public protocol DeviceIdProtocol : AnyObject, Swift.Sendable {
+  func toHexString() -> Swift.String
+  func toU64() -> Swift.UInt64
+}
+open class DeviceId : WireCoreCryptoUniffi.DeviceIdProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.DeviceId.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  convenience public init(id: Swift.UInt64)
+  @objc deinit
+  public static func fromHexString(hexString: Swift.String) throws -> WireCoreCryptoUniffi.DeviceId
+  open func toHexString() -> Swift.String
+  open func toU64() -> Swift.UInt64
+  public static func == (self: WireCoreCryptoUniffi.DeviceId, other: WireCoreCryptoUniffi.DeviceId) -> Swift.Bool
+  open func hash(into hasher: inout Swift.Hasher)
+}
+extension WireCoreCryptoUniffi.DeviceId : Swift.Equatable {
+}
+extension WireCoreCryptoUniffi.DeviceId : Swift.Hashable {
+  open var hashValue: Swift.Int {
+    get
+  }
+}
+@_documentation(visibility: private) public struct FfiConverterTypeDeviceId {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.DeviceId
+  public static func lower(_ value: WireCoreCryptoUniffi.DeviceId) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.DeviceId
+  public static func write(_ value: WireCoreCryptoUniffi.DeviceId, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeDeviceId_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.DeviceId
+@_documentation(visibility: private) public func FfiConverterTypeDeviceId_lower(_ value: WireCoreCryptoUniffi.DeviceId) -> Swift.UnsafeMutableRawPointer
+public protocol EpochObserver : AnyObject, Swift.Sendable {
+  func epochChanged(conversationId: WireCoreCryptoUniffi.ConversationId, epoch: Swift.UInt64) async throws
+}
+open class EpochObserverImpl : WireCoreCryptoUniffi.EpochObserver, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.EpochObserverImpl.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  @objc deinit
+  open func epochChanged(conversationId: WireCoreCryptoUniffi.ConversationId, epoch: Swift.UInt64) async throws
+}
+@_documentation(visibility: private) public struct FfiConverterTypeEpochObserver {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> any WireCoreCryptoUniffi.EpochObserver
+  public static func lower(_ value: any WireCoreCryptoUniffi.EpochObserver) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> any WireCoreCryptoUniffi.EpochObserver
+  public static func write(_ value: any WireCoreCryptoUniffi.EpochObserver, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeEpochObserver_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> any WireCoreCryptoUniffi.EpochObserver
+@_documentation(visibility: private) public func FfiConverterTypeEpochObserver_lower(_ value: any WireCoreCryptoUniffi.EpochObserver) -> Swift.UnsafeMutableRawPointer
+public protocol ExternalSenderProtocol : AnyObject, Swift.Sendable {
+  func serialize() -> Foundation.Data
+}
+open class ExternalSender : WireCoreCryptoUniffi.ExternalSenderProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.ExternalSender.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  @objc deinit
+  public static func parse(key: Foundation.Data, signatureScheme: WireCoreCryptoUniffi.SignatureScheme) throws -> WireCoreCryptoUniffi.ExternalSender
+  public static func parseJwk(jwk: Foundation.Data) throws -> WireCoreCryptoUniffi.ExternalSender
+  public static func parsePublicKey(key: Foundation.Data, signatureScheme: WireCoreCryptoUniffi.SignatureScheme) throws -> WireCoreCryptoUniffi.ExternalSender
+  open func serialize() -> Foundation.Data
+  public static func == (self: WireCoreCryptoUniffi.ExternalSender, other: WireCoreCryptoUniffi.ExternalSender) -> Swift.Bool
+}
+extension WireCoreCryptoUniffi.ExternalSender : Swift.Equatable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeExternalSender {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.ExternalSender
+  public static func lower(_ value: WireCoreCryptoUniffi.ExternalSender) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.ExternalSender
+  public static func write(_ value: WireCoreCryptoUniffi.ExternalSender, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeExternalSender_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.ExternalSender
+@_documentation(visibility: private) public func FfiConverterTypeExternalSender_lower(_ value: WireCoreCryptoUniffi.ExternalSender) -> Swift.UnsafeMutableRawPointer
+public protocol GroupInfoProtocol : AnyObject, Swift.Sendable {
+}
+open class GroupInfo : WireCoreCryptoUniffi.GroupInfoProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.GroupInfo.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  convenience public init(bytes: Foundation.Data) throws
+  @objc deinit
+}
+@_documentation(visibility: private) public struct FfiConverterTypeGroupInfo {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.GroupInfo
+  public static func lower(_ value: WireCoreCryptoUniffi.GroupInfo) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.GroupInfo
+  public static func write(_ value: WireCoreCryptoUniffi.GroupInfo, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeGroupInfo_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.GroupInfo
+@_documentation(visibility: private) public func FfiConverterTypeGroupInfo_lower(_ value: WireCoreCryptoUniffi.GroupInfo) -> Swift.UnsafeMutableRawPointer
+public protocol HistoryObserver : AnyObject, Swift.Sendable {
+  func historyClientCreated(conversationId: WireCoreCryptoUniffi.ConversationId, secret: WireCoreCryptoUniffi.HistorySecret) async throws
+}
+open class HistoryObserverImpl : WireCoreCryptoUniffi.HistoryObserver, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.HistoryObserverImpl.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  @objc deinit
+  open func historyClientCreated(conversationId: WireCoreCryptoUniffi.ConversationId, secret: WireCoreCryptoUniffi.HistorySecret) async throws
+}
+@_documentation(visibility: private) public struct FfiConverterTypeHistoryObserver {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> any WireCoreCryptoUniffi.HistoryObserver
+  public static func lower(_ value: any WireCoreCryptoUniffi.HistoryObserver) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> any WireCoreCryptoUniffi.HistoryObserver
+  public static func write(_ value: any WireCoreCryptoUniffi.HistoryObserver, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeHistoryObserver_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> any WireCoreCryptoUniffi.HistoryObserver
+@_documentation(visibility: private) public func FfiConverterTypeHistoryObserver_lower(_ value: any WireCoreCryptoUniffi.HistoryObserver) -> Swift.UnsafeMutableRawPointer
+public protocol KeyPackageProtocol : AnyObject, Swift.Sendable {
+  func ref() throws -> WireCoreCryptoUniffi.KeyPackageRef
+  func serialize() throws -> Foundation.Data
+}
+open class KeyPackage : WireCoreCryptoUniffi.KeyPackageProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.KeyPackage.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  convenience public init(bytes: Foundation.Data) throws
+  @objc deinit
+  open func ref() throws -> WireCoreCryptoUniffi.KeyPackageRef
+  open func serialize() throws -> Foundation.Data
+}
+@_documentation(visibility: private) public struct FfiConverterTypeKeyPackage {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.KeyPackage
+  public static func lower(_ value: WireCoreCryptoUniffi.KeyPackage) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.KeyPackage
+  public static func write(_ value: WireCoreCryptoUniffi.KeyPackage, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeKeyPackage_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.KeyPackage
+@_documentation(visibility: private) public func FfiConverterTypeKeyPackage_lower(_ value: WireCoreCryptoUniffi.KeyPackage) -> Swift.UnsafeMutableRawPointer
+public protocol KeyPackageRefProtocol : AnyObject, Swift.Sendable {
+  func cipherSuite() -> WireCoreCryptoUniffi.CipherSuite
+  func credentialType() -> WireCoreCryptoUniffi.CredentialType
+  func hashRef() -> Foundation.Data
+  func isValid() -> Swift.Bool
+  func signatureScheme() -> WireCoreCryptoUniffi.SignatureScheme
+}
+open class KeyPackageRef : WireCoreCryptoUniffi.KeyPackageRefProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.KeyPackageRef.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  @objc deinit
+  open func cipherSuite() -> WireCoreCryptoUniffi.CipherSuite
+  open func credentialType() -> WireCoreCryptoUniffi.CredentialType
+  open func hashRef() -> Foundation.Data
+  open func isValid() -> Swift.Bool
+  open func signatureScheme() -> WireCoreCryptoUniffi.SignatureScheme
+}
+@_documentation(visibility: private) public struct FfiConverterTypeKeyPackageRef {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.KeyPackageRef
+  public static func lower(_ value: WireCoreCryptoUniffi.KeyPackageRef) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.KeyPackageRef
+  public static func write(_ value: WireCoreCryptoUniffi.KeyPackageRef, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeKeyPackageRef_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.KeyPackageRef
+@_documentation(visibility: private) public func FfiConverterTypeKeyPackageRef_lower(_ value: WireCoreCryptoUniffi.KeyPackageRef) -> Swift.UnsafeMutableRawPointer
+public protocol MlsTransport : AnyObject, Swift.Sendable {
+  func sendCommitBundle(commitBundle: WireCoreCryptoUniffi.CommitBundle) async throws
+  func prepareForTransport(historySecret: WireCoreCryptoUniffi.HistorySecret) async -> WireCoreCryptoUniffi.MlsTransportData
+}
+open class MlsTransportImpl : WireCoreCryptoUniffi.MlsTransport, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.MlsTransportImpl.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  @objc deinit
+  open func sendCommitBundle(commitBundle: WireCoreCryptoUniffi.CommitBundle) async throws
+  open func prepareForTransport(historySecret: WireCoreCryptoUniffi.HistorySecret) async -> WireCoreCryptoUniffi.MlsTransportData
+}
+@_documentation(visibility: private) public struct FfiConverterTypeMlsTransport {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> any WireCoreCryptoUniffi.MlsTransport
+  public static func lower(_ value: any WireCoreCryptoUniffi.MlsTransport) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> any WireCoreCryptoUniffi.MlsTransport
+  public static func write(_ value: any WireCoreCryptoUniffi.MlsTransport, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeMlsTransport_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> any WireCoreCryptoUniffi.MlsTransport
+@_documentation(visibility: private) public func FfiConverterTypeMlsTransport_lower(_ value: any WireCoreCryptoUniffi.MlsTransport) -> Swift.UnsafeMutableRawPointer
+public protocol PkiEnvironmentProtocol : AnyObject, Swift.Sendable {
+  func addIntermediateCert(certPem: Swift.String) async throws
+  func addTrustAnchor(certPem: Swift.String) async throws
+  func getTrustAnchors() async throws -> [Swift.String]
+  func removeTrustAnchor(fingerprint: Foundation.Data) async throws
+}
+open class PkiEnvironment : WireCoreCryptoUniffi.PkiEnvironmentProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.PkiEnvironment.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  @objc deinit
+  open func addIntermediateCert(certPem: Swift.String) async throws
+  open func addTrustAnchor(certPem: Swift.String) async throws
+  open func getTrustAnchors() async throws -> [Swift.String]
+  open func removeTrustAnchor(fingerprint: Foundation.Data) async throws
+}
+@_documentation(visibility: private) public struct FfiConverterTypePkiEnvironment {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.PkiEnvironment
+  public static func lower(_ value: WireCoreCryptoUniffi.PkiEnvironment) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.PkiEnvironment
+  public static func write(_ value: WireCoreCryptoUniffi.PkiEnvironment, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypePkiEnvironment_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.PkiEnvironment
+@_documentation(visibility: private) public func FfiConverterTypePkiEnvironment_lower(_ value: WireCoreCryptoUniffi.PkiEnvironment) -> Swift.UnsafeMutableRawPointer
+public protocol PkiEnvironmentHooks : AnyObject, Swift.Sendable {
+  func httpRequest(method: WireCoreCryptoUniffi.HttpMethod, url: Swift.String, headers: [WireCoreCryptoUniffi.HttpHeader], body: Foundation.Data) async throws -> WireCoreCryptoUniffi.HttpResponse
+  func authenticate(idp: Swift.String, keyAuth: Swift.String, acmeAud: Swift.String, acquisitionSnapshot: Foundation.Data) async throws -> Swift.String
+  func getBackendNonce() async throws -> Swift.String
+  func fetchBackendAccessToken(dpop: Swift.String) async throws -> Swift.String
+}
+open class PkiEnvironmentHooksImpl : WireCoreCryptoUniffi.PkiEnvironmentHooks, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.PkiEnvironmentHooksImpl.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  @objc deinit
+  open func httpRequest(method: WireCoreCryptoUniffi.HttpMethod, url: Swift.String, headers: [WireCoreCryptoUniffi.HttpHeader], body: Foundation.Data) async throws -> WireCoreCryptoUniffi.HttpResponse
+  open func authenticate(idp: Swift.String, keyAuth: Swift.String, acmeAud: Swift.String, acquisitionSnapshot: Foundation.Data) async throws -> Swift.String
+  open func getBackendNonce() async throws -> Swift.String
+  open func fetchBackendAccessToken(dpop: Swift.String) async throws -> Swift.String
+}
+@_documentation(visibility: private) public struct FfiConverterTypePkiEnvironmentHooks {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> any WireCoreCryptoUniffi.PkiEnvironmentHooks
+  public static func lower(_ value: any WireCoreCryptoUniffi.PkiEnvironmentHooks) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> any WireCoreCryptoUniffi.PkiEnvironmentHooks
+  public static func write(_ value: any WireCoreCryptoUniffi.PkiEnvironmentHooks, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypePkiEnvironmentHooks_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> any WireCoreCryptoUniffi.PkiEnvironmentHooks
+@_documentation(visibility: private) public func FfiConverterTypePkiEnvironmentHooks_lower(_ value: any WireCoreCryptoUniffi.PkiEnvironmentHooks) -> Swift.UnsafeMutableRawPointer
+public protocol SecretKeyProtocol : AnyObject, Swift.Sendable {
+  func copyBytes() -> Foundation.Data
+}
+open class SecretKey : WireCoreCryptoUniffi.SecretKeyProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.SecretKey.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  convenience public init(bytes: Foundation.Data)
+  @objc deinit
+  open func copyBytes() -> Foundation.Data
+  open var description: Swift.String {
+    get
+  }
+  public static func == (self: WireCoreCryptoUniffi.SecretKey, other: WireCoreCryptoUniffi.SecretKey) -> Swift.Bool
+  open func hash(into hasher: inout Swift.Hasher)
+}
+extension WireCoreCryptoUniffi.SecretKey : Swift.CustomStringConvertible {
+}
+extension WireCoreCryptoUniffi.SecretKey : Swift.Equatable {
+}
+extension WireCoreCryptoUniffi.SecretKey : Swift.Hashable {
+  open var hashValue: Swift.Int {
+    get
+  }
+}
+@_documentation(visibility: private) public struct FfiConverterTypeSecretKey {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.SecretKey
+  public static func lower(_ value: WireCoreCryptoUniffi.SecretKey) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.SecretKey
+  public static func write(_ value: WireCoreCryptoUniffi.SecretKey, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeSecretKey_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.SecretKey
+@_documentation(visibility: private) public func FfiConverterTypeSecretKey_lower(_ value: WireCoreCryptoUniffi.SecretKey) -> Swift.UnsafeMutableRawPointer
+public protocol UuidProtocol : AnyObject, Swift.Sendable {
+}
+open class Uuid : WireCoreCryptoUniffi.UuidProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.Uuid.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  convenience public init(uuid: Swift.String) throws
+  @objc deinit
+  open var description: Swift.String {
+    get
+  }
+  public static func == (self: WireCoreCryptoUniffi.Uuid, other: WireCoreCryptoUniffi.Uuid) -> Swift.Bool
+  open func hash(into hasher: inout Swift.Hasher)
+}
+extension WireCoreCryptoUniffi.Uuid : Swift.CustomStringConvertible {
+}
+extension WireCoreCryptoUniffi.Uuid : Swift.Equatable {
+}
+extension WireCoreCryptoUniffi.Uuid : Swift.Hashable {
+  open var hashValue: Swift.Int {
+    get
+  }
+}
+@_documentation(visibility: private) public struct FfiConverterTypeUuid {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.Uuid
+  public static func lower(_ value: WireCoreCryptoUniffi.Uuid) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.Uuid
+  public static func write(_ value: WireCoreCryptoUniffi.Uuid, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeUuid_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.Uuid
+@_documentation(visibility: private) public func FfiConverterTypeUuid_lower(_ value: WireCoreCryptoUniffi.Uuid) -> Swift.UnsafeMutableRawPointer
+public protocol WelcomeProtocol : AnyObject, Swift.Sendable {
+  func serialize() throws -> Foundation.Data
+}
+open class Welcome : WireCoreCryptoUniffi.WelcomeProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.Welcome.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  convenience public init(bytes: Foundation.Data) throws
+  @objc deinit
+  open func serialize() throws -> Foundation.Data
+}
+@_documentation(visibility: private) public struct FfiConverterTypeWelcome {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.Welcome
+  public static func lower(_ value: WireCoreCryptoUniffi.Welcome) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.Welcome
+  public static func write(_ value: WireCoreCryptoUniffi.Welcome, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeWelcome_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.Welcome
+@_documentation(visibility: private) public func FfiConverterTypeWelcome_lower(_ value: WireCoreCryptoUniffi.Welcome) -> Swift.UnsafeMutableRawPointer
+public protocol X509CredentialAcquisitionProtocol : AnyObject, Swift.Sendable {
+  func finalize() async throws -> WireCoreCryptoUniffi.Credential
+}
+open class X509CredentialAcquisition : WireCoreCryptoUniffi.X509CredentialAcquisitionProtocol, @unchecked Swift.Sendable {
+  @_documentation(visibility: private) public struct NoPointer {
+    public init()
+  }
+  @_documentation(visibility: private) required public init(unsafeFromRawPointer pointer: Swift.UnsafeMutableRawPointer)
+  @_documentation(visibility: private) public init(noPointer: WireCoreCryptoUniffi.X509CredentialAcquisition.NoPointer)
+  @_documentation(visibility: private) public func uniffiClonePointer() -> Swift.UnsafeMutableRawPointer
+  convenience public init(pkiEnvironment: WireCoreCryptoUniffi.PkiEnvironment, config: WireCoreCryptoUniffi.X509CredentialAcquisitionConfiguration) throws
+  @objc deinit
+  public static func fromBytes(pkiEnvironment: WireCoreCryptoUniffi.PkiEnvironment, bytes: Foundation.Data) throws -> WireCoreCryptoUniffi.X509CredentialAcquisition
+  open func finalize() async throws -> WireCoreCryptoUniffi.Credential
+}
+@_documentation(visibility: private) public struct FfiConverterTypeX509CredentialAcquisition {
+  public static func lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.X509CredentialAcquisition
+  public static func lower(_ value: WireCoreCryptoUniffi.X509CredentialAcquisition) -> Swift.UnsafeMutableRawPointer
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.X509CredentialAcquisition
+  public static func write(_ value: WireCoreCryptoUniffi.X509CredentialAcquisition, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeX509CredentialAcquisition_lift(_ pointer: Swift.UnsafeMutableRawPointer) throws -> WireCoreCryptoUniffi.X509CredentialAcquisition
+@_documentation(visibility: private) public func FfiConverterTypeX509CredentialAcquisition_lower(_ value: WireCoreCryptoUniffi.X509CredentialAcquisition) -> Swift.UnsafeMutableRawPointer
+public struct BuildMetadata {
+  public var timestamp: Swift.String
+  public var cargoDebug: Swift.String
+  public var cargoFeatures: Swift.String
+  public var optLevel: Swift.String
+  public var targetTriple: Swift.String
+  public var gitBranch: Swift.String
+  public var gitDescribe: Swift.String
+  public var gitSha: Swift.String
+  public var gitDirty: Swift.String
+  public init(timestamp: Swift.String, cargoDebug: Swift.String, cargoFeatures: Swift.String, optLevel: Swift.String, targetTriple: Swift.String, gitBranch: Swift.String, gitDescribe: Swift.String, gitSha: Swift.String, gitDirty: Swift.String)
+}
+extension WireCoreCryptoUniffi.BuildMetadata : Swift.Sendable {
+}
+extension WireCoreCryptoUniffi.BuildMetadata : Swift.Equatable, Swift.Hashable {
+  public static func == (lhs: WireCoreCryptoUniffi.BuildMetadata, rhs: WireCoreCryptoUniffi.BuildMetadata) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+@_documentation(visibility: private) public struct FfiConverterTypeBuildMetadata {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.BuildMetadata
+  public static func write(_ value: WireCoreCryptoUniffi.BuildMetadata, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeBuildMetadata_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.BuildMetadata
+@_documentation(visibility: private) public func FfiConverterTypeBuildMetadata_lower(_ value: WireCoreCryptoUniffi.BuildMetadata) -> WireCoreCryptoUniffi.RustBuffer
+public struct CommitBundle {
+  public var welcome: WireCoreCryptoUniffi.Welcome?
+  public var commit: Foundation.Data
+  public var groupInfo: WireCoreCryptoUniffi.GroupInfoBundle
+  public var encryptedMessage: Foundation.Data?
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init(welcome: WireCoreCryptoUniffi.Welcome?, commit: Foundation.Data, groupInfo: WireCoreCryptoUniffi.GroupInfoBundle, encryptedMessage: Foundation.Data?)
+  #endif
+}
+extension WireCoreCryptoUniffi.CommitBundle : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeCommitBundle {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.CommitBundle
+  public static func write(_ value: WireCoreCryptoUniffi.CommitBundle, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeCommitBundle_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.CommitBundle
+@_documentation(visibility: private) public func FfiConverterTypeCommitBundle_lower(_ value: WireCoreCryptoUniffi.CommitBundle) -> WireCoreCryptoUniffi.RustBuffer
+public struct DeserializedClientId {
+  public var clientId: WireCoreCryptoUniffi.ClientId
+  public var userId: WireCoreCryptoUniffi.Uuid
+  public var deviceId: WireCoreCryptoUniffi.DeviceId
+  public var domain: Swift.String
+  public init(clientId: WireCoreCryptoUniffi.ClientId, userId: WireCoreCryptoUniffi.Uuid, deviceId: WireCoreCryptoUniffi.DeviceId, domain: Swift.String)
+}
+extension WireCoreCryptoUniffi.DeserializedClientId : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeDeserializedClientId {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.DeserializedClientId
+  public static func write(_ value: WireCoreCryptoUniffi.DeserializedClientId, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeDeserializedClientId_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.DeserializedClientId
+@_documentation(visibility: private) public func FfiConverterTypeDeserializedClientId_lower(_ value: WireCoreCryptoUniffi.DeserializedClientId) -> WireCoreCryptoUniffi.RustBuffer
+public struct GroupInfoBundle {
+  public var encryptionType: WireCoreCryptoUniffi.MlsGroupInfoEncryptionType
+  public var ratchetTreeType: WireCoreCryptoUniffi.MlsRatchetTreeType
+  public var payload: Foundation.Data
+  public init(encryptionType: WireCoreCryptoUniffi.MlsGroupInfoEncryptionType, ratchetTreeType: WireCoreCryptoUniffi.MlsRatchetTreeType, payload: Foundation.Data)
+}
+extension WireCoreCryptoUniffi.GroupInfoBundle : Swift.Sendable {
+}
+extension WireCoreCryptoUniffi.GroupInfoBundle : Swift.Equatable, Swift.Hashable {
+  public static func == (lhs: WireCoreCryptoUniffi.GroupInfoBundle, rhs: WireCoreCryptoUniffi.GroupInfoBundle) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+@_documentation(visibility: private) public struct FfiConverterTypeGroupInfoBundle {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.GroupInfoBundle
+  public static func write(_ value: WireCoreCryptoUniffi.GroupInfoBundle, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeGroupInfoBundle_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.GroupInfoBundle
+@_documentation(visibility: private) public func FfiConverterTypeGroupInfoBundle_lower(_ value: WireCoreCryptoUniffi.GroupInfoBundle) -> WireCoreCryptoUniffi.RustBuffer
+public struct HistorySecret {
+  public var clientId: WireCoreCryptoUniffi.ClientId
+  public var data: Foundation.Data
+  public init(clientId: WireCoreCryptoUniffi.ClientId, data: Foundation.Data)
+}
+extension WireCoreCryptoUniffi.HistorySecret : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeHistorySecret {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.HistorySecret
+  public static func write(_ value: WireCoreCryptoUniffi.HistorySecret, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeHistorySecret_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.HistorySecret
+@_documentation(visibility: private) public func FfiConverterTypeHistorySecret_lower(_ value: WireCoreCryptoUniffi.HistorySecret) -> WireCoreCryptoUniffi.RustBuffer
+public struct HttpHeader {
+  public var name: Swift.String
+  public var value: Swift.String
+  public init(name: Swift.String, value: Swift.String)
+}
+extension WireCoreCryptoUniffi.HttpHeader : Swift.Sendable {
+}
+extension WireCoreCryptoUniffi.HttpHeader : Swift.Equatable, Swift.Hashable {
+  public static func == (lhs: WireCoreCryptoUniffi.HttpHeader, rhs: WireCoreCryptoUniffi.HttpHeader) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+@_documentation(visibility: private) public struct FfiConverterTypeHttpHeader {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.HttpHeader
+  public static func write(_ value: WireCoreCryptoUniffi.HttpHeader, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeHttpHeader_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.HttpHeader
+@_documentation(visibility: private) public func FfiConverterTypeHttpHeader_lower(_ value: WireCoreCryptoUniffi.HttpHeader) -> WireCoreCryptoUniffi.RustBuffer
+public struct HttpResponse {
+  public var status: Swift.UInt16
+  public var headers: [WireCoreCryptoUniffi.HttpHeader]
+  public var body: Foundation.Data
+  public init(status: Swift.UInt16, headers: [WireCoreCryptoUniffi.HttpHeader], body: Foundation.Data)
+}
+extension WireCoreCryptoUniffi.HttpResponse : Swift.Sendable {
+}
+extension WireCoreCryptoUniffi.HttpResponse : Swift.Equatable, Swift.Hashable {
+  public static func == (lhs: WireCoreCryptoUniffi.HttpResponse, rhs: WireCoreCryptoUniffi.HttpResponse) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+@_documentation(visibility: private) public struct FfiConverterTypeHttpResponse {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.HttpResponse
+  public static func write(_ value: WireCoreCryptoUniffi.HttpResponse, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeHttpResponse_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.HttpResponse
+@_documentation(visibility: private) public func FfiConverterTypeHttpResponse_lower(_ value: WireCoreCryptoUniffi.HttpResponse) -> WireCoreCryptoUniffi.RustBuffer
+public struct ProteusAutoPrekeyBundle {
+  public var id: Swift.UInt16
+  public var pkb: Foundation.Data
+  public init(id: Swift.UInt16, pkb: Foundation.Data)
+}
+extension WireCoreCryptoUniffi.ProteusAutoPrekeyBundle : Swift.Sendable {
+}
+extension WireCoreCryptoUniffi.ProteusAutoPrekeyBundle : Swift.Equatable, Swift.Hashable {
+  public static func == (lhs: WireCoreCryptoUniffi.ProteusAutoPrekeyBundle, rhs: WireCoreCryptoUniffi.ProteusAutoPrekeyBundle) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+@_documentation(visibility: private) public struct FfiConverterTypeProteusAutoPrekeyBundle {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.ProteusAutoPrekeyBundle
+  public static func write(_ value: WireCoreCryptoUniffi.ProteusAutoPrekeyBundle, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeProteusAutoPrekeyBundle_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.ProteusAutoPrekeyBundle
+@_documentation(visibility: private) public func FfiConverterTypeProteusAutoPrekeyBundle_lower(_ value: WireCoreCryptoUniffi.ProteusAutoPrekeyBundle) -> WireCoreCryptoUniffi.RustBuffer
+public struct WireIdentity {
+  public var clientId: WireCoreCryptoUniffi.ClientId?
+  public var status: WireCoreCryptoUniffi.DeviceStatus
+  public var thumbprint: Swift.String
+  public var credentialType: WireCoreCryptoUniffi.CredentialType
+  public var x509Identity: WireCoreCryptoUniffi.X509Identity?
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init(clientId: WireCoreCryptoUniffi.ClientId?, status: WireCoreCryptoUniffi.DeviceStatus, thumbprint: Swift.String, credentialType: WireCoreCryptoUniffi.CredentialType, x509Identity: WireCoreCryptoUniffi.X509Identity?)
+  #endif
+}
+extension WireCoreCryptoUniffi.WireIdentity : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeWireIdentity {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.WireIdentity
+  public static func write(_ value: WireCoreCryptoUniffi.WireIdentity, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeWireIdentity_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.WireIdentity
+@_documentation(visibility: private) public func FfiConverterTypeWireIdentity_lower(_ value: WireCoreCryptoUniffi.WireIdentity) -> WireCoreCryptoUniffi.RustBuffer
+public struct X509CredentialAcquisitionConfiguration {
+  public var acmeDirectoryUrl: Swift.String
+  public var cipherSuite: WireCoreCryptoUniffi.CipherSuite
+  public var displayName: Swift.String
+  public var clientId: WireCoreCryptoUniffi.ClientId
+  public var handle: Swift.String
+  public var domain: Swift.String
+  public var team: Swift.String?
+  public var validityPeriodSecs: Swift.UInt64
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init(acmeDirectoryUrl: Swift.String, cipherSuite: WireCoreCryptoUniffi.CipherSuite, displayName: Swift.String, clientId: WireCoreCryptoUniffi.ClientId, handle: Swift.String, domain: Swift.String, team: Swift.String?, validityPeriodSecs: Swift.UInt64)
+  #endif
+}
+extension WireCoreCryptoUniffi.X509CredentialAcquisitionConfiguration : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeX509CredentialAcquisitionConfiguration {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.X509CredentialAcquisitionConfiguration
+  public static func write(_ value: WireCoreCryptoUniffi.X509CredentialAcquisitionConfiguration, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeX509CredentialAcquisitionConfiguration_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.X509CredentialAcquisitionConfiguration
+@_documentation(visibility: private) public func FfiConverterTypeX509CredentialAcquisitionConfiguration_lower(_ value: WireCoreCryptoUniffi.X509CredentialAcquisitionConfiguration) -> WireCoreCryptoUniffi.RustBuffer
+public struct X509Identity {
+  public var handle: Swift.String
+  public var displayName: Swift.String
+  public var domain: Swift.String
+  public var certificate: Swift.String
+  public var serialNumber: Swift.String
+  public var notBefore: WireCoreCryptoUniffi.Timestamp
+  public var notAfter: WireCoreCryptoUniffi.Timestamp
+  public init(handle: Swift.String, displayName: Swift.String, domain: Swift.String, certificate: Swift.String, serialNumber: Swift.String, notBefore: WireCoreCryptoUniffi.Timestamp, notAfter: WireCoreCryptoUniffi.Timestamp)
+}
+extension WireCoreCryptoUniffi.X509Identity : Swift.Sendable {
+}
+extension WireCoreCryptoUniffi.X509Identity : Swift.Equatable, Swift.Hashable {
+  public static func == (lhs: WireCoreCryptoUniffi.X509Identity, rhs: WireCoreCryptoUniffi.X509Identity) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+@_documentation(visibility: private) public struct FfiConverterTypeX509Identity {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.X509Identity
+  public static func write(_ value: WireCoreCryptoUniffi.X509Identity, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeX509Identity_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.X509Identity
+@_documentation(visibility: private) public func FfiConverterTypeX509Identity_lower(_ value: WireCoreCryptoUniffi.X509Identity) -> WireCoreCryptoUniffi.RustBuffer
+public enum BufferedDecryptedMessage {
+  case text(plaintext: Foundation.Data, senderClientId: WireCoreCryptoUniffi.ClientId, identity: WireCoreCryptoUniffi.WireIdentity)
+  case commit(isActive: Swift.Bool, identity: WireCoreCryptoUniffi.WireIdentity)
+  case proposal(delay: Swift.UInt64?, identity: WireCoreCryptoUniffi.WireIdentity)
+}
+extension WireCoreCryptoUniffi.BufferedDecryptedMessage : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeBufferedDecryptedMessage {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.BufferedDecryptedMessage
+  public static func write(_ value: WireCoreCryptoUniffi.BufferedDecryptedMessage, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeBufferedDecryptedMessage_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.BufferedDecryptedMessage
+@_documentation(visibility: private) public func FfiConverterTypeBufferedDecryptedMessage_lower(_ value: WireCoreCryptoUniffi.BufferedDecryptedMessage) -> WireCoreCryptoUniffi.RustBuffer
+public enum CipherSuite : Swift.UInt16 {
+  case mls128Dhkemx25519Aes128gcmSha256Ed25519
+  case mls128Dhkemp256Aes128gcmSha256P256
+  case mls128Dhkemx25519Chacha20poly1305Sha256Ed25519
+  case mls256Dhkemx448Aes256gcmSha512Ed448
+  case mls256Dhkemp521Aes256gcmSha512P521
+  case mls256Dhkemx448Chacha20poly1305Sha512Ed448
+  case mls256Dhkemp384Aes256gcmSha384P384
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init?(rawValue: Swift.UInt16)
+  #endif
+  public typealias RawValue = Swift.UInt16
+  public var rawValue: Swift.UInt16 {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.CipherSuite : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeCipherSuite {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.CipherSuite
+  public static func write(_ value: WireCoreCryptoUniffi.CipherSuite, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeCipherSuite_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.CipherSuite
+@_documentation(visibility: private) public func FfiConverterTypeCipherSuite_lower(_ value: WireCoreCryptoUniffi.CipherSuite) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.CipherSuite : Swift.Equatable, Swift.Hashable {
+}
+public enum CoreCryptoError : Swift.Error {
+  case Mls(mlsError: WireCoreCryptoUniffi.MlsError)
+  case Proteus(exception: WireCoreCryptoUniffi.ProteusError)
+  case E2ei(e2eiError: Swift.String)
+  case TransactionFailed(error: Swift.String)
+  case TransactionCanceled
+  case Other(msg: Swift.String)
+}
+@_documentation(visibility: private) public struct FfiConverterTypeCoreCryptoError {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.CoreCryptoError
+  public static func write(_ value: WireCoreCryptoUniffi.CoreCryptoError, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeCoreCryptoError_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.CoreCryptoError
+@_documentation(visibility: private) public func FfiConverterTypeCoreCryptoError_lower(_ value: WireCoreCryptoUniffi.CoreCryptoError) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.CoreCryptoError : Swift.Equatable, Swift.Hashable {
+  public static func == (a: WireCoreCryptoUniffi.CoreCryptoError, b: WireCoreCryptoUniffi.CoreCryptoError) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.CoreCryptoError : Foundation.LocalizedError {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var errorDescription: Swift.String? {
+    get
+  }
+  #endif
+}
+public enum CoreCryptoLogLevel : Swift.UInt8 {
+  case off
+  case trace
+  case debug
+  case info
+  case warn
+  case error
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init?(rawValue: Swift.UInt8)
+  #endif
+  public typealias RawValue = Swift.UInt8
+  public var rawValue: Swift.UInt8 {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.CoreCryptoLogLevel : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeCoreCryptoLogLevel {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.CoreCryptoLogLevel
+  public static func write(_ value: WireCoreCryptoUniffi.CoreCryptoLogLevel, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeCoreCryptoLogLevel_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.CoreCryptoLogLevel
+@_documentation(visibility: private) public func FfiConverterTypeCoreCryptoLogLevel_lower(_ value: WireCoreCryptoUniffi.CoreCryptoLogLevel) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.CoreCryptoLogLevel : Swift.Equatable, Swift.Hashable {
+}
+public enum CredentialType : Swift.UInt8 {
+  case basic
+  case x509
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init?(rawValue: Swift.UInt8)
+  #endif
+  public typealias RawValue = Swift.UInt8
+  public var rawValue: Swift.UInt8 {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.CredentialType : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeCredentialType {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.CredentialType
+  public static func write(_ value: WireCoreCryptoUniffi.CredentialType, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeCredentialType_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.CredentialType
+@_documentation(visibility: private) public func FfiConverterTypeCredentialType_lower(_ value: WireCoreCryptoUniffi.CredentialType) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.CredentialType : Swift.Equatable, Swift.Hashable {
+}
+public enum DecryptedMessage {
+  case text(plaintext: Foundation.Data, senderClientId: WireCoreCryptoUniffi.ClientId, identity: WireCoreCryptoUniffi.WireIdentity)
+  case commit(isActive: Swift.Bool, bufferedMessages: [WireCoreCryptoUniffi.BufferedDecryptedMessage]?, identity: WireCoreCryptoUniffi.WireIdentity)
+  case proposal(delay: Swift.UInt64?, identity: WireCoreCryptoUniffi.WireIdentity)
+}
+extension WireCoreCryptoUniffi.DecryptedMessage : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeDecryptedMessage {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.DecryptedMessage
+  public static func write(_ value: WireCoreCryptoUniffi.DecryptedMessage, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeDecryptedMessage_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.DecryptedMessage
+@_documentation(visibility: private) public func FfiConverterTypeDecryptedMessage_lower(_ value: WireCoreCryptoUniffi.DecryptedMessage) -> WireCoreCryptoUniffi.RustBuffer
+public enum DeviceStatus : Swift.UInt8 {
+  case valid
+  case expired
+  case revoked
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init?(rawValue: Swift.UInt8)
+  #endif
+  public typealias RawValue = Swift.UInt8
+  public var rawValue: Swift.UInt8 {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.DeviceStatus : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeDeviceStatus {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.DeviceStatus
+  public static func write(_ value: WireCoreCryptoUniffi.DeviceStatus, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeDeviceStatus_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.DeviceStatus
+@_documentation(visibility: private) public func FfiConverterTypeDeviceStatus_lower(_ value: WireCoreCryptoUniffi.DeviceStatus) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.DeviceStatus : Swift.Equatable, Swift.Hashable {
+}
+public enum E2eiConversationState : Swift.UInt8 {
+  case verified
+  case notVerified
+  case notEnabled
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init?(rawValue: Swift.UInt8)
+  #endif
+  public typealias RawValue = Swift.UInt8
+  public var rawValue: Swift.UInt8 {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.E2eiConversationState : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeE2eiConversationState {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.E2eiConversationState
+  public static func write(_ value: WireCoreCryptoUniffi.E2eiConversationState, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeE2eiConversationState_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.E2eiConversationState
+@_documentation(visibility: private) public func FfiConverterTypeE2eiConversationState_lower(_ value: WireCoreCryptoUniffi.E2eiConversationState) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.E2eiConversationState : Swift.Equatable, Swift.Hashable {
+}
+public enum EpochChangedReportingError : Swift.Error {
+  case Ffi(message: Swift.String)
+}
+@_documentation(visibility: private) public struct FfiConverterTypeEpochChangedReportingError {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.EpochChangedReportingError
+  public static func write(_ value: WireCoreCryptoUniffi.EpochChangedReportingError, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeEpochChangedReportingError_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.EpochChangedReportingError
+@_documentation(visibility: private) public func FfiConverterTypeEpochChangedReportingError_lower(_ value: WireCoreCryptoUniffi.EpochChangedReportingError) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.EpochChangedReportingError : Swift.Equatable, Swift.Hashable {
+  public static func == (a: WireCoreCryptoUniffi.EpochChangedReportingError, b: WireCoreCryptoUniffi.EpochChangedReportingError) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.EpochChangedReportingError : Foundation.LocalizedError {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var errorDescription: Swift.String? {
+    get
+  }
+  #endif
+}
+public enum HttpMethod {
+  case get
+  case post
+  case put
+  case delete
+  case patch
+  case head
+}
+extension WireCoreCryptoUniffi.HttpMethod : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeHttpMethod {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.HttpMethod
+  public static func write(_ value: WireCoreCryptoUniffi.HttpMethod, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeHttpMethod_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.HttpMethod
+@_documentation(visibility: private) public func FfiConverterTypeHttpMethod_lower(_ value: WireCoreCryptoUniffi.HttpMethod) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.HttpMethod : Swift.Equatable, Swift.Hashable {
+  public static func == (a: WireCoreCryptoUniffi.HttpMethod, b: WireCoreCryptoUniffi.HttpMethod) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+public enum LoggingError : Swift.Error {
+  case Ffi(message: Swift.String)
+}
+@_documentation(visibility: private) public struct FfiConverterTypeLoggingError {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.LoggingError
+  public static func write(_ value: WireCoreCryptoUniffi.LoggingError, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeLoggingError_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.LoggingError
+@_documentation(visibility: private) public func FfiConverterTypeLoggingError_lower(_ value: WireCoreCryptoUniffi.LoggingError) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.LoggingError : Swift.Equatable, Swift.Hashable {
+  public static func == (a: WireCoreCryptoUniffi.LoggingError, b: WireCoreCryptoUniffi.LoggingError) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.LoggingError : Foundation.LocalizedError {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var errorDescription: Swift.String? {
+    get
+  }
+  #endif
+}
+public enum MlsError : Swift.Error {
+  case ConversationAlreadyExists(conversationId: Foundation.Data)
+  case DuplicateMessage
+  case BufferedFutureMessage
+  case WrongEpoch
+  case BufferedCommit
+  case MessageEpochTooOld
+  case SelfCommitIgnored
+  case UnmergedPendingGroup
+  case StaleProposal
+  case StaleCommit
+  case OrphanWelcome
+  case MessageRejected(reason: Swift.String)
+  case Other(msg: Swift.String)
+}
+@_documentation(visibility: private) public struct FfiConverterTypeMlsError {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.MlsError
+  public static func write(_ value: WireCoreCryptoUniffi.MlsError, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeMlsError_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.MlsError
+@_documentation(visibility: private) public func FfiConverterTypeMlsError_lower(_ value: WireCoreCryptoUniffi.MlsError) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.MlsError : Swift.Equatable, Swift.Hashable {
+  public static func == (a: WireCoreCryptoUniffi.MlsError, b: WireCoreCryptoUniffi.MlsError) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.MlsError : Foundation.LocalizedError {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var errorDescription: Swift.String? {
+    get
+  }
+  #endif
+}
+public enum MlsGroupInfoEncryptionType : Swift.UInt8 {
+  case plaintext
+  case jweEncrypted
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init?(rawValue: Swift.UInt8)
+  #endif
+  public typealias RawValue = Swift.UInt8
+  public var rawValue: Swift.UInt8 {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.MlsGroupInfoEncryptionType : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeMlsGroupInfoEncryptionType {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.MlsGroupInfoEncryptionType
+  public static func write(_ value: WireCoreCryptoUniffi.MlsGroupInfoEncryptionType, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeMlsGroupInfoEncryptionType_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.MlsGroupInfoEncryptionType
+@_documentation(visibility: private) public func FfiConverterTypeMlsGroupInfoEncryptionType_lower(_ value: WireCoreCryptoUniffi.MlsGroupInfoEncryptionType) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.MlsGroupInfoEncryptionType : Swift.Equatable, Swift.Hashable {
+}
+public enum MlsRatchetTreeType : Swift.UInt8 {
+  case full
+  case delta
+  case byRef
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init?(rawValue: Swift.UInt8)
+  #endif
+  public typealias RawValue = Swift.UInt8
+  public var rawValue: Swift.UInt8 {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.MlsRatchetTreeType : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeMlsRatchetTreeType {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.MlsRatchetTreeType
+  public static func write(_ value: WireCoreCryptoUniffi.MlsRatchetTreeType, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeMlsRatchetTreeType_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.MlsRatchetTreeType
+@_documentation(visibility: private) public func FfiConverterTypeMlsRatchetTreeType_lower(_ value: WireCoreCryptoUniffi.MlsRatchetTreeType) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.MlsRatchetTreeType : Swift.Equatable, Swift.Hashable {
+}
+public enum MlsTransportError : Swift.Error {
+  case MessageRejected(reason: Swift.String)
+}
+@_documentation(visibility: private) public struct FfiConverterTypeMlsTransportError {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.MlsTransportError
+  public static func write(_ value: WireCoreCryptoUniffi.MlsTransportError, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeMlsTransportError_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.MlsTransportError
+@_documentation(visibility: private) public func FfiConverterTypeMlsTransportError_lower(_ value: WireCoreCryptoUniffi.MlsTransportError) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.MlsTransportError : Swift.Equatable, Swift.Hashable {
+  public static func == (a: WireCoreCryptoUniffi.MlsTransportError, b: WireCoreCryptoUniffi.MlsTransportError) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.MlsTransportError : Foundation.LocalizedError {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var errorDescription: Swift.String? {
+    get
+  }
+  #endif
+}
+public enum NewHistoryClientReportingError : Swift.Error {
+  case Ffi(message: Swift.String)
+}
+@_documentation(visibility: private) public struct FfiConverterTypeNewHistoryClientReportingError {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.NewHistoryClientReportingError
+  public static func write(_ value: WireCoreCryptoUniffi.NewHistoryClientReportingError, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeNewHistoryClientReportingError_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.NewHistoryClientReportingError
+@_documentation(visibility: private) public func FfiConverterTypeNewHistoryClientReportingError_lower(_ value: WireCoreCryptoUniffi.NewHistoryClientReportingError) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.NewHistoryClientReportingError : Swift.Equatable, Swift.Hashable {
+  public static func == (a: WireCoreCryptoUniffi.NewHistoryClientReportingError, b: WireCoreCryptoUniffi.NewHistoryClientReportingError) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.NewHistoryClientReportingError : Foundation.LocalizedError {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var errorDescription: Swift.String? {
+    get
+  }
+  #endif
+}
+public enum PkiEnvironmentHooksError : Swift.Error {
+  case Error(reason: Swift.String)
+}
+@_documentation(visibility: private) public struct FfiConverterTypePkiEnvironmentHooksError {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.PkiEnvironmentHooksError
+  public static func write(_ value: WireCoreCryptoUniffi.PkiEnvironmentHooksError, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypePkiEnvironmentHooksError_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.PkiEnvironmentHooksError
+@_documentation(visibility: private) public func FfiConverterTypePkiEnvironmentHooksError_lower(_ value: WireCoreCryptoUniffi.PkiEnvironmentHooksError) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.PkiEnvironmentHooksError : Swift.Equatable, Swift.Hashable {
+  public static func == (a: WireCoreCryptoUniffi.PkiEnvironmentHooksError, b: WireCoreCryptoUniffi.PkiEnvironmentHooksError) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.PkiEnvironmentHooksError : Foundation.LocalizedError {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var errorDescription: Swift.String? {
+    get
+  }
+  #endif
+}
+public enum ProteusError : Swift.Error {
+  case SessionNotFound
+  case DuplicateMessage
+  case RemoteIdentityChanged
+  case Other(errorCode: Swift.UInt16)
+}
+@_documentation(visibility: private) public struct FfiConverterTypeProteusError {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.ProteusError
+  public static func write(_ value: WireCoreCryptoUniffi.ProteusError, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeProteusError_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.ProteusError
+@_documentation(visibility: private) public func FfiConverterTypeProteusError_lower(_ value: WireCoreCryptoUniffi.ProteusError) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.ProteusError : Swift.Equatable, Swift.Hashable {
+  public static func == (a: WireCoreCryptoUniffi.ProteusError, b: WireCoreCryptoUniffi.ProteusError) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.ProteusError : Foundation.LocalizedError {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public var errorDescription: Swift.String? {
+    get
+  }
+  #endif
+}
+public enum SignatureScheme : Swift.UInt16 {
+  case ecdsaSecp256r1Sha256
+  case ecdsaSecp384r1Sha384
+  case ecdsaSecp521r1Sha512
+  case ed25519
+  case ed448
+  #if compiler(>=5.3) && $NonescapableTypes
+  public init?(rawValue: Swift.UInt16)
+  #endif
+  public typealias RawValue = Swift.UInt16
+  public var rawValue: Swift.UInt16 {
+    get
+  }
+}
+extension WireCoreCryptoUniffi.SignatureScheme : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeSignatureScheme {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.SignatureScheme
+  public static func write(_ value: WireCoreCryptoUniffi.SignatureScheme, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeSignatureScheme_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.SignatureScheme
+@_documentation(visibility: private) public func FfiConverterTypeSignatureScheme_lower(_ value: WireCoreCryptoUniffi.SignatureScheme) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.SignatureScheme : Swift.Equatable, Swift.Hashable {
+}
+public enum TargetedMessagePolicy {
+  case transient
+  case persisted
+}
+extension WireCoreCryptoUniffi.TargetedMessagePolicy : Swift.Sendable {
+}
+@_documentation(visibility: private) public struct FfiConverterTypeTargetedMessagePolicy {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.TargetedMessagePolicy
+  public static func write(_ value: WireCoreCryptoUniffi.TargetedMessagePolicy, into buf: inout [Swift.UInt8])
+}
+@_documentation(visibility: private) public func FfiConverterTypeTargetedMessagePolicy_lift(_ buf: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.TargetedMessagePolicy
+@_documentation(visibility: private) public func FfiConverterTypeTargetedMessagePolicy_lower(_ value: WireCoreCryptoUniffi.TargetedMessagePolicy) -> WireCoreCryptoUniffi.RustBuffer
+extension WireCoreCryptoUniffi.TargetedMessagePolicy : Swift.Equatable, Swift.Hashable {
+  public static func == (a: WireCoreCryptoUniffi.TargetedMessagePolicy, b: WireCoreCryptoUniffi.TargetedMessagePolicy) -> Swift.Bool
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+public typealias MlsTransportData = Foundation.Data
+@_documentation(visibility: private) public struct FfiConverterTypeMlsTransportData {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.MlsTransportData
+  public static func write(_ value: WireCoreCryptoUniffi.MlsTransportData, into buf: inout [Swift.UInt8])
+  public static func lift(_ value: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.MlsTransportData
+  public static func lower(_ value: WireCoreCryptoUniffi.MlsTransportData) -> WireCoreCryptoUniffi.RustBuffer
+}
+@_documentation(visibility: private) public func FfiConverterTypeMlsTransportData_lift(_ value: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.MlsTransportData
+@_documentation(visibility: private) public func FfiConverterTypeMlsTransportData_lower(_ value: WireCoreCryptoUniffi.MlsTransportData) -> WireCoreCryptoUniffi.RustBuffer
+public typealias Timestamp = Foundation.Date
+@_documentation(visibility: private) public struct FfiConverterTypeTimestamp {
+  public static func read(from buf: inout (data: Foundation.Data, offset: Foundation.Data.Index)) throws -> WireCoreCryptoUniffi.Timestamp
+  public static func write(_ value: WireCoreCryptoUniffi.Timestamp, into buf: inout [Swift.UInt8])
+  public static func lift(_ value: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.Timestamp
+  public static func lower(_ value: WireCoreCryptoUniffi.Timestamp) -> WireCoreCryptoUniffi.RustBuffer
+}
+@_documentation(visibility: private) public func FfiConverterTypeTimestamp_lift(_ value: WireCoreCryptoUniffi.RustBuffer) throws -> WireCoreCryptoUniffi.Timestamp
+@_documentation(visibility: private) public func FfiConverterTypeTimestamp_lower(_ value: WireCoreCryptoUniffi.Timestamp) -> WireCoreCryptoUniffi.RustBuffer
+public func uniffiForeignFutureHandleCountCoreCryptoFfi() -> Swift.Int
+public func buildMetadata() -> WireCoreCryptoUniffi.BuildMetadata
+public func cipherSuiteDefault() -> WireCoreCryptoUniffi.CipherSuite
+public func cipherSuiteFromU16(discriminant: Swift.UInt16) throws -> WireCoreCryptoUniffi.CipherSuite
+public func coreCryptoHistoryClient(historySecret: WireCoreCryptoUniffi.HistorySecret) async throws -> WireCoreCryptoUniffi.CoreCryptoFfi
+public func coreCryptoNew(database: WireCoreCryptoUniffi.Database) throws -> WireCoreCryptoUniffi.CoreCryptoFfi
+public func createPkiEnvironment(hooks: any WireCoreCryptoUniffi.PkiEnvironmentHooks, database: WireCoreCryptoUniffi.Database) async throws -> WireCoreCryptoUniffi.PkiEnvironment
+public func exportDatabaseCopy(database: WireCoreCryptoUniffi.Database, destinationPath: Swift.String) async throws
+public func inMemoryDatabase() async throws -> WireCoreCryptoUniffi.Database
+public func migrateDatabaseKeyTypeToBytes(path: Swift.String, oldKey: Swift.String, newKey: WireCoreCryptoUniffi.DatabaseKey) async throws
+public func openDatabase(location: Swift.String, key: WireCoreCryptoUniffi.DatabaseKey) async throws -> WireCoreCryptoUniffi.Database
+public func proteusFingerprintPrekeybundleFfi(prekey: Foundation.Data) throws -> Swift.String
+public func proteusLastResortPrekeyIdFfi() throws -> Swift.UInt16
+public func setLogger(logger: any WireCoreCryptoUniffi.CoreCryptoLogger)
+public func setMaxLogLevel(level: WireCoreCryptoUniffi.CoreCryptoLogLevel)
+public func version() -> Swift.String
+#if compiler(>=5.3) && $NonescapableTypes
+public func x509CredentialAcquisitionNewFromCredentialRef(pkiEnvironment: WireCoreCryptoUniffi.PkiEnvironment, config: WireCoreCryptoUniffi.X509CredentialAcquisitionConfiguration, credentialRef: WireCoreCryptoUniffi.CredentialRef, coreCryptoDatabase: WireCoreCryptoUniffi.Database? = nil) async throws -> WireCoreCryptoUniffi.X509CredentialAcquisition
+#endif
+public func uniffiEnsureCoreCryptoFfiInitialized()
+extension WireCoreCryptoUniffi.CipherSuite : Swift.RawRepresentable {}
+extension WireCoreCryptoUniffi.CoreCryptoLogLevel : Swift.RawRepresentable {}
+extension WireCoreCryptoUniffi.CredentialType : Swift.RawRepresentable {}
+extension WireCoreCryptoUniffi.DeviceStatus : Swift.RawRepresentable {}
+extension WireCoreCryptoUniffi.E2eiConversationState : Swift.RawRepresentable {}
+extension WireCoreCryptoUniffi.MlsGroupInfoEncryptionType : Swift.RawRepresentable {}
+extension WireCoreCryptoUniffi.MlsRatchetTreeType : Swift.RawRepresentable {}
+extension WireCoreCryptoUniffi.SignatureScheme : Swift.RawRepresentable {}

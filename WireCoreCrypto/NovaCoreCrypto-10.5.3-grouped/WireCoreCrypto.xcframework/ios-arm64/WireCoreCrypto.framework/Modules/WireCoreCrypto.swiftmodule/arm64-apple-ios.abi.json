@@ -1,0 +1,1665 @@
+{
+  "ABIRoot": {
+    "kind": "Root",
+    "name": "WireCoreCrypto",
+    "printedName": "WireCoreCrypto",
+    "children": [
+      {
+        "kind": "Import",
+        "name": "System",
+        "printedName": "System",
+        "declKind": "Import",
+        "moduleName": "WireCoreCrypto"
+      },
+      {
+        "kind": "Import",
+        "name": "WireCoreCryptoUniffi",
+        "printedName": "WireCoreCryptoUniffi",
+        "declKind": "Import",
+        "moduleName": "WireCoreCrypto",
+        "declAttributes": [
+          "AccessControl",
+          "Exported"
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "CoreCryptoProtocol",
+        "printedName": "CoreCryptoProtocol",
+        "children": [
+          {
+            "kind": "Function",
+            "name": "historyClient",
+            "printedName": "historyClient(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "GenericTypeParam",
+                "printedName": "τ_0_0"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "HistorySecret",
+                "printedName": "WireCoreCryptoUniffi.HistorySecret",
+                "usr": "s:20WireCoreCryptoUniffi13HistorySecretV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC8ProtocolP13historyClientyx0abC6Uniffi13HistorySecretVYaKFZ",
+            "mangledName": "$s14WireCoreCrypto0bC8ProtocolP13historyClientyx0abC6Uniffi13HistorySecretVYaKFZ",
+            "moduleName": "WireCoreCrypto",
+            "genericSig": "<τ_0_0 where τ_0_0 : WireCoreCrypto.CoreCryptoProtocol>",
+            "sugared_genericSig": "<Self where Self : WireCoreCrypto.CoreCryptoProtocol>",
+            "static": true,
+            "protocolReq": true,
+            "declAttributes": [
+              "RawDocComment"
+            ],
+            "throwing": true,
+            "reqNewWitnessTableEntry": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "transaction",
+            "printedName": "transaction(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "GenericTypeParam",
+                "printedName": "τ_1_0"
+              },
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(any WireCoreCryptoUniffi.CoreCryptoContextProtocol) async throws -> τ_1_0",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "GenericTypeParam",
+                    "printedName": "τ_1_0"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "CoreCryptoContextProtocol",
+                    "printedName": "any WireCoreCryptoUniffi.CoreCryptoContextProtocol",
+                    "usr": "s:20WireCoreCryptoUniffi0bC15ContextProtocolP"
+                  }
+                ]
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC8ProtocolP11transactionyqd__qd__0abC6Uniffi0bc7ContextD0_pYaKcYaKlF",
+            "mangledName": "$s14WireCoreCrypto0bC8ProtocolP11transactionyqd__qd__0abC6Uniffi0bc7ContextD0_pYaKcYaKlF",
+            "moduleName": "WireCoreCrypto",
+            "genericSig": "<τ_0_0, τ_1_0 where τ_0_0 : WireCoreCrypto.CoreCryptoProtocol>",
+            "sugared_genericSig": "<Self, Result where Self : WireCoreCrypto.CoreCryptoProtocol>",
+            "protocolReq": true,
+            "declAttributes": [
+              "RawDocComment"
+            ],
+            "throwing": true,
+            "reqNewWitnessTableEntry": true,
+            "funcSelfKind": "NonMutating"
+          }
+        ],
+        "declKind": "Protocol",
+        "usr": "s:14WireCoreCrypto0bC8ProtocolP",
+        "mangledName": "$s14WireCoreCrypto0bC8ProtocolP",
+        "moduleName": "WireCoreCrypto",
+        "genericSig": "<τ_0_0 : WireCoreCryptoUniffi.CoreCryptoFfiProtocol>",
+        "sugared_genericSig": "<Self : WireCoreCryptoUniffi.CoreCryptoFfiProtocol>",
+        "declAttributes": [
+          "AccessControl",
+          "RawDocComment"
+        ],
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CoreCryptoFfiProtocol",
+            "printedName": "CoreCryptoFfiProtocol",
+            "usr": "s:20WireCoreCryptoUniffi0bC11FfiProtocolP",
+            "mangledName": "$s20WireCoreCryptoUniffi0bC11FfiProtocolP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          }
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "CoreCrypto",
+        "printedName": "CoreCrypto",
+        "children": [
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(database:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "CoreCrypto",
+                "printedName": "WireCoreCrypto.CoreCrypto",
+                "usr": "s:14WireCoreCrypto0bC0C"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Database",
+                "printedName": "WireCoreCryptoUniffi.Database",
+                "usr": "s:20WireCoreCryptoUniffi8DatabaseC"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:14WireCoreCrypto0bC0C8databaseAC0abC6Uniffi8DatabaseC_tKcfc",
+            "mangledName": "$s14WireCoreCrypto0bC0C8databaseAC0abC6Uniffi8DatabaseC_tKcfc",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Convenience",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "throwing": true,
+            "init_kind": "Convenience"
+          },
+          {
+            "kind": "Function",
+            "name": "historyClient",
+            "printedName": "historyClient(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "CoreCrypto",
+                "printedName": "WireCoreCrypto.CoreCrypto",
+                "usr": "s:14WireCoreCrypto0bC0C"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "HistorySecret",
+                "printedName": "WireCoreCryptoUniffi.HistorySecret",
+                "usr": "s:20WireCoreCryptoUniffi13HistorySecretV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C13historyClientyAC0abC6Uniffi13HistorySecretVYaKFZ",
+            "mangledName": "$s14WireCoreCrypto0bC0C13historyClientyAC0abC6Uniffi13HistorySecretVYaKFZ",
+            "moduleName": "WireCoreCrypto",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "transaction",
+            "printedName": "transaction(_:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "GenericTypeParam",
+                "printedName": "τ_0_0"
+              },
+              {
+                "kind": "TypeFunc",
+                "name": "Function",
+                "printedName": "(any WireCoreCryptoUniffi.CoreCryptoContextProtocol) async throws -> τ_0_0",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "GenericTypeParam",
+                    "printedName": "τ_0_0"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "CoreCryptoContextProtocol",
+                    "printedName": "any WireCoreCryptoUniffi.CoreCryptoContextProtocol",
+                    "usr": "s:20WireCoreCryptoUniffi0bC15ContextProtocolP"
+                  }
+                ]
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C11transactionyxx0abC6Uniffi0bC15ContextProtocol_pYaKcYaKlF",
+            "mangledName": "$s14WireCoreCrypto0bC0C11transactionyxx0abC6Uniffi0bC15ContextProtocol_pYaKcYaKlF",
+            "moduleName": "WireCoreCrypto",
+            "genericSig": "<τ_0_0>",
+            "sugared_genericSig": "<Result>",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "registerEpochObserver",
+            "printedName": "registerEpochObserver(epochObserver:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "EpochObserver",
+                "printedName": "any WireCoreCryptoUniffi.EpochObserver",
+                "usr": "s:20WireCoreCryptoUniffi13EpochObserverP"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C21registerEpochObserver05epochF0y0abC6Uniffi0eF0_p_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C21registerEpochObserver05epochF0y0abC6Uniffi0eF0_p_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "registerHistoryObserver",
+            "printedName": "registerHistoryObserver(historyObserver:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "HistoryObserver",
+                "printedName": "any WireCoreCryptoUniffi.HistoryObserver",
+                "usr": "s:20WireCoreCryptoUniffi15HistoryObserverP"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C23registerHistoryObserver07historyF0y0abC6Uniffi0eF0_p_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C23registerHistoryObserver07historyF0y0abC6Uniffi0eF0_p_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "proteusLastResortPrekeyId",
+            "printedName": "proteusLastResortPrekeyId()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "UInt16",
+                "printedName": "Swift.UInt16",
+                "usr": "s:s6UInt16V"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C25proteusLastResortPrekeyIds6UInt16VyKFZ",
+            "mangledName": "$s14WireCoreCrypto0bC0C25proteusLastResortPrekeyIds6UInt16VyKFZ",
+            "moduleName": "WireCoreCrypto",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "proteusFingerprintPrekeybundle",
+            "printedName": "proteusFingerprintPrekeybundle(prekey:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Data",
+                "printedName": "Foundation.Data",
+                "usr": "s:10Foundation4DataV"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C30proteusFingerprintPrekeybundle6prekeySS10Foundation4DataV_tKFZ",
+            "mangledName": "$s14WireCoreCrypto0bC0C30proteusFingerprintPrekeybundle6prekeySS10Foundation4DataV_tKFZ",
+            "moduleName": "WireCoreCrypto",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "conversationCipherSuite",
+            "printedName": "conversationCipherSuite(conversationId:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "CipherSuite",
+                "printedName": "WireCoreCryptoUniffi.CipherSuite",
+                "usr": "s:20WireCoreCryptoUniffi11CipherSuiteO"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ConversationId",
+                "printedName": "WireCoreCryptoUniffi.ConversationId",
+                "usr": "s:20WireCoreCryptoUniffi14ConversationIdC"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C23conversationCipherSuite0D2Id0abC6Uniffi0eF0OAF012ConversationG0C_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C23conversationCipherSuite0D2Id0abC6Uniffi0eF0OAF012ConversationG0C_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "conversationCredential",
+            "printedName": "conversationCredential(conversationId:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "CredentialRef",
+                "printedName": "WireCoreCryptoUniffi.CredentialRef",
+                "usr": "s:20WireCoreCryptoUniffi13CredentialRefC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ConversationId",
+                "printedName": "WireCoreCryptoUniffi.ConversationId",
+                "usr": "s:20WireCoreCryptoUniffi14ConversationIdC"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C22conversationCredential0D2Id0abC6Uniffi0E3RefCAF012ConversationF0C_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C22conversationCredential0D2Id0abC6Uniffi0E3RefCAF012ConversationF0C_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "conversationEpoch",
+            "printedName": "conversationEpoch(conversationId:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "UInt64",
+                "printedName": "Swift.UInt64",
+                "usr": "s:s6UInt64V"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ConversationId",
+                "printedName": "WireCoreCryptoUniffi.ConversationId",
+                "usr": "s:20WireCoreCryptoUniffi14ConversationIdC"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C17conversationEpoch0D2Ids6UInt64V0abC6Uniffi012ConversationF0C_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C17conversationEpoch0D2Ids6UInt64V0abC6Uniffi012ConversationF0C_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "conversationExists",
+            "printedName": "conversationExists(conversationId:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ConversationId",
+                "printedName": "WireCoreCryptoUniffi.ConversationId",
+                "usr": "s:20WireCoreCryptoUniffi14ConversationIdC"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C18conversationExists0D2IdSb0abC6Uniffi012ConversationF0C_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C18conversationExists0D2IdSb0abC6Uniffi012ConversationF0C_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "e2eiConversationState",
+            "printedName": "e2eiConversationState(conversationId:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "E2eiConversationState",
+                "printedName": "WireCoreCryptoUniffi.E2eiConversationState",
+                "usr": "s:20WireCoreCryptoUniffi21E2eiConversationStateO"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ConversationId",
+                "printedName": "WireCoreCryptoUniffi.ConversationId",
+                "usr": "s:20WireCoreCryptoUniffi14ConversationIdC"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C21e2eiConversationState14conversationId0abC6Uniffi04E2eieF0OAF0eH0C_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C21e2eiConversationState14conversationId0abC6Uniffi04E2eieF0OAF0eH0C_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "e2eiIsEnabled",
+            "printedName": "e2eiIsEnabled(cipherSuite:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "CipherSuite",
+                "printedName": "WireCoreCryptoUniffi.CipherSuite",
+                "usr": "s:20WireCoreCryptoUniffi11CipherSuiteO"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C13e2eiIsEnabled11cipherSuiteSb0abC6Uniffi06CipherH0O_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C13e2eiIsEnabled11cipherSuiteSb0abC6Uniffi06CipherH0O_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "e2eiIsPkiEnvSetup",
+            "printedName": "e2eiIsPkiEnvSetup()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C17e2eiIsPkiEnvSetupSbyYaF",
+            "mangledName": "$s14WireCoreCrypto0bC0C17e2eiIsPkiEnvSetupSbyYaF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "exportSecretKey",
+            "printedName": "exportSecretKey(conversationId:keyLength:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "SecretKey",
+                "printedName": "WireCoreCryptoUniffi.SecretKey",
+                "usr": "s:20WireCoreCryptoUniffi9SecretKeyC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ConversationId",
+                "printedName": "WireCoreCryptoUniffi.ConversationId",
+                "usr": "s:20WireCoreCryptoUniffi14ConversationIdC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "UInt32",
+                "printedName": "Swift.UInt32",
+                "usr": "s:s6UInt32V"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C15exportSecretKey14conversationId9keyLength0abC6Uniffi0eF0CAG012ConversationH0C_s6UInt32VtYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C15exportSecretKey14conversationId9keyLength0abC6Uniffi0eF0CAG012ConversationH0C_s6UInt32VtYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "findCredentials",
+            "printedName": "findCredentials(clientId:publicKey:cipherSuite:credentialType:earliestValidity:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[WireCoreCryptoUniffi.CredentialRef]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "CredentialRef",
+                    "printedName": "WireCoreCryptoUniffi.CredentialRef",
+                    "usr": "s:20WireCoreCryptoUniffi13CredentialRefC"
+                  }
+                ],
+                "usr": "s:Sa"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "WireCoreCryptoUniffi.ClientId?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ClientId",
+                    "printedName": "WireCoreCryptoUniffi.ClientId",
+                    "usr": "s:20WireCoreCryptoUniffi8ClientIdC"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Foundation.Data?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Data",
+                    "printedName": "Foundation.Data",
+                    "usr": "s:10Foundation4DataV"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "WireCoreCryptoUniffi.CipherSuite?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "CipherSuite",
+                    "printedName": "WireCoreCryptoUniffi.CipherSuite",
+                    "usr": "s:20WireCoreCryptoUniffi11CipherSuiteO"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "WireCoreCryptoUniffi.CredentialType?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "CredentialType",
+                    "printedName": "WireCoreCryptoUniffi.CredentialType",
+                    "usr": "s:20WireCoreCryptoUniffi14CredentialTypeO"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.UInt64?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "UInt64",
+                    "printedName": "Swift.UInt64",
+                    "usr": "s:s6UInt64V"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C15findCredentials8clientId9publicKey11cipherSuite14credentialType16earliestValiditySay0abC6Uniffi13CredentialRefCGAJ06ClientG0CSg_10Foundation4DataVSgAJ06CipherK0OSgAJ0qM0OSgs6UInt64VSgtYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C15findCredentials8clientId9publicKey11cipherSuite14credentialType16earliestValiditySay0abC6Uniffi13CredentialRefCGAJ06ClientG0CSg_10Foundation4DataVSgAJ06CipherK0OSgAJ0qM0OSgs6UInt64VSgtYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "getClientIds",
+            "printedName": "getClientIds(conversationId:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[WireCoreCryptoUniffi.ClientId]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ClientId",
+                    "printedName": "WireCoreCryptoUniffi.ClientId",
+                    "usr": "s:20WireCoreCryptoUniffi8ClientIdC"
+                  }
+                ],
+                "usr": "s:Sa"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ConversationId",
+                "printedName": "WireCoreCryptoUniffi.ConversationId",
+                "usr": "s:20WireCoreCryptoUniffi14ConversationIdC"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C12getClientIds14conversationIdSay0abC6Uniffi0eH0CGAF012ConversationH0C_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C12getClientIds14conversationIdSay0abC6Uniffi0eH0CGAF012ConversationH0C_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "getCredentials",
+            "printedName": "getCredentials()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[WireCoreCryptoUniffi.CredentialRef]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "CredentialRef",
+                    "printedName": "WireCoreCryptoUniffi.CredentialRef",
+                    "usr": "s:20WireCoreCryptoUniffi13CredentialRefC"
+                  }
+                ],
+                "usr": "s:Sa"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C14getCredentialsSay0abC6Uniffi13CredentialRefCGyYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C14getCredentialsSay0abC6Uniffi13CredentialRefCGyYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "getDeviceIdentities",
+            "printedName": "getDeviceIdentities(conversationId:deviceIds:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[WireCoreCryptoUniffi.WireIdentity]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "WireIdentity",
+                    "printedName": "WireCoreCryptoUniffi.WireIdentity",
+                    "usr": "s:20WireCoreCryptoUniffi0A8IdentityV"
+                  }
+                ],
+                "usr": "s:Sa"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ConversationId",
+                "printedName": "WireCoreCryptoUniffi.ConversationId",
+                "usr": "s:20WireCoreCryptoUniffi14ConversationIdC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[WireCoreCryptoUniffi.ClientId]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ClientId",
+                    "printedName": "WireCoreCryptoUniffi.ClientId",
+                    "usr": "s:20WireCoreCryptoUniffi8ClientIdC"
+                  }
+                ],
+                "usr": "s:Sa"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C19getDeviceIdentities14conversationId9deviceIdsSay0abC6Uniffi0A8IdentityVGAG012ConversationH0C_SayAG06ClientH0CGtYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C19getDeviceIdentities14conversationId9deviceIdsSay0abC6Uniffi0A8IdentityVGAG012ConversationH0C_SayAG06ClientH0CGtYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "getExternalSender",
+            "printedName": "getExternalSender(conversationId:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "ExternalSender",
+                "printedName": "WireCoreCryptoUniffi.ExternalSender",
+                "usr": "s:20WireCoreCryptoUniffi14ExternalSenderC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ConversationId",
+                "printedName": "WireCoreCryptoUniffi.ConversationId",
+                "usr": "s:20WireCoreCryptoUniffi14ConversationIdC"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C17getExternalSender14conversationId0abC6Uniffi0eF0CAF012ConversationH0C_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C17getExternalSender14conversationId0abC6Uniffi0eF0CAF012ConversationH0C_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "getPkiEnvironment",
+            "printedName": "getPkiEnvironment()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "WireCoreCryptoUniffi.PkiEnvironment?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "PkiEnvironment",
+                    "printedName": "WireCoreCryptoUniffi.PkiEnvironment",
+                    "usr": "s:20WireCoreCryptoUniffi14PkiEnvironmentC"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C17getPkiEnvironment0abC6Uniffi0eF0CSgyYaF",
+            "mangledName": "$s14WireCoreCrypto0bC0C17getPkiEnvironment0abC6Uniffi0eF0CSgyYaF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "getUserIdentities",
+            "printedName": "getUserIdentities(conversationId:userIds:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Dictionary",
+                "printedName": "[WireCoreCryptoUniffi.Uuid : [WireCoreCryptoUniffi.WireIdentity]]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Uuid",
+                    "printedName": "WireCoreCryptoUniffi.Uuid",
+                    "usr": "s:20WireCoreCryptoUniffi4UuidC"
+                  },
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Array",
+                    "printedName": "[WireCoreCryptoUniffi.WireIdentity]",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "WireIdentity",
+                        "printedName": "WireCoreCryptoUniffi.WireIdentity",
+                        "usr": "s:20WireCoreCryptoUniffi0A8IdentityV"
+                      }
+                    ],
+                    "usr": "s:Sa"
+                  }
+                ],
+                "usr": "s:SD"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ConversationId",
+                "printedName": "WireCoreCryptoUniffi.ConversationId",
+                "usr": "s:20WireCoreCryptoUniffi14ConversationIdC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[WireCoreCryptoUniffi.Uuid]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Uuid",
+                    "printedName": "WireCoreCryptoUniffi.Uuid",
+                    "usr": "s:20WireCoreCryptoUniffi4UuidC"
+                  }
+                ],
+                "usr": "s:Sa"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C17getUserIdentities14conversationId7userIdsSDy0abC6Uniffi4UuidCSayAG0A8IdentityVGGAG012ConversationH0C_SayAIGtYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C17getUserIdentities14conversationId7userIdsSDy0abC6Uniffi4UuidCSayAG0A8IdentityVGGAG012ConversationH0C_SayAIGtYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "isHistorySharingEnabled",
+            "printedName": "isHistorySharingEnabled(conversationId:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "ConversationId",
+                "printedName": "WireCoreCryptoUniffi.ConversationId",
+                "usr": "s:20WireCoreCryptoUniffi14ConversationIdC"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C23isHistorySharingEnabled14conversationIdSb0abC6Uniffi012ConversationI0C_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C23isHistorySharingEnabled14conversationIdSb0abC6Uniffi012ConversationI0C_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "proteusFingerprint",
+            "printedName": "proteusFingerprint()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C18proteusFingerprintSSyYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C18proteusFingerprintSSyYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "proteusFingerprintLocal",
+            "printedName": "proteusFingerprintLocal(sessionId:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C23proteusFingerprintLocal9sessionIdS2S_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C23proteusFingerprintLocal9sessionIdS2S_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "proteusFingerprintRemote",
+            "printedName": "proteusFingerprintRemote(sessionId:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C24proteusFingerprintRemote9sessionIdS2S_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C24proteusFingerprintRemote9sessionIdS2S_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "proteusSessionExists",
+            "printedName": "proteusSessionExists(sessionId:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C20proteusSessionExists9sessionIdSbSS_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C20proteusSessionExists9sessionIdSbSS_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "publicKey",
+            "printedName": "publicKey(credentialRef:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Data",
+                "printedName": "Foundation.Data",
+                "usr": "s:10Foundation4DataV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "CredentialRef",
+                "printedName": "WireCoreCryptoUniffi.CredentialRef",
+                "usr": "s:20WireCoreCryptoUniffi13CredentialRefC"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C9publicKey13credentialRef10Foundation4DataV0abC6Uniffi010CredentialG0C_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C9publicKey13credentialRef10Foundation4DataV0abC6Uniffi010CredentialG0C_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "setPkiEnvironment",
+            "printedName": "setPkiEnvironment(pkiEnvironment:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "WireCoreCryptoUniffi.PkiEnvironment?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "PkiEnvironment",
+                    "printedName": "WireCoreCryptoUniffi.PkiEnvironment",
+                    "usr": "s:20WireCoreCryptoUniffi14PkiEnvironmentC"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C17setPkiEnvironment03pkiF0y0abC6Uniffi0eF0CSg_tYaF",
+            "mangledName": "$s14WireCoreCrypto0bC0C17setPkiEnvironment03pkiF0y0abC6Uniffi0eF0CSg_tYaF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "transactionFfi",
+            "printedName": "transactionFfi(command:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "CoreCryptoCommand",
+                "printedName": "any WireCoreCryptoUniffi.CoreCryptoCommand",
+                "usr": "s:20WireCoreCryptoUniffi0bC7CommandP"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C14transactionFfi7commandy0abC6Uniffi0bC7Command_p_tYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C14transactionFfi7commandy0abC6Uniffi0bC7Command_p_tYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "transactionFfiCancellable",
+            "printedName": "transactionFfiCancellable(command:cancellation:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "CoreCryptoCommand",
+                "printedName": "any WireCoreCryptoUniffi.CoreCryptoCommand",
+                "usr": "s:20WireCoreCryptoUniffi0bC7CommandP"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "CoreCryptoCancellationToken",
+                "printedName": "WireCoreCryptoUniffi.CoreCryptoCancellationToken",
+                "usr": "s:20WireCoreCryptoUniffi0bC17CancellationTokenC"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:14WireCoreCrypto0bC0C25transactionFfiCancellable7command12cancellationy0abC6Uniffi0bC7Command_p_AG0bC17CancellationTokenCtYaKF",
+            "mangledName": "$s14WireCoreCrypto0bC0C25transactionFfiCancellable7command12cancellationy0abC6Uniffi0bC7Command_p_AG0bC17CancellationTokenCtYaKF",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Final",
+              "AccessControl"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          }
+        ],
+        "declKind": "Class",
+        "usr": "s:14WireCoreCrypto0bC0C",
+        "mangledName": "$s14WireCoreCrypto0bC0C",
+        "moduleName": "WireCoreCrypto",
+        "declAttributes": [
+          "Final",
+          "AccessControl",
+          "RawDocComment"
+        ],
+        "hasMissingDesignatedInitializers": true,
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CoreCryptoProtocol",
+            "printedName": "CoreCryptoProtocol",
+            "usr": "s:14WireCoreCrypto0bC8ProtocolP",
+            "mangledName": "$s14WireCoreCrypto0bC8ProtocolP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "CoreCryptoFfiProtocol",
+            "printedName": "CoreCryptoFfiProtocol",
+            "usr": "s:20WireCoreCryptoUniffi0bC11FfiProtocolP",
+            "mangledName": "$s20WireCoreCryptoUniffi0bC11FfiProtocolP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          }
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "WireCoreCryptoUniffi",
+        "printedName": "WireCoreCryptoUniffi",
+        "declKind": "Import",
+        "moduleName": "WireCoreCrypto",
+        "declAttributes": [
+          "RawDocComment"
+        ]
+      },
+      {
+        "kind": "Import",
+        "name": "System",
+        "printedName": "System",
+        "declKind": "Import",
+        "moduleName": "WireCoreCrypto"
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "PkiEnvironment",
+        "printedName": "PkiEnvironment",
+        "children": [
+          {
+            "kind": "Constructor",
+            "name": "init",
+            "printedName": "init(hooks:database:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "PkiEnvironment",
+                "printedName": "WireCoreCryptoUniffi.PkiEnvironment",
+                "usr": "s:20WireCoreCryptoUniffi14PkiEnvironmentC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "PkiEnvironmentHooks",
+                "printedName": "any WireCoreCryptoUniffi.PkiEnvironmentHooks",
+                "usr": "s:20WireCoreCryptoUniffi19PkiEnvironmentHooksP"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Database",
+                "printedName": "WireCoreCryptoUniffi.Database",
+                "usr": "s:20WireCoreCryptoUniffi8DatabaseC"
+              }
+            ],
+            "declKind": "Constructor",
+            "usr": "s:20WireCoreCryptoUniffi14PkiEnvironmentC0abC0E5hooks8databaseAcA0eF5Hooks_p_AA8DatabaseCtYaKcfc",
+            "mangledName": "$s20WireCoreCryptoUniffi14PkiEnvironmentC0abC0E5hooks8databaseAcA0eF5Hooks_p_AA8DatabaseCtYaKcfc",
+            "moduleName": "WireCoreCrypto",
+            "declAttributes": [
+              "Convenience",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "init_kind": "Convenience"
+          }
+        ],
+        "declKind": "Class",
+        "usr": "s:20WireCoreCryptoUniffi14PkiEnvironmentC",
+        "mangledName": "$s20WireCoreCryptoUniffi14PkiEnvironmentC",
+        "moduleName": "WireCoreCryptoUniffi",
+        "isOpen": true,
+        "isExternal": true,
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "PkiEnvironmentProtocol",
+            "printedName": "PkiEnvironmentProtocol",
+            "usr": "s:20WireCoreCryptoUniffi22PkiEnvironmentProtocolP",
+            "mangledName": "$s20WireCoreCryptoUniffi22PkiEnvironmentProtocolP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          }
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "Database",
+        "printedName": "Database",
+        "children": [
+          {
+            "kind": "Function",
+            "name": "open",
+            "printedName": "open(location:key:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Database",
+                "printedName": "WireCoreCryptoUniffi.Database",
+                "usr": "s:20WireCoreCryptoUniffi8DatabaseC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DatabaseKey",
+                "printedName": "WireCoreCryptoUniffi.DatabaseKey",
+                "usr": "s:20WireCoreCryptoUniffi11DatabaseKeyC"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:20WireCoreCryptoUniffi8DatabaseC0abC0E4open8location3keyACSS_AA0E3KeyCtYaKFZ",
+            "mangledName": "$s20WireCoreCryptoUniffi8DatabaseC0abC0E4open8location3keyACSS_AA0E3KeyCtYaKFZ",
+            "moduleName": "WireCoreCrypto",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "open",
+            "printedName": "open(key:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Database",
+                "printedName": "WireCoreCryptoUniffi.Database",
+                "usr": "s:20WireCoreCryptoUniffi8DatabaseC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "DatabaseKey",
+                "printedName": "WireCoreCryptoUniffi.DatabaseKey",
+                "usr": "s:20WireCoreCryptoUniffi11DatabaseKeyC"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:20WireCoreCryptoUniffi8DatabaseC0abC0E4open3keyAcA0E3KeyC_tYaKFZ",
+            "mangledName": "$s20WireCoreCryptoUniffi8DatabaseC0abC0E4open3keyAcA0E3KeyC_tYaKFZ",
+            "moduleName": "WireCoreCrypto",
+            "static": true,
+            "deprecated": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "Available",
+              "RawDocComment"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "open",
+            "printedName": "open()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Database",
+                "printedName": "WireCoreCryptoUniffi.Database",
+                "usr": "s:20WireCoreCryptoUniffi8DatabaseC"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:20WireCoreCryptoUniffi8DatabaseC0abC0E4openACyYaKFZ",
+            "mangledName": "$s20WireCoreCryptoUniffi8DatabaseC0abC0E4openACyYaKFZ",
+            "moduleName": "WireCoreCrypto",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          }
+        ],
+        "declKind": "Class",
+        "usr": "s:20WireCoreCryptoUniffi8DatabaseC",
+        "mangledName": "$s20WireCoreCryptoUniffi8DatabaseC",
+        "moduleName": "WireCoreCryptoUniffi",
+        "isOpen": true,
+        "isExternal": true,
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "DatabaseProtocol",
+            "printedName": "DatabaseProtocol",
+            "usr": "s:20WireCoreCryptoUniffi16DatabaseProtocolP",
+            "mangledName": "$s20WireCoreCryptoUniffi16DatabaseProtocolP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          }
+        ]
+      },
+      {
+        "kind": "TypeDecl",
+        "name": "X509CredentialAcquisition",
+        "printedName": "X509CredentialAcquisition",
+        "children": [
+          {
+            "kind": "Function",
+            "name": "newFromCredentialRef",
+            "printedName": "newFromCredentialRef(pkiEnvironment:config:credentialRef:coreCryptoDatabase:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "X509CredentialAcquisition",
+                "printedName": "WireCoreCryptoUniffi.X509CredentialAcquisition",
+                "usr": "s:20WireCoreCryptoUniffi25X509CredentialAcquisitionC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "PkiEnvironment",
+                "printedName": "WireCoreCryptoUniffi.PkiEnvironment",
+                "usr": "s:20WireCoreCryptoUniffi14PkiEnvironmentC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "X509CredentialAcquisitionConfiguration",
+                "printedName": "WireCoreCryptoUniffi.X509CredentialAcquisitionConfiguration",
+                "usr": "s:20WireCoreCryptoUniffi38X509CredentialAcquisitionConfigurationV"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "CredentialRef",
+                "printedName": "WireCoreCryptoUniffi.CredentialRef",
+                "usr": "s:20WireCoreCryptoUniffi13CredentialRefC"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "WireCoreCryptoUniffi.Database?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "Database",
+                    "printedName": "WireCoreCryptoUniffi.Database",
+                    "usr": "s:20WireCoreCryptoUniffi8DatabaseC"
+                  }
+                ],
+                "hasDefaultArg": true,
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:20WireCoreCryptoUniffi25X509CredentialAcquisitionC0abC0E07newFromF3Ref14pkiEnvironment6config010credentialJ004coreC8DatabaseAcA03PkiL0C_AA0efG13ConfigurationVAA0fJ0CAA0P0CSgtYaKFZ",
+            "mangledName": "$s20WireCoreCryptoUniffi25X509CredentialAcquisitionC0abC0E07newFromF3Ref14pkiEnvironment6config010credentialJ004coreC8DatabaseAcA03PkiL0C_AA0efG13ConfigurationVAA0fJ0CAA0P0CSgtYaKFZ",
+            "moduleName": "WireCoreCrypto",
+            "static": true,
+            "declAttributes": [
+              "Final",
+              "AccessControl",
+              "RawDocComment"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          }
+        ],
+        "declKind": "Class",
+        "usr": "s:20WireCoreCryptoUniffi25X509CredentialAcquisitionC",
+        "mangledName": "$s20WireCoreCryptoUniffi25X509CredentialAcquisitionC",
+        "moduleName": "WireCoreCryptoUniffi",
+        "isOpen": true,
+        "isExternal": true,
+        "conformances": [
+          {
+            "kind": "Conformance",
+            "name": "X509CredentialAcquisitionProtocol",
+            "printedName": "X509CredentialAcquisitionProtocol",
+            "usr": "s:20WireCoreCryptoUniffi33X509CredentialAcquisitionProtocolP",
+            "mangledName": "$s20WireCoreCryptoUniffi33X509CredentialAcquisitionProtocolP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Sendable",
+            "printedName": "Sendable",
+            "usr": "s:s8SendableP",
+            "mangledName": "$ss8SendableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "SendableMetatype",
+            "printedName": "SendableMetatype",
+            "usr": "s:s16SendableMetatypeP",
+            "mangledName": "$ss16SendableMetatypeP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Copyable",
+            "printedName": "Copyable",
+            "usr": "s:s8CopyableP",
+            "mangledName": "$ss8CopyableP"
+          },
+          {
+            "kind": "Conformance",
+            "name": "Escapable",
+            "printedName": "Escapable",
+            "usr": "s:s9EscapableP",
+            "mangledName": "$ss9EscapableP"
+          }
+        ]
+      }
+    ],
+    "json_format_version": 8
+  },
+  "ConstValues": []
+}

@@ -1,0 +1,71 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.2.4 effective-5.10 (swiftlang-6.2.4.1.4 clang-1700.6.4.2)
+// swift-module-flags: -target x86_64-apple-ios16.4-simulator -enable-objc-interop -enable-library-evolution -swift-version 5 -enforce-exclusivity=checked -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name WireCoreCrypto
+// swift-module-flags-ignorable:  -formal-cxx-interoperability-mode=off -interface-compiler-version 6.2.4
+import Swift
+import System
+@_exported import WireCoreCrypto
+@_exported import WireCoreCryptoUniffi
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+public protocol CoreCryptoProtocol : WireCoreCryptoUniffi.CoreCryptoFfiProtocol {
+  static func historyClient(_ historySecret: WireCoreCryptoUniffi.HistorySecret) async throws -> Self
+  func transaction<Result>(_ block: @escaping (_ context: any WireCoreCryptoUniffi.CoreCryptoContextProtocol) async throws -> Result) async throws -> Result
+}
+@_hasMissingDesignatedInitializers final public class CoreCrypto : WireCoreCrypto.CoreCryptoProtocol, @unchecked Swift.Sendable {
+  convenience public init(database: WireCoreCryptoUniffi.Database) throws
+  public static func historyClient(_ historySecret: WireCoreCryptoUniffi.HistorySecret) async throws -> WireCoreCrypto.CoreCrypto
+  final public func transaction<Result>(_ block: @escaping (_ context: any WireCoreCryptoUniffi.CoreCryptoContextProtocol) async throws -> Result) async throws -> Result
+  final public func registerEpochObserver(epochObserver: any WireCoreCryptoUniffi.EpochObserver) async throws
+  final public func registerHistoryObserver(historyObserver: any WireCoreCryptoUniffi.HistoryObserver) async throws
+  public static func proteusLastResortPrekeyId() throws -> Swift.UInt16
+  public static func proteusFingerprintPrekeybundle(prekey: Foundation.Data) throws -> Swift.String
+  @objc deinit
+}
+extension WireCoreCryptoUniffi.PkiEnvironment {
+  convenience public init(hooks: any WireCoreCryptoUniffi.PkiEnvironmentHooks, database: WireCoreCryptoUniffi.Database) async throws
+}
+extension WireCoreCryptoUniffi.Database {
+  public static func open(location: Swift.String, key: WireCoreCryptoUniffi.DatabaseKey) async throws -> WireCoreCryptoUniffi.Database
+  @available(*, deprecated, renamed: "open()", message: "in-memory databases are never encrypted, so the key is ignored")
+  public static func open(key _: WireCoreCryptoUniffi.DatabaseKey) async throws -> WireCoreCryptoUniffi.Database
+  public static func open() async throws -> WireCoreCryptoUniffi.Database
+}
+extension WireCoreCryptoUniffi.X509CredentialAcquisition {
+  #if compiler(>=5.3) && $NonescapableTypes
+  public static func newFromCredentialRef(pkiEnvironment: WireCoreCryptoUniffi.PkiEnvironment, config: WireCoreCryptoUniffi.X509CredentialAcquisitionConfiguration, credentialRef: WireCoreCryptoUniffi.CredentialRef, coreCryptoDatabase: WireCoreCryptoUniffi.Database? = nil) async throws -> WireCoreCryptoUniffi.X509CredentialAcquisition
+  #endif
+}
+extension WireCoreCrypto.CoreCrypto {
+  final public func conversationCipherSuite(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.CipherSuite
+  final public func conversationCredential(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.CredentialRef
+  final public func conversationEpoch(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> Swift.UInt64
+  final public func conversationExists(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> Swift.Bool
+  final public func e2eiConversationState(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.E2eiConversationState
+  final public func e2eiIsEnabled(cipherSuite: WireCoreCryptoUniffi.CipherSuite) async throws -> Swift.Bool
+  final public func e2eiIsPkiEnvSetup() async -> Swift.Bool
+  final public func exportSecretKey(conversationId: WireCoreCryptoUniffi.ConversationId, keyLength: Swift.UInt32) async throws -> WireCoreCryptoUniffi.SecretKey
+  #if compiler(>=5.3) && $NonescapableTypes
+  final public func findCredentials(clientId: WireCoreCryptoUniffi.ClientId? = nil, publicKey: Foundation.Data? = nil, cipherSuite: WireCoreCryptoUniffi.CipherSuite? = nil, credentialType: WireCoreCryptoUniffi.CredentialType? = nil, earliestValidity: Swift.UInt64? = nil) async throws -> [WireCoreCryptoUniffi.CredentialRef]
+  #endif
+  final public func getClientIds(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> [WireCoreCryptoUniffi.ClientId]
+  final public func getCredentials() async throws -> [WireCoreCryptoUniffi.CredentialRef]
+  final public func getDeviceIdentities(conversationId: WireCoreCryptoUniffi.ConversationId, deviceIds: [WireCoreCryptoUniffi.ClientId]) async throws -> [WireCoreCryptoUniffi.WireIdentity]
+  final public func getExternalSender(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> WireCoreCryptoUniffi.ExternalSender
+  #if compiler(>=5.3) && $NonescapableTypes
+  final public func getPkiEnvironment() async -> WireCoreCryptoUniffi.PkiEnvironment?
+  #endif
+  final public func getUserIdentities(conversationId: WireCoreCryptoUniffi.ConversationId, userIds: [WireCoreCryptoUniffi.Uuid]) async throws -> [WireCoreCryptoUniffi.Uuid : [WireCoreCryptoUniffi.WireIdentity]]
+  final public func isHistorySharingEnabled(conversationId: WireCoreCryptoUniffi.ConversationId) async throws -> Swift.Bool
+  final public func proteusFingerprint() async throws -> Swift.String
+  final public func proteusFingerprintLocal(sessionId: Swift.String) async throws -> Swift.String
+  final public func proteusFingerprintRemote(sessionId: Swift.String) async throws -> Swift.String
+  final public func proteusSessionExists(sessionId: Swift.String) async throws -> Swift.Bool
+  final public func publicKey(credentialRef: WireCoreCryptoUniffi.CredentialRef) async throws -> Foundation.Data
+  #if compiler(>=5.3) && $NonescapableTypes
+  final public func setPkiEnvironment(pkiEnvironment: WireCoreCryptoUniffi.PkiEnvironment? = nil) async
+  #endif
+  final public func transactionFfi(command: any WireCoreCryptoUniffi.CoreCryptoCommand) async throws
+  final public func transactionFfiCancellable(command: any WireCoreCryptoUniffi.CoreCryptoCommand, cancellation: WireCoreCryptoUniffi.CoreCryptoCancellationToken) async throws
+}
