@@ -90,11 +90,22 @@ class TitleView: UIView, DynamicTypeCapable {
         )
 
         titleButton.titleLabel!.font = Self.novaCapped(font.font)
+        // Nova E2E: IconStringsBuilder setzt keine Schrift auf den Titeltext – ohne ausdrückliche Schrift nimmt der Knopf
+        // seine Standardschrift, die mit Dynamic Type unbegrenzt wächst (Titel überdeckte bei größter Schrift den Chat)
+        if let begrenzt = Self.novaCapped(font.font) {
+            let mitSchrift = NSMutableAttributedString(attributedString: normalLabel)
+            mitSchrift.enumerateAttribute(.attachment, in: NSRange(location: 0, length: mitSchrift.length)) { anhang, bereich, _ in
+                if anhang == nil { mitSchrift.addAttribute(.font, value: begrenzt, range: bereich) }
+            }
+            titleButton.setAttributedTitle(mitSchrift, for: [])
+        }
         // Nova E2E (Dynamic Type): langer Druck zeigt den ganzen Titel groß (Bedienungshilfen-Schriftgrößen)
         titleButton.showsLargeContentViewer = true
         titleButton.largeContentTitle = title
         titleButton.titleLabel?.lineBreakMode = .byTruncatingTail
-        titleButton.setAttributedTitle(normalLabel, for: [])
+        if titleButton.attributedTitle(for: []) == nil || Self.novaCapped(font.font) == nil {
+            titleButton.setAttributedTitle(normalLabel, for: [])
+        }
         titleButton.isEnabled = interactive
         titleButton.setContentCompressionResistancePriority(UILayoutPriority(rawValue: 1000), for: .vertical)
 

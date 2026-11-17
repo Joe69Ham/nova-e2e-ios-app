@@ -78,6 +78,12 @@ final class ConversationListItemView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        // Nova E2E (Dynamic Type, Joe): bei Bedienungshilfen-Schriftgrößen darf der Name zwei Zeilen nutzen statt „…“
+        let zeilen = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 2 : 1
+        if titleField.numberOfLines != zeilen {
+            titleField.numberOfLines = zeilen
+            setNeedsLayout()
+        }
         NovaGlass.layoutCard(in: self) // Nova E2E: Glas-Karte mitführen
     }
 
@@ -129,6 +135,8 @@ final class ConversationListItemView: UIView {
 
         rightAccessory.setContentCompressionResistancePriority(.required, for: .horizontal)
 
+        // Nova E2E (Dynamic Type, Joe): bei Bedienungshilfen-Schriftgrößen darf der Name zwei Zeilen nutzen statt „…“
+        titleField.lineBreakMode = .byTruncatingTail
         titleField.setContentCompressionResistancePriority(.required, for: .vertical)
         titleField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         titleField.setContentHuggingPriority(.required, for: .vertical)
@@ -229,7 +237,10 @@ final class ConversationListItemView: UIView {
 
     private func configureFont() {
         titleField.font = Self.useLargeRows
-            ? UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: 17, weight: .semibold))
+            // Nova E2E (Dynamic Type, Joe): wächst mit, höchstens 28 pt – sonst bleiben bei den größten Größen nur
+            // wenige Buchstaben vom Namen übrig
+            ? UIFontMetrics(forTextStyle: .body)
+                .scaledFont(for: .systemFont(ofSize: 17, weight: .semibold), maximumPointSize: 28)
             : FontSpec(.normal, .semibold).font!
     }
 

@@ -59,7 +59,13 @@ public class ConversationTitleView: UIView {
     }
 
     private func configureViews() {
-        nameLabel.font = .preferredFont(forTextStyle: .headline)
+        // Nova E2E (Dynamic Type, Joe): wächst mit der Schriftgröße, aber höchstens bis 24 pt – sonst überdeckt der Titel
+        // bei den größten Bedienungshilfen-Größen den Chat (wie Apples Navigationsleisten). Langer Druck zeigt ihn groß.
+        nameLabel.font = UIFontMetrics(forTextStyle: .headline)
+            .scaledFont(for: .systemFont(ofSize: 17, weight: .semibold), maximumPointSize: 24)
+        nameLabel.adjustsFontForContentSizeCategory = true
+        showsLargeContentViewer = true
+        addInteraction(UILargeContentViewerInteraction())
         nameLabel.textColor = SemanticColors.Label.textDefault
         nameLabel.accessibilityIdentifier = Locators.ActiveConversationPage.conversationTitleLabel.rawValue
 
@@ -85,6 +91,7 @@ public class ConversationTitleView: UIView {
         }
         accountImageView.isHidden = source.accountImageSource == nil
         nameLabel.text = source.title
+        largeContentTitle = nameLabel.text
         subtitleLabel.text = source.subtitle
         subtitleLabel.isHidden = source.subtitle == nil
         legalHoldImage.isHidden = !source.isUnderLegalHold
