@@ -64,8 +64,18 @@ extension ConversationContentViewController {
 
         let shouldAnimate = !UIAccessibility.isReduceMotionEnabled
 
-        tableView.scroll(toIndex: 0, animated: shouldAnimate)
+        // Nova E2E (Joe, Build-15-Test): nicht mehr `scroll(toIndex:)` – das rechnet mit geschätzten Zeilenhöhen und
+        // bleibt auf halbem Weg stehen. Stattdessen nach dem Layout direkt an den exakten Rand; korrigiert am Ende der
+        // Animation nach, falls sich Zeilenhöhen unterwegs geändert haben (siehe scrollViewDidEndScrollingAnimation).
+        tableView.layoutIfNeeded()
+        novaScrollToBottomPending = shouldAnimate
+        novaScrollToExactBottom(animated: shouldAnimate)
         updateTableViewHeaderView()
+    }
+
+    /// Nova E2E: unterster Rand der umgedrehten Tabelle (= oberer Rand der normalen)
+    func novaScrollToExactBottom(animated: Bool) {
+        tableView.setContentOffset(CGPoint(x: 0, y: -tableView.adjustedContentInset.top), animated: animated)
     }
 
     private func presentAlert(message: String) {

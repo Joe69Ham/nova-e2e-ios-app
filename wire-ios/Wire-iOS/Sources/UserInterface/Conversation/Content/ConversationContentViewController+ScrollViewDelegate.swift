@@ -21,6 +21,7 @@ import UIKit
 extension ConversationContentViewController: UIScrollViewDelegate {
 
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+        novaScrollToBottomPending = false
         removeHighlightsAndMenu()
         novaSetJelliesVisible(false)
     }

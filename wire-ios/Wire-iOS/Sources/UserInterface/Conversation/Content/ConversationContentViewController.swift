@@ -48,6 +48,9 @@ final class ConversationContentViewController: UIViewController {
 
     /// A button that, when tapped, scrolls the conversation view to the latest messages.
     /// It appears when the user has scrolled up past a certain point in the conversation.
+    /// Nova E2E: „ganz nach unten“ läuft; am Ende der Animation wird auf den exakten Rand nachkorrigiert
+    var novaScrollToBottomPending = false
+
     /// Nova E2E: neue Nachrichten, die beim Hochscrollen angekommen sind (Zähler am „Nach unten“-Knopf)
     var novaUnseenCount = 0 {
         didSet { novaUpdateUnseenBadge() }
@@ -807,6 +810,13 @@ extension ConversationContentViewController: UITableViewDelegate {
         // use for example when tapping the arrow to scroll to the bottom
         startRefreshTimerIfNeeded()
         novaSetJelliesVisible(true)
+        // Nova E2E: Zeilenhöhen haben sich während der Animation geändert → auf den exakten Rand nachkorrigieren
+        if novaScrollToBottomPending {
+            novaScrollToBottomPending = false
+            if !isScrolledToBottom {
+                novaScrollToExactBottom(animated: false)
+            }
+        }
     }
 
     func scrollViewDidScrollToTop(_ scrollView: UIScrollView) {
