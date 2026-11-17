@@ -220,6 +220,10 @@ public final class MessageLocalStore: MessageLocalStoreProtocol {
                 senderDomain: senderDomain,
                 conversation: conversation
             )
+            // Nova E2E: Zustell-Bestätigung an den Absender (nur neue Nachrichten, nur 1:1)
+            if isNewMessage {
+                clientMessage.novaAppendDeliveryConfirmationIfNeeded(for: genericMessage)
+            }
         }
     }
 
@@ -255,6 +259,10 @@ public final class MessageLocalStore: MessageLocalStoreProtocol {
                 senderDomain: senderDomain,
                 conversation: conversation
             )
+            // Nova E2E: Zustell-Bestätigung an den Absender (nur neue Nachrichten, nur 1:1)
+            if isNewMessage {
+                assetClientMessage.novaAppendDeliveryConfirmationIfNeeded(for: genericMessage)
+            }
         }
     }
 

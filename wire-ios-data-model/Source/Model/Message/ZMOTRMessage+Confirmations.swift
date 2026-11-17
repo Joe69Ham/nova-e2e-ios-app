@@ -18,6 +18,7 @@
 
 import Foundation
 import GenericMessageProtocol
+import WireLogging
 
 extension ZMOTRMessage {
 
@@ -39,6 +40,36 @@ extension ZMOTRMessage {
         else { return false }
 
         return daysElapsed <= ZMOTRMessage.deliveryConfirmationDayThreshold
+    }
+
+    /// Nova E2E (17.11.2026): Zustell-Bestätigung („2 graue Haken“). Die Wire-Bereinigung „remove legacy sync“
+    /// (Upstream 75b25999a8) hat den alten Sender (DeliveryReceiptRequestStrategy) entfernt; seitdem schickte iOS keine
+    /// Zustell-Bestätigungen mehr. Hängt – wie die Lese-Bestätigung – eine versteckte Bestätigung ohne Inhalt an, die nur
+    /// an den Absender geht. Nur 1:1, nie für eigene Nachrichten, höchstens 7 Tage alt, nur für sichtbare Inhalte.
+    @discardableResult
+    public func novaAppendDeliveryConfirmationIfNeeded(for genericMessage: GenericMessage) -> Bool {
+        guard Self.novaContentNeedsDeliveryConfirmation(genericMessage),
+              needsDeliveryConfirmation,
+              let nonce,
+              let conversation,
+              let confirmation = Confirmation(messageIds: [nonce], type: .delivered)
+        else { return false }
+        do {
+            try conversation.appendClientMessage(with: GenericMessage(content: confirmation), expires: false, hidden: true)
+            return true
+        } catch {
+            WireLogger.messaging.warn("Failed to append delivery confirmation: \(error.localizedDescription)")
+            return false
+        }
+    }
+
+    static func novaContentNeedsDeliveryConfirmation(_ genericMessage: GenericMessage) -> Bool {
+        switch genericMessage.content {
+        case .text, .knock, .location, .asset, .image, .ephemeral, .composite, .multipart:
+            true
+        default:
+            false
+        }
     }
 
     func needsReadConfirmation(_ genericMessage: GenericMessage) -> Bool {
