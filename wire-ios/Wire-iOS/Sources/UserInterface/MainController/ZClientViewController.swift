@@ -515,9 +515,9 @@ final class ZClientViewController: UIViewController {
         sidebarViewController.delegate = sidebarViewControllerDelegate
 
         // prevent split view appearance on large phones
-        if traitCollection.userInterfaceIdiom != .pad {
-            mainSplitViewController.traitOverrides.horizontalSizeClass = .compact
-        }
+        // Nova E2E (Joe, 17.11.2026, iPhone Duo): nur schmale Fenster bleiben einspaltig. Aufgeklappt (Breite ≥ 600 pt)
+        // Chatliste links, Chat rechts; der offene Chat wandert beim Auf-/Zuklappen mit (MainCoordinator).
+        novaUpdateSplitLayout(forWidth: view.window?.bounds.width ?? UIScreen.main.bounds.width)
 
         Task {
             await updateCachedAccountImage()
@@ -846,8 +846,24 @@ final class ZClientViewController: UIViewController {
         heightConstraint.isActive = true
     }
 
+    /// Nova E2E: Breitengrenze für zwei Spalten auf dem iPhone (faltbares iPhone aufgeklappt); iPad unverändert
+    static let novaTwoColumnMinWidth: CGFloat = 600
+    private var novaLastSplitSizeClass: UIUserInterfaceSizeClass?
+
+    func novaUpdateSplitLayout(forWidth width: CGFloat) {
+        guard traitCollection.userInterfaceIdiom != .pad else { return }
+        // Achtung: traitOverrides.horizontalSizeClass darf nicht gelesen werden, solange nichts gesetzt ist (UIKit-Assertion,
+        // Absturz beim Start) – deshalb nur setzen.
+        let ziel: UIUserInterfaceSizeClass = width >= Self.novaTwoColumnMinWidth ? .regular : .compact
+        if novaLastSplitSizeClass != ziel {
+            novaLastSplitSizeClass = ziel
+            mainSplitViewController.traitOverrides.horizontalSizeClass = ziel
+        }
+    }
+
     override func viewWillTransition(to size: CGSize, with coordinator: any UIViewControllerTransitionCoordinator) {
         super.viewWillTransition(to: size, with: coordinator)
+        novaUpdateSplitLayout(forWidth: size.width)
         view.backgroundColor = ColorTheme.Backgrounds.surface
     }
 
