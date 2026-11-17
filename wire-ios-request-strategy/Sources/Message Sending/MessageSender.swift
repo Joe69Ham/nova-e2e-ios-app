@@ -111,12 +111,29 @@ public final class MessageSender: MessageSenderInterface {
             let logAttributes = await logAttributesBuilder.logAttributes(message)
             WireLogger.messaging.debug("send message - start wait for quick sync to finish", attributes: logAttributes)
 
+            // Nova E2E (Anruf-Test 17.11.: Anruf-SETUP 19,5 s verzögert): lange Wartezeiten sichtbar machen (nur Dauer)
+            let novaSyncStart = Date()
             await incrementalSyncObserver.waitUntilCanSendMessage()
+            let novaSyncWait = Date().timeIntervalSince(novaSyncStart)
+            if novaSyncWait > 2 {
+                WireLogger.messaging.info(
+                    "send message - waited \(Int(novaSyncWait)) s for sync",
+                    attributes: logAttributes
+                )
+            }
 
             WireLogger.messaging.debug("send message - sync finished", attributes: logAttributes)
 
             do {
+                let novaDependencyStart = Date()
                 try await messageDependencyResolver.waitForDependenciesToResolve(for: message)
+                let novaDependencyWait = Date().timeIntervalSince(novaDependencyStart)
+                if novaDependencyWait > 2 {
+                    WireLogger.messaging.info(
+                        "send message - waited \(Int(novaDependencyWait)) s for dependencies",
+                        attributes: logAttributes
+                    )
+                }
                 WireLogger.messaging.debug(
                     "send message - resolve dependencies finished",
                     attributes: logAttributes
