@@ -37,6 +37,12 @@ public class ConversationTitleView: UIView {
 
     private let canAnimate: Bool
 
+    /// Nova E2E: Obergrenze für den Namen = Breite der Navigationsleiste minus Zurück-Knopf (56), drei Knöpfe rechts (145),
+    /// Avatar und Pfeil mit Abständen (50) und je 20 pt pro sichtbarem Abzeichen. So läuft der Titel bei größter Schrift nie
+    /// unter die Knöpfe (auch in der schmalen rechten Spalte des faltbaren iPhones).
+    private static let novaReservedWidth: CGFloat = 251
+    private lazy var novaNameMaxWidth = nameLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 200)
+
     public var menuProvider: (() -> UIMenu)? {
         didSet {
             if let menu = menuProvider?() {
@@ -58,15 +64,27 @@ public class ConversationTitleView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
+    override public func layoutSubviews() {
+        novaUpdateNameMaxWidth()
+        super.layoutSubviews()
+    }
+
+    private func novaUpdateNameMaxWidth() {
+        let leiste = sequence(first: superview, next: { $0?.superview }).lazy.compactMap { $0 as? UINavigationBar }.first
+        let breite = leiste?.bounds.width ?? window?.bounds.width ?? 390
+        let abzeichen = CGFloat([verifiedImage, legalHoldImage].filter { !$0.isHidden }.count) * 20
+        let grenze = max(60, breite - Self.novaReservedWidth - abzeichen)
+        if novaNameMaxWidth.constant != grenze { novaNameMaxWidth.constant = grenze }
+    }
+
     private func configureViews() {
         // Nova E2E (Dynamic Type, Joe): wächst mit der Schriftgröße, aber höchstens bis 22 pt – sonst überdeckt der Titel
         // bei den größten Bedienungshilfen-Größen den Chat oder die Knöpfe rechts (wie Apples Navigationsleisten).
         // Langer Druck zeigt ihn groß.
         nameLabel.font = UIFontMetrics(forTextStyle: .headline)
             .scaledFont(for: .systemFont(ofSize: 17, weight: .semibold), maximumPointSize: 22)
-        // Bei Platzmangel gibt der Name nach („…“), Avatar und Pfeil bleiben – nie unter die Knöpfe rechts
+        // Bei Platzmangel endet der Name mit „…“ (Obergrenze siehe novaUpdateNameMaxWidth)
         nameLabel.lineBreakMode = .byTruncatingTail
-        nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         nameLabel.adjustsFontForContentSizeCategory = true
         showsLargeContentViewer = true
         addInteraction(UILargeContentViewerInteraction())
@@ -129,6 +147,7 @@ public class ConversationTitleView: UIView {
         verifiedImage.constraintToSquare(sideLength: 16)
         dropdownImage.constraintToSquare(sideLength: 16)
         stackView.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        novaNameMaxWidth.isActive = true
 
         stackView.center(in: self)
 
