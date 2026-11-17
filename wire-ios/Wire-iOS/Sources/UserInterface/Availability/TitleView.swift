@@ -86,10 +86,14 @@ class TitleView: UIView, DynamicTypeCapable {
             trailingIcons: trailingIcons,
             interactive: shouldShowInteractiveIcon,
             color: color,
-            titleFont: titleFont?.font
+            titleFont: Self.novaCapped(titleFont?.font)
         )
 
-        titleButton.titleLabel!.font = font.font
+        titleButton.titleLabel!.font = Self.novaCapped(font.font)
+        // Nova E2E (Dynamic Type): langer Druck zeigt den ganzen Titel groß (Bedienungshilfen-Schriftgrößen)
+        titleButton.showsLargeContentViewer = true
+        titleButton.largeContentTitle = title
+        titleButton.titleLabel?.lineBreakMode = .byTruncatingTail
         titleButton.setAttributedTitle(normalLabel, for: [])
         titleButton.isEnabled = interactive
         titleButton.setContentCompressionResistancePriority(UILayoutPriority(rawValue: 1000), for: .vertical)
@@ -106,7 +110,14 @@ class TitleView: UIView, DynamicTypeCapable {
     }
 
     func redrawFont() {
-        titleButton.titleLabel!.font = titleFont?.font
+        titleButton.titleLabel!.font = Self.novaCapped(titleFont?.font)
+    }
+
+    /// Nova E2E (Joe, Dynamic-Type-Prüfung): Titel in der Kopfzeile wächst mit, aber höchstens bis 24 pt – sonst
+    /// überdeckt er bei den größten Bedienungshilfen-Größen den Chat (wie bei Apples Navigationsleisten)
+    static func novaCapped(_ font: UIFont?) -> UIFont? {
+        guard let font else { return nil }
+        return font.pointSize > 24 ? font.withSize(24) : font
     }
 }
 
