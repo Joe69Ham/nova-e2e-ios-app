@@ -59,10 +59,14 @@ public class ConversationTitleView: UIView {
     }
 
     private func configureViews() {
-        // Nova E2E (Dynamic Type, Joe): wächst mit der Schriftgröße, aber höchstens bis 24 pt – sonst überdeckt der Titel
-        // bei den größten Bedienungshilfen-Größen den Chat (wie Apples Navigationsleisten). Langer Druck zeigt ihn groß.
+        // Nova E2E (Dynamic Type, Joe): wächst mit der Schriftgröße, aber höchstens bis 22 pt – sonst überdeckt der Titel
+        // bei den größten Bedienungshilfen-Größen den Chat oder die Knöpfe rechts (wie Apples Navigationsleisten).
+        // Langer Druck zeigt ihn groß.
         nameLabel.font = UIFontMetrics(forTextStyle: .headline)
-            .scaledFont(for: .systemFont(ofSize: 17, weight: .semibold), maximumPointSize: 24)
+            .scaledFont(for: .systemFont(ofSize: 17, weight: .semibold), maximumPointSize: 22)
+        // Bei Platzmangel gibt der Name nach („…“), Avatar und Pfeil bleiben – nie unter die Knöpfe rechts
+        nameLabel.lineBreakMode = .byTruncatingTail
+        nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         nameLabel.adjustsFontForContentSizeCategory = true
         showsLargeContentViewer = true
         addInteraction(UILargeContentViewerInteraction())
