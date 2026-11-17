@@ -180,6 +180,11 @@ final class ConversationInputBarViewController: UIViewController,
         return button
     }()
     var novaMenu: NovaInputMenuView?
+    /// Nova E2E: untere Bindung der Eingabeleiste (für das Tieferrücken bei eingeklappter Tastatur)
+    var novaBottomConstraint: NSLayoutConstraint?
+    var novaKeyboardVisible = false {
+        didSet { if oldValue != novaKeyboardVisible { novaUpdateBottomLowering() } }
+    }
     var novaMenuBackdrop: UIControl?
 
     private var showDriveViewerBanner: Bool {
@@ -459,6 +464,14 @@ final class ConversationInputBarViewController: UIViewController,
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        // Nova E2E: Eingabeleiste nur bei eingeklappter Tastatur tiefer setzen
+        NotificationCenter.default.addObserver(
+            forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.novaKeyboardVisible = true } }
+        NotificationCenter.default.addObserver(
+            forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main
+        ) { [weak self] _ in MainActor.assumeIsolated { self?.novaKeyboardVisible = false } }
+
         setupCallStateObserver()
 
         setupSingleTapGestureRecognizer()
@@ -543,6 +556,7 @@ final class ConversationInputBarViewController: UIViewController,
     }
 
     override func viewDidLayoutSubviews() {
+        novaUpdateBottomLowering()
         super.viewDidLayoutSubviews()
         ephemeralIndicatorButton.layer.cornerRadius = ephemeralIndicatorButton.bounds.width / 2
     }
@@ -1322,6 +1336,21 @@ extension ConversationInputBarViewController: UIGestureRecognizerDelegate {
         sendButton.accessibilityLabel = Conversation.SendButton.description
     }
 
+    /// Nova E2E (Joe, 17.11.2026): mehr Platz für den Chat. Bei eingeklappter Tastatur und vorhandenem Home-Indikator rückt
+    /// die Eingabeleiste um `NovaComposer.lowerIntoSafeArea` tiefer: Feld und Knöpfe liegen dann genau auf der
+    /// Safe-Area-Linie, nur der Glas-Hintergrund reicht in den Bereich des Home-Indikators. Mit Tastatur unverändert.
+    /// Keine festen Bildschirmmaße (iPhone Duo/iPad): gemessen wird der Abstand dieser Ansicht zum Fensterrand.
+    func novaUpdateBottomLowering() {
+        guard NovaComposer.isEnabled, let constraint = novaBottomConstraint, let window = view.window else { return }
+        let sicherUnten = window.safeAreaInsets.bottom
+        let abstandZumFenster = window.bounds.height - view.convert(view.bounds, to: window).maxY
+        let tieferMoeglich = !novaKeyboardVisible && sicherUnten > 0 && abstandZumFenster >= sicherUnten - 1
+        let ziel = tieferMoeglich ? NovaComposer.lowerIntoSafeArea : 0
+        if constraint.constant != ziel {
+            constraint.constant = ziel
+        }
+    }
+
     private func createConstraints() {
         [securityLevelView, inputBar, markdownButton, typingIndicatorView].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
@@ -1329,6 +1358,7 @@ extension ConversationInputBarViewController: UIGestureRecognizerDelegate {
 
         let bottomConstraint = inputBar.bottomAnchor.constraint(equalTo: inputBar.superview!.bottomAnchor)
         bottomConstraint.priority = .defaultLow
+        novaBottomConstraint = bottomConstraint
 
         let securityBannerHeight: CGFloat = securityLevelView.isHidden ? 0 : 24
 

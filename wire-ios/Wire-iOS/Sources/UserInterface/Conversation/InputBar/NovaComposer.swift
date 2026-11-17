@@ -29,6 +29,8 @@ enum NovaComposer {
 
     static let buttonSize: CGFloat = 44
     /// Glas-Leiste: 8 pt vom Rand, 10 pt Innenabstand, 8 pt zwischen den Teilen
+    /// So weit rückt das Dock bei eingeklappter Tastatur in die Safe Area (= Dock-Innenabstand unten 4 + 9 pt)
+    static let lowerIntoSafeArea: CGFloat = 13
     static let dockInset: CGFloat = 8
     static let dockPadding: CGFloat = 10
     static let gap: CGFloat = 8
