@@ -17,6 +17,8 @@
 //
 
 import UIKit
+import WireCommonComponents
+import WireDataModel
 import WireLocators
 import WireLogging
 import WireMultiBackendUI
@@ -136,6 +138,20 @@ final class BlockerViewController: LaunchImageViewController {
             }
         )
 
+        // Nova E2E (Joe, 17.11.2026): hängender Schlüsselspeicher – „Gerät neu einrichten“ nur anbieten, wenn der
+        // Speicher noch nie erfolgreich geöffnet wurde, und nur nach Bestätigung (Datei wird umbenannt, nicht gelöscht)
+        if let sessionManager, let account = sessionManager.accountManager.selectedAccount,
+           NovaKeystoreHealth.canOfferRecovery(userID: account.userIdentifier, in: UserDefaults.applicationGroup) {
+            alert.addAction(
+                UIAlertAction(
+                    title: String(localized: "nova.keystore.recover.button", defaultValue: "Set up device again"),
+                    style: .destructive
+                ) { [weak self] _ in
+                    self?.novaConfirmKeystoreRecovery(sessionManager: sessionManager, account: account)
+                }
+            )
+        }
+
         if let sessionManager, let account = sessionManager.accountManager.selectedAccount {
             alert.addAction(
                 UIAlertAction(
@@ -159,6 +175,39 @@ final class BlockerViewController: LaunchImageViewController {
         }
 
         present(alert, animated: true)
+    }
+
+    private func novaConfirmKeystoreRecovery(sessionManager: SessionManager, account: Account) {
+        let bestaetigung = UIAlertController(
+            title: String(localized: "nova.keystore.recover.confirm.title", defaultValue: "Set up this device again?"),
+            message: String(localized: "nova.keystore.recover.confirm.message"),
+            preferredStyle: .alert
+        )
+        bestaetigung.addAction(UIAlertAction(title: L10n.Localizable.General.cancel, style: .cancel) { [weak self] _ in
+            self?.showGenericErrorMessage()
+        })
+        bestaetigung.addAction(UIAlertAction(
+            title: String(localized: "nova.keystore.recover.confirm.ok", defaultValue: "Set up again"),
+            style: .destructive
+        ) { [weak self] _ in
+            do {
+                guard let container = Bundle.main.appGroupIdentifier.map(FileManager.sharedContainerDirectory) else {
+                    throw NovaKeystoreHealth.QuarantineError.notAllowed
+                }
+                try NovaKeystoreHealth.quarantine(
+                    userID: account.userIdentifier,
+                    sharedContainerURL: container,
+                    in: UserDefaults.applicationGroup
+                )
+                sessionManager.select(account)
+            } catch {
+                self?.presentOKAlert(
+                    title: L10n.Localizable.AccountBlocked.GenericError.Alert.title,
+                    message: String(localized: "nova.keystore.recover.failed")
+                )
+            }
+        })
+        present(bestaetigung, animated: true)
     }
 
     private func showBackendObsoleteMessage() {

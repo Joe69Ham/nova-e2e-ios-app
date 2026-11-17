@@ -2342,3 +2342,10 @@ to reset this device and log in again";
 "nova.links.ask" = "Ask before opening links";
 "nova.privacy.links.header" = "Links";
 "nova.privacy.links.footer" = "Before a link opens, Nova shows the full address and the real domain. Applies only to this device.";
+
+// Nova E2E: stuck keystore recovery (only with the user's consent, nothing is deleted)
+"nova.keystore.recover.button" = "Set up device again";
+"nova.keystore.recover.confirm.title" = "Set up this device again?";
+"nova.keystore.recover.confirm.message" = "Nova E²E could not finish setting up encryption on this device. The unfinished data is set aside (not deleted) and the device is set up again. Your account, contacts and other devices are not affected. Messages from before cannot be shown on this device.";
+"nova.keystore.recover.confirm.ok" = "Set up again";
+"nova.keystore.recover.failed" = "The device could not be set up again. Please send a bug report.";

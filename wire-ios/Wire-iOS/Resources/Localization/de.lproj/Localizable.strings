@@ -2340,3 +2340,10 @@
 "nova.links.ask" = "Vor dem Öffnen von Links fragen";
 "nova.privacy.links.header" = "Links";
 "nova.privacy.links.footer" = "Bevor ein Link geöffnet wird, zeigt Nova die vollständige Adresse und die echte Domain. Gilt nur auf diesem Gerät.";
+
+// Nova E2E: hängender Schlüsselspeicher – nur mit Zustimmung, nichts wird gelöscht
+"nova.keystore.recover.button" = "Gerät neu einrichten";
+"nova.keystore.recover.confirm.title" = "Dieses Gerät neu einrichten?";
+"nova.keystore.recover.confirm.message" = "Nova E²E konnte die Verschlüsselung auf diesem Gerät nicht fertig einrichten. Die unfertigen Daten werden beiseitegelegt (nicht gelöscht) und das Gerät wird neu eingerichtet. Dein Konto, deine Kontakte und deine anderen Geräte sind nicht betroffen. Nachrichten von vorher können auf diesem Gerät nicht angezeigt werden.";
+"nova.keystore.recover.confirm.ok" = "Neu einrichten";
+"nova.keystore.recover.failed" = "Das Gerät konnte nicht neu eingerichtet werden. Bitte sende einen Fehlerbericht.";
