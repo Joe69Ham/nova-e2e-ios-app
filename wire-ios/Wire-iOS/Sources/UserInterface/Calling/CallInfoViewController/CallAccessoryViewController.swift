@@ -58,7 +58,8 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
 
         self.avatarView = UserImageViewContainer(
             size: .big,
-            maxSize: 240,
+            // Nova E2E: auf dem iPad größer (siehe UserImageViewContainer.novaScaleForPad)
+            maxSize: UIDevice.current.userInterfaceIdiom == .pad ? UserImageViewContainer.novaPadMaxSize : 240,
             yOffset: -8,
             userSession: userSession
         )

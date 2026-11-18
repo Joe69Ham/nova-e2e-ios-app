@@ -77,5 +77,21 @@ final class UserImageViewContainer: UIView {
             userImageView.widthAnchor.constraint(lessThanOrEqualToConstant: maxSize),
             userImageView.heightAnchor.constraint(lessThanOrEqualToConstant: maxSize)
         ])
+        novaScaleForPad()
     }
+
+    /// Nova E2E (Joe 18.11.2026): Auf dem iPad war das Profilbild im Anruf winzig. Dort 45 % der Breite, höchstens 420 pt,
+    /// quadratisch. Das iPhone bleibt unverändert.
+    private func novaScaleForPad() {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        let wunsch = userImageView.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 0.45)
+        wunsch.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            wunsch,
+            userImageView.widthAnchor.constraint(lessThanOrEqualToConstant: Self.novaPadMaxSize),
+            userImageView.heightAnchor.constraint(equalTo: userImageView.widthAnchor)
+        ])
+    }
+
+    static let novaPadMaxSize: CGFloat = 420
 }
