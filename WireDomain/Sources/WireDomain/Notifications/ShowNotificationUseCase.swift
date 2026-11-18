@@ -97,7 +97,12 @@ struct ShowNotificationUseCase: ShowNotificationUseCaseProtocol {
             notification.body = body.make()
         }
 
-        notification.interruptionLevel = .timeSensitive
+        // Nova E2E (Joe 17.11.2026: „Time Sensitive nur für Anrufe“): Wire setzte jede Mitteilung auf Time Sensitive.
+        // Ohne neue Nachricht (z. B. Nachzügler-Push, den ein früherer Lauf schon abgeholt hat) still zustellen –
+        // ganz unterdrücken geht erst mit Apples Filter-Berechtigung (Antrag CG482645UW).
+        let istAnruf = notifications.contains { $0.categoryIdentifier == NotificationCategory.incomingCall.rawValue }
+        notification.interruptionLevel = notifications.isEmpty ? .passive : (istAnruf ? .timeSensitive : .active)
+        if notifications.isEmpty { notification.relevanceScore = 0 }
         notification.badge = try await getNotificationBadge()
 
         WireLogger.notifications.info(

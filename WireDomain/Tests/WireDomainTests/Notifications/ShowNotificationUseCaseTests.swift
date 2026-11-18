@@ -28,6 +28,7 @@ final class ShowNotificationUseCaseTests: XCTestCase {
     private var conversationLocalStore: MockConversationLocalStoreProtocol!
     private var databaseSaver: MockDatabaseSaverProtocol!
     private var didDisplayNotification = false
+    private var shownContent: UNNotificationContent?
 
     override func setUp() async throws {
         conversationLocalStore = MockConversationLocalStoreProtocol()
@@ -39,7 +40,7 @@ final class ShowNotificationUseCaseTests: XCTestCase {
         )
 
         sut = ShowNotificationUseCase(
-            contentHandler: { _ in self.didDisplayNotification = true },
+            contentHandler: { self.didDisplayNotification = true; self.shownContent = $0 },
             conversationLocalStore: conversationLocalStore,
             selectedAccount: Account(userName: .init(), userIdentifier: .mockID1),
             accountManager: try AccountManager(
@@ -78,6 +79,36 @@ final class ShowNotificationUseCaseTests: XCTestCase {
         XCTAssertEqual(didDisplayNotification, true)
         XCTAssertEqual(databaseSaver.save_Invocations.count, 1)
         XCTAssertEqual(conversationLocalStore.unreadConversationCount_Invocations.count, 1)
+    }
+
+
+    // MARK: - Nova E2E: Time Sensitive nur für Anrufe, ohne neue Nachricht still
+
+    private func zeige(_ inhalte: [UNMutableNotificationContent]) async throws -> UNNotificationContent? {
+        conversationLocalStore.unreadConversationCount_MockValue = 1
+        databaseSaver.save_MockMethod = {}
+        try await sut.invoke(userNotifications: inhalte.map { .text($0) })
+        return shownContent
+    }
+
+    func testNova_MessageIsActiveNotTimeSensitive() async throws {
+        let nachricht = UNMutableNotificationContent()
+        nachricht.categoryIdentifier = NotificationCategory.unmutedConversation.rawValue
+        let gezeigt = try await zeige([nachricht])
+        XCTAssertEqual(gezeigt?.interruptionLevel, .active)
+    }
+
+    func testNova_IncomingCallIsTimeSensitive() async throws {
+        let anruf = UNMutableNotificationContent()
+        anruf.categoryIdentifier = NotificationCategory.incomingCall.rawValue
+        let gezeigt = try await zeige([anruf])
+        XCTAssertEqual(gezeigt?.interruptionLevel, .timeSensitive)
+    }
+
+    func testNova_NothingNewIsPassive() async throws {
+        let gezeigt = try await zeige([])
+        XCTAssertEqual(gezeigt?.interruptionLevel, .passive)
+        XCTAssertEqual(gezeigt?.relevanceScore, 0)
     }
 
 }
