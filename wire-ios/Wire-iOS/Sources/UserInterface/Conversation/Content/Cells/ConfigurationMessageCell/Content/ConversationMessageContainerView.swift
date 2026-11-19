@@ -48,16 +48,7 @@ final class ConversationMessageContainerView: UIView {
             } else {
                 .clear
             }
-            // Nova E2E: feiner Glas-Rand um die halbdurchsichtige Blase (NovaBubbleColor)
-            if NovaBubbleColor.isEnabled, NovaBubbleColor.bubblesOn, isBubble {
-                layer.borderWidth = 1
-                layer.borderColor = switch bubbleStyle {
-                case .otherMessage: NovaBubbleColor.othersBorder.cgColor
-                case .ownMessage: NovaBubbleColor.current.ownBorder.cgColor
-                }
-            } else {
-                layer.borderWidth = 0
-            }
+            updateBubbleBorder()
             setNeedsLayout()
         }
     }
@@ -71,9 +62,23 @@ final class ConversationMessageContainerView: UIView {
             }
 
             layer.cornerRadius = isBubble ? Self.bubbleCornerRadius : 0
+            updateBubbleBorder()
 
             setNeedsLayout()
         }
+    }
+
+    private func updateBubbleBorder() {
+        guard NovaBubbleColor.isEnabled, NovaBubbleColor.bubblesOn, isBubble else {
+            layer.borderWidth = 0
+            return
+        }
+        let border = switch bubbleStyle {
+        case .otherMessage: NovaBubbleColor.othersBorder
+        case .ownMessage: NovaBubbleColor.current.ownBorder
+        }
+        layer.borderWidth = 1
+        layer.borderColor = border.resolvedColor(with: traitCollection).cgColor
     }
 
     init(content: UIView) {
@@ -83,6 +88,9 @@ final class ConversationMessageContainerView: UIView {
 
         self.backgroundColor = .clear
         addSubview(content)
+        updateNovaLayerColors { [weak self] _ in
+            self?.updateBubbleBorder()
+        }
     }
 
     @available(*, unavailable)

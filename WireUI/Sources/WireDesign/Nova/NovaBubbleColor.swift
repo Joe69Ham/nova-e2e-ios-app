@@ -101,6 +101,6 @@ public enum NovaBubbleColor: String, CaseIterable {
     public var swatchFill: UIColor { swatch.withAlphaComponent(self == .silber ? 0.2 : 0.24) }
     public var swatchBorder: UIColor { swatch.withAlphaComponent(self == .silber ? 0.22 : 0.4) }
 
-    public static var othersFill: UIColor { bubblesOn ? UIColor(white: 1, alpha: 0.08) : .clear }
-    public static var othersBorder: UIColor { bubblesOn ? UIColor(white: 1, alpha: 0.11) : .clear }
+    public static var othersFill: UIColor { bubblesOn ? NovaWebColors.glass(alpha: 0.08) : .clear }
+    public static var othersBorder: UIColor { bubblesOn ? NovaWebColors.glass(alpha: 0.11) : .clear }
 }

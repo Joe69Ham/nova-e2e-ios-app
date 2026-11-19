@@ -31,7 +31,7 @@ public enum NovaJelliesStyle {
 
 /// Zeigt die Zeichen-Quallen der Nova-E2E-Web-App in einem lokal geladenen, durchsichtigen `WKWebView`.
 ///
-/// Code, Farben, Tempo und Verteilung stammen unverändert aus der Web-App (siehe `Web/QUELLE.md`).
+/// Animation und Dunkelpalette stammen aus der Web-App (siehe `Web/QUELLE.md`).
 /// Es wird nur die eingebettete Seite geladen; jede andere Navigation wird abgelehnt, die Seite selbst
 /// verbietet per Content-Security-Policy alle Netzwerkzugriffe.
 public final class NovaWebJelliesView: UIView, WKNavigationDelegate {
@@ -48,6 +48,7 @@ public final class NovaWebJelliesView: UIView, WKNavigationDelegate {
     }
 
     private let webView: WKWebView
+    private var pageLoaded = false
 
     public init(mode: Mode) {
         let configuration = WKWebViewConfiguration()
@@ -67,6 +68,9 @@ public final class NovaWebJelliesView: UIView, WKNavigationDelegate {
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.isUserInteractionEnabled = false
         webView.navigationDelegate = self
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: NovaWebJelliesView, _) in
+            view.updateAppearance()
+        }
         webView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(webView)
         NSLayoutConstraint.activate([
@@ -89,6 +93,17 @@ public final class NovaWebJelliesView: UIView, WKNavigationDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    private func updateAppearance() {
+        guard pageLoaded else { return }
+        let light = traitCollection.userInterfaceStyle == .light ? "true" : "false"
+        webView.evaluateJavaScript("document.body.classList.toggle('nova-light', \(light))", completionHandler: nil)
+    }
+
+    public func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        pageLoaded = true
+        updateAppearance()
     }
 
     public func webView(

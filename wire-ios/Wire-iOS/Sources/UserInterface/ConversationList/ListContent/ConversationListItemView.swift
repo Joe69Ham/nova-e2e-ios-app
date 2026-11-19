@@ -102,6 +102,9 @@ final class ConversationListItemView: UIView {
     init() {
         super.init(frame: .zero)
         setupConversationListItemView()
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: ConversationListItemView, _) in
+            NovaGlass.layoutCard(in: view)
+        }
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(contentSizeCategoryDidChange(_:)),

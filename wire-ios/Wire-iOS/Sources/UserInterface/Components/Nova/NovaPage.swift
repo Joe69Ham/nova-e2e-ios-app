@@ -24,9 +24,9 @@ import WireSyncEngine
 /// Chatliste (Profilbild-Perle links, Titel fett mittig 20 pt #f3f5f7), dunkler Hintergrund, Symbole in Wunschgröße.
 enum NovaPage {
 
-    static let titleColor = UIColor(red: 0xF3 / 255, green: 0xF5 / 255, blue: 0xF7 / 255, alpha: 1)
-    static let nameColor = UIColor(red: 0xEE / 255, green: 0xF1 / 255, blue: 0xF4 / 255, alpha: 1)
-    static let hintColor = UIColor(red: 222 / 255, green: 228 / 255, blue: 234 / 255, alpha: 0.62)
+    static let titleColor = NovaWebColors.pageTitle
+    static let nameColor = NovaWebColors.foreground
+    static let hintColor = NovaWebColors.secondaryForeground(darkAlpha: 0.62)
 
     /// Kopfzeile direkt am Eintrag der Seite: gilt auch, wenn die Seite über die Chatliste gelegt wird und
     /// `viewWillAppear` nicht kommt (Joe, Build 11: Titel sprang zwischen fett/normal)

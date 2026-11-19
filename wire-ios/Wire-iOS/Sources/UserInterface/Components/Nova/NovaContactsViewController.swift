@@ -177,11 +177,11 @@ extension NovaContactsViewController: UITableViewDataSource, UITableViewDelegate
         let label = UILabel()
         label.text = String(localized: "nova.contacts.section", defaultValue: "Contacts")
         label.font = .systemFont(ofSize: 13, weight: .semibold)
-        label.textColor = UIColor(white: 1, alpha: 0.78)
+        label.textColor = NovaWebColors.adaptive(light: 0x424A52, dark: 0xFFFFFF, darkAlpha: 0.78)
         label.accessibilityTraits = .header
         label.translatesAutoresizingMaskIntoConstraints = false
         let line = UIView()
-        line.backgroundColor = UIColor(white: 1, alpha: 0.22)
+        line.backgroundColor = NovaWebColors.glass(alpha: 0.22)
         line.translatesAutoresizingMaskIntoConstraints = false
         header.addSubview(label)
         header.addSubview(line)
@@ -229,7 +229,7 @@ private final class NovaContactCell: UITableViewCell {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         backgroundColor = .clear
         let highlight = UIView()
-        highlight.backgroundColor = UIColor(white: 1, alpha: 0.05)
+        highlight.backgroundColor = NovaWebColors.glass(alpha: 0.05)
         selectedBackgroundView = highlight
 
         avatar.translatesAutoresizingMaskIntoConstraints = false
@@ -239,7 +239,7 @@ private final class NovaContactCell: UITableViewCell {
         handleLabel.font = .systemFont(ofSize: 13)
         handleLabel.textColor = NovaPage.hintColor
         handleLabel.translatesAutoresizingMaskIntoConstraints = false
-        separator.backgroundColor = UIColor(white: 1, alpha: 0.07)
+        separator.backgroundColor = NovaWebColors.glass(alpha: 0.07)
         separator.translatesAutoresizingMaskIntoConstraints = false
 
         let texts = UIStackView(arrangedSubviews: [nameLabel, handleLabel])

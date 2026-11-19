@@ -190,6 +190,14 @@ final class MessageToolboxView: UIView {
     }
 
     private func setupViews() {
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: MessageToolboxView, _) in
+            guard
+                !view.statusImageView.isHidden,
+                let content = view.dataSource?.content,
+                case let .details(_, _, state, _) = content
+            else { return }
+            view.updateStatusImage(for: state)
+        }
 
         timestampSeparatorLabel.translatesAutoresizingMaskIntoConstraints = false
         timestampSeparatorContainer.addSubview(timestampSeparatorLabel)
@@ -360,37 +368,48 @@ final class MessageToolboxView: UIView {
     }
 
     private func updateState(_ state: MessageToolboxState?) {
+        updateStatusImage(for: state)
         statusLabel.isHidden = true
         statusContainerView.isHidden = false
         switch state {
         case .sending:
-            statusImageView.image = UIImage(resource: .sending)
             statusContainerView.accessibilityLabel = L10n.Accessibility.Conversation.MessageStatus.sending
         case .sent:
-            statusImageView.image = NovaTicks.isEnabled
-                ? NovaTicks.image(count: 1, color: NovaTicks.greyColor)
-                : UIImage(resource: .sent)
             statusContainerView.accessibilityLabel = L10n.Accessibility.Conversation.MessageStatus.sent
         case .delivered:
-            statusImageView.image = NovaTicks.isEnabled
-                ? NovaTicks.image(count: 2, color: NovaTicks.greyColor)
-                : UIImage(resource: .delivered)
             statusContainerView.accessibilityLabel = L10n.Accessibility.Conversation.MessageStatus.delivered
         case .seen:
-            statusImageView.image = NovaTicks.isEnabled
-                ? NovaTicks.image(count: 2, color: NovaTicks.readColor)
-                : UIImage(resource: .seen)
             statusContainerView.accessibilityLabel = L10n.Accessibility.Conversation.MessageStatus.seen
         case let .seenByMultiple(count):
-            statusImageView.image = NovaTicks.isEnabled
-                ? NovaTicks.image(count: 2, color: NovaTicks.readColor)
-                : UIImage(resource: .seen)
             statusLabel.isHidden = false
             statusLabel.text = "\(count)"
             statusContainerView.accessibilityLabel = L10n.Accessibility.Conversation.MessageStatus.seenByMultiple(count)
         case nil:
             statusContainerView.isHidden = true
         }
+    }
+
+    private func updateStatusImage(for state: MessageToolboxState?) {
+        let color: UIColor
+        let count: Int
+        let fallback: UIImage
+        switch state {
+        case .sending:
+            statusImageView.image = UIImage(resource: .sending)
+            return
+        case .sent:
+            (color, count, fallback) = (NovaTicks.greyColor, 1, UIImage(resource: .sent))
+        case .delivered:
+            (color, count, fallback) = (NovaTicks.greyColor, 2, UIImage(resource: .delivered))
+        case .seen, .seenByMultiple:
+            (color, count, fallback) = (NovaTicks.readColor, 2, UIImage(resource: .seen))
+        case nil:
+            return
+        }
+
+        statusImageView.image = NovaTicks.isEnabled
+            ? NovaTicks.image(count: count, color: color.resolvedColor(with: traitCollection))
+            : fallback
     }
 
     // MARK: - Timer

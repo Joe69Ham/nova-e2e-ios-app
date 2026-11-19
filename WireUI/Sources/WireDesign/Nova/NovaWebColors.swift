@@ -27,26 +27,53 @@ public enum NovaWebColors {
 
     public static let useWebAccent = true
 
+    public static let pageTitle = adaptive(light: 0x24292E, dark: 0xF3F5F7)
+    public static let foreground = adaptive(light: 0x24292E, dark: 0xEEF1F4)
+
+    public static func secondaryForeground(darkAlpha: CGFloat) -> UIColor {
+        adaptive(light: 0x424A52, dark: 0xDEE4EA, darkAlpha: darkAlpha)
+    }
+
+    public static func glass(alpha: CGFloat) -> UIColor {
+        UIColor { traits in
+            UIColor(white: traits.userInterfaceStyle == .dark ? 1 : 0, alpha: alpha)
+        }
+    }
+
+    public static func adaptive(
+        light: UInt32,
+        dark: UInt32,
+        lightAlpha: CGFloat = 1,
+        darkAlpha: CGFloat = 1
+    ) -> UIColor {
+        UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(novaHex: dark, alpha: darkAlpha)
+                : UIColor(novaHex: light, alpha: lightAlpha)
+        }
+    }
+
     /// `--accent-color` / `--novae2e-accent`
-    public static let accent = UIColor(novaHex: 0xDFE4E9)
+    public static let accent = adaptive(light: 0x485460, dark: 0xDFE4E9)
     /// `--accent-color-400`
-    public static let accent400 = UIColor(novaHex: 0xA3ACB5)
+    public static let accent400 = adaptive(light: 0x485460, dark: 0xA3ACB5)
     /// `--accent-color-800`
-    public static let accent800 = UIColor(novaHex: 0x3D444B)
+    public static let accent800 = adaptive(light: 0xDDE3E9, dark: 0x3D444B)
     /// `--accent-color-900`
-    public static let accent900 = UIColor(novaHex: 0x24292E)
+    public static let accent900 = adaptive(light: 0xFFFFFF, dark: 0x24292E)
+    static let ownBubbleSecondary = adaptive(light: 0xE4E9EE, dark: 0x24292E)
     /// `--accent-color-highlight: rgba(217, 222, 227, 0.14)`
-    public static let accentHighlight = UIColor(novaHex: 0xD9DEE3, alpha: 0.14)
+    public static let accentHighlight = adaptive(light: 0x485460, dark: 0xD9DEE3, lightAlpha: 0.14, darkAlpha: 0.14)
     /// `--accent-color-self-mention: rgba(217, 222, 227, 0.16)`
-    public static let accentSelfMention = UIColor(novaHex: 0xD9DEE3, alpha: 0.16)
+    public static let accentSelfMention = adaptive(light: 0x485460, dark: 0xD9DEE3, lightAlpha: 0.16, darkAlpha: 0.16)
 
     /// Hinweis „immer Ende-zu-Ende verschlüsselt“: die Web-App zeigt ihn silbern statt grün
     /// (`--green-color`, `--green-background`). Mit `false` wieder Wire-Grün.
     public static let useWebSecurityColors = true
     /// `--green-color: #e6e9ec`
-    public static let securityText = UIColor(novaHex: 0xE6E9EC)
+    public static let securityText = adaptive(light: 0x313940, dark: 0xE6E9EC)
     /// `--green-background: rgba(255, 255, 255, 0.035)`
-    public static let securityBackground = UIColor(novaHex: 0xFFFFFF, alpha: 0.035)
+    public static let securityBackground = glass(alpha: 0.035)
 
     /// Profilfarben der Web-App (Joe, 14.11.2026; novae2e.less `--nova-profile-*`, User.ts `ACCENT_COLOR`):
     /// fünf Töne der Silberwelt statt der Wire-Farben. Reihenfolge wie im Web-Auswahlfeld. Lila bietet das Web nicht an.
@@ -78,6 +105,21 @@ extension UIColor {
             blue: CGFloat(hex & 0xFF) / 255,
             alpha: alpha
         )
+    }
+
+}
+
+public extension UIView {
+
+    /// Re-resolves colors stored as CGColor when the view's interface style changes.
+    func updateNovaLayerColors(_ update: @escaping (UITraitCollection) -> Void) {
+        update(traitCollection)
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: UIView, _) in
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            update(view.traitCollection)
+            CATransaction.commit()
+        }
     }
 
 }
