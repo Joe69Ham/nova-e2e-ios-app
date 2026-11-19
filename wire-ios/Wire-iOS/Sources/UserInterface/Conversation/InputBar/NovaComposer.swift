@@ -141,7 +141,6 @@ final class NovaGradientView: UIView {
     init(colors: [UIColor]) {
         self.colors = colors
         super.init(frame: .zero)
-        let verlauf = layer as! CAGradientLayer
         updateColors()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: NovaGradientView, _) in
             view.updateColors()
@@ -149,6 +148,7 @@ final class NovaGradientView: UIView {
     }
 
     private func updateColors() {
+        let verlauf = layer as! CAGradientLayer
         verlauf.colors = colors.map { $0.resolvedColor(with: traitCollection).cgColor }
     }
 
