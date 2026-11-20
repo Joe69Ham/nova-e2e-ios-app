@@ -34,6 +34,9 @@ final class CallStatusView: UIView {
 
     private let titleLabel = UILabel()
     private let subtitleLabel = UILabel()
+    private let encryptionStack = UIStackView()
+    private let lockView = UIImageView()
+    private let encryptionLabel = UILabel()
     private let bitrateLabel = BitRateLabel(fontSpec: .smallSemiboldFont, color: SemanticColors.Label.textDefaultWhite)
     private let stackView = UIStackView(axis: .vertical)
 
@@ -62,22 +65,50 @@ final class CallStatusView: UIView {
         stackView.alignment = .center
         stackView.translatesAutoresizingMaskIntoConstraints = false
         bitrateLabel.translatesAutoresizingMaskIntoConstraints = false
-        stackView.spacing = 12
+        stackView.spacing = 6
         accessibilityIdentifier = "CallStatusLabel"
-        [titleLabel, subtitleLabel].forEach(stackView.addArrangedSubview)
-        [titleLabel, subtitleLabel, bitrateLabel].forEach {
+        encryptionStack.axis = .horizontal
+        encryptionStack.alignment = .center
+        encryptionStack.spacing = 5
+        encryptionStack.isAccessibilityElement = true
+        encryptionStack.accessibilityLabel = L10n.Localizable.Call.Status.endToEndEncrypted
+        lockView.image = UIImage(systemName: "lock.fill")
+        lockView.contentMode = .scaleAspectFit
+        lockView.isAccessibilityElement = false
+        encryptionLabel.isAccessibilityElement = false
+        encryptionLabel.text = L10n.Localizable.Call.Status.endToEndEncrypted
+        encryptionLabel.font = .systemFont(ofSize: 13, weight: .medium)
+        encryptionLabel.adjustsFontSizeToFitWidth = true
+        encryptionLabel.minimumScaleFactor = 0.8
+        lockView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            lockView.widthAnchor.constraint(equalToConstant: 12),
+            lockView.heightAnchor.constraint(equalToConstant: 12)
+        ])
+        encryptionStack.addArrangedSubview(lockView)
+        encryptionStack.addArrangedSubview(encryptionLabel)
+
+        [titleLabel, subtitleLabel, encryptionStack].forEach(stackView.addArrangedSubview)
+        [titleLabel, subtitleLabel, bitrateLabel, encryptionLabel].forEach {
             $0.textAlignment = .center
         }
 
         titleLabel.lineBreakMode = .byTruncatingTail
         titleLabel.font = .systemFont(ofSize: 20, weight: UIFont.Weight.semibold)
         subtitleLabel.font = FontSpec(.normal, .semibold).font
-        subtitleLabel.alpha = 0.64
+        subtitleLabel.alpha = 0.8
 
         bitrateLabel.font = FontSpec(.small, .semibold).font
         bitrateLabel.alpha = 0.64
         bitrateLabel.accessibilityIdentifier = "bitrate-indicator"
         bitrateLabel.isHidden = true
+        applyForeground()
+    }
+
+    func applyLargeLayout(_ large: Bool) {
+        titleLabel.font = .systemFont(ofSize: large ? 40 : 20, weight: .semibold)
+        subtitleLabel.font = .systemFont(ofSize: large ? 20 : 15, weight: .semibold)
+        encryptionLabel.font = .systemFont(ofSize: large ? 16 : 13, weight: .medium)
     }
 
     private func createConstraints() {
@@ -98,9 +129,16 @@ final class CallStatusView: UIView {
         bitrateLabel.isHidden = !configuration.shouldShowBitrateLabel
         bitrateLabel.bitRateStatus = BitRateStatus(configuration.isConstantBitRate)
 
-        [titleLabel, subtitleLabel, bitrateLabel].forEach {
-            $0.textColor = SemanticColors.Label.textDefault
-        }
+        applyForeground()
+    }
+
+    private func applyForeground() {
+        let color = UIColor.white
+        titleLabel.textColor = color
+        subtitleLabel.textColor = color
+        encryptionLabel.textColor = color.withAlphaComponent(0.78)
+        lockView.tintColor = color.withAlphaComponent(0.78)
+        bitrateLabel.textColor = color
     }
 
 }

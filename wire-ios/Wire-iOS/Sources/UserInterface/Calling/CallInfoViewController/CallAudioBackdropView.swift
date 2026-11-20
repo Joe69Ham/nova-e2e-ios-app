@@ -1,0 +1,119 @@
+//
+// Nova E2E
+// Copyright (C) 2026 Avegando AI Labs LLC
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see http://www.gnu.org/licenses/.
+//
+
+import CoreImage
+import UIKit
+import WireDesign
+
+/// Full-screen audio-call background: the profile photo, strongly blurred, with a dark veil.
+/// Without a photo, a dark gradient in the Nova colors.
+final class CallAudioBackdropView: UIView {
+
+    private let photoView = UIImageView()
+    private let blurView = UIVisualEffectView(effect: UIBlurEffect(style: .systemChromeMaterialDark))
+    private let dimView = UIView()
+    private let gradient = CAGradientLayer()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        accessibilityElementsHidden = true
+
+        photoView.contentMode = .scaleAspectFill
+        photoView.clipsToBounds = true
+        dimView.backgroundColor = UIColor(white: 0, alpha: 0.42)
+        gradient.colors = [
+            // #1A1D22 / #0B0D10 (UIColor(novaHex:) ist nur in WireDesign sichtbar)
+            UIColor(red: 26 / 255, green: 29 / 255, blue: 34 / 255, alpha: 1).cgColor,
+            NovaWebColors.accent900.cgColor,
+            UIColor(red: 11 / 255, green: 13 / 255, blue: 16 / 255, alpha: 1).cgColor
+        ]
+        gradient.locations = [0, 0.55, 1]
+        gradient.startPoint = CGPoint(x: 0.5, y: 0)
+        gradient.endPoint = CGPoint(x: 0.5, y: 1)
+
+        [photoView, blurView, dimView].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            addSubview($0)
+        }
+        layer.insertSublayer(gradient, at: 0)
+        showGradient()
+
+        NSLayoutConstraint.activate([
+            photoView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            photoView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            photoView.topAnchor.constraint(equalTo: topAnchor),
+            photoView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            blurView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            blurView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            blurView.topAnchor.constraint(equalTo: topAnchor),
+            blurView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            dimView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            dimView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            dimView.topAnchor.constraint(equalTo: topAnchor),
+            dimView.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        gradient.frame = bounds
+    }
+
+    func setHeroImage(_ image: UIImage?) {
+        guard let image else {
+            showGradient()
+            return
+        }
+
+        gradient.isHidden = true
+        photoView.isHidden = false
+        blurView.isHidden = false
+        dimView.isHidden = false
+        photoView.image = CallHeroImageBlur.blurred(image)
+    }
+
+    private func showGradient() {
+        photoView.image = nil
+        photoView.isHidden = true
+        blurView.isHidden = true
+        dimView.isHidden = true
+        gradient.isHidden = false
+    }
+}
+
+enum CallHeroImageBlur {
+
+    private static let context = CIContext(options: nil)
+
+    static func blurred(_ image: UIImage) -> UIImage {
+        guard let ciImage = CIImage(image: image) else { return image }
+        guard let filter = CIFilter(name: "CIGaussianBlur") else { return image }
+        filter.setValue(ciImage.clampedToExtent(), forKey: kCIInputImageKey)
+        filter.setValue(40, forKey: kCIInputRadiusKey)
+        guard let output = filter.outputImage else { return image }
+        let cropped = output.cropped(to: ciImage.extent)
+        guard let cgImage = context.createCGImage(cropped, from: cropped.extent) else { return image }
+        return UIImage(cgImage: cgImage, scale: image.scale, orientation: image.imageOrientation)
+    }
+}

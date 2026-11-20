@@ -67,9 +67,14 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
     weak var delegate: CallInfoViewControllerDelegate?
 
     private let stackView = UIStackView(axis: .vertical)
+    private let topSpacer = UIView()
+    private let bottomSpacer = UIView()
     private let statusViewController: CallStatusViewController
     private let accessoryViewController: CallAccessoryViewController
     private let actionsView = CallActionsView()
+    private var arrangedForAudioHero: Bool?
+    private var spacerBalance: NSLayoutConstraint?
+    var onAudioHeroImageChange: ((UIImage?) -> Void)?
 
     var configuration: CallInfoViewControllerInput {
         didSet {
@@ -94,6 +99,9 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
 
         super.init(nibName: nil, bundle: nil)
         accessoryViewController.delegate = self
+        accessoryViewController.onHeroImageChange = { [weak self] image in
+            self?.onAudioHeroImageChange?(image)
+        }
         actionsView.delegate = self
     }
 
@@ -119,18 +127,32 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
         guard traitCollection.didSizeClassChange(from: previousTraitCollection) else { return }
 
         updateAccessoryView()
+        updateCallChrome()
     }
 
     private func setupViews() {
+        view.backgroundColor = .clear
         stackView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stackView)
         stackView.alignment = .center
         stackView.distribution = .fill
         stackView.spacing = 16
 
+        [topSpacer, bottomSpacer].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            $0.isUserInteractionEnabled = false
+            $0.setContentHuggingPriority(.defaultLow, for: .vertical)
+            $0.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        }
+        spacerBalance = topSpacer.heightAnchor.constraint(equalTo: bottomSpacer.heightAnchor)
+
         addChild(statusViewController)
-        [statusViewController.view, accessoryViewController.view, actionsView].forEach(stackView.addArrangedSubview)
         statusViewController.didMove(toParent: self)
+        addChild(accessoryViewController)
+        accessoryViewController.didMove(toParent: self)
+        statusViewController.view.backgroundColor = .clear
+        accessoryViewController.view.backgroundColor = .clear
+        updateArrangement()
     }
 
     private func createConstraints() {
@@ -172,6 +194,40 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
         statusViewController.configuration = configuration
         accessoryViewController.configuration = configuration
         updateAccessoryView()
+        updateArrangement()
+        updateCallChrome()
+    }
+
+    private func updateArrangement() {
+        let audioHero = !configuration.isVideoCall
+        guard arrangedForAudioHero != audioHero else { return }
+        arrangedForAudioHero = audioHero
+
+        stackView.arrangedSubviews.forEach { stackView.removeArrangedSubview($0) }
+        if audioHero {
+            [topSpacer, bottomSpacer].forEach {
+                if $0.superview == nil { stackView.addSubview($0) }
+            }
+        } else {
+            [topSpacer, bottomSpacer].forEach { $0.removeFromSuperview() }
+        }
+
+        let arranged: [UIView] = audioHero
+            ? [topSpacer, accessoryViewController.view, statusViewController.view, bottomSpacer, actionsView]
+            : [statusViewController.view, accessoryViewController.view, actionsView]
+        arranged.forEach(stackView.addArrangedSubview)
+        spacerBalance?.isActive = audioHero
+        topSpacer.isHidden = !audioHero
+        bottomSpacer.isHidden = !audioHero
+        accessoryViewController.view.setContentHuggingPriority(audioHero ? .required : .defaultLow, for: .vertical)
+        accessoryViewController.view.setContentCompressionResistancePriority(.required, for: .vertical)
+        statusViewController.view.setContentHuggingPriority(.required, for: .vertical)
+    }
+
+    private func updateCallChrome() {
+        let large = NovaCallLayout.prefersLarge(traitCollection)
+        statusViewController.applyLargeLayout(large)
+        accessoryViewController.applyLargeLayout(large)
     }
 
     // MARK: - Actions + Delegates

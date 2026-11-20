@@ -57,6 +57,9 @@ class UserImageView: AvatarImageView, UserObserving {
         didSet { updateUser() }
     }
 
+    /// Profile photo currently shown. Nil when the view shows initials.
+    var onAvatarContentChange: ((UIImage?) -> Void)?
+
     private var userObserverToken: NSObjectProtocol?
 
     // MARK: - Initialization
@@ -154,6 +157,8 @@ class UserImageView: AvatarImageView, UserObserving {
             case .text:
                 "initials"
             }
+            let displayed: UIImage? = if case let .image(image) = avatar { image } else { nil }
+            self.onAvatarContentChange?(displayed)
         }
 
         if animated, !ProcessInfo.processInfo.isRunningTests {

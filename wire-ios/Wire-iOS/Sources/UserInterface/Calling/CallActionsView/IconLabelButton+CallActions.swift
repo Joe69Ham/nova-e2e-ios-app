@@ -42,6 +42,20 @@ extension IconLabelButton {
         .init(callActionIcon: .flipCamera)
     }
 
+    static func endCall() -> IconLabelButton {
+        let button = IconLabelButton(callActionIcon: .endCall, iconSize: .small)
+        button.glassTone = .decline
+        return button
+    }
+
+    static func acceptCall() -> IconLabelButton {
+        let button = IconLabelButton(callActionIcon: .pickUp, iconSize: .small)
+        button.iconButton.setIcon(.phone, size: .small, for: .normal)
+        button.iconButton.setIcon(.phone, size: .small, for: .selected)
+        button.glassTone = .accept
+        return button
+    }
+
 }
 
 extension CallingActionButton {

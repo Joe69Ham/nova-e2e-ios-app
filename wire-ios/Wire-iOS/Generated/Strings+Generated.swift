@@ -1223,8 +1223,6 @@ internal enum L10n {
   internal enum InfoPlist {
     /// Allow Nova E²E to access your camera so you can place video calls and send photos.
     internal static let nsCameraUsageDescription = L10n.tr("InfoPlist", "NSCameraUsageDescription", fallback: "Allow Nova E²E to access your camera so you can place video calls and send photos.")
-    /// Allow Nova E²E to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.
-    internal static let nsContactsUsageDescription = L10n.tr("InfoPlist", "NSContactsUsageDescription", fallback: "Allow Nova E²E to access your contacts to connect you with others. We anonymize all information before uploading it to our server and do not share it with anyone else.")
     /// Is shown to the user when app is locked with AppLock feature on the phone that supports Face ID
     internal static let nsFaceIDUsageDescription = L10n.tr("InfoPlist", "NSFaceIDUsageDescription", fallback: "In order to authenticate in the app allow Nova E²E to access the Face ID feature.")
     /// Allow Nova E²E to access your location so you can send your location to others.
@@ -1583,6 +1581,14 @@ internal enum L10n {
           internal static let zoom = L10n.tr("Localizable", "call.grid.hints.zoom", fallback: "Pinch to zoom")
         }
       }
+      internal enum Microphone {
+        internal enum Preprompt {
+          /// Nova E²E needs the microphone so you can answer calls, also from the lock screen.
+          internal static let message = L10n.tr("Localizable", "call.microphone.preprompt.message", fallback: "Nova E²E needs the microphone so you can answer calls, also from the lock screen.")
+          /// Microphone
+          internal static let title = L10n.tr("Localizable", "call.microphone.preprompt.title", fallback: "Microphone")
+        }
+      }
       internal enum Mls {
         internal enum Degraded {
           internal enum Alert {
@@ -1654,6 +1660,8 @@ internal enum L10n {
         internal static let connecting = L10n.tr("Localizable", "call.status.connecting", fallback: "Connecting…")
         /// Constant Bit Rate
         internal static let constantBitrate = L10n.tr("Localizable", "call.status.constant_bitrate", fallback: "Constant Bit Rate")
+        /// End-to-end encrypted
+        internal static let endToEndEncrypted = L10n.tr("Localizable", "call.status.end_to_end_encrypted", fallback: "End-to-end encrypted")
         /// Calling…
         internal static let incoming = L10n.tr("Localizable", "call.status.incoming", fallback: "Calling…")
         /// Ringing…
@@ -1910,6 +1918,8 @@ internal enum L10n {
         internal static let browse = L10n.tr("Localizable", "content.file.browse", fallback: "Browse")
         /// Downloading…
         internal static let downloading = L10n.tr("Localizable", "content.file.downloading", fallback: "Downloading…")
+        /// No longer available, ask the sender to send it again
+        internal static let notAvailable = L10n.tr("Localizable", "content.file.not_available", fallback: "No longer available, ask the sender to send it again")
         /// Save
         internal static let saveAudio = L10n.tr("Localizable", "content.file.save_audio", fallback: "Save")
         /// Save
@@ -4887,6 +4897,18 @@ internal enum L10n {
     internal enum Nova {
       /// More
       internal static let more = L10n.tr("Localizable", "nova.more", fallback: "More")
+      internal enum About {
+        /// © 2026 AVEGANDO AI LABS LLC
+        internal static let copyright = L10n.tr("Localizable", "nova.about.copyright", fallback: "© 2026 AVEGANDO AI LABS LLC")
+        internal enum Support {
+          /// Contact support
+          internal static let contact = L10n.tr("Localizable", "nova.about.support.contact", fallback: "Contact support")
+          /// Support
+          internal static let title = L10n.tr("Localizable", "nova.about.support.title", fallback: "Support")
+          /// Support website
+          internal static let website = L10n.tr("Localizable", "nova.about.support.website", fallback: "Support website")
+        }
+      }
       internal enum AccentColor {
         /// Champagne
         internal static let champagne = L10n.tr("Localizable", "nova.accent_color.champagne", fallback: "Champagne")
@@ -4899,15 +4921,184 @@ internal enum L10n {
         /// Titanium
         internal static let titanium = L10n.tr("Localizable", "nova.accent_color.titanium", fallback: "Titanium")
       }
+      internal enum Callkit {
+        internal enum Warning {
+          /// Turn on anyway
+          internal static let confirm = L10n.tr("Localizable", "nova.callkit.warning.confirm", fallback: "Turn on anyway")
+          /// Calls will then appear in the iOS call history. If iCloud is on, this history is shared with Apple.
+          internal static let message = L10n.tr("Localizable", "nova.callkit.warning.message", fallback: "Calls will then appear in the iOS call history. If iCloud is on, this history is shared with Apple.")
+        }
+      }
+      internal enum Calls {
+        /// Call a contact or group: with video or voice only.
+        internal static let hint = L10n.tr("Localizable", "nova.calls.hint", fallback: "Call a contact or group: with video or voice only.")
+        /// Calls
+        internal static let title = L10n.tr("Localizable", "nova.calls.title", fallback: "Calls")
+        /// Video call
+        internal static let video = L10n.tr("Localizable", "nova.calls.video", fallback: "Video call")
+        /// Voice call
+        internal static let voice = L10n.tr("Localizable", "nova.calls.voice", fallback: "Voice call")
+      }
+      internal enum Contacts {
+        /// Search people
+        internal static let search = L10n.tr("Localizable", "nova.contacts.search", fallback: "Search people")
+        /// Contacts
+        internal static let section = L10n.tr("Localizable", "nova.contacts.section", fallback: "Contacts")
+        /// Contacts
+        internal static let title = L10n.tr("Localizable", "nova.contacts.title", fallback: "Contacts")
+      }
       internal enum Filter {
         /// All
         internal static let all = L10n.tr("Localizable", "nova.filter.all", fallback: "All")
         /// 1:1
         internal static let directs = L10n.tr("Localizable", "nova.filter.directs", fallback: "1:1")
       }
+      internal enum Guestlink {
+        /// Guest links need a password. Please update Nova E²E.
+        internal static let passwordRequired = L10n.tr("Localizable", "nova.guestlink.password_required", fallback: "Guest links need a password. Please update Nova E²E.")
+      }
+      internal enum Image {
+        internal enum Viewer {
+          /// Close
+          internal static let close = L10n.tr("Localizable", "nova.image.viewer.close", fallback: "Close")
+        }
+      }
+      internal enum Invite {
+        /// I’m on Nova E²E. Join me: %@
+        internal static func message(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "nova.invite.message", String(describing: p1), fallback: "I’m on Nova E²E. Join me: %@")
+        }
+        /// I’m on Nova E²E.
+        /// Create your account: %@
+        internal static func messageNoHandle(_ p1: Any) -> String {
+          return L10n.tr("Localizable", "nova.invite.message_no_handle", String(describing: p1), fallback: "I’m on Nova E²E.\nCreate your account: %@")
+        }
+      }
+      internal enum Keystore {
+        internal enum Recover {
+          /// Set up device again
+          internal static let button = L10n.tr("Localizable", "nova.keystore.recover.button", fallback: "Set up device again")
+          /// The device could not be set up again. Please send a bug report.
+          internal static let failed = L10n.tr("Localizable", "nova.keystore.recover.failed", fallback: "The device could not be set up again. Please send a bug report.")
+          internal enum Confirm {
+            /// Nova E²E could not finish setting up encryption on this device. The unfinished data is set aside (not deleted) and the device is set up again. Your account, contacts and other devices are not affected. Messages from before cannot be shown on this device.
+            internal static let message = L10n.tr("Localizable", "nova.keystore.recover.confirm.message", fallback: "Nova E²E could not finish setting up encryption on this device. The unfinished data is set aside (not deleted) and the device is set up again. Your account, contacts and other devices are not affected. Messages from before cannot be shown on this device.")
+            /// Set up again
+            internal static let ok = L10n.tr("Localizable", "nova.keystore.recover.confirm.ok", fallback: "Set up again")
+            /// Set up this device again?
+            internal static let title = L10n.tr("Localizable", "nova.keystore.recover.confirm.title", fallback: "Set up this device again?")
+          }
+        }
+      }
+      internal enum Licenses {
+        /// GPL-3.0 license text
+        internal static let gplText = L10n.tr("Localizable", "nova.licenses.gpl_text", fallback: "GPL-3.0 license text")
+        /// Open-source licenses
+        internal static let title = L10n.tr("Localizable", "nova.licenses.title", fallback: "Open-source licenses")
+        /// Nova E²E is based on Wire, © Wire Swiss GmbH.
+        internal static let wire = L10n.tr("Localizable", "nova.licenses.wire", fallback: "Nova E²E is based on Wire, © Wire Swiss GmbH.")
+        internal enum License {
+          /// This program is free software. You can redistribute and modify it under the terms of the GNU General Public License, version 3 (GPL-3.0). It comes without any warranty.
+          internal static let body = L10n.tr("Localizable", "nova.licenses.license.body", fallback: "This program is free software. You can redistribute and modify it under the terms of the GNU General Public License, version 3 (GPL-3.0). It comes without any warranty.")
+          /// License
+          internal static let title = L10n.tr("Localizable", "nova.licenses.license.title", fallback: "License")
+        }
+      }
+      internal enum Link {
+        internal enum Warning {
+          /// Open link?
+          internal static let title = L10n.tr("Localizable", "nova.link.warning.title", fallback: "Open link?")
+        }
+      }
+      internal enum Links {
+        /// Ask before opening links
+        internal static let ask = L10n.tr("Localizable", "nova.links.ask", fallback: "Ask before opening links")
+      }
       internal enum List {
         /// Chats
         internal static let title = L10n.tr("Localizable", "nova.list.title", fallback: "Chats")
+      }
+      internal enum Location {
+        /// Accuracy ± %d m
+        internal static func accuracy(_ p1: Int) -> String {
+          return L10n.tr("Localizable", "nova.location.accuracy", p1, fallback: "Accuracy ± %d m")
+        }
+        /// Allow opening locations in Maps
+        internal static let allowMaps = L10n.tr("Localizable", "nova.location.allow_maps", fallback: "Allow opening locations in Maps")
+        /// Finding your location …
+        internal static let locating = L10n.tr("Localizable", "nova.location.locating", fallback: "Finding your location …")
+        /// Open in Maps
+        internal static let openInMaps = L10n.tr("Localizable", "nova.location.open_in_maps", fallback: "Open in Maps")
+        internal enum Open {
+          /// Open
+          internal static let confirm = L10n.tr("Localizable", "nova.location.open.confirm", fallback: "Open")
+          /// This location will open in Apple Maps. Apple can then see the location.
+          internal static let warning = L10n.tr("Localizable", "nova.location.open.warning", fallback: "This location will open in Apple Maps. Apple can then see the location.")
+        }
+      }
+      internal enum Plus {
+        /// Add contact
+        internal static let addContact = L10n.tr("Localizable", "nova.plus.add_contact", fallback: "Add contact")
+        /// Invite friends
+        internal static let invite = L10n.tr("Localizable", "nova.plus.invite", fallback: "Invite friends")
+        /// New chat
+        internal static let newChat = L10n.tr("Localizable", "nova.plus.new_chat", fallback: "New chat")
+        /// New group
+        internal static let newGroup = L10n.tr("Localizable", "nova.plus.new_group", fallback: "New group")
+        internal enum AddContact {
+          /// Send a contact request
+          internal static let hint = L10n.tr("Localizable", "nova.plus.add_contact.hint", fallback: "Send a contact request")
+        }
+        internal enum Invite {
+          /// Share your personal link
+          internal static let hint = L10n.tr("Localizable", "nova.plus.invite.hint", fallback: "Share your personal link")
+        }
+        internal enum NewChat {
+          /// Find a person by name or username
+          internal static let hint = L10n.tr("Localizable", "nova.plus.new_chat.hint", fallback: "Find a person by name or username")
+        }
+        internal enum NewGroup {
+          /// Several people in one conversation
+          internal static let hint = L10n.tr("Localizable", "nova.plus.new_group.hint", fallback: "Several people in one conversation")
+        }
+      }
+      internal enum Preview {
+        internal enum Warning {
+          /// Cancel
+          internal static let cancel = L10n.tr("Localizable", "nova.preview.warning.cancel", fallback: "Cancel")
+          /// Show previews
+          internal static let confirm = L10n.tr("Localizable", "nova.preview.warning.confirm", fallback: "Show previews")
+          /// Sender and message will then be visible on the lock screen and stored by the operating system in Notification Center. Anyone who has your device in their hands can read them. The content is decrypted only on your device and never passes through Apple or Google.
+          internal static let message = L10n.tr("Localizable", "nova.preview.warning.message", fallback: "Sender and message will then be visible on the lock screen and stored by the operating system in Notification Center. Anyone who has your device in their hands can read them. The content is decrypted only on your device and never passes through Apple or Google.")
+          /// Show message previews?
+          internal static let title = L10n.tr("Localizable", "nova.preview.warning.title", fallback: "Show message previews?")
+        }
+      }
+      internal enum Privacy {
+        /// Privacy
+        internal static let title = L10n.tr("Localizable", "nova.privacy.title", fallback: "Privacy")
+        internal enum Links {
+          /// Before a link opens, Nova shows the full address and the real domain. Applies only to this device.
+          internal static let footer = L10n.tr("Localizable", "nova.privacy.links.footer", fallback: "Before a link opens, Nova shows the full address and the real domain. Applies only to this device.")
+          /// Links
+          internal static let header = L10n.tr("Localizable", "nova.privacy.links.header", fallback: "Links")
+        }
+        internal enum Location {
+          /// Off: received locations are shown only as coordinates, nothing is sent to Apple or Google. On: a button opens the location in Apple Maps after a confirmation. Applies only to this device.
+          internal static let footer = L10n.tr("Localizable", "nova.privacy.location.footer", fallback: "Off: received locations are shown only as coordinates, nothing is sent to Apple or Google. On: a button opens the location in Apple Maps after a confirmation. Applies only to this device.")
+          /// Location
+          internal static let header = L10n.tr("Localizable", "nova.privacy.location.header", fallback: "Location")
+        }
+      }
+      internal enum Profile {
+        internal enum Picture {
+          /// View
+          internal static let view = L10n.tr("Localizable", "nova.profile.picture.view", fallback: "View")
+        }
+      }
+      internal enum Settings {
+        /// Support
+        internal static let support = L10n.tr("Localizable", "nova.settings.support", fallback: "Support")
       }
     }
     internal enum OpenLink {

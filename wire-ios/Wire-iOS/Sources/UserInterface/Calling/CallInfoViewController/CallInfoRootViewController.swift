@@ -42,6 +42,7 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
     private let contentController: CallInfoViewController
     private let contentNavigationController: UINavigationController
     private let callDegradationController: CallDegradationController
+    private let audioBackdrop = CallAudioBackdropView()
 
     private weak var participantsViewController: CallParticipantsListViewController?
 
@@ -77,6 +78,9 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
         super.init(nibName: nil, bundle: nil)
 
         callDegradationController.targetViewController = self
+        contentController.onAudioHeroImageChange = { [weak self] image in
+            self?.audioBackdrop.setHeroImage(image)
+        }
     }
 
     @available(*, unavailable)
@@ -92,11 +96,19 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
     }
 
     private func setupViews() {
+        audioBackdrop.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(audioBackdrop)
         addToSelf(contentNavigationController)
         addToSelf(callDegradationController)
         contentController.delegate = self
         contentNavigationController.delegate = self
         callDegradationController.delegate = self
+        contentNavigationController.view.backgroundColor = .clear
+        let bar = UINavigationBarAppearance()
+        bar.configureWithTransparentBackground()
+        contentNavigationController.navigationBar.standardAppearance = bar
+        contentNavigationController.navigationBar.scrollEdgeAppearance = bar
+        contentNavigationController.navigationBar.compactAppearance = bar
     }
 
     private func createConstraints() {
@@ -104,12 +116,18 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
         callDegradationController.view.translatesAutoresizingMaskIntoConstraints = false
         contentNavigationController.view.fitIn(view: view)
         callDegradationController.view.fitIn(view: view)
+        NSLayoutConstraint.activate([
+            audioBackdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            audioBackdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            audioBackdrop.topAnchor.constraint(equalTo: view.topAnchor),
+            audioBackdrop.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
     }
 
     private func updateConfiguration(animated: Bool = false) {
         callDegradationController.state = configuration.degradationState
         contentController.configuration = configuration
-        contentNavigationController.navigationBar.tintColor = SemanticColors.Label.textDefault
+        contentNavigationController.navigationBar.tintColor = .white
         contentNavigationController.navigationBar.isTranslucent = true
         contentNavigationController.navigationBar.barTintColor = .clear
         contentNavigationController.navigationBar.setBackgroundImage(
@@ -117,8 +135,14 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
             for: .default
         )
 
+        let showAudioBackdrop = !configuration.isVideoCall
+        audioBackdrop.isHidden = !showAudioBackdrop
+        if !showAudioBackdrop {
+            audioBackdrop.setHeroImage(nil)
+        }
+
         UIView.animate(withDuration: 0.2) { [view, configuration] in
-            view?.backgroundColor = configuration.overlayBackgroundColor
+            view?.backgroundColor = configuration.isVideoCall ? configuration.overlayBackgroundColor : .clear
         }
 
         updatePresentedParticipantsListIfNeeded()

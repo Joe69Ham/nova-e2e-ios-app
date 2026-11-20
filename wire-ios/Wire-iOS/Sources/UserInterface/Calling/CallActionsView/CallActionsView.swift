@@ -45,9 +45,9 @@ final class CallActionsView: UIView {
     private let speakerButton = IconLabelButton.speaker()
     private let flipCameraButton = IconLabelButton.flipCamera()
     private let firstBottomRowSpacer = UIView()
-    private let endCallButton = IconButton.endCall()
+    private let endCallButton = IconLabelButton.endCall()
     private let secondBottomRowSpacer = UIView()
-    private let acceptCallButton = IconButton.acceptCall()
+    private let acceptCallButton = IconLabelButton.acceptCall()
 
     private var allButtons: [UIButton] {
         [microphoneButton, cameraButton, speakerButton, flipCameraButton, endCallButton, acceptCallButton]
@@ -76,10 +76,10 @@ final class CallActionsView: UIView {
         setupSegmentedView()
         cameraButtonDisabled.addGestureRecognizer(videoButtonDisabledTapRecognizer!)
         topStackView.distribution = .equalSpacing
-        topStackView.spacing = 32
+        topStackView.spacing = 18
         bottomStackView.distribution = .equalSpacing
         bottomStackView.alignment = .top
-        bottomStackView.spacing = 32
+        bottomStackView.spacing = 28
         verticalStackView.alignment = .center
         verticalStackView.spacing = 37
         addSubview(verticalStackView)
@@ -118,7 +118,8 @@ final class CallActionsView: UIView {
         }
         NSLayoutConstraint.activate([
             verticalStackView.topAnchor.constraint(equalTo: topAnchor),
-            verticalStackView.widthAnchor.constraint(equalToConstant: 288),
+            verticalStackView.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 8),
+            verticalStackView.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -8),
             verticalStackView.centerXAnchor.constraint(equalTo: centerXAnchor),
             topStackView.widthAnchor.constraint(equalTo: verticalStackView.widthAnchor),
             firstBottomRowSpacer.widthAnchor.constraint(equalToConstant: IconButton.width),
@@ -205,7 +206,11 @@ final class CallActionsView: UIView {
         flipCameraButton.isEnabled = input.mediaState.isSendingVideo && input.permissions.canAcceptVideoCalls
         speakerButton.isSelected = input.mediaState.isSpeakerEnabled
         speakerButton.isEnabled = canToggleSpeakerButton(input)
-        [microphoneButton, cameraButton, flipCameraButton, speakerButton].forEach { $0.appearance = input.appearance }
+        [microphoneButton, cameraButton, flipCameraButton, speakerButton, endCallButton, acceptCallButton]
+            .forEach { $0.appearance = input.appearance }
+        endCallButton.subtitleTransformLabel.text = input.callState.canAccept
+            ? L10n.Localizable.Voice.DeclineButton.title
+            : L10n.Localizable.Voice.HangUpButton.title
         alpha = input.callState.isTerminating ? 0.4 : 1
         isUserInteractionEnabled = !input.callState.isTerminating
         updateToLayoutSize(layoutSize, animated: true)
@@ -229,21 +234,19 @@ final class CallActionsView: UIView {
     }
 
     @objc
-    private func performButtonAction(_ sender: IconLabelButton) {
+    private func performButtonAction(_ sender: AnyObject) {
         delegate?.callActionsView(self, perform: action(for: sender))
     }
 
-    private func action(for button: IconLabelButton) -> CallAction {
-        switch button {
-        case microphoneButton: .toggleMuteState
-        case cameraButton: .toggleVideoState
-        case videoButtonDisabledTapRecognizer: .alertVideoUnavailable
-        case speakerButton: .toggleSpeakerState
-        case flipCameraButton: .flipCamera
-        case endCallButton: .terminateCall
-        case acceptCallButton: .acceptCall
-        default: fatalError("Unexpected Button: \(button)")
-        }
+    private func action(for sender: AnyObject) -> CallAction {
+        if sender === microphoneButton { return .toggleMuteState }
+        if sender === cameraButton { return .toggleVideoState }
+        if sender === videoButtonDisabledTapRecognizer { return .alertVideoUnavailable }
+        if sender === speakerButton { return .toggleSpeakerState }
+        if sender === flipCameraButton { return .flipCamera }
+        if sender === endCallButton { return .terminateCall }
+        if sender === acceptCallButton { return .acceptCall }
+        fatalError("Unexpected Button: \(sender)")
     }
 
     // MARK: - Accessibility

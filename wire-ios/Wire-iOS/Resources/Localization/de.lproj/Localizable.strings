@@ -863,6 +863,9 @@
 "call.status.terminating" = "Auflegen…";
 "call.status.constant_bitrate" = "Konstante Bitrate";
 "call.status.variable_bitrate" = "Variable Bitrate";
+"call.status.end_to_end_encrypted" = "Ende-zu-Ende-verschlüsselt";
+"call.microphone.preprompt.title" = "Mikrofon";
+"call.microphone.preprompt.message" = "Nova E²E braucht das Mikrofon, damit du Anrufe annehmen kannst, auch vom Sperrbildschirm.";
 
 "call.participants.show_all" = "Teilnehmer (%d)";
 "call.participants.list.title" = "Teilnehmer";

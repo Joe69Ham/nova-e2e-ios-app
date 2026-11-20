@@ -77,6 +77,10 @@ final class CallStatusViewController: UIViewController {
         stackView.fitIn(view: view)
     }
 
+    func applyLargeLayout(_ large: Bool) {
+        statusView.applyLargeLayout(large)
+    }
+
     private func updateState() {
         statusView.configuration = configuration
 

@@ -30,6 +30,9 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
     private let participantsViewController: CallParticipantsListViewController
 
     private let avatarView: UserImageViewContainer
+    private var heroConstraints: [NSLayoutConstraint] = []
+    private var filledConstraints: [NSLayoutConstraint] = []
+    var onHeroImageChange: ((UIImage?) -> Void)?
     private let videoPlaceholderStatusLabel = UILabel(
         key: "video_call.camera_access.denied",
         size: .normal,
@@ -58,9 +61,8 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
 
         self.avatarView = UserImageViewContainer(
             size: .big,
-            // Nova E2E: auf dem iPad größer (siehe UserImageViewContainer.novaScaleForPad)
-            maxSize: UIDevice.current.userInterfaceIdiom == .pad ? UserImageViewContainer.novaPadMaxSize : 240,
-            yOffset: -8,
+            maxSize: UserImageViewContainer.novaPadMaxSize,
+            yOffset: 0,
             userSession: userSession
         )
 
@@ -84,20 +86,45 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
         updateState()
     }
 
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        guard traitCollection.horizontalSizeClass != previousTraitCollection?.horizontalSizeClass else { return }
+        applyLargeLayout(NovaCallLayout.prefersLarge(traitCollection))
+    }
+
     private func setupViews() {
         addToSelf(participantsViewController)
         avatarView.isAccessibilityElement = false
+        avatarView.onHeroImageChange = { [weak self] image in
+            self?.onHeroImageChange?(image)
+        }
         [avatarView, videoPlaceholderStatusLabel].forEach(view.addSubview)
         videoPlaceholderStatusLabel.alpha = 0.64
         videoPlaceholderStatusLabel.textAlignment = .center
+        view.clipsToBounds = false
     }
 
     private func createConstraints() {
         participantsViewController.view.translatesAutoresizingMaskIntoConstraints = false
         avatarView.translatesAutoresizingMaskIntoConstraints = false
         videoPlaceholderStatusLabel.translatesAutoresizingMaskIntoConstraints = false
-        participantsViewController.view.fitIn(view: view)
-        avatarView.fitIn(view: view)
+
+        filledConstraints = [
+            participantsViewController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            participantsViewController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            participantsViewController.view.topAnchor.constraint(equalTo: view.topAnchor),
+            participantsViewController.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            avatarView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            avatarView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            avatarView.topAnchor.constraint(equalTo: view.topAnchor),
+            avatarView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ]
+        heroConstraints = [
+            avatarView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            avatarView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            avatarView.topAnchor.constraint(equalTo: view.topAnchor),
+            avatarView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ]
 
         NSLayoutConstraint.activate([
             videoPlaceholderStatusLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -106,17 +133,32 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
         ])
     }
 
+    func applyLargeLayout(_ large: Bool) {
+        avatarView.applyLargeLayout(large)
+    }
+
     private func updateState() {
+        let heroUser = configuration.audioHeroUser
+        let showHero = !configuration.isVideoCall && heroUser != nil
+
         switch configuration.accessoryType {
-        case let .avatar(user):
-            avatarView.user = user.value
         case let .participantsList(participants):
             participantsViewController.participants = participants
-        case .none: break
+        case .avatar, .none:
+            break
         }
 
-        avatarView.isHidden = !configuration.accessoryType.showAvatar
-        participantsViewController.view.isHidden = !configuration.accessoryType.showParticipantList
+        avatarView.user = heroUser
+        avatarView.setCallChrome(enabled: showHero)
+        avatarView.setWrapsImage(showHero)
+        avatarView.setPulseEnabled(showHero && configuration.state.isRinging)
+        applyLargeLayout(NovaCallLayout.prefersLarge(traitCollection))
+
+        NSLayoutConstraint.deactivate(showHero ? filledConstraints : heroConstraints)
+        NSLayoutConstraint.activate(showHero ? heroConstraints : filledConstraints)
+
+        avatarView.isHidden = showHero ? false : !configuration.accessoryType.showAvatar
+        participantsViewController.view.isHidden = showHero || !configuration.accessoryType.showParticipantList
         videoPlaceholderStatusLabel.isHidden = configuration.videoPlaceholderState != .statusTextDisplayed
     }
 
@@ -124,4 +166,34 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
         delegate?.callAccessoryViewControllerDidSelectShowMore(viewController: self)
     }
 
+}
+
+extension CallInfoViewControllerInput {
+    /// Person shown large on an audio call. Video calls keep their own surfaces.
+    var audioHeroUser: UserType? {
+        guard !isVideoCall else { return nil }
+        switch accessoryType {
+        case let .avatar(user):
+            return user.value
+        case let .participantsList(participants):
+            let users: [UserType] = participants.compactMap { row in
+                guard case let .callParticipant(user, _, _) = row else { return nil }
+                return user.value
+            }
+            return users.first { !$0.isSelfUser } ?? users.first
+        case .none:
+            return nil
+        }
+    }
+}
+
+extension CallStatusViewState {
+    var isRinging: Bool {
+        switch self {
+        case .ringingIncoming, .ringingOutgoing:
+            true
+        default:
+            false
+        }
+    }
 }

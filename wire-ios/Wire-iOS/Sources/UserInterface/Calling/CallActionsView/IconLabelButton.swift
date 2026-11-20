@@ -29,10 +29,21 @@ protocol IconLabelButtonInput {
 class IconLabelButton: ButtonWithLargerHitArea {
     private static let width: CGFloat = 64
 
+    enum GlassTone: Equatable {
+        case neutral
+        case accept
+        case decline
+    }
+
     private(set) var iconButton = IconButton()
     private(set) var subtitleTransformLabel = TransformLabel()
-    private let blurView = UIVisualEffectView(effect: UIBlurEffect(style: .dark))
+    private let blurView = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
     private var widthConstraint: NSLayoutConstraint!
+    private var circleWidthConstraint: NSLayoutConstraint!
+
+    var glassTone: GlassTone = .neutral {
+        didSet { updateState() }
+    }
 
     var appearance: CallActionAppearance = .dark(blurred: false) {
         didSet {
@@ -73,28 +84,38 @@ class IconLabelButton: ButtonWithLargerHitArea {
         subtitleTransformLabel.translatesAutoresizingMaskIntoConstraints = false
         subtitleTransformLabel.textTransform = .upper
         subtitleTransformLabel.textAlignment = .center
+        subtitleTransformLabel.adjustsFontSizeToFitWidth = true
+        subtitleTransformLabel.minimumScaleFactor = 0.7
+        subtitleTransformLabel.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
+        subtitleTransformLabel.setContentHuggingPriority(.required, for: .horizontal)
         subtitleTransformLabel.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        subtitleTransformLabel.isUserInteractionEnabled = false
         titleLabel?.font = FontSpec(.small, .semibold).font!
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        iconButton.isAccessibilityElement = false
+        subtitleTransformLabel.isAccessibilityElement = false
+        blurView.isAccessibilityElement = false
         [blurView, iconButton, subtitleTransformLabel].forEach(addSubview)
     }
 
     private func createConstraints() {
-        widthConstraint = widthAnchor.constraint(equalToConstant: IconLabelButton.width)
+        widthConstraint = widthAnchor.constraint(greaterThanOrEqualToConstant: IconLabelButton.width)
+        circleWidthConstraint = iconButton.widthAnchor.constraint(equalToConstant: IconLabelButton.width)
         NSLayoutConstraint.activate([
             widthConstraint,
-            iconButton.widthAnchor.constraint(equalTo: widthAnchor),
-            iconButton.heightAnchor.constraint(equalTo: iconButton.heightAnchor),
+            circleWidthConstraint,
+            iconButton.heightAnchor.constraint(equalTo: iconButton.widthAnchor),
+            iconButton.centerXAnchor.constraint(equalTo: centerXAnchor),
+            iconButton.topAnchor.constraint(equalTo: topAnchor),
             blurView.leadingAnchor.constraint(equalTo: iconButton.leadingAnchor),
             blurView.trailingAnchor.constraint(equalTo: iconButton.trailingAnchor),
             blurView.topAnchor.constraint(equalTo: iconButton.topAnchor),
             blurView.bottomAnchor.constraint(equalTo: iconButton.bottomAnchor),
-            iconButton.leadingAnchor.constraint(equalTo: leadingAnchor),
-            iconButton.topAnchor.constraint(equalTo: topAnchor),
-            iconButton.trailingAnchor.constraint(equalTo: trailingAnchor),
-            iconButton.heightAnchor.constraint(equalTo: widthAnchor),
             subtitleTransformLabel.topAnchor.constraint(equalTo: iconButton.bottomAnchor, constant: 8.0),
             subtitleTransformLabel.bottomAnchor.constraint(equalTo: bottomAnchor),
-            subtitleTransformLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
+            subtitleTransformLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
+            subtitleTransformLabel.trailingAnchor.constraint(equalTo: trailingAnchor),
             subtitleTransformLabel.heightAnchor.constraint(equalToConstant: 16)
         ])
     }
@@ -107,7 +128,20 @@ class IconLabelButton: ButtonWithLargerHitArea {
 
     func updateButtonWidth(width: CGFloat) {
         widthConstraint.constant = width
+        circleWidthConstraint.constant = width
         blurView.layer.cornerRadius = width / 2
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        blurView.layer.cornerRadius = iconButton.bounds.width / 2
+        let overflow = max(0, subtitleTransformLabel.intrinsicContentSize.width - bounds.width) / 2
+        hitAreaPadding.width = overflow
+    }
+
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        if super.point(inside: point, with: event) { return true }
+        return subtitleTransformLabel.frame.contains(point)
     }
 
     override var isHighlighted: Bool {
@@ -136,27 +170,47 @@ class IconLabelButton: ButtonWithLargerHitArea {
     // The content of this method needs to be deleted and replaced with
     // what's in CallingActionButton
     func apply(_ configuration: CallActionAppearance) {
-        setTitleColor(configuration.iconColorNormal, for: .normal)
-        iconButton.setIconColor(configuration.iconColorNormal, for: .normal)
-        iconButton.setBackgroundImageColor(configuration.backgroundColorNormal, for: .normal)
+        let border = UIColor(white: 1, alpha: 0.55)
+        let label = UIColor(white: 1, alpha: 0.9)
+        iconButton.borderWidth = 1
+        blurView.isHidden = false
 
-        iconButton.setIconColor(configuration.iconColorSelected, for: .selected)
-        iconButton.setBackgroundImageColor(configuration.backgroundColorSelected, for: .selected)
+        setTitleColor(label, for: .normal)
+        setTitleColor(label.withAlphaComponent(0.4), for: .disabled)
+        setTitleColor(label.withAlphaComponent(0.4), for: .disabledAndSelected)
+        subtitleTransformLabel.textColor = label
 
-        setTitleColor(configuration.iconColorNormal.withAlphaComponent(0.4), for: .disabled)
-        iconButton.setIconColor(configuration.iconColorNormal.withAlphaComponent(0.4), for: .disabled)
-        iconButton.setBackgroundImageColor(configuration.backgroundColorNormal, for: .disabled)
+        iconButton.setIconColor(.white, for: .normal)
+        iconButton.setIconColor(.white, for: .selected)
+        iconButton.setIconColor(UIColor.white.withAlphaComponent(0.4), for: .disabled)
+        iconButton.setIconColor(UIColor.white.withAlphaComponent(0.4), for: .disabledAndSelected)
 
-        setTitleColor(configuration.iconColorNormal.withAlphaComponent(0.4), for: .disabledAndSelected)
-        iconButton.setIconColor(configuration.iconColorSelected.withAlphaComponent(0.4), for: .disabledAndSelected)
-        iconButton.setBackgroundImageColor(configuration.backgroundColorSelected, for: .disabledAndSelected)
+        iconButton.setBackgroundImageColor(glassFill(highlighted: false), for: .normal)
+        iconButton.setBackgroundImageColor(glassFill(highlighted: true), for: .selected)
+        iconButton.setBackgroundImageColor(glassFill(highlighted: false), for: .disabled)
+        iconButton.setBackgroundImageColor(glassFill(highlighted: true), for: .disabledAndSelected)
+        iconButton.setBackgroundImageColor(glassFill(highlighted: true), for: .highlighted)
+        iconButton.setBackgroundImageColor(glassFill(highlighted: true), for: .selectedAndHighlighted)
 
-        iconButton.setBackgroundImageColor(
-            configuration.backgroundColorSelectedAndHighlighted,
-            for: .selectedAndHighlighted
+        let states: [UIControl.State] = [
+            .normal, .selected, .disabled, .highlighted, .disabledAndSelected, .selectedAndHighlighted
+        ]
+        states.forEach { iconButton.setBorderColor(border, for: $0) }
+        blurView.isHidden = false
+        blurView.effect = UIBlurEffect(
+            style: configuration.showBlur ? .systemUltraThinMaterialDark : .systemThinMaterialDark
         )
+    }
 
-        blurView.isHidden = !configuration.showBlur
+    private func glassFill(highlighted: Bool) -> UIColor {
+        switch glassTone {
+        case .neutral:
+            UIColor(white: 1, alpha: highlighted ? 0.32 : 0.16)
+        case .accept:
+            SemanticColors.Button.backgroundPickUp.withAlphaComponent(highlighted ? 0.72 : 0.5)
+        case .decline:
+            SemanticColors.Button.backgroundHangUp.withAlphaComponent(highlighted ? 0.72 : 0.5)
+        }
     }
 
 }

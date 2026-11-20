@@ -863,6 +863,9 @@
 "call.status.terminating" = "Hanging up…";
 "call.status.constant_bitrate" = "Constant Bit Rate";
 "call.status.variable_bitrate" = "Variable Bit Rate";
+"call.status.end_to_end_encrypted" = "End-to-end encrypted";
+"call.microphone.preprompt.title" = "Microphone";
+"call.microphone.preprompt.message" = "Nova E²E needs the microphone so you can answer calls, also from the lock screen.";
 
 "call.participants.show_all" = "Participants (%d)";
 "call.participants.list.title" = "Participants";

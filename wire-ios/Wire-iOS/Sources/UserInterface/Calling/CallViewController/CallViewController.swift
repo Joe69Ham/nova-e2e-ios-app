@@ -55,6 +55,8 @@ final class CallViewController: UIViewController {
     private var doubleTapRecognizer: UITapGestureRecognizer!
 
     private var isInteractiveDismissal = false
+    /// One settings hint per accepted call when the microphone is already denied.
+    private var didOfferMicrophoneSettingsHint = false
 
     let userSession: UserSession
 
@@ -127,6 +129,12 @@ final class CallViewController: UIViewController {
         proximityMonitorManager?.stateChanged = { [weak self] raisedToEar in
             self?.proximityStateDidChange(raisedToEar)
         }
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(applicationDidBecomeActiveWhileInCall),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil
+        )
         disableVideoIfNeeded()
 
         setupViews()
@@ -202,6 +210,11 @@ final class CallViewController: UIViewController {
         resumeVideoIfNeeded()
         setupApplicationStateObservers()
         updateIdleTimer()
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        offerMicrophoneSettingsHintAfterAcceptIfNeeded()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -330,7 +343,8 @@ final class CallViewController: UIViewController {
 
     private func showIncomingCallStatusViewIfNeeded(forConfiguration configuration: CallInfoConfiguration) {
         let state = configuration.state
-        guard state.requiresShowingStatusView else {
+        // The in-app call screen already shows the name, photo and status. This overlay would cover that screen.
+        guard !isOverlayEnabled, state.requiresShowingStatusView else {
             establishingCallStatusView.removeFromSuperview()
             return
         }
@@ -449,6 +463,7 @@ extension CallViewController: WireCallCenterCallStateObserver {
         updateConfiguration()
         hideOverlayAfterCallEstablishedIfNeeded()
         hapticsController.updateCallState(callState)
+        offerMicrophoneSettingsHintAfterAcceptIfNeeded()
     }
 
 }
@@ -496,6 +511,27 @@ extension CallViewController: MuteStateObserver {
 }
 
 extension CallViewController {
+
+    /// CallKit answers without the in-app permission check. Once that call is accepted
+    /// and the app is active, show the existing settings alert instead of failing quietly.
+    @objc
+    private func applicationDidBecomeActiveWhileInCall() {
+        offerMicrophoneSettingsHintAfterAcceptIfNeeded()
+    }
+
+    private func offerMicrophoneSettingsHintAfterAcceptIfNeeded() {
+        guard !didOfferMicrophoneSettingsHint else { return }
+        guard UIApplication.shared.applicationState == .active else { return }
+        switch voiceChannel.state {
+        case .answered, .established, .establishedDataChannel:
+            break
+        default:
+            return
+        }
+        guard UIApplication.wr_isMicrophoneAccessDenied() else { return }
+        didOfferMicrophoneSettingsHint = true
+        UIApplication.wr_presentMicrophoneSettingsHint(allowOverCallScreen: true)
+    }
 
     private func acceptCallIfPossible() {
         guard let conversation else {
