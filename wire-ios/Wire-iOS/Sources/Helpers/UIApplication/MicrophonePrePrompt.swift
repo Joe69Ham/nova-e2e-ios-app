@@ -1,0 +1,192 @@
+//
+// Nova E2E
+// Copyright (C) 2026 Avegando AI Labs LLC
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see http://www.gnu.org/licenses/.
+//
+
+import AVFoundation
+import CallKit
+import UIKit
+import WireSyncEngine
+
+/// Whether the microphone may still be requested. A denial, a restriction and an existing grant stay quiet.
+enum MicrophoneAuthorizationState: Equatable {
+    case notDetermined
+    case restricted
+    case denied
+    case granted
+
+    init(captureStatus: AVAuthorizationStatus) {
+        switch captureStatus {
+        case .notDetermined:
+            self = .notDetermined
+        case .restricted:
+            self = .restricted
+        case .denied:
+            self = .denied
+        case .authorized:
+            self = .granted
+        @unknown default:
+            self = .restricted
+        }
+    }
+
+    init(recordPermission: AVAudioSession.RecordPermission) {
+        switch recordPermission {
+        case .undetermined:
+            self = .notDetermined
+        case .denied:
+            self = .denied
+        case .granted:
+            self = .granted
+        @unknown default:
+            self = .restricted
+        }
+    }
+
+    /// `AVAudioSession.recordPermission`: undetermined is the only state that may still be asked.
+    static var microphone: MicrophoneAuthorizationState {
+        MicrophoneAuthorizationState(recordPermission: AVAudioSession.sharedInstance().recordPermission)
+    }
+}
+
+/// One short explanation per process launch, after sign-in, while the app is active and no call UI is up.
+struct MicrophoneLaunchPrompt: Equatable {
+    private(set) var hasOfferedThisLaunch = false
+
+    func shouldOffer(
+        state: MicrophoneAuthorizationState,
+        isAuthenticated: Bool,
+        isApplicationActive: Bool,
+        isCallInterfaceVisible: Bool
+    ) -> Bool {
+        guard isAuthenticated, isApplicationActive, !isCallInterfaceVisible else { return false }
+        guard !hasOfferedThisLaunch else { return false }
+        return MicrophonePrePrompt.shouldAsk(state)
+    }
+
+    mutating func markOffered() {
+        hasOfferedThisLaunch = true
+    }
+}
+
+enum MicrophonePrePrompt {
+
+    /// Ask only while the system has not decided. After a denial the prompt does not return.
+    static func shouldAsk(_ state: MicrophoneAuthorizationState) -> Bool {
+        state == .notDetermined
+    }
+}
+
+enum MicrophonePrePromptPresenter {
+
+    private static var isPresenting = false
+    private static var launchPrompt = MicrophoneLaunchPrompt()
+    private static let callKitObserver = CXCallObserver()
+
+    /// Signed-in launch, and a return to the foreground. At most one offer per process;
+    /// a call or the CallKit screen postpones it instead of consuming that offer.
+    static func offerOnLaunchIfNeeded(isAuthenticated: Bool, isApplicationActive: Bool) {
+        guard !ProcessInfo.processInfo.isRunningTests else { return }
+        guard launchPrompt.shouldOffer(
+            state: .microphone,
+            isAuthenticated: isAuthenticated,
+            isApplicationActive: isApplicationActive,
+            isCallInterfaceVisible: isCallInterfaceVisible()
+        ) else { return }
+
+        launchPrompt.markOffered()
+        presentIfNeeded()
+    }
+
+    static func isCallInterfaceVisible() -> Bool {
+        if ZMUserSession.shared()?.isCallOngoing == true {
+            return true
+        }
+        if callKitObserver.calls.contains(where: { !$0.hasEnded }) {
+            return true
+        }
+
+        var controller = UIApplication.shared.topmostViewController(onlyFullScreen: false)
+        while let current = controller {
+            if current.containsCallScreen {
+                return true
+            }
+            controller = current.presentingViewController
+        }
+        return false
+    }
+
+    static func presentIfNeeded(attempt: Int = 0) {
+        guard !ProcessInfo.processInfo.isRunningTests else { return }
+        guard MicrophonePrePrompt.shouldAsk(.microphone) else { return }
+        if isCallInterfaceVisible() {
+            // The call appeared after the offer was counted. Put the one launch offer back.
+            if !isPresenting {
+                launchPrompt = MicrophoneLaunchPrompt()
+            }
+            return
+        }
+        guard !isPresenting else { return }
+
+        guard let host = UIApplication.shared.topmostViewController(onlyFullScreen: false) else {
+            guard attempt < 5 else {
+                launchPrompt = MicrophoneLaunchPrompt()
+                return
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                presentIfNeeded(attempt: attempt + 1)
+            }
+            return
+        }
+
+        let alert = UIAlertController(
+            title: L10n.Localizable.Call.Microphone.Preprompt.title,
+            message: L10n.Localizable.Call.Microphone.Preprompt.message,
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: L10n.Localizable.General.confirm, style: .default) { _ in
+            isPresenting = false
+            requestSystemPermissionIfStillUndecided()
+        })
+        isPresenting = true
+        host.present(alert, animated: true)
+    }
+
+    private static func requestSystemPermissionIfStillUndecided() {
+        guard MicrophonePrePrompt.shouldAsk(.microphone) else { return }
+
+        AVAudioSession.sharedInstance().requestRecordPermission { granted in
+            DispatchQueue.main.async {
+                guard granted else { return }
+                NotificationCenter.default.post(name: Notification.Name.UserGrantedAudioPermissions, object: nil)
+            }
+        }
+    }
+}
+
+extension UIViewController {
+
+    /// True when this controller is the in-app call screen, or is presenting it.
+    var containsCallScreen: Bool {
+        if self is CallViewController || self is CallingBottomSheetViewController {
+            return true
+        }
+        if children.contains(where: \.containsCallScreen) {
+            return true
+        }
+        return presentedViewController?.containsCallScreen ?? false
+    }
+}

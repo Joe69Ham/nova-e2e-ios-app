@@ -28,14 +28,16 @@ extension UIApplication: ApplicationProtocol {
         AVAudioSession.sharedInstance().requestRecordPermission { granted in
 
             DispatchQueue.main.async {
-                if !granted {
-                    self.wr_warnAboutMicrophonePermission()
-                }
-
                 if audioPermissionsWereNotDetermined, granted {
                     NotificationCenter.default.post(name: Notification.Name.UserGrantedAudioPermissions, object: nil)
                 }
                 grantedHandler(granted)
+                // After the handler. Accepting a call leaves it when the microphone
+                // stays denied, and that dismissal drops an alert presented on the
+                // call screen. The hint waits until a stable controller can show it.
+                if !granted {
+                    self.wr_presentMicrophoneSettingsHint()
+                }
             }
         }
     }
@@ -96,13 +98,58 @@ extension UIApplication: ApplicationProtocol {
         }
     }
 
-    private class func wr_warnAboutMicrophonePermission() {
-        let alert = UIAlertController.microphonePermissionAlert
+    class func wr_isMicrophoneAccessDenied() -> Bool {
+        AVAudioSession.sharedInstance().recordPermission == .denied
+    }
 
-        if let appDelegate = UIApplication.shared.delegate as? AppDelegate,
-           let rootViewController = appDelegate.mainWindow?.rootViewController {
-            rootViewController.present(alert, animated: true)
+    /// Settings hint for a microphone the user already denied.
+    ///
+    /// The existing alert (`Later` / Open Settings) opens `UIApplication.openSettingsURLString`.
+    /// Presenting it on the window root fails while the call modal is up, which is the
+    /// silent failure on accept. Wait until the app is active and the host can present.
+    /// In-app accept dismisses the call screen first; CallKit keeps it, so that path
+    /// passes `allowOverCallScreen` and shows the hint on the call as soon as the app is active.
+    class func wr_presentMicrophoneSettingsHint(allowOverCallScreen: Bool = false, attempt: Int = 0) {
+        guard !ProcessInfo.processInfo.isRunningTests else { return }
+        guard AVAudioSession.sharedInstance().recordPermission == .denied else { return }
+
+        func retryOrGiveUp() {
+            if attempt < 8 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    UIApplication.wr_presentMicrophoneSettingsHint(
+                        allowOverCallScreen: allowOverCallScreen,
+                        attempt: attempt + 1
+                    )
+                }
+                return
+            }
+            guard !allowOverCallScreen else { return }
+            UIApplication.wr_presentMicrophoneSettingsHint(allowOverCallScreen: true, attempt: 0)
         }
+
+        guard UIApplication.shared.applicationState == .active else {
+            retryOrGiveUp()
+            return
+        }
+
+        guard
+            let host = UIApplication.shared.topmostViewController(onlyFullScreen: false),
+            host.viewIfLoaded?.window != nil,
+            !host.isBeingDismissed,
+            !host.isBeingPresented,
+            !(host is UIAlertController),
+            host.presentedViewController == nil
+        else {
+            retryOrGiveUp()
+            return
+        }
+
+        if host.containsCallScreen, !allowOverCallScreen {
+            retryOrGiveUp()
+            return
+        }
+
+        host.present(UIAlertController.microphonePermissionAlert, animated: true)
     }
 
     private class func wr_warnAboutPhotoLibraryRestricted() {

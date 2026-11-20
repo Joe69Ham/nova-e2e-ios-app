@@ -17,6 +17,7 @@
 //
 
 import Foundation
+import UIKit
 import WireLogging
 import WireNetwork
 import WireSyncEngine
@@ -201,6 +202,7 @@ final class AppStateCalculator {
         )
         delegate?.appStateCalculator(self, didCalculate: appState) {
             completion?()
+            self.offerMicrophoneOnLaunchIfNeeded()
         }
     }
 
@@ -227,7 +229,31 @@ extension AppStateCalculator: ApplicationStateObserving {
 
     func applicationDidBecomeActive() {
         hasEnteredForeground = true
+        let stateBefore = appState
         transition(to: pendingAppState ?? appState)
+        // A state change offers from the transition completion, after the new UI exists.
+        // Returning to the foreground with the same state has no completion, so offer here.
+        if appState == stateBefore {
+            offerMicrophoneOnLaunchIfNeeded()
+        }
+    }
+
+    /// Already signed-in launches never pass through `userAuthenticationDidComplete`.
+    /// Ask once when the session becomes `.authenticated` and again on the next
+    /// foreground, unless a call or the CallKit screen is up.
+    private func offerMicrophoneOnLaunchIfNeeded() {
+        let isAuthenticated: Bool
+        if case .authenticated = appState {
+            isAuthenticated = true
+        } else {
+            isAuthenticated = false
+        }
+        let isApplicationActive = hasEnteredForeground
+            && UIApplication.shared.applicationState != .background
+        MicrophonePrePromptPresenter.offerOnLaunchIfNeeded(
+            isAuthenticated: isAuthenticated,
+            isApplicationActive: isApplicationActive
+        )
     }
 }
 
