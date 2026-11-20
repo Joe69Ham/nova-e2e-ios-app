@@ -241,6 +241,15 @@ extension CallController: ActiveCallViewControllerDelegate {
     }
 }
 
+extension CallController: CallViewControllerDelegate {
+    func callViewControllerDidDisappear(
+        _ callController: CallViewController,
+        for conversation: ZMConversation?
+    ) {
+        activeCallViewControllerDidDisappear(callController, for: conversation)
+    }
+}
+
 // MARK: - WireCallCenterCallErrorObserver
 
 extension CallController: WireCallCenterCallErrorObserver {

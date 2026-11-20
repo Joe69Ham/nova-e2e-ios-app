@@ -162,13 +162,25 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         // NOTE: We resign first reponder for the input bar since it will attempt to restore
         // first responder when the call overlay is interactively dismissed but canceled.
         UIResponder.currentFirst?.resignFirstResponder()
-        var activeCallViewController: UIViewController!
-        let bottomSheetActiveCallViewController = CallingBottomSheetViewController(
-            voiceChannel: voiceChannel,
-            userSession: userSession
-        )
-        bottomSheetActiveCallViewController.delegate = callController
-        activeCallViewController = bottomSheetActiveCallViewController
+        // Audio 1:1 uses the overlay (CallStatusView + CallActionsView). Groups and video keep the bottom sheet.
+        let activeCallViewController: UIViewController
+        if voiceChannel.usesAudioOneOnOneCallScreen {
+            let callViewController = CallViewController(
+                voiceChannel: voiceChannel,
+                selfUser: userSession.selfUser,
+                isOverlayEnabled: true,
+                userSession: userSession
+            )
+            callViewController.delegate = callController
+            activeCallViewController = callViewController
+        } else {
+            let bottomSheetActiveCallViewController = CallingBottomSheetViewController(
+                voiceChannel: voiceChannel,
+                userSession: userSession
+            )
+            bottomSheetActiveCallViewController.delegate = callController
+            activeCallViewController = bottomSheetActiveCallViewController
+        }
 
         let modalVC = ModalPresentationViewController(
             viewController: activeCallViewController,

@@ -170,19 +170,28 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
 
 extension CallInfoViewControllerInput {
     /// Person shown large on an audio call. Video calls keep their own surfaces.
+    /// A 1:1 audio call still resolves the other participant when `accessoryType` is `.none`
+    /// (no call-center initiator) or the accessory user is self (outgoing initiator).
     var audioHeroUser: UserType? {
         guard !isVideoCall else { return nil }
         switch accessoryType {
         case let .avatar(user):
-            return user.value
+            let shown = user.value
+            if shown.isSelfUser, let counterpart = oneOnOneAudioCounterpart {
+                return counterpart
+            }
+            return shown
         case let .participantsList(participants):
             let users: [UserType] = participants.compactMap { row in
                 guard case let .callParticipant(user, _, _) = row else { return nil }
                 return user.value
             }
-            return users.first { !$0.isSelfUser } ?? users.first
+            if let other = users.first(where: { !$0.isSelfUser }) {
+                return other
+            }
+            return oneOnOneAudioCounterpart ?? users.first
         case .none:
-            return nil
+            return oneOnOneAudioCounterpart
         }
     }
 }

@@ -278,6 +278,9 @@ final class CallViewController: UIViewController {
             callGridViewController.view.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             callGridViewController.view.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor)
         ])
+        if isOverlayEnabled {
+            callInfoRootViewController.view.fitIn(view: view)
+        }
     }
 
     private func setupObservers() {
@@ -655,6 +658,8 @@ extension CallViewController {
     }
 
     private var canHideOverlay: Bool {
+        // Audio keeps the name, photo, encryption line and buttons on screen. Video may still reveal the picture.
+        guard callInfoConfiguration.isVideoCall else { return false }
         guard case .established = callInfoConfiguration.state else { return false }
 
         return !shouldOverlayStayVisibleForAutomation

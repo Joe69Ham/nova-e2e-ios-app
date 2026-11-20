@@ -31,6 +31,8 @@ protocol CallInfoViewControllerInput: CallActionsViewInputType, CallStatusViewIn
     var degradationState: CallDegradationState { get }
     var videoPlaceholderState: CallVideoPlaceholderState { get }
     var disableIdleTimer: Bool { get }
+    /// Other person of a 1:1 audio call. Nil for groups, video, and mocks that only set `accessoryType`.
+    var oneOnOneAudioCounterpart: UserType? { get }
 }
 
 // Workaround to make the protocol equatable, it might be possible to conform CallInfoConfiguration
@@ -38,10 +40,13 @@ protocol CallInfoViewControllerInput: CallActionsViewInputType, CallStatusViewIn
 // the `CallInfoRootViewController` generic to work around the `Self` requirement of
 // `Equatable` which we want to avoid.
 extension CallInfoViewControllerInput {
+    var oneOnOneAudioCounterpart: UserType? { nil }
+
     func isEqual(toConfiguration other: CallInfoViewControllerInput) -> Bool {
         accessoryType == other.accessoryType &&
             degradationState == other.degradationState &&
             videoPlaceholderState == other.videoPlaceholderState &&
+            oneOnOneAudioCounterpart?.remoteIdentifier == other.oneOnOneAudioCounterpart?.remoteIdentifier &&
             permissions == other.permissions &&
             disableIdleTimer == other.disableIdleTimer &&
             canToggleMediaType == other.canToggleMediaType &&

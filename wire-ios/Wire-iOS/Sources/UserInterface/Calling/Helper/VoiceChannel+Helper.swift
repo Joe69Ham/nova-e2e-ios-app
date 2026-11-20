@@ -37,4 +37,21 @@ extension VoiceChannel {
     var isGroupCall: Bool {
         conversation?.conversationType == .group
     }
+
+    /// Other person of a 1:1 audio call. Nil for groups, video, and when the conversation has no counterpart.
+    /// Outgoing calls often have no call-center initiator yet (`accessoryType == .none`); the conversation still knows who was called.
+    var audioOneOnOneCounterpart: UserType? {
+        guard !internalIsVideoCall else { return nil }
+        guard conversation?.conversationType == .oneOnOne else { return nil }
+        if let connected = conversation?.connectedUser, !connected.isSelfUser {
+            return connected
+        }
+        return conversation?.localParticipants.first { !$0.isSelfUser }
+    }
+
+    /// In-app audio screen (photo, encryption line, glass buttons). Groups and video stay on the bottom sheet.
+    var usesAudioOneOnOneCallScreen: Bool {
+        guard conversation?.conversationType == .oneOnOne else { return false }
+        return !internalIsVideoCall
+    }
 }
