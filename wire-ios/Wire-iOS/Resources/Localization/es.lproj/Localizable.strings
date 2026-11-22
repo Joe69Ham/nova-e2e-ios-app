@@ -844,6 +844,9 @@
 
 "voice.alert.microphone_warning.title" = "Nova E²E necesita acceso al micrófono";
 
+"voice.alert.microphone_settings_hint.title" = "Microphone is off";
+"voice.alert.microphone_settings_hint.message" = "To make calls and send voice messages, allow microphone access for Nova E²E in Settings.";
+
 "voice.alert.camera_warning.title" = "Nova E²E necesita acceso a la cámara";
 
 "voice.top_overlay.tap_to_return" = "Toca para volver a llamar";

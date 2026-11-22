@@ -31,8 +31,8 @@ extension UIAlertController {
 
     class var microphonePermissionAlert: UIAlertController {
         permissionAlert(
-            title: L10n.Localizable.Voice.Alert.MicrophoneWarning.title,
-            message: "NSMicrophoneUsageDescription".infoPlistLocalized
+            title: L10n.Localizable.Voice.Alert.MicrophoneSettingsHint.title,
+            message: L10n.Localizable.Voice.Alert.MicrophoneSettingsHint.message
         )
     }
 

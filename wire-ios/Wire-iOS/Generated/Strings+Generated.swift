@@ -6979,6 +6979,12 @@ internal enum L10n {
           /// Nova E²E needs access to the camera
           internal static let title = L10n.tr("Localizable", "voice.alert.camera_warning.title", fallback: "Nova E²E needs access to the camera")
         }
+        internal enum MicrophoneSettingsHint {
+          /// To make calls and send voice messages, allow microphone access for Nova E²E in Settings.
+          internal static let message = L10n.tr("Localizable", "voice.alert.microphone_settings_hint.message", fallback: "To make calls and send voice messages, allow microphone access for Nova E²E in Settings.")
+          /// Microphone is off
+          internal static let title = L10n.tr("Localizable", "voice.alert.microphone_settings_hint.title", fallback: "Microphone is off")
+        }
         internal enum MicrophoneWarning {
           /// Nova E²E needs access to the microphone
           internal static let title = L10n.tr("Localizable", "voice.alert.microphone_warning.title", fallback: "Nova E²E needs access to the microphone")
