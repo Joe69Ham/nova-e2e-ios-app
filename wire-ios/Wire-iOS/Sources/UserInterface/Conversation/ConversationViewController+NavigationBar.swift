@@ -204,11 +204,11 @@ extension ConversationViewController {
     private func novaHeaderButtons() -> UIView {
         var knoepfe: [UIButton] = []
         if shouldShowCollectionsButton {
-            knoepfe.append(NovaChatHeader.makeButton(symbol: "magnifyingglass", label: "Suche") { [weak self] in
+            knoepfe.append(NovaChatHeader.makeButton(symbol: "magnifyingglass", label: L10n.Accessibility.Conversation.SearchButton.description) { [weak self] in
                 self?.onSearchButtonPressed(nil)
             })
         }
-        knoepfe.append(NovaChatHeader.makeButton(symbol: "video", label: "Videoanruf") { [weak self] in
+        knoepfe.append(NovaChatHeader.makeButton(symbol: "video", label: CallActions.Label.makeVideoCall) { [weak self] in
             guard let self else { return }
             view.window?.endEditing(true)
             let checker = PrivacyWarningChecker(conversation: conversation, alertType: .outgoingCall) { [self] in
