@@ -299,6 +299,16 @@ extension WireCallCenterV3 {
         )
 
         handleEvent("closed-call") {
+            // Nova E2E: Endgrund + Seite loggen (ohne IDs), um Anrufabbrüche (z. B. Audiofehler) nachzuvollziehen.
+            Self.logger.info(
+                Self.callEndLogMessage(
+                    reason: reason,
+                    closingUserIsSelf: userId.identifier == self.selfUserId.identifier,
+                    previousState: self.callSnapshots[conversationId]?.callState
+                ),
+                attributes: .safePublic
+            )
+
             self.handle(
                 callState: .terminating(reason: reason),
                 conversationId: conversationId,
@@ -306,6 +316,21 @@ extension WireCallCenterV3 {
                 userId: userId
             )
         }
+    }
+
+    /// Builds the log line for a closed call. Contains no user or conversation identifiers.
+    /// - Parameters:
+    ///   - reason: The reason reported by AVS.
+    ///   - closingUserIsSelf: Whether the user id AVS reported with the close event is the self user.
+    ///   - previousState: The last known call state before the close event, if any.
+    static func callEndLogMessage(
+        reason: CallClosedReason,
+        closingUserIsSelf: Bool,
+        previousState: CallState?
+    ) -> String {
+        let side = closingUserIsSelf ? "self" : "remote"
+        let previous = previousState.map { "\($0)" } ?? "none"
+        return "call ended: reason=\(reason) (\(reason.rawValue)), user=\(side), previousState=\(previous)"
     }
 
     /// Handles call metrics.
