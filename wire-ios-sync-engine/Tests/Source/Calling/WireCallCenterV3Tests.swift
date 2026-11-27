@@ -275,6 +275,39 @@ final class WireCallCenterV3Tests: MessagingTest {
         }
     }
 
+    // MARK: - Nova E2E: call end log line
+
+    func testThatCallEndLogMessage_ContainsReasonSideAndPreviousState() {
+        // when
+        let message = WireCallCenterV3.callEndLogMessage(
+            reason: .inputOutputError,
+            closingUserIsSelf: false,
+            previousState: .established
+        )
+
+        // then
+        XCTAssertEqual(
+            message,
+            "call ended: reason=inputOutputError (\(CallClosedReason.inputOutputError.rawValue)), "
+                + "user=remote, previousState=established"
+        )
+    }
+
+    func testThatCallEndLogMessage_ForSelfWithoutPreviousState() {
+        // when
+        let message = WireCallCenterV3.callEndLogMessage(
+            reason: .normal,
+            closingUserIsSelf: true,
+            previousState: nil
+        )
+
+        // then
+        XCTAssertEqual(
+            message,
+            "call ended: reason=normal (\(CallClosedReason.normal.rawValue)), user=self, previousState=none"
+        )
+    }
+
     func testThatTheMissedCallHandlerPostANotification() {
         // given
         let conversationId = AVSIdentifier.stub
