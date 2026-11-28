@@ -1448,6 +1448,12 @@ public final class SessionManager: NSObject, SessionManagerType {
         callNotificationStyleChangeGate.request(style)
     }
 
+    /// Nova E2E: Applies a deferred CallKit/push switch if no call is in progress anymore. Safety net for calls whose
+    /// end was not reported (e.g. the session holding the call was closed), so the switch cannot stay pending.
+    func reevaluateDeferredCallNotificationStyle() {
+        callNotificationStyleChangeGate.callStateDidChange()
+    }
+
     private var isCallBlockingCallNotificationStyleChange: Bool {
         var sessions = Array(backgroundUserSessions.values)
         if let activeUserSession, !sessions.contains(where: { $0 === activeUserSession }) {
@@ -1780,6 +1786,7 @@ extension SessionManager {
 
     @objc
     private func applicationDidBecomeActive(_ note: Notification) {
+        reevaluateDeferredCallNotificationStyle()
         guard let session = activeUserSession, session.isLoggedIn else { return }
         session.checkE2EICertificateExpiryStatus()
 
@@ -1967,6 +1974,10 @@ extension SessionManager: NotificationContext {
     }
 
     fileprivate func notifyUserSessionDestroyed(_ accountId: UUID) {
+        // Nova E2E: a call of the closed session no longer blocks a deferred CallKit/push switch (gate is main-only).
+        DispatchQueue.main.async { [weak self] in
+            self?.reevaluateDeferredCallNotificationStyle()
+        }
         NotificationInContext(
             name: sessionManagerDestroyedSessionNotificationName,
             context: self,

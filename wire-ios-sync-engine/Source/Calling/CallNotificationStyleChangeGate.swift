@@ -85,24 +85,23 @@ final class CallNotificationStyleChangeGate {
 }
 
 /// Forwards every call state change in all user sessions to a closure.
-final class CallStateChangeForwarder: WireCallCenterCallStateObserver {
+///
+/// Observes the raw call state notification instead of `addGlobalCallStateObserver`: that observer only fires when
+/// caller and conversation can still be fetched, so the final `.terminating` of a call in a deleted or left
+/// conversation would be lost and a deferred style change would never be applied.
+final class CallStateChangeForwarder {
 
     private let onChange: () -> Void
     private var token: AnyObject?
 
     init(onChange: @escaping () -> Void) {
         self.onChange = onChange
-        token = WireCallCenterV3.addGlobalCallStateObserver(observer: self)
-    }
-
-    func callCenterDidChange(
-        callState: CallState,
-        conversation: ZMConversation,
-        caller: UserType,
-        timestamp: Date?,
-        previousCallState: CallState?
-    ) {
-        onChange()
+        token = NotificationInContext.addUnboundedObserver(
+            name: WireCallCenterCallStateNotification.notificationName,
+            context: nil
+        ) { [weak self] _ in
+            self?.onChange()
+        }
     }
 }
 
