@@ -845,7 +845,7 @@
 "voice.alert.microphone_warning.title" = "„Nova E²E“ būtina prieiga prie mikrofono";
 
 "voice.alert.microphone_settings_hint.title" = "Mikrofonas išjungtas";
-"voice.alert.microphone_settings_hint.message" = "Norėdami skambinti ir siųsti balso žinutes, nustatymuose leiskite Nova E²E naudoti mikrofoną.";
+"voice.alert.microphone_settings_hint.message" = "Norėdami skambinti ir siųsti balso žinutes, nustatymuose leiskite „Nova E²E“ naudoti mikrofoną.";
 
 "voice.alert.camera_warning.title" = "„Nova E²E“ būtina prieiga prie kameros";
 
@@ -2275,6 +2275,6 @@
 /* Nova E2E */
 "call.status.end_to_end_encrypted" = "Šifruota visapusiškai";
 "call.microphone.preprompt.title" = "Mikrofonas";
-"call.microphone.preprompt.message" = "Nova E²E reikia mikrofono, kad galėtumėte atsiliepti į skambučius, taip pat iš užrakinimo ekrano.";
+"call.microphone.preprompt.message" = "„Nova E²E“ reikia mikrofono, kad galėtumėte atsiliepti į skambučius, taip pat iš užrakinimo ekrano.";
 "nova.profile.picture.view" = "Peržiūrėti";
 "nova.image.viewer.close" = "Uždaryti";

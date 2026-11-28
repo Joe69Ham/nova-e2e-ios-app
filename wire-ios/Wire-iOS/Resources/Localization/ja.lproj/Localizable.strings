@@ -2275,6 +2275,6 @@
 /* Nova E2E */
 "call.status.end_to_end_encrypted" = "エンドツーエンド暗号化";
 "call.microphone.preprompt.title" = "マイク";
-"call.microphone.preprompt.message" = "ロック画面からも通話に応答できるように、Nova E²E はマイクを使用します。";
+"call.microphone.preprompt.message" = "ロック画面からも通話に応答できるように、Nova E²E にはマイクが必要です。";
 "nova.profile.picture.view" = "表示";
 "nova.image.viewer.close" = "閉じる";
