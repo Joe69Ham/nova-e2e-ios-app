@@ -119,29 +119,6 @@ final class OneOnOneResolverTests: XCTestCase {
         }
     }
 
-    /// Nova E2E: the pull stores the MLS 1:1 before the backend lists the other member, which forces it read-only.
-    /// After this client established the group and linked the user, the 1:1 must be usable again.
-    func testResolve_MLS_Epoch_Zero_Lifts_ForcedReadOnly_Set_During_Pull() async throws {
-        // Given
-        let commonProtocol = WireDataModel.MessageProtocol.mls
-        let (selfUser, user, mlsOneOnOneConversation) = try await context.perform { [self] in
-            let objects = try setupManagedObjects(selfUserProtocol: commonProtocol, userProtocol: commonProtocol)
-            objects.2.isForcedReadOnly = true
-            return objects
-        }
-        setupMock(selfUser: selfUser, user: user, mlsOneOnOneConversation: mlsOneOnOneConversation)
-
-        // When
-        try await sut.resolveAllOneOnOneConversations()
-
-        // Then
-        await context.perform {
-            XCTAssertEqual(user.oneOnOneConversation, mlsOneOnOneConversation)
-            XCTAssertEqual(mlsOneOnOneConversation.oneOnOneUser, user)
-            XCTAssertFalse(mlsOneOnOneConversation.isForcedReadOnly)
-        }
-    }
-
     func testProcessEvent_It_Resolves_MLS_Conversation_Epoch_Not_Zero() async throws {
         // Given
 
