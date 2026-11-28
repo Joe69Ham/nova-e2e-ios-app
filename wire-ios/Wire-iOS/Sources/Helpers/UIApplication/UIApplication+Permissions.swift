@@ -123,7 +123,12 @@ extension UIApplication: ApplicationProtocol {
                 }
                 return
             }
-            guard !allowOverCallScreen else { return }
+            guard !allowOverCallScreen else {
+                // Nova E2E: do not drop the hint after ~6 s (e.g. UI still busy after accepting a call):
+                // show it the next time the app becomes active instead.
+                wr_presentMicrophoneSettingsHintWhenNextActive()
+                return
+            }
             UIApplication.wr_presentMicrophoneSettingsHint(allowOverCallScreen: true, attempt: 0)
         }
 
@@ -150,6 +155,24 @@ extension UIApplication: ApplicationProtocol {
         }
 
         host.present(UIAlertController.microphonePermissionAlert, animated: true)
+    }
+
+    /// One pending retry of the microphone settings hint (at most one observer at a time).
+    private static var microphoneSettingsHintRetryToken: NSObjectProtocol?
+
+    private class func wr_presentMicrophoneSettingsHintWhenNextActive() {
+        guard microphoneSettingsHintRetryToken == nil else { return }
+        microphoneSettingsHintRetryToken = NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            if let token = microphoneSettingsHintRetryToken {
+                NotificationCenter.default.removeObserver(token)
+                microphoneSettingsHintRetryToken = nil
+            }
+            UIApplication.wr_presentMicrophoneSettingsHint()
+        }
     }
 
     private class func wr_warnAboutPhotoLibraryRestricted() {
