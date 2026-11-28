@@ -529,6 +529,7 @@
 				AudioRecordKeyboardViewControllerSnapshotTests.swift,
 				AudioRecordKeyboardViewControllerTests.swift,
 				AudioRecordViewControllerTests.swift,
+				AudioRecorderCallGuardTests.swift,
 				Authentication/AccountAlreadyLoggedInPolicyTests.swift,
 				Authentication/AuthenticationInterfaceBuilderTests.swift,
 				Authentication/AuthenticationStateControllerTests.swift,
