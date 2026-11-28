@@ -138,7 +138,7 @@ enum CallHeroImageBlur {
         filter.setValue(ciImage.clampedToExtent(), forKey: kCIInputImageKey)
         filter.setValue(radius, forKey: kCIInputRadiusKey)
         guard let output = filter.outputImage else { return image }
-        let cropped = output.cropped(to: ciImage.extent)
+        let cropped = output.cropped(to: ciImage.extent.integral)
         guard let cgImage = context.createCGImage(cropped, from: cropped.extent) else { return image }
         return UIImage(cgImage: cgImage, scale: image.scale, orientation: image.imageOrientation)
     }
