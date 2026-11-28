@@ -2276,5 +2276,5 @@
 "call.status.end_to_end_encrypted" = "Сквозное шифрование";
 "call.microphone.preprompt.title" = "Микрофон";
 "call.microphone.preprompt.message" = "Nova E²E нужен микрофон, чтобы вы могли отвечать на звонки, в том числе с экрана блокировки.";
-"nova.profile.picture.view" = "Открыть";
+"nova.profile.picture.view" = "Посмотреть";
 "nova.image.viewer.close" = "Закрыть";

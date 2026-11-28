@@ -2273,7 +2273,7 @@
 "account_blocked.generic_error.alert.retry" = "Retry";
 
 /* Nova E2E */
-"call.status.end_to_end_encrypted" = "Šifruota visapusiškai";
+"call.status.end_to_end_encrypted" = "Užšifruota ištisiniu šifravimu";
 "call.microphone.preprompt.title" = "Mikrofonas";
 "call.microphone.preprompt.message" = "„Nova E²E“ reikia mikrofono, kad galėtumėte atsiliepti į skambučius, taip pat iš užrakinimo ekrano.";
 "nova.profile.picture.view" = "Peržiūrėti";

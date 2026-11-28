@@ -2275,6 +2275,6 @@
 /* Nova E2E */
 "call.status.end_to_end_encrypted" = "Szyfrowanie end-to-end";
 "call.microphone.preprompt.title" = "Mikrofon";
-"call.microphone.preprompt.message" = "Nova E²E potrzebuje mikrofonu, abyś mógł odbierać połączenia, także z ekranu blokady.";
+"call.microphone.preprompt.message" = "Nova E²E potrzebuje mikrofonu, aby można było odbierać połączenia, także z ekranu blokady.";
 "nova.profile.picture.view" = "Pokaż";
 "nova.image.viewer.close" = "Zamknij";
