@@ -81,7 +81,11 @@ final class CallAudioBackdropView: UIView {
         gradient.frame = bounds
     }
 
+    /// Increases with every `setHeroImage`, so a slower blur of an older image cannot overwrite a newer one.
+    private var heroImageGeneration = 0
+
     func setHeroImage(_ image: UIImage?) {
+        heroImageGeneration += 1
         guard let image else {
             showGradient()
             return
@@ -91,7 +95,17 @@ final class CallAudioBackdropView: UIView {
         photoView.isHidden = false
         blurView.isHidden = false
         dimView.isHidden = false
-        photoView.image = CallHeroImageBlur.blurred(image)
+        // The visual effect view already blurs on top; show the photo at once and swap in the pre-blurred
+        // version when it is ready. The Gaussian blur runs off the main thread so the call screen does not stall.
+        photoView.image = image
+        let generation = heroImageGeneration
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let blurred = CallHeroImageBlur.blurred(image)
+            DispatchQueue.main.async {
+                guard let self, generation == self.heroImageGeneration else { return }
+                self.photoView.image = blurred
+            }
+        }
     }
 
     private func showGradient() {
@@ -105,13 +119,24 @@ final class CallAudioBackdropView: UIView {
 
 enum CallHeroImageBlur {
 
+    /// `CIContext` is thread-safe; blurring runs on a background queue.
     private static let context = CIContext(options: nil)
 
+    /// Large photos are blurred at this size at most; the result is fully blurred anyway, so detail is not lost.
+    private static let maxPixelSide: CGFloat = 512
+
     static func blurred(_ image: UIImage) -> UIImage {
-        guard let ciImage = CIImage(image: image) else { return image }
+        guard var ciImage = CIImage(image: image) else { return image }
         guard let filter = CIFilter(name: "CIGaussianBlur") else { return image }
+        var radius: CGFloat = 40
+        let longestSide = max(ciImage.extent.width, ciImage.extent.height)
+        if longestSide > maxPixelSide {
+            let scale = maxPixelSide / longestSide
+            ciImage = ciImage.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+            radius *= scale
+        }
         filter.setValue(ciImage.clampedToExtent(), forKey: kCIInputImageKey)
-        filter.setValue(40, forKey: kCIInputRadiusKey)
+        filter.setValue(radius, forKey: kCIInputRadiusKey)
         guard let output = filter.outputImage else { return image }
         let cropped = output.cropped(to: ciImage.extent)
         guard let cgImage = context.createCGImage(cropped, from: cropped.extent) else { return image }
