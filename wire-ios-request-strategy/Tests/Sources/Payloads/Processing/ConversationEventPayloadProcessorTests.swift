@@ -754,6 +754,39 @@ final class ConversationEventPayloadProcessorTests: MessagingTestBase {
         }
     }
 
+    /// Nova E2E: a new MLS 1:1 (epoch 0) arrives without the other member until the first commit. It must not be
+    /// forced read-only or marked invalid, otherwise the client that establishes it can never use it.
+    func testUpdateOrCreateConversation_OneToOne_KeepsNotYetEstablishedMLSUsable() async throws {
+        // given
+        let qualifiedID = QualifiedID(uuid: .create(), domain: owningDomain)
+        let payload = await syncMOC.perform { [self] in
+            let selfUser = ZMUser.selfUser(in: syncMOC)
+            let selfMember = Payload.ConversationMember(qualifiedID: selfUser.qualifiedID!)
+            let members = Payload.ConversationMembers(selfMember: selfMember, others: [])
+            return Payload.Conversation(
+                qualifiedID: qualifiedID,
+                type: BackendConversationType.oneOnOne.rawValue,
+                members: members,
+                messageProtocol: "mls",
+                epoch: 0
+            )
+        }
+
+        // when
+        await sut.updateOrCreateConversation(
+            from: payload,
+            in: syncMOC
+        )
+
+        // then
+        try await syncMOC.perform { [self] in
+            let conversation = try XCTUnwrap(ZMConversation.fetch(with: qualifiedID, in: syncMOC))
+            XCTAssertEqual(conversation.messageProtocol, .mls)
+            XCTAssertFalse(conversation.isForcedReadOnly)
+            XCTAssertNotEqual(conversation.mlsStatus, .invalid)
+        }
+    }
+
     func testUpdateOrCreateConversation_OneToOne_CreatesConversation() async throws {
         // given
         sut = ConversationEventPayloadProcessor(

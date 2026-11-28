@@ -109,6 +109,15 @@ extension ConversationLocalStore {
             // the MLS group invalid (which wipes it and drops the user back to the read-only Proteus
             // conversation). Only do so when there is genuinely no user behind the conversation
             // (e.g. a malformed/empty 1:1 that was never linked). [WPB-24403]
+            //
+            // Nova E2E: an MLS 1:1 that is not established yet (epoch 0, not ready locally) has no other member on the
+            // backend until the first commit — that is expected, not malformed. Forcing it read-only/invalid here left
+            // the 1:1 this client then establishes itself unusable (no input bar, no calls, group wiped).
+            if localConversation.messageProtocol == .mls,
+               localConversation.epoch == 0,
+               localConversation.mlsStatus != .ready {
+                return
+            }
             if localConversation.oneOnOneUser == nil {
                 localConversation.isForcedReadOnly = true
                 if localConversation.messageProtocol.isOne(of: .mls, .mixed) {

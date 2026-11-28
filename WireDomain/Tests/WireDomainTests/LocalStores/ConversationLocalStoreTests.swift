@@ -573,6 +573,32 @@ final class ConversationLocalStoreTests: XCTestCase {
         }
     }
 
+    /// Nova E2E: before the first commit the backend lists no other member of a new MLS 1:1. That 1:1 must stay
+    /// usable so this client can establish it (otherwise: read-only, no calls, group wiped as invalid).
+    func testLinkOneOnOneUserIfNeeded_GivenNotYetEstablishedMLSOneOnOne_ItKeepsItUsable() async {
+        // Given a freshly pulled MLS 1:1: epoch 0, not ready, no linked user, no other participant.
+        let conversation = await context.perform { [self] in
+            _ = modelHelper.createSelfUser(in: context)
+            return modelHelper.createMLSConversation(
+                mlsStatus: .pendingJoin,
+                conversationType: .oneOnOne,
+                epoch: 0,
+                in: context
+            )
+        }
+
+        // When
+        await context.perform { [self] in
+            sut.linkOneOnOneUserIfNeeded(for: conversation)
+        }
+
+        // Then
+        await context.perform {
+            XCTAssertEqual(conversation.mlsStatus, .pendingJoin)
+            XCTAssertFalse(conversation.isForcedReadOnly)
+        }
+    }
+
     func testLinkOneOnOneUserIfNeeded_GivenNoLinkedUserAndNoParticipants_ItInvalidatesMLSConversation() async {
         // Given an MLS 1:1 with no linked one-on-one user (a genuinely empty/malformed 1:1).
         let conversation = await context.perform { [self] in
