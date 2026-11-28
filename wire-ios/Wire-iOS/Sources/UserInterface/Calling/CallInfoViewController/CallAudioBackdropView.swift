@@ -38,9 +38,10 @@ final class CallAudioBackdropView: UIView {
         photoView.clipsToBounds = true
         dimView.backgroundColor = UIColor(white: 0, alpha: 0.42)
         gradient.colors = [
-            // #1A1D22 / #0B0D10 (UIColor(novaHex:) ist nur in WireDesign sichtbar)
+            // #1A1D22 / #24292E / #0B0D10 (UIColor(novaHex:) ist nur in WireDesign sichtbar).
+            // Fest dunkel: der Anrufbildschirm hat immer weiße Schrift; `accent900` wäre im hellen Modus weiß.
             UIColor(red: 26 / 255, green: 29 / 255, blue: 34 / 255, alpha: 1).cgColor,
-            NovaWebColors.accent900.cgColor,
+            UIColor(red: 36 / 255, green: 41 / 255, blue: 46 / 255, alpha: 1).cgColor,
             UIColor(red: 11 / 255, green: 13 / 255, blue: 16 / 255, alpha: 1).cgColor
         ]
         gradient.locations = [0, 0.55, 1]
