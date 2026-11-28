@@ -466,6 +466,11 @@ final class AudioRecordKeyboardViewController: UIViewController, AudioRecordBase
 
     @objc
     func recordButtonPressed(_ sender: AnyObject!) {
+        // Nova E2E: a call may have started after this keyboard was opened; the recorder then refuses silently,
+        // so tell the user why nothing happens (same hint as when opening the audio keyboard during a call).
+        if CameraAccess.displayAlertIfOngoingCall(at: .recordAudioMessage, from: self) {
+            return
+        }
         recorder.startRecording { _ in
             self.state = .recording
             self.delegate?.audioRecordViewControllerDidStartRecording(self)
