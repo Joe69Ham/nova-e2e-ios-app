@@ -275,6 +275,8 @@ public struct OneOnOneResolver: OneOnOneResolverProtocol {
         userID: WireDataModel.QualifiedID
     ) async throws {
         try await context.perform {
+            defer { Self.liftForcedReadOnlyAfterMigration(of: mlsConversation, for: user) }
+
             guard !(mlsConversation.migratedToMLS && user.oneOnOneConversation == mlsConversation) else {
                 // no op
                 return
@@ -286,6 +288,22 @@ public struct OneOnOneResolver: OneOnOneResolverProtocol {
                 in: context
             )
         }
+    }
+
+    /// Nova E2E: When this client establishes the MLS 1:1 itself (epoch 0), the pull stores it before the backend lists
+    /// the other member, so `linkOneOnOneUserIfNeeded` forces it read-only. `setReadOnly(false)` in
+    /// `resolveOneOnOneConversation` ran earlier on the old Proteus 1:1, and this client never gets a welcome that
+    /// would resolve again: the MLS 1:1 stayed read-only (no input bar, no call buttons, incoming messages dropped).
+    /// Lift the flag once the MLS 1:1 is linked to the user. A no-common-protocol 1:1 never reaches this path.
+    static func liftForcedReadOnlyAfterMigration(of mlsConversation: ZMConversation, for user: ZMUser) {
+        guard
+            mlsConversation.isForcedReadOnly,
+            mlsConversation.oneOnOneUser == user,
+            user.oneOnOneConversation == mlsConversation
+        else { return }
+
+        mlsConversation.isForcedReadOnly = false
+        WireLogger.conversation.info("lifted forced read-only on resolved mls 1-1 conversation", attributes: .safePublic)
     }
 
     private func setReadOnly(
