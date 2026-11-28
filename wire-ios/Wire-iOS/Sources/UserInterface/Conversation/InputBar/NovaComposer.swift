@@ -36,7 +36,7 @@ enum NovaComposer {
     static let gap: CGFloat = 8
     static let dockHeight: CGFloat = 62
 
-    static let iconColor = UIColor(red: 238 / 255, green: 241 / 255, blue: 244 / 255, alpha: 1)
+    static let iconColor = NovaWebColors.foreground
     static let darkIconColor = UIColor(red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: 1)
 
     /// Glas-„+“ (`.nova-input-plus`)
@@ -100,11 +100,13 @@ enum NovaComposer {
     /// Glas-Leiste hinter „+“, Feld und Mikro (`.conversation-input-bar__input`): Verlauf Weiß .12 → .04,
     /// Rand .14, Radius 26, obere Lichtkante, Schatten 0 14 34 / .55
     static func makeDock() -> UIView {
-        let dock = NovaGradientView(colors: [UIColor(white: 1, alpha: 0.12), UIColor(white: 1, alpha: 0.04)])
+        let dock = NovaGradientView(colors: [NovaWebColors.glass(alpha: 0.12), NovaWebColors.glass(alpha: 0.04)])
         dock.layer.cornerRadius = 26
         dock.layer.cornerCurve = .continuous
         dock.layer.borderWidth = 1
-        dock.layer.borderColor = UIColor(white: 1, alpha: 0.14).cgColor
+        dock.updateNovaLayerColors { [weak dock] traits in
+            dock?.layer.borderColor = NovaWebColors.glass(alpha: 0.14).resolvedColor(with: traits).cgColor
+        }
         dock.isUserInteractionEnabled = false
         return dock
     }
@@ -112,11 +114,18 @@ enum NovaComposer {
     /// Eingabefeld (`.input-bar-field`): Weiß .06, Rand rgba(225,230,235,.26), Radius 22
     static func makeField() -> UIView {
         let field = UIView()
-        field.backgroundColor = UIColor(white: 1, alpha: 0.06)
+        field.backgroundColor = NovaWebColors.glass(alpha: 0.06)
         field.layer.cornerRadius = 22
         field.layer.cornerCurve = .continuous
         field.layer.borderWidth = 1
-        field.layer.borderColor = UIColor(red: 225 / 255, green: 230 / 255, blue: 235 / 255, alpha: 0.26).cgColor
+        field.updateNovaLayerColors { [weak field] traits in
+            field?.layer.borderColor = NovaWebColors.adaptive(
+                light: 0x24292E,
+                dark: 0xE1E6EB,
+                lightAlpha: 0.26,
+                darkAlpha: 0.26
+            ).resolvedColor(with: traits).cgColor
+        }
         field.isUserInteractionEnabled = false
         return field
     }
@@ -127,10 +136,20 @@ final class NovaGradientView: UIView {
 
     override class var layerClass: AnyClass { CAGradientLayer.self }
 
+    private let colors: [UIColor]
+
     init(colors: [UIColor]) {
+        self.colors = colors
         super.init(frame: .zero)
+        updateColors()
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: NovaGradientView, _) in
+            view.updateColors()
+        }
+    }
+
+    private func updateColors() {
         let verlauf = layer as! CAGradientLayer
-        verlauf.colors = colors.map(\.cgColor)
+        verlauf.colors = colors.map { $0.resolvedColor(with: traitCollection).cgColor }
     }
 
     @available(*, unavailable)
@@ -177,13 +196,15 @@ final class NovaInputMenuView: UIView {
         super.init(frame: .zero)
 
         let hintergrund = NovaGradientView(colors: [
-            UIColor(red: 44 / 255, green: 48 / 255, blue: 54 / 255, alpha: 0.92),
-            UIColor(red: 20 / 255, green: 22 / 255, blue: 26 / 255, alpha: 0.96)
+            NovaWebColors.adaptive(light: 0xF4F6F8, dark: 0x2C3036, darkAlpha: 0.92),
+            NovaWebColors.adaptive(light: 0xE4E9EE, dark: 0x14161A, darkAlpha: 0.96)
         ])
         hintergrund.layer.cornerRadius = 22
         hintergrund.layer.cornerCurve = .continuous
         hintergrund.layer.borderWidth = 1
-        hintergrund.layer.borderColor = UIColor(white: 1, alpha: 0.14).cgColor
+        hintergrund.updateNovaLayerColors { [weak hintergrund] traits in
+            hintergrund?.layer.borderColor = NovaWebColors.glass(alpha: 0.14).resolvedColor(with: traits).cgColor
+        }
         hintergrund.clipsToBounds = true
         hintergrund.translatesAutoresizingMaskIntoConstraints = false
         addSubview(hintergrund)
@@ -320,8 +341,10 @@ private final class NovaMenuTile: UIControl {
         kreis.isUserInteractionEnabled = false
         kreis.layer.cornerRadius = 23
         kreis.layer.borderWidth = 1
-        kreis.layer.borderColor = UIColor(white: 1, alpha: 0.24).cgColor
-        kreis.backgroundColor = UIColor(white: 1, alpha: 0.1)
+        kreis.updateNovaLayerColors { [weak kreis] traits in
+            kreis?.layer.borderColor = NovaWebColors.glass(alpha: 0.24).resolvedColor(with: traits).cgColor
+        }
+        kreis.backgroundColor = NovaWebColors.glass(alpha: 0.1)
         kreis.translatesAutoresizingMaskIntoConstraints = false
         addSubview(kreis)
 
@@ -378,7 +401,7 @@ private final class NovaMenuTile: UIControl {
     }
 
     override var isHighlighted: Bool {
-        didSet { kreis.backgroundColor = UIColor(white: 1, alpha: isHighlighted ? 0.22 : 0.1) }
+        didSet { kreis.backgroundColor = NovaWebColors.glass(alpha: isHighlighted ? 0.22 : 0.1) }
     }
 }
 
@@ -401,7 +424,9 @@ private final class NovaMenuRow: UIControl {
         kreis.isUserInteractionEnabled = false
         kreis.layer.cornerRadius = 18
         kreis.layer.borderWidth = 1
-        kreis.layer.borderColor = UIColor(white: 1, alpha: 0.3).cgColor
+        kreis.updateNovaLayerColors { [weak kreis = self.kreis] traits in
+            kreis?.layer.borderColor = NovaWebColors.glass(alpha: 0.3).resolvedColor(with: traits).cgColor
+        }
         kreis.clipsToBounds = true
         ring.type = .radial
         ring.colors = [UIColor(white: 1, alpha: 0.22).cgColor, UIColor(white: 1, alpha: 0.07).cgColor]
@@ -445,6 +470,6 @@ private final class NovaMenuRow: UIControl {
     }
 
     override var isHighlighted: Bool {
-        didSet { backgroundColor = isHighlighted ? UIColor(white: 1, alpha: 0.08) : .clear }
+        didSet { backgroundColor = isHighlighted ? NovaWebColors.glass(alpha: 0.08) : .clear }
     }
 }

@@ -17,6 +17,7 @@
 //
 
 import UIKit
+import WireDesign
 
 /// Nova E2E (Joe, 16.11.2026): Lesestatus wie WhatsApp statt Auge – 1 grauer Haken = gesendet, 2 graue = zugestellt,
 /// 2 blaue = gelesen (Nova-Blau aus dem App-Icon D). Ist die Lesebestätigung beim Empfänger aus, bleibt es bei 2 grauen.
@@ -25,8 +26,8 @@ enum NovaTicks {
     static let isEnabled = true
 
     /// Nova-Blau: Mitte des Blau-Schimmers von Icon D (#22d3ee → #3b82f6)
-    static let readColor = UIColor(red: 0x2E / 255, green: 0xAB / 255, blue: 0xF2 / 255, alpha: 1)
-    static let greyColor = UIColor(white: 1, alpha: 0.55)
+    static let readColor = NovaWebColors.adaptive(light: 0x005B88, dark: 0x2EABF2)
+    static let greyColor = NovaWebColors.adaptive(light: 0x424A52, dark: 0xFFFFFF, darkAlpha: 0.55)
 
     /// Ein oder zwei Haken (13 × 13 pt, passt in die bisherige Statusfläche)
     static func image(count: Int, color: UIColor) -> UIImage {

@@ -205,7 +205,7 @@ private final class NovaCallCell: UITableViewCell {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         backgroundColor = .clear
         let highlight = UIView()
-        highlight.backgroundColor = UIColor(white: 1, alpha: 0.05)
+        highlight.backgroundColor = NovaWebColors.glass(alpha: 0.05)
         selectedBackgroundView = highlight
 
         avatarView.translatesAutoresizingMaskIntoConstraints = false
@@ -225,7 +225,7 @@ private final class NovaCallCell: UITableViewCell {
         phoneButton.accessibilityTraits.insert(.startsMediaSession)
         phoneButton.addAction(UIAction { [weak self] _ in self?.onCall?(false) }, for: .touchUpInside)
 
-        separator.backgroundColor = UIColor(white: 1, alpha: 0.07)
+        separator.backgroundColor = NovaWebColors.glass(alpha: 0.07)
         separator.translatesAutoresizingMaskIntoConstraints = false
 
         [avatarView, nameLabel, videoButton, phoneButton, separator].forEach(contentView.addSubview)

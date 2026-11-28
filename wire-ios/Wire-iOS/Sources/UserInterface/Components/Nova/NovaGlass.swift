@@ -17,6 +17,7 @@
 //
 
 import UIKit
+import WireDesign
 
 /// Nova E2E: Glas-Bausteine der Chatliste wie in der Web-Vorschau (novae2e.less, Joe 16.11.2026).
 /// Schalter: `useListCards`, `usePendingClock` (false = Wire-Darstellung, abgeschaltet, nicht gelöscht).
@@ -25,7 +26,7 @@ enum NovaGlass {
     static let useListCards = true
     static let usePendingClock = true
 
-    private static let silberHell = UIColor(red: 0xEE / 255, green: 0xF1 / 255, blue: 0xF4 / 255, alpha: 1)
+    private static let silberHell = NovaWebColors.foreground
 
     /// `.nova-pearl`: rund, Rand rgba(255,255,255,.16), Glas (Verlauf .24 → .03), Schatten 0 6 16 / .45
     static func stylePearl(_ button: UIButton, size: CGFloat) {
@@ -34,11 +35,15 @@ enum NovaGlass {
         button.heightAnchor.constraint(equalToConstant: size).isActive = true
         button.layer.cornerRadius = size / 2
         button.layer.borderWidth = 1
-        button.layer.borderColor = UIColor(white: 1, alpha: 0.16).cgColor
-        button.backgroundColor = UIColor(white: 1, alpha: 0.08)
+        button.backgroundColor = NovaWebColors.glass(alpha: 0.08)
         let glas = CAGradientLayer()
         glas.type = .radial
-        glas.colors = [UIColor(white: 1, alpha: 0.24).cgColor, UIColor(white: 1, alpha: 0.03).cgColor]
+        button.updateNovaLayerColors { [weak button] traits in
+            button?.layer.borderColor = NovaWebColors.glass(alpha: 0.16).resolvedColor(with: traits).cgColor
+            glas.colors = [0.24, 0.03].map {
+                NovaWebColors.glass(alpha: $0).resolvedColor(with: traits).cgColor
+            }
+        }
         glas.startPoint = CGPoint(x: 0.3, y: 0.18)
         glas.endPoint = CGPoint(x: 1.2, y: 1.2)
         glas.frame = CGRect(x: 0, y: 0, width: size, height: size)
@@ -53,13 +58,15 @@ enum NovaGlass {
 
     /// Suchfeld als Glas mit Rand rgba(255,255,255,.14) (`.input-group:has(search-conversations)`)
     static func styleSearchField(_ field: UITextField) {
-        field.backgroundColor = UIColor(white: 1, alpha: 0.08)
+        field.backgroundColor = NovaWebColors.glass(alpha: 0.08)
         field.layer.cornerRadius = 12
         field.layer.cornerCurve = .continuous
         field.layer.borderWidth = 1
-        field.layer.borderColor = UIColor(white: 1, alpha: 0.14).cgColor
+        field.updateNovaLayerColors { [weak field] traits in
+            field?.layer.borderColor = NovaWebColors.glass(alpha: 0.14).resolvedColor(with: traits).cgColor
+        }
         field.clipsToBounds = true
-        field.textColor = UIColor(red: 0xF2 / 255, green: 0xF4 / 255, blue: 0xF6 / 255, alpha: 1)
+        field.textColor = NovaWebColors.adaptive(light: 0x24292E, dark: 0xF2F4F6)
     }
 
     /// Gewählte Unterhaltung als Glas-Karte: Verlauf 90° rgba(255,255,255,.13) → .04, silberne Kante links 3 pt
@@ -72,11 +79,15 @@ enum NovaGlass {
         karte.name = name
         view.layer.insertSublayer(karte, at: 0)
         karte.frame = view.bounds.insetBy(dx: 6, dy: 2)
+        karte.updateColors(with: view.traitCollection)
     }
 
     /// In `layoutSubviews` der Zeile aufrufen, damit die Karte die Größe mitnimmt
     static func layoutCard(in view: UIView) {
-        view.layer.sublayers?.filter { $0.name == "nova-karte" }.forEach { $0.frame = view.bounds.insetBy(dx: 6, dy: 2) }
+        view.layer.sublayers?.compactMap { $0 as? NovaCardLayer }.forEach {
+            $0.frame = view.bounds.insetBy(dx: 6, dy: 2)
+            $0.updateColors(with: view.traitCollection)
+        }
     }
 
     /// Offene Kontaktanfrage: Uhr in einem runden Feld
@@ -95,7 +106,7 @@ enum NovaGlass {
 
     static func addListSeparator(to view: UIView) {
         let linie = UIView()
-        linie.backgroundColor = UIColor(white: 1, alpha: 0.06)
+        linie.backgroundColor = NovaWebColors.glass(alpha: 0.06)
         linie.isUserInteractionEnabled = false
         linie.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(linie)
@@ -169,12 +180,9 @@ private final class NovaCardLayer: CALayer {
         cornerCurve = .continuous
         masksToBounds = true
         borderWidth = 1
-        borderColor = UIColor(white: 1, alpha: 0.14).cgColor
         verlauf.startPoint = CGPoint(x: 0, y: 0.5)
         verlauf.endPoint = CGPoint(x: 1, y: 0.5)
-        verlauf.colors = [UIColor(white: 1, alpha: 0.13).cgColor, UIColor(white: 1, alpha: 0.04).cgColor]
         addSublayer(verlauf)
-        kante.backgroundColor = UIColor(red: 0xDF / 255, green: 0xE4 / 255, blue: 0xE9 / 255, alpha: 1).cgColor
         addSublayer(kante)
     }
 
@@ -185,6 +193,18 @@ private final class NovaCardLayer: CALayer {
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    func updateColors(with traits: UITraitCollection) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        borderColor = NovaWebColors.glass(alpha: 0.14).resolvedColor(with: traits).cgColor
+        verlauf.colors = [0.13, 0.04].map {
+            NovaWebColors.glass(alpha: $0).resolvedColor(with: traits).cgColor
+        }
+        kante.backgroundColor = NovaWebColors.adaptive(light: 0x424A52, dark: 0xDFE4E9)
+            .resolvedColor(with: traits).cgColor
+        CATransaction.commit()
     }
 
     override func layoutSublayers() {

@@ -73,7 +73,7 @@ final class NovaBottomNavView: UIView {
     private var active: NovaBarTab?
 
     private let shade = CAShapeLayer()
-    private let blur = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
+    private let blur = UIVisualEffectView(effect: nil)
     private let tint = CAGradientLayer()
     private let glassMask = CAShapeLayer()
     private let rim = CAShapeLayer()
@@ -83,7 +83,8 @@ final class NovaBottomNavView: UIView {
     private let glowLine = CAGradientLayer()
     private let stack = UIStackView()
 
-    private static let inactive = UIColor(red: 222 / 255, green: 228 / 255, blue: 234 / 255, alpha: 0.8)
+    fileprivate static let activeColor = NovaWebColors.adaptive(light: 0x24292E, dark: 0xFFFFFF)
+    private static let inactive = NovaWebColors.secondaryForeground(darkAlpha: 0.8)
 
     init(tabs: [Tab]) {
         super.init(frame: .zero)
@@ -100,22 +101,24 @@ final class NovaBottomNavView: UIView {
         addSubview(blur)
         blur.layer.mask = glassMask
         // background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05)), rgba(10,12,15,.7)
-        tint.colors = [
-            UIColor(white: 1, alpha: 0.16).cgColor,
-            UIColor(white: 1, alpha: 0.05).cgColor
-        ]
-        blur.contentView.backgroundColor = UIColor(red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: 0.7)
+        blur.contentView.backgroundColor = NovaWebColors.adaptive(light: 0xF4F6F8, dark: 0x0A0C0F, darkAlpha: 0.7)
         blur.contentView.layer.addSublayer(tint)
 
         rim.fillColor = nil
-        rim.strokeColor = UIColor(white: 1, alpha: 0.14).cgColor
         rim.lineWidth = 1
         layer.addSublayer(rim)
-        rimLight.colors = [
-            UIColor(white: 1, alpha: 0.62).cgColor,
-            UIColor(white: 1, alpha: 0.16).cgColor,
-            UIColor(white: 1, alpha: 0).cgColor
-        ]
+        updateNovaLayerColors { [weak self] traits in
+            guard let self else { return }
+            let isDark = traits.userInterfaceStyle == .dark
+            blur.effect = UIBlurEffect(style: isDark ? .systemUltraThinMaterialDark : .systemUltraThinMaterialLight)
+            tint.colors = [0.16, 0.05].map {
+                NovaWebColors.glass(alpha: $0).resolvedColor(with: traits).cgColor
+            }
+            rim.strokeColor = NovaWebColors.glass(alpha: 0.14).resolvedColor(with: traits).cgColor
+            rimLight.colors = [0.62, 0.16, 0].map {
+                NovaWebColors.glass(alpha: $0).resolvedColor(with: traits).cgColor
+            }
+        }
         rimLight.locations = [0, 0.22, 0.55]
         rimLightMask.fillColor = nil
         rimLightMask.strokeColor = UIColor.white.cgColor
@@ -157,10 +160,15 @@ final class NovaBottomNavView: UIView {
         plusButton.isHidden = true
         plusButton.layer.cornerRadius = 28
         plusButton.layer.borderWidth = 1
-        plusButton.layer.borderColor = UIColor(white: 1, alpha: 0.24).cgColor
-        plusButton.backgroundColor = UIColor(red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: 0.55)
+        plusButton.backgroundColor = NovaWebColors.adaptive(light: 0xF4F6F8, dark: 0x0A0C0F, darkAlpha: 0.55)
         let plusGlas = CAGradientLayer()
-        plusGlas.colors = [UIColor(white: 1, alpha: 0.3).cgColor, UIColor(white: 1, alpha: 0.09).cgColor]
+        plusButton.updateNovaLayerColors { [weak plusButton = self.plusButton] traits in
+            plusButton?.layer.borderColor = NovaWebColors.glass(alpha: 0.24).resolvedColor(with: traits).cgColor
+            plusGlas.colors = [0.3, 0.09].map {
+                let alpha = traits.userInterfaceStyle == .dark ? $0 : $0 * 0.5
+                return NovaWebColors.glass(alpha: alpha).resolvedColor(with: traits).cgColor
+            }
+        }
         plusGlas.frame = CGRect(x: 0, y: 0, width: 56, height: 56)
         plusGlas.cornerRadius = 28
         plusButton.layer.insertSublayer(plusGlas, at: 0)
@@ -168,7 +176,7 @@ final class NovaBottomNavView: UIView {
         plusButton.layer.shadowOpacity = 0.12
         plusButton.layer.shadowRadius = 9
         plusButton.layer.shadowOffset = .zero
-        plusIcon.tintColor = .white
+        plusIcon.tintColor = Self.activeColor
         plusIcon.contentMode = .scaleAspectFit
         plusIcon.isUserInteractionEnabled = false
         plusIcon.frame = CGRect(x: 15, y: 15, width: 26, height: 26)
@@ -333,7 +341,7 @@ private final class NovaTabButton: UIControl {
         addSubview(label)
 
         dot.layer.cornerRadius = 2
-        dot.backgroundColor = .white
+        dot.backgroundColor = NovaBottomNavView.activeColor
         addSubview(dot)
         update()
     }
@@ -354,7 +362,7 @@ private final class NovaTabButton: UIControl {
     }
 
     private func update() {
-        let color: UIColor = isActive ? .white : NovaBottomNavView.inactiveColor
+        let color: UIColor = isActive ? NovaBottomNavView.activeColor : NovaBottomNavView.inactiveColor
         iconView.tintColor = color
         label.textColor = color
         label.font = .systemFont(ofSize: 10.5, weight: isActive ? .semibold : .medium)

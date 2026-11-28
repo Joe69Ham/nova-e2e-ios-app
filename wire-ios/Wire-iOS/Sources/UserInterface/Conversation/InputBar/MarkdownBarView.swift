@@ -45,25 +45,25 @@ final class MarkdownBarView: UIView {
     }
 
     private var enabledStateBackgroundColor: UIColor {
-        if NovaComposer.isEnabled { return UIColor(white: 1, alpha: 0.08) }
+        if NovaComposer.isEnabled { return NovaWebColors.glass(alpha: 0.08) }
         return SemanticColors.Button.backgroundInputBarItemEnabled
             .resolvedColor(with: traitCollection)
     }
 
     private var highlightedStateBackgroundColor: UIColor {
-        if NovaComposer.isEnabled { return UIColor(red: 0xDF / 255, green: 0xE4 / 255, blue: 0xE9 / 255, alpha: 1) }
+        if NovaComposer.isEnabled { return NovaWebColors.adaptive(light: 0x424A52, dark: 0xDFE4E9) }
         return SemanticColors.Button.backgroundInputBarItemHighlighted
             .resolvedColor(with: traitCollection)
     }
 
     private var enabledStateBorderColor: UIColor {
-        if NovaComposer.isEnabled { return UIColor(white: 1, alpha: 0.16) }
+        if NovaComposer.isEnabled { return NovaWebColors.glass(alpha: 0.16) }
         return SemanticColors.Button.borderInputBarItemEnabled
             .resolvedColor(with: traitCollection)
     }
 
     private var highlightedStateBorderColor: UIColor {
-        if NovaComposer.isEnabled { return UIColor(white: 1, alpha: 0.3) }
+        if NovaComposer.isEnabled { return NovaWebColors.glass(alpha: 0.3) }
         return SemanticColors.Button.borderInputBarItemHighlighted
             .resolvedColor(with: traitCollection)
     }

@@ -36,6 +36,9 @@ body.chat canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100
 /* #list – Chatliste (Nova E2E): Hintergrund wie #chat */
 body.list { background-color: #05070a; }
 body.list canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+/* UIKit synchronizes this class with the appearance of the enclosing view. */
+body.nova-light:is(.auth, .chat, .list) { background-color: #fff; }
+body.nova-light:is(.auth, .chat, .list) canvas { filter: invert(1) opacity(.3); }
 </style>
 </head>
 <body>

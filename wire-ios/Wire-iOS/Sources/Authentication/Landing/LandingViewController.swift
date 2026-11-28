@@ -324,10 +324,19 @@ final class LandingViewController: AuthenticationStepViewController {
         enterpriseLoginButton.isHidden = !featureProvider.allowDirectCompanyLogin
     }
 
+    private func updateNovaWordmark() {
+        let wordmark = UIImage(named: "nova-wortmarke")
+        logoView.image = traitCollection.userInterfaceStyle == .light
+            ? wordmark?.withRenderingMode(.alwaysTemplate)
+            : wordmark
+    }
+
     /// Nova E2E: ruhiger Quallen-Hintergrund hinter dem gesamten Inhalt.
-    /// Der Hintergrund ist immer dunkel, deshalb zeigt dieser Bildschirm seine Texte im dunklen Stil.
     private func configureNovaBackdrop() {
-        overrideUserInterfaceStyle = .dark
+        updateNovaWordmark()
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: LandingViewController, _) in
+            controller.updateNovaWordmark()
+        }
 
         // Nova E2E: Zeichen-Quallen der Web-App; die eigene Variante NovaBackdropView ist abgeschaltet
         let backdropController = UIHostingController(

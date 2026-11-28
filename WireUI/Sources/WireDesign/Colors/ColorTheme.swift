@@ -232,10 +232,12 @@ public enum ColorTheme {
             }
         }
 
-        public static let onPrimary: UIColor = .white
+        public static let onPrimary: UIColor = NovaBubbleColor.isEnabled
+            ? Backgrounds.onBackground
+            : .white
 
         public static func secondary(_ accentColor: WireAccentColor) -> UIColor {
-            guard !NovaWebColors.useWebAccent else { return NovaWebColors.accent900 }
+            guard !NovaWebColors.useWebAccent else { return NovaWebColors.ownBubbleSecondary }
             return switch accentColor {
             case .blue:
                 UIColor(light: .blue600Light, dark: .blue900Dark)
@@ -252,7 +254,9 @@ public enum ColorTheme {
             }
         }
 
-        public static let onSecondary: UIColor = .white
+        public static let onSecondary: UIColor = NovaWebColors.useWebAccent
+            ? Backgrounds.onBackground
+            : .white
 
         public static func primaryOnSecondary(_ accentColor: WireAccentColor) -> UIColor {
             guard !NovaWebColors.useWebAccent else { return NovaWebColors.accent400 }

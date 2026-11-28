@@ -88,22 +88,30 @@ private final class NovaChip: UIControl {
         layer.cornerRadius = 16
         layer.cornerCurve = .continuous
         layer.borderWidth = 1
-        layer.borderColor = UIColor(white: 1, alpha: item.isActive ? 0.26 : 0.12).cgColor
+        let borderAlpha: CGFloat = item.isActive ? 0.26 : 0.12
+        let gradientAlphas: [CGFloat] = item.isActive ? [0.28, 0.1] : [0.08, 0.02]
+        updateNovaLayerColors { [weak self] traits in
+            guard let self else { return }
+            layer.borderColor = NovaWebColors.glass(alpha: borderAlpha).resolvedColor(with: traits).cgColor
+            verlauf.colors = gradientAlphas.map {
+                let alpha = traits.userInterfaceStyle == .dark ? $0 : $0 * 0.5
+                return NovaWebColors.glass(alpha: alpha).resolvedColor(with: traits).cgColor
+            }
+        }
         layer.shadowColor = UIColor(red: 235 / 255, green: 240 / 255, blue: 245 / 255, alpha: 1).cgColor
         layer.shadowOpacity = item.isActive ? 0.2 : 0
         layer.shadowRadius = 8
         layer.shadowOffset = .zero
 
-        verlauf.colors = item.isActive
-            ? [UIColor(white: 1, alpha: 0.28).cgColor, UIColor(white: 1, alpha: 0.1).cgColor]
-            : [UIColor(white: 1, alpha: 0.08).cgColor, UIColor(white: 1, alpha: 0.02).cgColor]
         verlauf.cornerRadius = 16
         verlauf.cornerCurve = .continuous
         layer.insertSublayer(verlauf, at: 0)
 
         label.text = item.title
         label.font = .systemFont(ofSize: 13.5, weight: item.isActive ? .semibold : .medium)
-        label.textColor = item.isActive ? .white : UIColor(red: 222 / 255, green: 228 / 255, blue: 234 / 255, alpha: 0.74)
+        label.textColor = item.isActive
+            ? NovaWebColors.adaptive(light: 0x24292E, dark: 0xFFFFFF)
+            : NovaWebColors.secondaryForeground(darkAlpha: 0.74)
         addSubview(label)
         label.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([

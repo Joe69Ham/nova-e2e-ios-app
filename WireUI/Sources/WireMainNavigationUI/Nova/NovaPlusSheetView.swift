@@ -41,7 +41,7 @@ final class NovaPlusSheetView: UIView {
 
     var onClose: (() -> Void)?
 
-    private let scrim = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
+    private let scrim = UIVisualEffectView(effect: nil)
     private let card = UIView()
     private let cardFill = CAGradientLayer()
 
@@ -49,18 +49,28 @@ final class NovaPlusSheetView: UIView {
         super.init(frame: .zero)
 
         scrim.alpha = 0.9
-        scrim.contentView.backgroundColor = UIColor(red: 2 / 255, green: 3 / 255, blue: 5 / 255, alpha: 0.52)
+        scrim.contentView.backgroundColor = NovaWebColors.adaptive(
+            light: 0x24292E,
+            dark: 0x020305,
+            lightAlpha: 0.25,
+            darkAlpha: 0.52
+        )
         scrim.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(close)))
         addSubview(scrim)
 
         card.layer.cornerRadius = 26
         card.layer.cornerCurve = .continuous
         card.layer.borderWidth = 1
-        card.layer.borderColor = UIColor(white: 1, alpha: 0.14).cgColor
-        cardFill.colors = [
-            UIColor(red: 44 / 255, green: 48 / 255, blue: 54 / 255, alpha: 0.86).cgColor,
-            UIColor(red: 20 / 255, green: 22 / 255, blue: 26 / 255, alpha: 0.92).cgColor
-        ]
+        updateNovaLayerColors { [weak self] traits in
+            guard let self else { return }
+            let isDark = traits.userInterfaceStyle == .dark
+            scrim.effect = UIBlurEffect(style: isDark ? .systemUltraThinMaterialDark : .systemUltraThinMaterialLight)
+            card.layer.borderColor = NovaWebColors.glass(alpha: 0.14).resolvedColor(with: traits).cgColor
+            cardFill.colors = [
+                NovaWebColors.adaptive(light: 0xF4F6F8, dark: 0x2C3036, darkAlpha: 0.86),
+                NovaWebColors.adaptive(light: 0xE4E9EE, dark: 0x14161A, darkAlpha: 0.92)
+            ].map { $0.resolvedColor(with: traits).cgColor }
+        }
         cardFill.cornerRadius = 26
         card.layer.insertSublayer(cardFill, at: 0)
         card.layer.shadowColor = UIColor.black.cgColor
@@ -123,29 +133,31 @@ final class NovaPlusSheetView: UIView {
         let pearl = UIView()
         pearl.layer.cornerRadius = 20
         pearl.layer.borderWidth = 1
-        pearl.layer.borderColor = UIColor(white: 1, alpha: 0.16).cgColor
-        pearl.backgroundColor = UIColor(white: 1, alpha: 0.08)
+        pearl.updateNovaLayerColors { [weak pearl] traits in
+            pearl?.layer.borderColor = NovaWebColors.glass(alpha: 0.16).resolvedColor(with: traits).cgColor
+        }
+        pearl.backgroundColor = NovaWebColors.glass(alpha: 0.08)
         pearl.isUserInteractionEnabled = false
         let icon = UIImageView(image: entry.icon.image)
-        icon.tintColor = UIColor(red: 0xEE / 255, green: 0xF1 / 255, blue: 0xF4 / 255, alpha: 1)
+        icon.tintColor = NovaWebColors.foreground
         pearl.addSubview(icon)
 
         let title = UILabel()
         title.text = entry.title
         title.font = .systemFont(ofSize: 15, weight: .semibold)
-        title.textColor = UIColor(red: 0xEE / 255, green: 0xF1 / 255, blue: 0xF4 / 255, alpha: 1)
+        title.textColor = NovaWebColors.foreground
         let hint = UILabel()
         hint.text = entry.hint
         hint.font = .systemFont(ofSize: 12.5)
         hint.numberOfLines = 0
-        hint.textColor = UIColor(red: 222 / 255, green: 228 / 255, blue: 234 / 255, alpha: 0.64)
+        hint.textColor = NovaWebColors.secondaryForeground(darkAlpha: 0.64)
         let texts = UIStackView(arrangedSubviews: [title, hint])
         texts.axis = .vertical
         texts.spacing = 2
         texts.isUserInteractionEnabled = false
 
         let chevron = UIImageView(image: NovaIcon.chevron.image)
-        chevron.tintColor = UIColor(red: 222 / 255, green: 228 / 255, blue: 234 / 255, alpha: 0.42)
+        chevron.tintColor = NovaWebColors.secondaryForeground(darkAlpha: 0.42)
 
         [pearl, texts, chevron].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false

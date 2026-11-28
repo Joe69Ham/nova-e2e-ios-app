@@ -415,7 +415,8 @@ public final class MainTabBarController<
         let frame = CGRect(x: 0, y: top, width: view.bounds.width, height: max(0, view.bounds.height - top))
         if page.view.frame != frame { page.view.frame = frame }
         novaPageBackdrop.frame = view.bounds
-        novaPageBackdrop.backgroundColor = page.viewControllers.first?.view.backgroundColor ?? .black
+        novaPageBackdrop.backgroundColor = page.viewControllers.first?.view.backgroundColor
+            ?? NovaWebColors.adaptive(light: 0xFFFFFF, dark: 0x000000)
         let bottom = max(0, (view.window?.safeAreaInsets.bottom ?? 0) - (page.view.safeAreaInsets.bottom - page.additionalSafeAreaInsets.bottom))
         if page.additionalSafeAreaInsets.bottom != bottom { page.additionalSafeAreaInsets.bottom = bottom }
     }

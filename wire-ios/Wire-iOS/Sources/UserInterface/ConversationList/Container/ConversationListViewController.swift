@@ -403,14 +403,14 @@ final class ConversationListViewController: UIViewController {
             // Nova E2E (N7): Überschrift wie .nova-list-top--phone .nova-list-top__title: 32 pt, fett, #f3f5f7, eng gesetzt
             appearance.largeTitleTextAttributes = [
                 .font: UIFont.systemFont(ofSize: 32, weight: .bold),
-                .foregroundColor: UIColor(red: 0xF3 / 255, green: 0xF5 / 255, blue: 0xF7 / 255, alpha: 1),
+                .foregroundColor: NovaPage.titleColor,
                 .kern: -0.64
             ]
             appearance.shadowColor = .clear
             // Titel mittig wie die Vorschau-Kopfzeile (eine Zeile): fett, #f3f5f7
             appearance.titleTextAttributes = [
                 .font: UIFont.systemFont(ofSize: 20, weight: .bold),
-                .foregroundColor: UIColor(red: 0xF3 / 255, green: 0xF5 / 255, blue: 0xF7 / 255, alpha: 1)
+                .foregroundColor: NovaPage.titleColor
             ]
         }
 

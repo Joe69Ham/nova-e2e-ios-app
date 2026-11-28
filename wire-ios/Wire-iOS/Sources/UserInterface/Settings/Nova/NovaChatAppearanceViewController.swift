@@ -68,6 +68,9 @@ final class NovaChatAppearanceViewController: UITableViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         tableView.backgroundColor = SemanticColors.View.backgroundDefault
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: NovaChatAppearanceViewController, _) in
+            controller.tableView.reloadData()
+        }
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "zelle")
     }
 
@@ -121,7 +124,7 @@ final class NovaChatAppearanceViewController: UITableViewController {
         case .bubbles:
             let farbe = NovaBubbleColor.allCases[indexPath.row]
             content.text = farbe.title
-            content.image = Self.swatch(farbe)
+            content.image = Self.swatch(farbe, traits: tableView.traitCollection)
             cell.accessoryType = farbe == NovaBubbleColor.current ? .checkmark : .none
             cell.accessibilityTraits = farbe == NovaBubbleColor.current ? [.button, .selected] : .button
         case .background:
@@ -148,12 +151,12 @@ final class NovaChatAppearanceViewController: UITableViewController {
     }
 
     /// kleine Glas-Blase in der Farbe als Vorschau
-    private static func swatch(_ farbe: NovaBubbleColor) -> UIImage {
+    private static func swatch(_ farbe: NovaBubbleColor, traits: UITraitCollection) -> UIImage {
         let size = CGSize(width: 34, height: 22)
         return UIGraphicsImageRenderer(size: size).image { _ in
             let rect = CGRect(origin: .zero, size: size).insetBy(dx: 0.5, dy: 0.5)
             let pfad = UIBezierPath(roundedRect: rect, cornerRadius: 9)
-            UIColor(white: 0.08, alpha: 1).setFill()
+            UIColor(white: traits.userInterfaceStyle == .dark ? 0.08 : 1, alpha: 1).setFill()
             pfad.fill()
             farbe.swatchFill.setFill()
             pfad.fill()
