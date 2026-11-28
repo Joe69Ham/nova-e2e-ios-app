@@ -117,6 +117,11 @@ final class AudioRecorder: NSObject, AudioRecorderType {
 
     private var token: Any?
 
+    /// Nova E2E: Läuft ein Anruf? Gleiche Quelle wie die Wiedergabe-Sperre (`ZMUserSession.isCallOngoing`).
+    /// Während eines Anrufs gehört die Audio-Sitzung AVS (bzw. CallKit); die Aufnahme darf sie nicht umstellen.
+    /// Für Tests austauschbar.
+    var isCallOngoing: () -> Bool
+
     override init() {
         fatalError("init() is not implemented for AudioRecorder")
     }
@@ -131,6 +136,9 @@ final class AudioRecorder: NSObject, AudioRecorderType {
         self.maxRecordingDuration = maxRecordingDuration
         self.maxFileSize = maxFileSize
         self.userSession = userSession
+        self.isCallOngoing = { [weak userSession] in
+            (userSession as? ZMUserSession)?.isCallOngoing == true
+        }
         super.init()
         setupDidEnterBackgroundObserver()
     }
@@ -219,6 +227,13 @@ final class AudioRecorder: NSObject, AudioRecorderType {
     // MARK: Recording
 
     func startRecording(_ completion: @escaping (_ success: Bool) -> Void) {
+        // Nova E2E: wie bei `playRecording` still verhindern – die Oberfläche zeigt bereits den Hinweis
+        // „laufender Anruf“ (`CameraAccess.displayAlertIfOngoingCall(at: .recordAudioMessage)`).
+        guard !isCallOngoing() else {
+            WireLogger.ui.info("Audio recording blocked: call ongoing", attributes: .safePublic)
+            return
+        }
+
         createAudioRecorderIfNeeded()
 
         guard let audioRecorder else { return }
