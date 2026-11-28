@@ -92,7 +92,13 @@ enum MicrophonePrePrompt {
 
 enum MicrophonePrePromptPresenter {
 
-    private static var isPresenting = false
+    /// The pre-prompt currently on screen. Weak, so a prompt that failed to present or was dismissed from outside
+    /// (account switch, app lock) no longer counts as presenting and cannot block the offer until the next launch.
+    private static weak var presentedAlert: UIAlertController?
+    private static var isPresenting: Bool {
+        presentedAlert?.presentingViewController != nil
+    }
+
     private static var launchPrompt = MicrophoneLaunchPrompt()
     private static let callKitObserver = CXCallObserver()
 
@@ -141,7 +147,13 @@ enum MicrophonePrePromptPresenter {
         }
         guard !isPresenting else { return }
 
-        guard let host = UIApplication.shared.topmostViewController(onlyFullScreen: false) else {
+        guard
+            let host = UIApplication.shared.topmostViewController(onlyFullScreen: false),
+            host.viewIfLoaded?.window != nil,
+            !host.isBeingDismissed,
+            !host.isBeingPresented,
+            host.presentedViewController == nil
+        else {
             guard attempt < 5 else {
                 launchPrompt = MicrophoneLaunchPrompt()
                 return
@@ -158,10 +170,9 @@ enum MicrophonePrePromptPresenter {
             preferredStyle: .alert
         )
         alert.addAction(UIAlertAction(title: L10n.Localizable.General.confirm, style: .default) { _ in
-            isPresenting = false
             requestSystemPermissionIfStillUndecided()
         })
-        isPresenting = true
+        presentedAlert = alert
         host.present(alert, animated: true)
     }
 
