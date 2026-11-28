@@ -1459,10 +1459,16 @@ public final class SessionManager: NSObject, SessionManagerType {
         if let activeUserSession, !sessions.contains(where: { $0 === activeUserSession }) {
             sessions.append(activeUserSession)
         }
-        return sessions.contains { session in
+        let avsCallBlocks = sessions.contains { session in
             session.callCenter?.nonIdleCalls.values.contains { $0.blocksCallNotificationStyleChange } == true
         }
+        // A call CallKit already shows but AVS has not processed yet (e.g. cold start from a VoIP push and accept on
+        // the lock screen) must block the switch as well.
+        return avsCallBlocks || callKitCallObserver.calls.contains { !$0.hasEnded }
     }
+
+    /// Nova E2E: system view of calls, used only to hold back a CallKit/push switch.
+    private let callKitCallObserver = CXCallObserver()
 
     public func updateCallKitConfiguration() {
         callKitManager.updateConfiguration()
