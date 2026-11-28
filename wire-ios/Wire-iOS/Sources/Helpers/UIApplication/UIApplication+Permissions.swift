@@ -154,13 +154,25 @@ extension UIApplication: ApplicationProtocol {
             return
         }
 
+        microphoneSettingsHintRetryUntil = nil
         host.present(UIAlertController.microphonePermissionAlert, animated: true)
     }
 
     /// One pending retry of the microphone settings hint (at most one observer at a time).
     private static var microphoneSettingsHintRetryToken: NSObjectProtocol?
+    /// The hint is only caught up shortly after the event that needed it (e.g. accepting a call), not days later.
+    private static var microphoneSettingsHintRetryUntil: Date?
+    private static let microphoneSettingsHintRetryWindow: TimeInterval = 10 * 60
 
     private class func wr_presentMicrophoneSettingsHintWhenNextActive() {
+        let now = Date()
+        if let until = microphoneSettingsHintRetryUntil, now > until {
+            microphoneSettingsHintRetryUntil = nil
+            return
+        }
+        if microphoneSettingsHintRetryUntil == nil {
+            microphoneSettingsHintRetryUntil = now.addingTimeInterval(microphoneSettingsHintRetryWindow)
+        }
         guard microphoneSettingsHintRetryToken == nil else { return }
         microphoneSettingsHintRetryToken = NotificationCenter.default.addObserver(
             forName: UIApplication.didBecomeActiveNotification,
@@ -170,6 +182,10 @@ extension UIApplication: ApplicationProtocol {
             if let token = microphoneSettingsHintRetryToken {
                 NotificationCenter.default.removeObserver(token)
                 microphoneSettingsHintRetryToken = nil
+            }
+            guard let until = microphoneSettingsHintRetryUntil, Date() <= until else {
+                microphoneSettingsHintRetryUntil = nil
+                return
             }
             UIApplication.wr_presentMicrophoneSettingsHint()
         }
