@@ -157,3 +157,26 @@ final class CallNotificationStyleChangeGateTests: XCTestCase {
         XCTAssertFalse(CallState.unknown.blocksCallNotificationStyleChange)
     }
 }
+
+final class CallStateChangeForwarderTests: MessagingTest {
+
+    func testThatItForwardsTerminatingEvenIfConversationAndCallerCannotBeFetched() {
+        // given: ids that do not exist in the database (e.g. conversation deleted or left during the call)
+        let changed = customExpectation(description: "call state change forwarded")
+        let sut = CallStateChangeForwarder { changed.fulfill() }
+
+        // when
+        WireCallCenterCallStateNotification(
+            context: uiMOC,
+            callState: .terminating(reason: .normal),
+            conversationId: AVSIdentifier(identifier: UUID(), domain: "example.com", isFederationEnabled: false),
+            callerId: AVSIdentifier(identifier: UUID(), domain: "example.com", isFederationEnabled: false),
+            messageTime: nil,
+            previousCallState: .established
+        ).post(in: uiMOC.notificationContext)
+
+        // then
+        XCTAssertTrue(waitForCustomExpectations(withTimeout: 0.5))
+        withExtendedLifetime(sut) {}
+    }
+}
