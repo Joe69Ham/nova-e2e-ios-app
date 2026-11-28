@@ -152,6 +152,7 @@ enum MicrophonePrePromptPresenter {
             host.viewIfLoaded?.window != nil,
             !host.isBeingDismissed,
             !host.isBeingPresented,
+            !(host is UIAlertController),
             host.presentedViewController == nil
         else {
             guard attempt < 5 else {
