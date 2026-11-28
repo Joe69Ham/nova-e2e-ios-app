@@ -68,11 +68,20 @@ final class CallNotificationStyleChangeGateTests: XCTestCase {
         XCTAssertEqual(observeCount, 0)
     }
 
-    func testThatSameStyleIsAppliedImmediately_EvenDuringACall() {
+    func testThatSameStyleIsNotReappliedDuringACall() {
         // given
         callInProgress = true
 
         // when
+        sut.request(.pushNotifications)
+
+        // then nothing is touched while the call runs (re-applying would reset the AVS audio start mode)
+        XCTAssertEqual(appliedStyles, [])
+        XCTAssertNil(sut.pendingStyle)
+    }
+
+    func testThatSameStyleIsAppliedImmediately_WithoutACall() {
+        // when (e.g. at launch, so AVS gets its audio start mode once)
         sut.request(.pushNotifications)
 
         // then
@@ -132,11 +141,12 @@ final class CallNotificationStyleChangeGateTests: XCTestCase {
         // when switched back during the same call
         sut.request(.pushNotifications)
 
-        // then nothing is pending and nothing changes when the call ends
+        // then nothing is pending, nothing was applied during the call and nothing changes when the call ends
         XCTAssertNil(sut.pendingStyle)
+        XCTAssertEqual(appliedStyles, [])
         callInProgress = false
         onCallStateChange?()
-        XCTAssertEqual(appliedStyles, [.pushNotifications])
+        XCTAssertEqual(appliedStyles, [])
         XCTAssertEqual(observeCount, 1)
     }
 

@@ -57,7 +57,14 @@ final class CallNotificationStyleChangeGate {
 
     /// Applies the style now, or once no call is in progress anymore if it would change the style during a call.
     func request(_ style: CallNotificationStyle) {
-        if style != currentStyle(), isCallInProgress() {
+        if isCallInProgress() {
+            if style == currentStyle() {
+                // Nothing to switch. Do not re-apply during the call (it would reset the AVS audio start mode);
+                // just drop a change that was deferred earlier (e.g. toggled on and back off during the call).
+                pendingStyle = nil
+                callStateObserverToken = nil
+                return
+            }
             pendingStyle = style
             if callStateObserverToken == nil {
                 callStateObserverToken = observeCallStateChanges { [weak self] in
