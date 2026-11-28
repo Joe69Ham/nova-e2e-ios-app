@@ -153,4 +153,13 @@ extension NovaImageViewer: UIGestureRecognizerDelegate {
         let v = pan.velocity(in: view)
         return scrollView.zoomScale <= 1 && v.y > abs(v.x)
     }
+
+    /// The full-screen scroll view's own pan can win the touch at zoom 1 (bounce), so swipe-to-close often did nothing.
+    /// At zoom 1 let both run; the scroll view has nothing to scroll there.
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
+    ) -> Bool {
+        otherGestureRecognizer === scrollView.panGestureRecognizer && scrollView.zoomScale <= 1
+    }
 }
