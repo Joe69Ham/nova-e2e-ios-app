@@ -154,7 +154,7 @@ extension UIApplication: ApplicationProtocol {
             return
         }
 
-        microphoneSettingsHintRetryUntil = nil
+        cancelMicrophoneSettingsHintRetry()
         host.present(UIAlertController.microphonePermissionAlert, animated: true)
     }
 
@@ -166,12 +166,21 @@ extension UIApplication: ApplicationProtocol {
 
     private class func wr_presentMicrophoneSettingsHintWhenNextActive() {
         let now = Date()
-        if let until = microphoneSettingsHintRetryUntil, now > until {
-            microphoneSettingsHintRetryUntil = nil
-            return
-        }
         if microphoneSettingsHintRetryUntil == nil {
             microphoneSettingsHintRetryUntil = now.addingTimeInterval(microphoneSettingsHintRetryWindow)
+        }
+        guard let until = microphoneSettingsHintRetryUntil, now <= until else {
+            // Window over: give up completely (no observer left behind); a later denial opens a new window.
+            cancelMicrophoneSettingsHintRetry()
+            return
+        }
+        if UIApplication.shared.applicationState == .active {
+            // Already active: there will be no didBecomeActive. Try again as soon as the host is free (every 2 s,
+            // bounded by the window); each try goes straight to the over-call-screen attempt.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                UIApplication.wr_presentMicrophoneSettingsHint(allowOverCallScreen: true, attempt: 8)
+            }
+            return
         }
         guard microphoneSettingsHintRetryToken == nil else { return }
         microphoneSettingsHintRetryToken = NotificationCenter.default.addObserver(
@@ -183,11 +192,15 @@ extension UIApplication: ApplicationProtocol {
                 NotificationCenter.default.removeObserver(token)
                 microphoneSettingsHintRetryToken = nil
             }
-            guard let until = microphoneSettingsHintRetryUntil, Date() <= until else {
-                microphoneSettingsHintRetryUntil = nil
-                return
-            }
             UIApplication.wr_presentMicrophoneSettingsHint()
+        }
+    }
+
+    private class func cancelMicrophoneSettingsHintRetry() {
+        microphoneSettingsHintRetryUntil = nil
+        if let token = microphoneSettingsHintRetryToken {
+            NotificationCenter.default.removeObserver(token)
+            microphoneSettingsHintRetryToken = nil
         }
     }
 
