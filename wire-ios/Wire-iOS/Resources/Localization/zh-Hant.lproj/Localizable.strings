@@ -844,8 +844,8 @@
 
 "voice.alert.microphone_warning.title" = "Nova E²E需要使用麥克風權限";
 
-"voice.alert.microphone_settings_hint.title" = "Microphone is off";
-"voice.alert.microphone_settings_hint.message" = "To make calls and send voice messages, allow microphone access for Nova E²E in Settings.";
+"voice.alert.microphone_settings_hint.title" = "麥克風已關閉";
+"voice.alert.microphone_settings_hint.message" = "若要撥打電話和傳送語音訊息，請在「設定」中允許 Nova E²E 取用麥克風。";
 
 "voice.alert.camera_warning.title" = "Nova E²E需要使用相機權限";
 
@@ -2271,3 +2271,10 @@
 "account_blocked.generic_error.alert.switch_accounts" = "Switch accounts";
 "account_blocked.generic_error.alert.send_logs" = "Send Debug Report";
 "account_blocked.generic_error.alert.retry" = "Retry";
+
+/* Nova E2E */
+"call.status.end_to_end_encrypted" = "端對端加密";
+"call.microphone.preprompt.title" = "麥克風";
+"call.microphone.preprompt.message" = "Nova E²E 需要使用麥克風，讓你能接聽來電，包括在鎖定畫面上。";
+"nova.profile.picture.view" = "檢視";
+"nova.image.viewer.close" = "關閉";

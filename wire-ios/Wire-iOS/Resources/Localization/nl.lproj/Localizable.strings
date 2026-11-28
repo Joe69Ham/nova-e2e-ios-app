@@ -844,8 +844,8 @@
 
 "voice.alert.microphone_warning.title" = "Nova E²E needs access to the microphone";
 
-"voice.alert.microphone_settings_hint.title" = "Microphone is off";
-"voice.alert.microphone_settings_hint.message" = "To make calls and send voice messages, allow microphone access for Nova E²E in Settings.";
+"voice.alert.microphone_settings_hint.title" = "Microfoon staat uit";
+"voice.alert.microphone_settings_hint.message" = "Geef Nova E²E in Instellingen toegang tot de microfoon om te bellen en spraakberichten te sturen.";
 
 "voice.alert.camera_warning.title" = "Nova E²E needs access to the camera";
 
@@ -2271,3 +2271,10 @@
 "account_blocked.generic_error.alert.switch_accounts" = "Switch accounts";
 "account_blocked.generic_error.alert.send_logs" = "Send Debug Report";
 "account_blocked.generic_error.alert.retry" = "Retry";
+
+/* Nova E2E */
+"call.status.end_to_end_encrypted" = "End-to-end versleuteld";
+"call.microphone.preprompt.title" = "Microfoon";
+"call.microphone.preprompt.message" = "Nova E²E heeft de microfoon nodig zodat je oproepen kunt beantwoorden, ook vanaf het vergrendelscherm.";
+"nova.profile.picture.view" = "Bekijken";
+"nova.image.viewer.close" = "Sluiten";

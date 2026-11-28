@@ -844,8 +844,8 @@
 
 "voice.alert.microphone_warning.title" = "Nova E²E needs access to the microphone";
 
-"voice.alert.microphone_settings_hint.title" = "Microphone is off";
-"voice.alert.microphone_settings_hint.message" = "To make calls and send voice messages, allow microphone access for Nova E²E in Settings.";
+"voice.alert.microphone_settings_hint.title" = "Mikrofon on välja lülitatud";
+"voice.alert.microphone_settings_hint.message" = "Kõnede tegemiseks ja häälsõnumite saatmiseks luba seadetes Nova E²E-l mikrofoni kasutada.";
 
 "voice.alert.camera_warning.title" = "Nova E²E needs access to the camera";
 
@@ -2271,3 +2271,10 @@
 "account_blocked.generic_error.alert.switch_accounts" = "Switch accounts";
 "account_blocked.generic_error.alert.send_logs" = "Send Debug Report";
 "account_blocked.generic_error.alert.retry" = "Retry";
+
+/* Nova E2E */
+"call.status.end_to_end_encrypted" = "Otsast lõpuni krüpteeritud";
+"call.microphone.preprompt.title" = "Mikrofon";
+"call.microphone.preprompt.message" = "Nova E²E vajab mikrofoni, et saaksid kõnedele vastata, ka lukustuskuvalt.";
+"nova.profile.picture.view" = "Vaata";
+"nova.image.viewer.close" = "Sulge";

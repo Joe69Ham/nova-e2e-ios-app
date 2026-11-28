@@ -844,8 +844,8 @@
 
 "voice.alert.microphone_warning.title" = "Nova E²E needs access to the microphone";
 
-"voice.alert.microphone_settings_hint.title" = "Microphone is off";
-"voice.alert.microphone_settings_hint.message" = "To make calls and send voice messages, allow microphone access for Nova E²E in Settings.";
+"voice.alert.microphone_settings_hint.title" = "Mikrofonen er slået fra";
+"voice.alert.microphone_settings_hint.message" = "Giv Nova E²E adgang til mikrofonen i Indstillinger for at foretage opkald og sende talebeskeder.";
 
 "voice.alert.camera_warning.title" = "Nova E²E needs access to the camera";
 
@@ -2271,3 +2271,10 @@
 "account_blocked.generic_error.alert.switch_accounts" = "Switch accounts";
 "account_blocked.generic_error.alert.send_logs" = "Send Debug Report";
 "account_blocked.generic_error.alert.retry" = "Retry";
+
+/* Nova E2E */
+"call.status.end_to_end_encrypted" = "End-to-end-krypteret";
+"call.microphone.preprompt.title" = "Mikrofon";
+"call.microphone.preprompt.message" = "Nova E²E skal bruge mikrofonen, så du kan besvare opkald, også fra låseskærmen.";
+"nova.profile.picture.view" = "Vis";
+"nova.image.viewer.close" = "Luk";

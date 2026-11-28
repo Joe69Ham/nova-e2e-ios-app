@@ -844,8 +844,8 @@
 
 "voice.alert.microphone_warning.title" = "Nova E²E необходим доступ к микрофону.";
 
-"voice.alert.microphone_settings_hint.title" = "Microphone is off";
-"voice.alert.microphone_settings_hint.message" = "To make calls and send voice messages, allow microphone access for Nova E²E in Settings.";
+"voice.alert.microphone_settings_hint.title" = "Микрофон выключен";
+"voice.alert.microphone_settings_hint.message" = "Чтобы звонить и отправлять голосовые сообщения, разрешите Nova E²E доступ к микрофону в Настройках.";
 
 "voice.alert.camera_warning.title" = "Nova E²E необходим доступ к камере.";
 
@@ -2271,3 +2271,10 @@
 "account_blocked.generic_error.alert.switch_accounts" = "Сменить аккаунт";
 "account_blocked.generic_error.alert.send_logs" = "Отправить отладочный отчет";
 "account_blocked.generic_error.alert.retry" = "Повторить";
+
+/* Nova E2E */
+"call.status.end_to_end_encrypted" = "Сквозное шифрование";
+"call.microphone.preprompt.title" = "Микрофон";
+"call.microphone.preprompt.message" = "Nova E²E нужен микрофон, чтобы вы могли отвечать на звонки, в том числе с экрана блокировки.";
+"nova.profile.picture.view" = "Открыть";
+"nova.image.viewer.close" = "Закрыть";

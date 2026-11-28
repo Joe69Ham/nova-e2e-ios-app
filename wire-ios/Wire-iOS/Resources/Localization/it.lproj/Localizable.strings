@@ -844,8 +844,8 @@
 
 "voice.alert.microphone_warning.title" = "Nova E²E deve accedere al microfono";
 
-"voice.alert.microphone_settings_hint.title" = "Microphone is off";
-"voice.alert.microphone_settings_hint.message" = "To make calls and send voice messages, allow microphone access for Nova E²E in Settings.";
+"voice.alert.microphone_settings_hint.title" = "Il microfono è disattivato";
+"voice.alert.microphone_settings_hint.message" = "Per fare chiamate e inviare messaggi vocali, consenti a Nova E²E l’accesso al microfono in Impostazioni.";
 
 "voice.alert.camera_warning.title" = "Nova E²E ha bisogno di accedere alla fotocamera";
 
@@ -2271,3 +2271,10 @@
 "account_blocked.generic_error.alert.switch_accounts" = "Switch accounts";
 "account_blocked.generic_error.alert.send_logs" = "Send Debug Report";
 "account_blocked.generic_error.alert.retry" = "Riprova";
+
+/* Nova E2E */
+"call.status.end_to_end_encrypted" = "Crittografata end-to-end";
+"call.microphone.preprompt.title" = "Microfono";
+"call.microphone.preprompt.message" = "Nova E²E ha bisogno del microfono per permetterti di rispondere alle chiamate, anche dalla schermata di blocco.";
+"nova.profile.picture.view" = "Visualizza";
+"nova.image.viewer.close" = "Chiudi";

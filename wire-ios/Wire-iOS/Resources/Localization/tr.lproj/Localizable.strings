@@ -844,8 +844,8 @@
 
 "voice.alert.microphone_warning.title" = "Nova E²E needs access to the microphone";
 
-"voice.alert.microphone_settings_hint.title" = "Microphone is off";
-"voice.alert.microphone_settings_hint.message" = "To make calls and send voice messages, allow microphone access for Nova E²E in Settings.";
+"voice.alert.microphone_settings_hint.title" = "Mikrofon kapalı";
+"voice.alert.microphone_settings_hint.message" = "Arama yapmak ve sesli mesaj göndermek için Ayarlar’da Nova E²E’ye mikrofon erişimi ver.";
 
 "voice.alert.camera_warning.title" = "Nova E²E needs access to the camera";
 
@@ -2271,3 +2271,10 @@
 "account_blocked.generic_error.alert.switch_accounts" = "Switch accounts";
 "account_blocked.generic_error.alert.send_logs" = "Send Debug Report";
 "account_blocked.generic_error.alert.retry" = "Retry";
+
+/* Nova E2E */
+"call.status.end_to_end_encrypted" = "Uçtan uca şifreli";
+"call.microphone.preprompt.title" = "Mikrofon";
+"call.microphone.preprompt.message" = "Nova E²E, aramaları kilit ekranından da yanıtlayabilmen için mikrofona ihtiyaç duyar.";
+"nova.profile.picture.view" = "Görüntüle";
+"nova.image.viewer.close" = "Kapat";
