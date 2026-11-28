@@ -61,10 +61,11 @@ extension SessionManager {
             .authorized
         let isCallKitSupported = !UIDevice.isSimulator
 
+        // Nova E2E: der Wechsel wird bei laufendem Anruf erst nach dem Anrufende angewendet.
         if isCallKitEnabled, isCallKitSupported, hasAudioPermissions {
-            callNotificationStyle = .callKit
+            requestCallNotificationStyle(.callKit)
         } else {
-            callNotificationStyle = .pushNotifications
+            requestCallNotificationStyle(.pushNotifications)
         }
     }
 

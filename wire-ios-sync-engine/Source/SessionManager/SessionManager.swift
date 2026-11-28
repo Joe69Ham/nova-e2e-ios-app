@@ -1434,6 +1434,30 @@ public final class SessionManager: NSObject, SessionManagerType {
         }
     }
 
+    /// Nova E2E: Hält einen Wechsel CallKit ↔ Push zurück, solange ein Anruf läuft.
+    private lazy var callNotificationStyleChangeGate = CallNotificationStyleChangeGate(
+        currentStyle: { [weak self] in self?.callNotificationStyle ?? .pushNotifications },
+        isCallInProgress: { [weak self] in self?.isCallBlockingCallNotificationStyleChange ?? false },
+        apply: { [weak self] style in self?.callNotificationStyle = style },
+        observeCallStateChanges: { onChange in CallStateChangeForwarder(onChange: onChange) }
+    )
+
+    /// Sets `callNotificationStyle`, but if that would switch between CallKit and push notifications while a call is
+    /// in progress, the switch is applied only once no call is in progress anymore.
+    public func requestCallNotificationStyle(_ style: CallNotificationStyle) {
+        callNotificationStyleChangeGate.request(style)
+    }
+
+    private var isCallBlockingCallNotificationStyleChange: Bool {
+        var sessions = Array(backgroundUserSessions.values)
+        if let activeUserSession, !sessions.contains(where: { $0 === activeUserSession }) {
+            sessions.append(activeUserSession)
+        }
+        return sessions.contains { session in
+            session.callCenter?.nonIdleCalls.values.contains { $0.blocksCallNotificationStyleChange } == true
+        }
+    }
+
     public func updateCallKitConfiguration() {
         callKitManager.updateConfiguration()
     }
