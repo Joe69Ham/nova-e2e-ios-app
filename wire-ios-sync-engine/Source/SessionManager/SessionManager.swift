@@ -1467,8 +1467,13 @@ public final class SessionManager: NSObject, SessionManagerType {
         return avsCallBlocks || callKitCallObserver.calls.contains { !$0.hasEnded }
     }
 
-    /// Nova E2E: system view of calls, used only to hold back a CallKit/push switch.
-    private let callKitCallObserver = CXCallObserver()
+    /// Nova E2E: system view of calls, used only to hold back a CallKit/push switch. Its delegate re-evaluates a
+    /// deferred switch when such a call ends, also if AVS never reported that call.
+    private lazy var callKitCallObserver: CXCallObserver = {
+        let observer = CXCallObserver()
+        observer.setDelegate(self, queue: .main)
+        return observer
+    }()
 
     public func updateCallKitConfiguration() {
         callKitManager.updateConfiguration()
@@ -2051,4 +2056,14 @@ public extension SessionManager {
 
     }
 
+}
+
+// MARK: - Nova E2E: deferred CallKit/push switch after a call that only CallKit knew
+
+extension SessionManager: CXCallObserverDelegate {
+
+    public func callObserver(_ callObserver: CXCallObserver, callChanged call: CXCall) {
+        guard call.hasEnded else { return }
+        reevaluateDeferredCallNotificationStyle()
+    }
 }
