@@ -103,9 +103,12 @@ final class CallStateChangeForwarder {
 
     init(onChange: @escaping () -> Void) {
         self.onChange = onChange
+        // Delivered on the main queue: the gate (and CallKit/AVS switching it triggers) is main-thread only,
+        // and not every call state notification is guaranteed to be posted from the main thread.
         token = NotificationInContext.addUnboundedObserver(
             name: WireCallCenterCallStateNotification.notificationName,
-            context: nil
+            context: nil,
+            queue: .main
         ) { [weak self] _ in
             self?.onChange()
         }
