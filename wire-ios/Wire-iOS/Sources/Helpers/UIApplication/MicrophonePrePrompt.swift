@@ -100,6 +100,8 @@ enum MicrophonePrePromptPresenter {
     }
 
     private static var launchPrompt = MicrophoneLaunchPrompt()
+    /// 5 quick retries (0.4 s), then 15 slow ones (2 s).
+    private static let maxPresentAttempts = 20
     private static let callKitObserver = CXCallObserver()
 
     /// Signed-in launch, and a return to the foreground. At most one offer per process;
@@ -147,6 +149,18 @@ enum MicrophonePrePromptPresenter {
         }
         guard !isPresenting else { return }
 
+        // A retry may run up to ~30 s after the offer: the user may have signed out, locked the app or left it.
+        if attempt > 0 {
+            guard
+                let session = ZMUserSession.shared(),
+                !session.isLocked,
+                UIApplication.shared.applicationState == .active
+            else {
+                launchPrompt = MicrophoneLaunchPrompt()
+                return
+            }
+        }
+
         guard
             let host = UIApplication.shared.topmostViewController(onlyFullScreen: false),
             host.viewIfLoaded?.window != nil,
@@ -155,11 +169,14 @@ enum MicrophonePrePromptPresenter {
             !(host is UIAlertController),
             host.presentedViewController == nil
         else {
-            guard attempt < 5 else {
+            // Host busy (another alert, a transition): retry quickly at first, then every 2 s for about half a minute,
+            // so a short foreign alert does not push the offer to the next foreground.
+            guard attempt < Self.maxPresentAttempts else {
                 launchPrompt = MicrophoneLaunchPrompt()
                 return
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            let delay: TimeInterval = attempt < 5 ? 0.4 : 2
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 presentIfNeeded(attempt: attempt + 1)
             }
             return
