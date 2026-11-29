@@ -37,13 +37,21 @@ class MockCallKitProvider: CXProvider {
     public var completesReportNewIncomingCall = false
     /// Nova E2E: wenn gesetzt, wird completion(error) aufgerufen.
     public var reportNewIncomingCallError: Error?
+    /// Nova E2E: nicht aufgerufene Completions (zum späteren Auslösen im Test).
+    public var heldReportCompletions: [(Error?) -> Void] = []
     public override func reportNewIncomingCall(
         with UUID: UUID,
         update: CXCallUpdate,
         completion: @escaping (Error?) -> Void
     ) {
         timesReportNewIncomingCallCalled += 1
-        if let reportNewIncomingCallError { completion(reportNewIncomingCallError) } else if completesReportNewIncomingCall { completion(nil) }
+        if let reportNewIncomingCallError {
+            completion(reportNewIncomingCallError)
+        } else if completesReportNewIncomingCall {
+            completion(nil)
+        } else {
+            heldReportCompletions.append(completion)
+        }
     }
 
     public var timesReportCallUpdatedCalled: Int = 0
@@ -393,10 +401,19 @@ class CallKitManagerTest: DatabaseTest {
         // when
         sut.reportCallEndedPreemptively(handle: handle, reason: .unanswered)
 
-        // then: ursprüngliche UUID beendet (.unanswered), Platzhalter (neue UUID) gemeldet und mit .failed beendet
+        // then: Platzhalter (neue UUID) gemeldet und mit .failed beendet; das Ende der ursprünglichen, noch laufenden
+        // Meldung ist vorgemerkt
         XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 2)
-        XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 2)
+        XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 1)
         XCTAssertEqual(callKitProvider.lastEndedReason, .failed)
+
+        // when: die ursprüngliche Meldung wird jetzt abgeschlossen
+        XCTAssertEqual(callKitProvider.heldReportCompletions.count, 1)
+        callKitProvider.heldReportCompletions[0](nil)
+
+        // then: jetzt wird die ursprüngliche UUID mit dem echten Grund beendet
+        XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 2)
+        XCTAssertEqual(callKitProvider.lastEndedReason, .unanswered)
     }
 
     func testThatAPlaceholderCallThatFailedToReportIsNotEndedButCompletes() {

@@ -84,6 +84,8 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
     private var missedCallObserverToken: Any?
 
     let callRegister = CallKitCallRegister()
+    /// Nova E2E: Meldungen, deren reportNewIncomingCall-Completion noch aussteht, und dafür vorgemerkte Enden.
+    private let pendingReports = PendingReportedCallEnds()
     private var connectedCallConversation: ZMConversation?
 
     private let logger = WireLogger.callkit
@@ -398,15 +400,24 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
         // Don't use the async version, it's broken
         // It doesn't get executed when waking up the app from the background and ends up crashing
         // See latest comments https://stackoverflow.com/questions/56788314/ios-13-killing-app-because-it-never-posted-an-incoming-call-to-the-system-after
+        pendingReports.begin(call.id)
         provider.reportNewIncomingCall(
             with: call.id,
             update: update
-        ) { [logger, callRegister] error in
-            guard let error else { return }
+        ) { [logger, callRegister, provider, pendingReports] error in
+            // Nova E2E (Grok-Prüfung Runde 4): Kam der Abbruch, während diese Meldung noch lief, jetzt beenden –
+            // ein früheres reportCall(endedAt:) hätte callservicesd verworfen und der Anruf hätte ~60 s geklingelt.
+            let pendingEndReason = pendingReports.finish(call.id)
+
+            guard let error else {
+                if let pendingEndReason { provider.reportCall(with: call.id, endedAt: nil, reason: pendingEndReason) }
+                return
+            }
 
             switch error {
             case CXErrorCodeIncomingCallError.callUUIDAlreadyExists:
                 logger.warn("reported new incoming call again, ignoring error", attributes: .safePublic)
+                if let pendingEndReason { provider.reportCall(with: call.id, endedAt: nil, reason: pendingEndReason) }
             default:
                 logger.error("fail: report incoming call preemptively: \(error)", attributes: .safePublic)
                 callRegister.unregisterCall(call)
@@ -440,10 +451,12 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
         // Nur im Register, aber iOS kennt den Anruf nicht (mehr) – z. B. Race beim Beenden oder gescheiterte Meldung:
         // ein erneutes Melden würde einen neuen Anruf mit dem kodierten Handle zeigen → stattdessen neutraler Platzhalter.
         guard let systemCall = callController.callObserver.calls.first(where: { $0.uuid == call.id }), !systemCall.hasEnded else {
-            // Grok-Prüfung Runde 3: Die ursprüngliche Meldung kann noch unterwegs sein (Observer führt sie noch nicht) –
-            // dann würde sie danach klingeln. Die ursprüngliche UUID deshalb ausdrücklich beenden (für eine unbekannte
-            // UUID wirkungslos), dann der Platzhalter für die PushKit-Pflicht.
-            provider.reportCall(with: call.id, endedAt: nil, reason: reason)
+            // Grok-Prüfung Runde 3/4: Läuft die ursprüngliche Meldung noch, das Ende vormerken (wird in deren Completion
+            // gemeldet – ein sofortiges Ende würde verworfen). Sonst die UUID ausdrücklich beenden (bei unbekannter UUID
+            // wirkungslos). Danach der Platzhalter für die PushKit-Pflicht dieses Pushes.
+            if !pendingReports.endWhenReported(call.id, reason: reason) {
+                provider.reportCall(with: call.id, endedAt: nil, reason: reason)
+            }
             reportPlaceholderCallAndEndIt(reason: .failed, completion: completion)
             return
         }
@@ -1025,4 +1038,34 @@ private extension CXCallController {
         callObserver.calls.first { $0.uuid == callKitCall.id }
     }
 
+}
+
+// MARK: - Nova E2E: vorgemerkte Enden für laufende Meldungen
+
+/// Thread-sicher (PushKit-Queue und CallKit-Delegate-Queue greifen zu).
+final class PendingReportedCallEnds {
+
+    private let lock = NSLock()
+    private var inFlight = Set<UUID>()
+    private var endReasons: [UUID: CXCallEndedReason] = [:]
+
+    func begin(_ id: UUID) {
+        lock.lock(); defer { lock.unlock() }
+        inFlight.insert(id)
+    }
+
+    /// Meldung abgeschlossen; liefert ein vorgemerktes Ende (falls vorhanden).
+    func finish(_ id: UUID) -> CXCallEndedReason? {
+        lock.lock(); defer { lock.unlock() }
+        inFlight.remove(id)
+        return endReasons.removeValue(forKey: id)
+    }
+
+    /// Merkt ein Ende vor, wenn die Meldung noch läuft. false = läuft nicht (mehr), Aufrufer beendet selbst.
+    func endWhenReported(_ id: UUID, reason: CXCallEndedReason) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard inFlight.contains(id) else { return false }
+        endReasons[id] = reason
+        return true
+    }
 }
