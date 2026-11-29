@@ -39,12 +39,16 @@ class MockCallKitProvider: CXProvider {
     public var reportNewIncomingCallError: Error?
     /// Nova E2E: nicht aufgerufene Completions (zum späteren Auslösen im Test).
     public var heldReportCompletions: [(Error?) -> Void] = []
+    /// Nova E2E: gemeldete bzw. beendete UUIDs in Reihenfolge.
+    public var reportedIncomingCallIDs: [UUID] = []
+    public var endedCallIDs: [UUID] = []
     public override func reportNewIncomingCall(
         with UUID: UUID,
         update: CXCallUpdate,
         completion: @escaping (Error?) -> Void
     ) {
         timesReportNewIncomingCallCalled += 1
+        reportedIncomingCallIDs.append(UUID)
         if let reportNewIncomingCallError {
             completion(reportNewIncomingCallError)
         } else if completesReportNewIncomingCall {
@@ -63,6 +67,7 @@ class MockCallKitProvider: CXProvider {
     public var lastEndedReason: CXCallEndedReason = .answeredElsewhere
     public var lastEndedDate: Date?
     override func reportCall(with UUID: UUID, endedAt dateEnded: Date?, reason endedReason: CXCallEndedReason) {
+        endedCallIDs.append(UUID)
         timesReportCallEndedAtCalled += 1
         lastEndedReason = endedReason
         lastEndedDate = dateEnded
@@ -349,12 +354,12 @@ class CallKitManagerTest: DatabaseTest {
         XCTAssertEqual(endedCountAtCompletion, 1)
     }
 
-    func testThatEndingAKnownCallPreemptivelyReReportsItBeforeEndingIt() {
+    func testThatEndingAKnownCallPreemptivelyReReportsItBeforeEndingIt() throws {
         // given: Anruf ist bekannt (vorher gemeldet, Completion noch offen)
         let handle = WireSyncEngine.CallHandle(accountID: UUID(), conversationID: UUID())
         sut.reportIncomingCallPreemptively(handle: handle, callerName: "Lena", hasVideo: false)
         XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 1)
-        let callID = try! XCTUnwrap(sut.callRegister.lookupCall(by: handle)).id
+        let callID = try XCTUnwrap(sut.callRegister.lookupCall(by: handle)).id
         callKitController.mockCallObserver.mockCalls = [CallKitDelegateTestsMocking.mockCall(with: callID, outgoing: false)]
         callKitProvider.completesReportNewIncomingCall = true
         var endedCountAtCompletion: Int?
@@ -371,11 +376,11 @@ class CallKitManagerTest: DatabaseTest {
         XCTAssertEqual(endedCountAtCompletion, 1)
     }
 
-    func testThatEndingAKnownCallStillEndsItWhenTheReReportIsRejectedAsDuplicate() {
+    func testThatEndingAKnownCallStillEndsItWhenTheReReportIsRejectedAsDuplicate() throws {
         // given: realistischer Produktionsfall – iOS lehnt das erneute Melden mit callUUIDAlreadyExists ab
         let handle = WireSyncEngine.CallHandle(accountID: UUID(), conversationID: UUID())
         sut.reportIncomingCallPreemptively(handle: handle, callerName: "Lena", hasVideo: false)
-        let callID = try! XCTUnwrap(sut.callRegister.lookupCall(by: handle)).id
+        let callID = try XCTUnwrap(sut.callRegister.lookupCall(by: handle)).id
         callKitController.mockCallObserver.mockCalls = [CallKitDelegateTestsMocking.mockCall(with: callID, outgoing: false)]
         callKitProvider.reportNewIncomingCallError = NSError(
             domain: CXErrorDomainIncomingCall,
@@ -392,28 +397,57 @@ class CallKitManagerTest: DatabaseTest {
         XCTAssertTrue(completed)
     }
 
-    func testThatEndingACallOnlyKnownToTheRegisterUsesAPlaceholder() {
-        // given: im Register, aber iOS kennt den Anruf nicht (callObserver leer)
+    func testThatEndingACallOnlyKnownToTheRegisterUsesAPlaceholder() throws {
+        // given: im Register, Meldung läuft noch (Completion zurückgehalten), iOS führt den Anruf noch nicht
         let handle = WireSyncEngine.CallHandle(accountID: UUID(), conversationID: UUID())
         sut.reportIncomingCallPreemptively(handle: handle, callerName: "Lena", hasVideo: false)
+        let originalID = try XCTUnwrap(callKitProvider.reportedIncomingCallIDs.first)
         callKitProvider.completesReportNewIncomingCall = true
+        let completed = expectation(description: "PushKit-completion")
 
         // when
-        sut.reportCallEndedPreemptively(handle: handle, reason: .unanswered)
+        sut.reportCallEndedPreemptively(handle: handle, reason: .unanswered) { completed.fulfill() }
 
-        // then: Platzhalter (neue UUID) gemeldet und mit .failed beendet; das Ende der ursprünglichen, noch laufenden
-        // Meldung ist vorgemerkt
-        XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 2)
-        XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 1)
+        // then: Platzhalter (neue UUID) gemeldet und mit .failed beendet; ursprüngliche UUID noch NICHT beendet
+        XCTAssertEqual(callKitProvider.reportedIncomingCallIDs.count, 2)
+        let placeholderID = callKitProvider.reportedIncomingCallIDs[1]
+        XCTAssertNotEqual(placeholderID, originalID)
+        XCTAssertEqual(callKitProvider.endedCallIDs, [placeholderID])
         XCTAssertEqual(callKitProvider.lastEndedReason, .failed)
 
         // when: die ursprüngliche Meldung wird jetzt abgeschlossen
-        XCTAssertEqual(callKitProvider.heldReportCompletions.count, 1)
-        callKitProvider.heldReportCompletions[0](nil)
+        let heldCompletion = try XCTUnwrap(callKitProvider.heldReportCompletions.first)
+        heldCompletion(nil)
 
-        // then: jetzt wird die ursprüngliche UUID mit dem echten Grund beendet
-        XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 2)
+        // then: ursprüngliche UUID mit dem echten Grund beendet, erst danach die PushKit-completion
+        XCTAssertEqual(callKitProvider.endedCallIDs, [placeholderID, originalID])
         XCTAssertEqual(callKitProvider.lastEndedReason, .unanswered)
+        wait(for: [completed], timeout: 1)
+    }
+
+    func testThatOverlappingReportsOfTheSameCallEndItAfterTheLastReport() throws {
+        // given: derselbe Anruf zweimal gemeldet (Wire meldet bekannte Anrufe erneut), beide Completions offen
+        let handle = WireSyncEngine.CallHandle(accountID: UUID(), conversationID: UUID())
+        sut.reportIncomingCallPreemptively(handle: handle, callerName: "Lena", hasVideo: false)
+        sut.reportIncomingCallPreemptively(handle: handle, callerName: "Lena", hasVideo: false)
+        XCTAssertEqual(callKitProvider.heldReportCompletions.count, 2)
+        let originalID = try XCTUnwrap(callKitProvider.reportedIncomingCallIDs.first)
+        callKitProvider.completesReportNewIncomingCall = true
+
+        // when: Abbruch, dann erste Meldung als Duplikat abgelehnt
+        sut.reportCallEndedPreemptively(handle: handle, reason: .unanswered)
+        callKitProvider.heldReportCompletions[0](
+            NSError(domain: CXErrorDomainIncomingCall, code: CXErrorCodeIncomingCallError.callUUIDAlreadyExists.rawValue)
+        )
+
+        // then: noch nicht beendet, die zweite Meldung läuft noch
+        XCTAssertFalse(callKitProvider.endedCallIDs.contains(originalID))
+
+        // when: zweite Meldung abgeschlossen
+        callKitProvider.heldReportCompletions[1](nil)
+
+        // then: jetzt beendet
+        XCTAssertTrue(callKitProvider.endedCallIDs.contains(originalID))
     }
 
     func testThatAPlaceholderCallThatFailedToReportIsNotEndedButCompletes() {
