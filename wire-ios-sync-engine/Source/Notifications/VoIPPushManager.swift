@@ -124,8 +124,9 @@ public final class VoIPPushManager: NSObject, PKPushRegistryDelegate {
             // trotzdem eine CallKit-Meldung für jeden VoIP-Push, sonst beendet iOS die App und drosselt künftige VoIP-Pushes.
             // Deshalb einen Platzhalter-Anruf melden und sofort als fehlgeschlagen beenden.
             Self.logger.error("processing NSE push: invalid payload, reporting placeholder call", attributes: .safePublic)
-            callKitManager.reportPlaceholderCallAndEndIt(reason: .failed)
-            completion()
+            // completion() erst, wenn der Platzhalter beendet ist – sonst kann iOS die App vorher suspendieren
+            // und der Platzhalter bliebe als klingelnder Anruf stehen (Grok-Prüfung 29.11.).
+            callKitManager.reportPlaceholderCallAndEndIt(reason: .failed, completion: completion)
             return
         }
 
@@ -145,14 +146,21 @@ public final class VoIPPushManager: NSObject, PKPushRegistryDelegate {
                 callerName: callerName,
                 hasVideo: hasVideo
             )
+            processPendingCallEvents(accountID: accountID, completion: completion)
         } else {
             Self.logger.info("will report call ended")
+            // Nova E2E: PushKit-completion erst nach dem Beenden in CallKit (siehe reportCallEndedPreemptively).
             callKitManager.reportCallEndedPreemptively(
                 handle: handle,
                 reason: .unanswered
-            )
+            ) { [weak self] in
+                guard let self else { return completion() }
+                processPendingCallEvents(accountID: accountID, completion: completion)
+            }
         }
+    }
 
+    private func processPendingCallEvents(accountID: UUID, completion: @escaping () -> Void) {
         Task {
             Self.logger.debug("processPendingCallEvents")
             await delegate?.processPendingCallEvents(accountID: accountID)

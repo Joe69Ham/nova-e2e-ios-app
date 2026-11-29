@@ -327,39 +327,69 @@ class CallKitManagerTest: DatabaseTest {
         // given
         callKitProvider.completesReportNewIncomingCall = true
         let handle = WireSyncEngine.CallHandle(accountID: UUID(), conversationID: UUID())
+        var endedCountAtCompletion: Int?
 
         // when
-        sut.reportCallEndedPreemptively(handle: handle, reason: .unanswered)
+        sut.reportCallEndedPreemptively(handle: handle, reason: .unanswered) { [callKitProvider] in
+            endedCountAtCompletion = callKitProvider?.timesReportCallEndedAtCalled
+        }
 
-        // then
+        // then: gemeldet, beendet, und die PushKit-completion erst NACH dem Beenden
         XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 1)
         XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 1)
         XCTAssertEqual(callKitProvider.lastEndedReason, .failed)
+        XCTAssertEqual(endedCountAtCompletion, 1)
     }
 
-    func testThatAPlaceholderCallThatFailedToReportIsNotEnded() {
-        // given
-        callKitProvider.reportNewIncomingCallError = NSError(domain: CXErrorDomainIncomingCall, code: 3)
+    func testThatEndingAKnownCallPreemptivelyReReportsItBeforeEndingIt() {
+        // given: Anruf ist bekannt (vorher gemeldet, Completion noch offen)
+        let handle = WireSyncEngine.CallHandle(accountID: UUID(), conversationID: UUID())
+        sut.reportIncomingCallPreemptively(handle: handle, callerName: "Lena", hasVideo: false)
+        XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 1)
+        callKitProvider.completesReportNewIncomingCall = true
+        var endedCountAtCompletion: Int?
 
         // when
-        sut.reportPlaceholderCallAndEndIt(reason: .failed)
+        sut.reportCallEndedPreemptively(handle: handle, reason: .unanswered) { [callKitProvider] in
+            endedCountAtCompletion = callKitProvider?.timesReportCallEndedAtCalled
+        }
+
+        // then: erneut gemeldet (PushKit-Pflicht), danach mit dem echten Grund beendet, completion danach
+        XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 2)
+        XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 1)
+        XCTAssertEqual(callKitProvider.lastEndedReason, .unanswered)
+        XCTAssertEqual(endedCountAtCompletion, 1)
+    }
+
+    func testThatAPlaceholderCallThatFailedToReportIsNotEndedButCompletes() {
+        // given
+        callKitProvider.reportNewIncomingCallError = NSError(domain: CXErrorDomainIncomingCall, code: 3)
+        var completed = false
+
+        // when
+        sut.reportPlaceholderCallAndEndIt(reason: .failed) { completed = true }
 
         // then
         XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 1)
         XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 0)
+        XCTAssertTrue(completed)
     }
 
-    func testThatPlaceholderCallIsEndedWithTheGivenReason() {
+    func testThatPlaceholderCallIsEndedWithTheGivenReasonBeforeCompletion() {
         // given
         callKitProvider.completesReportNewIncomingCall = true
+        var endedCountAtCompletion: Int?
 
         // when
-        sut.reportPlaceholderCallAndEndIt(reason: .failed)
+        sut.reportPlaceholderCallAndEndIt(reason: .failed) { [callKitProvider] in
+            endedCountAtCompletion = callKitProvider?.timesReportCallEndedAtCalled
+        }
 
         // then
         XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 1)
         XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 1)
         XCTAssertEqual(callKitProvider.lastEndedReason, .failed)
+        XCTAssertEqual(endedCountAtCompletion, 1)
     }
 
     func testThatCallsAreNotIncludedInSystemRecents() {

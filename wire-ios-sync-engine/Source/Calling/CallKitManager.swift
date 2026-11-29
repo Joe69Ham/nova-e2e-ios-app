@@ -414,9 +414,12 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
         }
     }
 
+    /// - Parameter completion: Nova E2E – wird aufgerufen, nachdem CallKit den Anruf (bzw. Platzhalter) beendet hat;
+    ///   erst dann darf der PushKit-Handler seine completion aufrufen.
     func reportCallEndedPreemptively(
         handle: CallHandle,
-        reason: CXCallEndedReason
+        reason: CXCallEndedReason,
+        completion: @escaping () -> Void = {}
     ) {
         logger.info("report call ended preemptively", attributes: .safePublic)
 
@@ -428,22 +431,32 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
                 attributes: .safePublic
             )
             // .failed statt des übergebenen Grunds: es gab keinen echten (verpassten) Anruf zu diesem Platzhalter.
-            reportPlaceholderCallAndEndIt(reason: .failed)
+            reportPlaceholderCallAndEndIt(reason: .failed, completion: completion)
             return
         }
 
-        provider.reportCall(
-            with: call.id,
-            endedAt: nil,
-            reason: reason
-        )
-
         callRegister.unregisterCall(call)
+
+        // Nova E2E (Grok-Prüfung 29.11.): Jeder VoIP-Push verlangt reportNewIncomingCall. Den bekannten Anruf mit derselben
+        // UUID erneut melden (callUUIDAlreadyExists zählt als Meldung, kein neues Klingeln) und erst danach beenden.
+        let update = CXCallUpdate()
+        update.remoteHandle = handle.cxHandle
+        provider.reportNewIncomingCall(with: call.id, update: update) { [logger, provider] error in
+            if let error, (error as? CXErrorCodeIncomingCallError)?.code != .callUUIDAlreadyExists {
+                logger.warn("re-report before end failed: \(error)", attributes: .safePublic)
+            }
+            provider.reportCall(
+                with: call.id,
+                endedAt: nil,
+                reason: reason
+            )
+            completion()
+        }
     }
 
     /// Nova E2E: Erfüllt die PushKit-Pflicht („jeder VoIP-Push meldet einen Anruf“), wenn es keinen echten Anruf zu
     /// melden gibt: meldet einen Anruf mit neuer UUID und beendet ihn sofort. Er wird nicht im callRegister geführt.
-    func reportPlaceholderCallAndEndIt(reason: CXCallEndedReason) {
+    func reportPlaceholderCallAndEndIt(reason: CXCallEndedReason, completion: @escaping () -> Void = {}) {
         let id = UUID()
         let update = CXCallUpdate()
         update.remoteHandle = CXHandle(type: .generic, value: id.uuidString)
@@ -454,13 +467,17 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
         update.supportsDTMF = false
         update.supportsGrouping = false
         update.supportsUngrouping = false
-        // Nicht die async-Variante (siehe reportIncomingCallPreemptively).
+        // Wie bei echten Meldungen: Konfiguration neu setzen (WPB-28164), damit includesCallsInRecents = false sicher gilt.
+        provider.configuration = CallKitManager.providerConfiguration
+        // Nicht die async-Variante (siehe reportIncomingCallPreemptively). completion erst nach dem Beenden.
         provider.reportNewIncomingCall(with: id, update: update) { [logger, provider] error in
             if let error {
                 logger.warn("placeholder call not reported: \(error)", attributes: .safePublic)
+                completion()
                 return
             }
             provider.reportCall(with: id, endedAt: nil, reason: reason)
+            completion()
         }
     }
 
