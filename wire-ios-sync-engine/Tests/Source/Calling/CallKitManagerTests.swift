@@ -346,6 +346,8 @@ class CallKitManagerTest: DatabaseTest {
         let handle = WireSyncEngine.CallHandle(accountID: UUID(), conversationID: UUID())
         sut.reportIncomingCallPreemptively(handle: handle, callerName: "Lena", hasVideo: false)
         XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 1)
+        let callID = try! XCTUnwrap(sut.callRegister.lookupCall(by: handle)).id
+        callKitController.mockCallObserver.mockCalls = [CallKitDelegateTestsMocking.mockCall(with: callID, outgoing: false)]
         callKitProvider.completesReportNewIncomingCall = true
         var endedCountAtCompletion: Int?
 
@@ -359,6 +361,42 @@ class CallKitManagerTest: DatabaseTest {
         XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 1)
         XCTAssertEqual(callKitProvider.lastEndedReason, .unanswered)
         XCTAssertEqual(endedCountAtCompletion, 1)
+    }
+
+    func testThatEndingAKnownCallStillEndsItWhenTheReReportIsRejectedAsDuplicate() {
+        // given: realistischer Produktionsfall – iOS lehnt das erneute Melden mit callUUIDAlreadyExists ab
+        let handle = WireSyncEngine.CallHandle(accountID: UUID(), conversationID: UUID())
+        sut.reportIncomingCallPreemptively(handle: handle, callerName: "Lena", hasVideo: false)
+        let callID = try! XCTUnwrap(sut.callRegister.lookupCall(by: handle)).id
+        callKitController.mockCallObserver.mockCalls = [CallKitDelegateTestsMocking.mockCall(with: callID, outgoing: false)]
+        callKitProvider.reportNewIncomingCallError = NSError(
+            domain: CXErrorDomainIncomingCall,
+            code: CXErrorCodeIncomingCallError.callUUIDAlreadyExists.rawValue
+        )
+        var completed = false
+
+        // when
+        sut.reportCallEndedPreemptively(handle: handle, reason: .unanswered) { completed = true }
+
+        // then
+        XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 1)
+        XCTAssertEqual(callKitProvider.lastEndedReason, .unanswered)
+        XCTAssertTrue(completed)
+    }
+
+    func testThatEndingACallOnlyKnownToTheRegisterUsesAPlaceholder() {
+        // given: im Register, aber iOS kennt den Anruf nicht (callObserver leer)
+        let handle = WireSyncEngine.CallHandle(accountID: UUID(), conversationID: UUID())
+        sut.reportIncomingCallPreemptively(handle: handle, callerName: "Lena", hasVideo: false)
+        callKitProvider.completesReportNewIncomingCall = true
+
+        // when
+        sut.reportCallEndedPreemptively(handle: handle, reason: .unanswered)
+
+        // then: Platzhalter (neue UUID) gemeldet und mit .failed beendet
+        XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 2)
+        XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 1)
+        XCTAssertEqual(callKitProvider.lastEndedReason, .failed)
     }
 
     func testThatAPlaceholderCallThatFailedToReportIsNotEndedButCompletes() {

@@ -437,10 +437,25 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
 
         callRegister.unregisterCall(call)
 
-        // Nova E2E (Grok-Prüfung 29.11.): Jeder VoIP-Push verlangt reportNewIncomingCall. Den bekannten Anruf mit derselben
-        // UUID erneut melden (callUUIDAlreadyExists zählt als Meldung, kein neues Klingeln) und erst danach beenden.
+        // Nur im Register, aber iOS kennt den Anruf nicht (mehr) – z. B. Race beim Beenden oder gescheiterte Meldung:
+        // ein erneutes Melden würde einen neuen Anruf mit dem kodierten Handle zeigen → stattdessen neutraler Platzhalter.
+        guard let systemCall = callController.callObserver.calls.first(where: { $0.uuid == call.id }), !systemCall.hasEnded else {
+            reportPlaceholderCallAndEndIt(reason: .failed, completion: completion)
+            return
+        }
+
+        // Nova E2E (Grok-Prüfung 29.11.): Jeder VoIP-Push verlangt reportNewIncomingCall. Den bekannten, bei iOS noch
+        // laufenden Anruf mit derselben UUID erneut melden und erst danach beenden. ANNAHME (nicht von Apple dokumentiert,
+        // laut Apple-DTS-Forenaussagen): ein mit callUUIDAlreadyExists abgelehnter Report erfüllt die PushKit-Pflicht.
         let update = CXCallUpdate()
         update.remoteHandle = handle.cxHandle
+        update.localizedCallerName = "Nova E²E"
+        update.hasVideo = false
+        update.supportsHolding = false
+        update.supportsDTMF = false
+        update.supportsGrouping = false
+        update.supportsUngrouping = false
+        provider.configuration = CallKitManager.providerConfiguration
         provider.reportNewIncomingCall(with: call.id, update: update) { [logger, provider] error in
             if let error, (error as? CXErrorCodeIncomingCallError)?.code != .callUUIDAlreadyExists {
                 logger.warn("re-report before end failed: \(error)", attributes: .safePublic)
