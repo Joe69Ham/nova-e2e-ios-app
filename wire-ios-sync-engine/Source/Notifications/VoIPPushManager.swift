@@ -120,7 +120,13 @@ public final class VoIPPushManager: NSObject, PKPushRegistryDelegate {
             let callerName = payload["callerName"] as? String,
             let hasVideo = payload["hasVideo"] as? Bool
         else {
-            fatalError("error: processing NSE push: invalid payload - \(payload)")
+            // Nova E2E: früher fatalError. Ein unvollständiger Payload darf die App nicht abstürzen lassen. PushKit verlangt
+            // trotzdem eine CallKit-Meldung für jeden VoIP-Push, sonst beendet iOS die App und drosselt künftige VoIP-Pushes.
+            // Deshalb einen Platzhalter-Anruf melden und sofort als fehlgeschlagen beenden.
+            Self.logger.error("processing NSE push: invalid payload, reporting placeholder call", attributes: .safePublic)
+            callKitManager.reportPlaceholderCallAndEndIt(reason: .failed)
+            completion()
+            return
         }
 
         backgroundActivityFactory.resume()

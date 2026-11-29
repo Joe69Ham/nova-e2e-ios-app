@@ -418,7 +418,13 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
         logger.info("report call ended preemptively", attributes: .safePublic)
 
         guard let call = callRegister.lookupCall(by: handle) else {
-            logger.critical("fail: report call ended preemptively: call doesn't exist", attributes: .safePublic)
+            // Nova E2E: Wird nur aus dem PushKit-Handler aufgerufen (shouldRing == false). Ohne bekannten Anruf wäre der
+            // VoIP-Push nicht an CallKit gemeldet → iOS beendet die App. Platzhalter melden und sofort beenden.
+            logger.critical(
+                "fail: report call ended preemptively: call doesn't exist, reporting placeholder call",
+                attributes: .safePublic
+            )
+            reportPlaceholderCallAndEndIt(reason: reason)
             return
         }
 
@@ -429,6 +435,23 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
         )
 
         callRegister.unregisterCall(call)
+    }
+
+    /// Nova E2E: Erfüllt die PushKit-Pflicht („jeder VoIP-Push meldet einen Anruf“), wenn es keinen echten Anruf zu
+    /// melden gibt: meldet einen Anruf mit neuer UUID und beendet ihn sofort. Er wird nicht im callRegister geführt.
+    func reportPlaceholderCallAndEndIt(reason: CXCallEndedReason) {
+        let id = UUID()
+        let update = CXCallUpdate()
+        update.remoteHandle = CXHandle(type: .generic, value: id.uuidString)
+        update.hasVideo = false
+        // Nicht die async-Variante (siehe reportIncomingCallPreemptively).
+        provider.reportNewIncomingCall(with: id, update: update) { [logger, provider] error in
+            if let error {
+                logger.warn("placeholder call not reported: \(error)", attributes: .safePublic)
+                return
+            }
+            provider.reportCall(with: id, endedAt: nil, reason: reason)
+        }
     }
 
     /// Reports an incoming call to CallKit.
