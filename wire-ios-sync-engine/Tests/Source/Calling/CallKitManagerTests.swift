@@ -33,12 +33,15 @@ class MockCallKitProvider: CXProvider {
     }
 
     public var timesReportNewIncomingCallCalled: Int = 0
+    /// Nova E2E: nur wenn gesetzt, wird completion(nil) aufgerufen (Standard wie bisher: nie).
+    public var completesReportNewIncomingCall = false
     public override func reportNewIncomingCall(
         with UUID: UUID,
         update: CXCallUpdate,
         completion: @escaping (Error?) -> Void
     ) {
         timesReportNewIncomingCallCalled += 1
+        if completesReportNewIncomingCall { completion(nil) }
     }
 
     public var timesReportCallUpdatedCalled: Int = 0
@@ -314,6 +317,35 @@ class CallKitManagerTest: DatabaseTest {
 
         // then
         XCTAssertEqual(configuration.ringtoneSound, "ringing_from_them_long.caf")
+    }
+
+    // MARK: Nova E2E – PushKit-Pflicht ohne bekannten Anruf
+
+    func testThatEndingAnUnknownCallPreemptivelyReportsAPlaceholderCallAndEndsIt() {
+        // given
+        callKitProvider.completesReportNewIncomingCall = true
+        let handle = WireSyncEngine.CallHandle(accountID: UUID(), conversationID: UUID())
+
+        // when
+        sut.reportCallEndedPreemptively(handle: handle, reason: .unanswered)
+
+        // then
+        XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 1)
+        XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 1)
+        XCTAssertEqual(callKitProvider.lastEndedReason, .unanswered)
+    }
+
+    func testThatPlaceholderCallIsEndedWithTheGivenReason() {
+        // given
+        callKitProvider.completesReportNewIncomingCall = true
+
+        // when
+        sut.reportPlaceholderCallAndEndIt(reason: .failed)
+
+        // then
+        XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 1)
+        XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 1)
+        XCTAssertEqual(callKitProvider.lastEndedReason, .failed)
     }
 
     func testThatItInvalidatesTheProviderOnDeinit() {
