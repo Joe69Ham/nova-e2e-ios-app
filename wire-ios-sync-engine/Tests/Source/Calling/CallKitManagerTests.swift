@@ -450,6 +450,45 @@ class CallKitManagerTest: DatabaseTest {
         XCTAssertTrue(callKitProvider.endedCallIDs.contains(originalID))
     }
 
+    func testThatAnAcceptedEarlierReportIsStillEndedWhenTheLastReportFails() throws {
+        // given: derselbe Anruf zweimal gemeldet, beide Completions offen
+        let handle = WireSyncEngine.CallHandle(accountID: UUID(), conversationID: UUID())
+        sut.reportIncomingCallPreemptively(handle: handle, callerName: "Lena", hasVideo: false)
+        sut.reportIncomingCallPreemptively(handle: handle, callerName: "Lena", hasVideo: false)
+        let originalID = try XCTUnwrap(callKitProvider.reportedIncomingCallIDs.first)
+        callKitProvider.completesReportNewIncomingCall = true
+        var completed = 0
+
+        // when: Abbruch, erste Meldung angenommen, letzte Meldung scheitert mit anderem Fehler (z. B. Nicht stören)
+        sut.reportCallEndedPreemptively(handle: handle, reason: .unanswered) { completed += 1 }
+        XCTAssertEqual(completed, 0)
+        callKitProvider.heldReportCompletions[0](nil)
+        XCTAssertEqual(completed, 0, "PushKit-completion vor dem letzten Callback")
+        callKitProvider.heldReportCompletions[1](NSError(domain: CXErrorDomainIncomingCall, code: 3))
+
+        // then: trotzdem beendet (die erste Meldung war angenommen) und genau eine completion
+        XCTAssertTrue(callKitProvider.endedCallIDs.contains(originalID))
+        let done = expectation(description: "completion")
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.2) { done.fulfill() }
+        wait(for: [done], timeout: 1)
+        XCTAssertEqual(completed, 1)
+    }
+
+    func testThatACallWhoseReportsAllFailedIsNotEnded() throws {
+        // given
+        let handle = WireSyncEngine.CallHandle(accountID: UUID(), conversationID: UUID())
+        sut.reportIncomingCallPreemptively(handle: handle, callerName: "Lena", hasVideo: false)
+        let originalID = try XCTUnwrap(callKitProvider.reportedIncomingCallIDs.first)
+        callKitProvider.completesReportNewIncomingCall = true
+
+        // when: Abbruch während der Meldung, die Meldung scheitert
+        sut.reportCallEndedPreemptively(handle: handle, reason: .unanswered)
+        callKitProvider.heldReportCompletions[0](NSError(domain: CXErrorDomainIncomingCall, code: 3))
+
+        // then: kein Ende für die nie angenommene UUID
+        XCTAssertFalse(callKitProvider.endedCallIDs.contains(originalID))
+    }
+
     func testThatAPlaceholderCallThatFailedToReportIsNotEndedButCompletes() {
         // given
         callKitProvider.reportNewIncomingCallError = NSError(domain: CXErrorDomainIncomingCall, code: 3)

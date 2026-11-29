@@ -407,18 +407,18 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
         ) { [logger, callRegister, provider, pendingReports] error in
             // Nova E2E (Grok-Prüfung Runde 4): Kam der Abbruch, während diese Meldung noch lief, jetzt beenden –
             // ein früheres reportCall(endedAt:) hätte callservicesd verworfen und der Anruf hätte ~60 s geklingelt.
-            let pendingEnd = pendingReports.finish(call.id)
+            let wasAccepted = error == nil || (error as? CXErrorCodeIncomingCallError)?.code == .callUUIDAlreadyExists
+            let pendingEnd = pendingReports.finish(call.id, wasAccepted: wasAccepted)
+            if let pendingEnd, pendingEnd.mustEnd {
+                provider.reportCall(with: call.id, endedAt: nil, reason: pendingEnd.reason)
+            }
             defer { pendingEnd?.completions.forEach { $0() } }
 
-            guard let error else {
-                if let pendingEnd { provider.reportCall(with: call.id, endedAt: nil, reason: pendingEnd.reason) }
-                return
-            }
+            guard let error else { return }
 
             switch error {
             case CXErrorCodeIncomingCallError.callUUIDAlreadyExists:
                 logger.warn("reported new incoming call again, ignoring error", attributes: .safePublic)
-                if let pendingEnd { provider.reportCall(with: call.id, endedAt: nil, reason: pendingEnd.reason) }
             default:
                 // Meldung endgültig gescheitert: kein Anruf bei iOS, also nichts zu beenden (Completions laufen per defer).
                 logger.error("fail: report incoming call preemptively: \(error)", attributes: .safePublic)
@@ -1062,6 +1062,8 @@ final class PendingReportedCallEnds {
     private var inFlight: [UUID: Int] = [:]
     private var endReasons: [UUID: CXCallEndedReason] = [:]
     private var endCompletions: [UUID: [() -> Void]] = [:]
+    /// Hat iOS mindestens eine der Meldungen dieser UUID angenommen (Erfolg oder callUUIDAlreadyExists)?
+    private var accepted: Set<UUID> = []
 
     func begin(_ id: UUID) {
         lock.lock(); defer { lock.unlock() }
@@ -1070,16 +1072,21 @@ final class PendingReportedCallEnds {
 
     /// Eine Meldung ist abgeschlossen. Erst wenn KEINE Meldung dieser UUID mehr läuft, wird ein vorgemerktes Ende
     /// (Grund + wartende Completions) herausgegeben – der Aufrufer meldet das Ende und ruft danach die Completions auf.
-    func finish(_ id: UUID) -> (reason: CXCallEndedReason, completions: [() -> Void])? {
+    /// `wasAccepted`: diese Meldung wurde von iOS angenommen (Erfolg oder callUUIDAlreadyExists).
+    /// Rückgabe `mustEnd`: ob irgendeine Meldung dieser UUID angenommen wurde – dann muss das vorgemerkte Ende gemeldet
+    /// werden, auch wenn die LETZTE Meldung mit einem anderen Fehler endete (Codex-Nachprüfung).
+    func finish(_ id: UUID, wasAccepted: Bool) -> (reason: CXCallEndedReason, mustEnd: Bool, completions: [() -> Void])? {
         lock.lock(); defer { lock.unlock() }
+        if wasAccepted { accepted.insert(id) }
         let remaining = (inFlight[id] ?? 1) - 1
         if remaining > 0 {
             inFlight[id] = remaining
             return nil
         }
         inFlight[id] = nil
+        let anyAccepted = accepted.remove(id) != nil
         guard let reason = endReasons.removeValue(forKey: id) else { return nil }
-        return (reason, endCompletions.removeValue(forKey: id) ?? [])
+        return (reason, anyAccepted, endCompletions.removeValue(forKey: id) ?? [])
     }
 
     /// Merkt ein Ende vor, wenn noch eine Meldung läuft; `completion` läuft erst nach diesem Ende.
