@@ -393,9 +393,9 @@ class CallKitManagerTest: DatabaseTest {
         // when
         sut.reportCallEndedPreemptively(handle: handle, reason: .unanswered)
 
-        // then: Platzhalter (neue UUID) gemeldet und mit .failed beendet
+        // then: ursprüngliche UUID beendet (.unanswered), Platzhalter (neue UUID) gemeldet und mit .failed beendet
         XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 2)
-        XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 1)
+        XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 2)
         XCTAssertEqual(callKitProvider.lastEndedReason, .failed)
     }
 

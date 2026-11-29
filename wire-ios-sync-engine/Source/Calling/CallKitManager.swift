@@ -440,6 +440,10 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
         // Nur im Register, aber iOS kennt den Anruf nicht (mehr) – z. B. Race beim Beenden oder gescheiterte Meldung:
         // ein erneutes Melden würde einen neuen Anruf mit dem kodierten Handle zeigen → stattdessen neutraler Platzhalter.
         guard let systemCall = callController.callObserver.calls.first(where: { $0.uuid == call.id }), !systemCall.hasEnded else {
+            // Grok-Prüfung Runde 3: Die ursprüngliche Meldung kann noch unterwegs sein (Observer führt sie noch nicht) –
+            // dann würde sie danach klingeln. Die ursprüngliche UUID deshalb ausdrücklich beenden (für eine unbekannte
+            // UUID wirkungslos), dann der Platzhalter für die PushKit-Pflicht.
+            provider.reportCall(with: call.id, endedAt: nil, reason: reason)
             reportPlaceholderCallAndEndIt(reason: .failed, completion: completion)
             return
         }
