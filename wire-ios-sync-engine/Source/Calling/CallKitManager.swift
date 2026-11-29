@@ -166,6 +166,9 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
         configuration.maximumCallsPerCallGroup = 1
         configuration.supportedHandleTypes = [.generic]
         configuration.ringtoneSound = NotificationSound.call.name
+        // Nova E2E (Joe 29.11.2026): Anrufe nicht in der iOS-Anrufliste („Telefon“ → Anrufliste) führen – die wird über
+        // iCloud auf andere Geräte synchronisiert und läge damit außerhalb der Ende-zu-Ende-Verschlüsselung.
+        configuration.includesCallsInRecents = false
 
         if let image = UIImage(named: "wire-logo-letter") {
             configuration.iconTemplateImageData = image.pngData()

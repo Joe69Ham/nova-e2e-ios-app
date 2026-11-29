@@ -348,6 +348,14 @@ class CallKitManagerTest: DatabaseTest {
         XCTAssertEqual(callKitProvider.lastEndedReason, .failed)
     }
 
+    func testThatCallsAreNotIncludedInSystemRecents() {
+        // when
+        let configuration = WireSyncEngine.CallKitManager.providerConfiguration
+
+        // then: Nova E2E – keine Anrufe in der iOS-Anrufliste / iCloud
+        XCTAssertFalse(configuration.includesCallsInRecents)
+    }
+
     func testThatItInvalidatesTheProviderOnDeinit() {
         // given
         sut = CallKitManager(
