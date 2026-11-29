@@ -422,7 +422,10 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
             default:
                 // Meldung endgültig gescheitert: kein Anruf bei iOS, also nichts zu beenden (Completions laufen per defer).
                 logger.error("fail: report incoming call preemptively: \(error)", attributes: .safePublic)
-                callRegister.unregisterCall(call)
+                // Codex-Nachprüfung: nicht abmelden, wenn eine andere Meldung derselben UUID angenommen wurde oder noch läuft.
+                if pendingReports.shouldUnregisterAfterFailure(call.id) {
+                    callRegister.unregisterCall(call)
+                }
             }
         }
     }
@@ -449,6 +452,7 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
         }
 
         callRegister.unregisterCall(call)
+        pendingReports.forget(call.id)
 
         // Nur im Register, aber iOS kennt den Anruf nicht (mehr) – z. B. Race beim Beenden oder gescheiterte Meldung:
         // ein erneutes Melden würde einen neuen Anruf mit dem kodierten Handle zeigen → stattdessen neutraler Platzhalter.
@@ -1084,9 +1088,23 @@ final class PendingReportedCallEnds {
             return nil
         }
         inFlight[id] = nil
-        let anyAccepted = accepted.remove(id) != nil
+        let anyAccepted = accepted.contains(id)
         guard let reason = endReasons.removeValue(forKey: id) else { return nil }
+        if anyAccepted { accepted.remove(id) } // Ende wird jetzt gemeldet → Anruf abgeschlossen
         return (reason, anyAccepted, endCompletions.removeValue(forKey: id) ?? [])
+    }
+
+    /// Nach einer gescheiterten Meldung: Registereintrag nur entfernen, wenn keine andere Meldung dieser UUID mehr läuft
+    /// und keine je angenommen wurde (sonst klingelt der Anruf bei iOS und muss für einen späteren Abbruch auffindbar bleiben).
+    func shouldUnregisterAfterFailure(_ id: UUID) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return (inFlight[id] ?? 0) == 0 && !accepted.contains(id)
+    }
+
+    /// Anruf ist beendet/abgemeldet: Annahmestatus vergessen, sofern keine Meldung mehr läuft.
+    func forget(_ id: UUID) {
+        lock.lock(); defer { lock.unlock() }
+        if (inFlight[id] ?? 0) == 0 { accepted.remove(id) }
     }
 
     /// Merkt ein Ende vor, wenn noch eine Meldung läuft; `completion` läuft erst nach diesem Ende.

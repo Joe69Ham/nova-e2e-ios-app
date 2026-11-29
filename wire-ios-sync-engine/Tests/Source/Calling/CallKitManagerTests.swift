@@ -474,6 +474,28 @@ class CallKitManagerTest: DatabaseTest {
         XCTAssertEqual(completed, 1)
     }
 
+    func testThatAFailedOverlappingReportKeepsAnAcceptedCallFindableForALaterCancel() throws {
+        // given: Meldung A angenommen, überlappende Meldung B scheitert mit anderem Fehler – Abbruch kommt DANACH
+        let handle = WireSyncEngine.CallHandle(accountID: UUID(), conversationID: UUID())
+        sut.reportIncomingCallPreemptively(handle: handle, callerName: "Lena", hasVideo: false)
+        sut.reportIncomingCallPreemptively(handle: handle, callerName: "Lena", hasVideo: false)
+        let originalID = try XCTUnwrap(callKitProvider.reportedIncomingCallIDs.first)
+        callKitProvider.heldReportCompletions[0](nil)
+        callKitProvider.heldReportCompletions[1](NSError(domain: CXErrorDomainIncomingCall, code: 3))
+
+        // then: der Anruf ist weiter im Register
+        XCTAssertNotNil(sut.callRegister.lookupCall(by: handle))
+
+        // when: Abbruch, iOS führt den Anruf noch
+        callKitController.mockCallObserver.mockCalls = [CallKitDelegateTestsMocking.mockCall(with: originalID, outgoing: false)]
+        callKitProvider.completesReportNewIncomingCall = true
+        sut.reportCallEndedPreemptively(handle: handle, reason: .unanswered)
+
+        // then: die ursprüngliche UUID wird beendet (nicht nur ein Platzhalter)
+        XCTAssertTrue(callKitProvider.endedCallIDs.contains(originalID))
+        XCTAssertEqual(callKitProvider.lastEndedReason, .unanswered)
+    }
+
     func testThatACallWhoseReportsAllFailedIsNotEnded() throws {
         // given
         let handle = WireSyncEngine.CallHandle(accountID: UUID(), conversationID: UUID())
