@@ -412,14 +412,27 @@ final class CallViewController: UIViewController {
     }
 
     func toggleVideoState() {
-        if !permissions.canAcceptVideoCalls {
-            permissions.requestOrWarnAboutVideoPermission { _ in
-                self.disableVideoIfNeeded()
-                self.updateVideoStatusPlaceholder()
+        let newState = voiceChannel.videoState.toggledState
+
+        // Nova E2E: Kamera erst einschalten, wenn iOS die Erlaubnis erteilt hat. Vorher wurde der neue Zustand sofort an
+        // AVS gegeben, während die Erlaubnis-Abfrage noch offen war: AVS startete die Aufnahme ohne Erlaubnis, nach dem
+        // „Erlauben“ wurde nichts neu gestartet – das Gegenüber bekam kein Video, der Kamera-Knopf hing (Fehler 7, 30.11.).
+        if newState.isSending, !permissions.canAcceptVideoCalls {
+            permissions.requestOrWarnAboutVideoPermission { granted in
+                if granted, self.voiceChannel.videoState.toggledState == newState {
+                    self.applyVideoState(newState)
+                } else {
+                    self.disableVideoIfNeeded()
+                    self.updateVideoStatusPlaceholder()
+                }
             }
+            return
         }
 
-        let newState = voiceChannel.videoState.toggledState
+        applyVideoState(newState)
+    }
+
+    private func applyVideoState(_ newState: VideoState) {
         preferedVideoPlaceholderState = newState == .stopped ? .statusTextHidden : .hidden
         voiceChannel.videoState = newState
         updateConfiguration()
