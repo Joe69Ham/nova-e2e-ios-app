@@ -35,13 +35,15 @@ class MockCallKitProvider: CXProvider {
     public var timesReportNewIncomingCallCalled: Int = 0
     /// Nova E2E: nur wenn gesetzt, wird completion(nil) aufgerufen (Standard wie bisher: nie).
     public var completesReportNewIncomingCall = false
+    /// Nova E2E: wenn gesetzt, wird completion(error) aufgerufen.
+    public var reportNewIncomingCallError: Error?
     public override func reportNewIncomingCall(
         with UUID: UUID,
         update: CXCallUpdate,
         completion: @escaping (Error?) -> Void
     ) {
         timesReportNewIncomingCallCalled += 1
-        if completesReportNewIncomingCall { completion(nil) }
+        if let reportNewIncomingCallError { completion(reportNewIncomingCallError) } else if completesReportNewIncomingCall { completion(nil) }
     }
 
     public var timesReportCallUpdatedCalled: Int = 0
@@ -332,7 +334,19 @@ class CallKitManagerTest: DatabaseTest {
         // then
         XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 1)
         XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 1)
-        XCTAssertEqual(callKitProvider.lastEndedReason, .unanswered)
+        XCTAssertEqual(callKitProvider.lastEndedReason, .failed)
+    }
+
+    func testThatAPlaceholderCallThatFailedToReportIsNotEnded() {
+        // given
+        callKitProvider.reportNewIncomingCallError = NSError(domain: CXErrorDomainIncomingCall, code: 3)
+
+        // when
+        sut.reportPlaceholderCallAndEndIt(reason: .failed)
+
+        // then
+        XCTAssertEqual(callKitProvider.timesReportNewIncomingCallCalled, 1)
+        XCTAssertEqual(callKitProvider.timesReportCallEndedAtCalled, 0)
     }
 
     func testThatPlaceholderCallIsEndedWithTheGivenReason() {

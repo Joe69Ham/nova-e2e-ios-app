@@ -427,7 +427,8 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
                 "fail: report call ended preemptively: call doesn't exist, reporting placeholder call",
                 attributes: .safePublic
             )
-            reportPlaceholderCallAndEndIt(reason: reason)
+            // .failed statt des übergebenen Grunds: es gab keinen echten (verpassten) Anruf zu diesem Platzhalter.
+            reportPlaceholderCallAndEndIt(reason: .failed)
             return
         }
 
@@ -446,7 +447,13 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
         let id = UUID()
         let update = CXCallUpdate()
         update.remoteHandle = CXHandle(type: .generic, value: id.uuidString)
+        // Kann zwischen Melden und Beenden kurz sichtbar sein → neutraler Name wie in der NSE, nie die UUID.
+        update.localizedCallerName = "Nova E²E"
         update.hasVideo = false
+        update.supportsHolding = false
+        update.supportsDTMF = false
+        update.supportsGrouping = false
+        update.supportsUngrouping = false
         // Nicht die async-Variante (siehe reportIncomingCallPreemptively).
         provider.reportNewIncomingCall(with: id, update: update) { [logger, provider] error in
             if let error {
