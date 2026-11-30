@@ -117,7 +117,8 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
             avatarView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             avatarView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             avatarView.topAnchor.constraint(equalTo: view.topAnchor),
-            avatarView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            // Nova E2E (30.11., Joe): Profilbild-Kreis im Videoanruf-Layout etwas höher (Mitte 32 pt nach oben).
+            avatarView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -64)
         ]
         heroConstraints = [
             avatarView.leadingAnchor.constraint(equalTo: view.leadingAnchor),

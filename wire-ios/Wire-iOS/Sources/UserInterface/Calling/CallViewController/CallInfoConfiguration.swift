@@ -29,7 +29,9 @@ extension VoiceChannel {
              .answered,
              .establishedDataChannel,
              .outgoing:
-            guard !videoState.isSending,
+            // Nova E2E (30.11.): Vor stehender Verbindung gibt es keine eigene Kamera-Vorschau mehr (Datenschutz) – dann
+            // den Profilbild-Kreis zeigen, sonst bliebe nur der Name stehen (Regression im Video-Fix).
+            guard isNovaVideoNotYetConnected || !videoState.isSending,
                   let initiator
             else { return .none }
             return .avatar(HashBox(value: initiator))
