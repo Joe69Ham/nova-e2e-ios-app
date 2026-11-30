@@ -69,8 +69,16 @@ final class CallController: NSObject {
         observerTokens.append(userSession.addConferenceCallErrorObserver(self))
     }
 
+    /// Nova E2E (Ergänzung 8): Wartet der Ladebildschirm auf einen Anruf aus der Mitteilung? Nur auf dem Main-Thread
+    /// lesen (kein Absturz durch assumeIsolated außerhalb des MainActor, Codex 30.11.).
+    private var novaWaitingForCall: Bool {
+        guard Thread.isMainThread else { return false }
+        return MainActor.assumeIsolated { NovaLoader.isWaitingForCall }
+    }
+
     private func presentOrMinimizeActiveCall(for conversation: ZMConversation) {
-        if conversation == minimizedCall {
+        // Ergänzung 8: Öffnen der Anruf-Mitteilung holt auch einen minimierten Anruf nach vorn.
+        if conversation == minimizedCall, !novaWaitingForCall {
             minimizeCall()
         } else {
             presentCall(in: conversation)
@@ -86,10 +94,13 @@ final class CallController: NSObject {
         if minimizedCall == conversation { minimizedCall = nil }
 
         // Nova E2E (Ergänzung 8): Über die Anruf-Mitteilung geöffnet → ohne Übergang direkt zum Anrufbildschirm.
-        let waitingForCall = MainActor.assumeIsolated { NovaLoader.isWaitingForCall }
+        let waitingForCall = novaWaitingForCall
         let animated = waitingForCall ? false : shouldAnimateTransitionForCall(in: conversation)
-        router?.presentActiveCall(for: voiceChannel, animated: animated)
-        MainActor.assumeIsolated { NovaLoader.callPresented() }
+        guard let router else { return }
+        router.presentActiveCall(for: voiceChannel, animated: animated)
+        if waitingForCall {
+            MainActor.assumeIsolated { NovaLoader.callPresented() }
+        }
     }
 
     private func dismissCall() {

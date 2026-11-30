@@ -360,8 +360,11 @@ final class CallViewController: UIViewController {
         }
         // Nova E2E (30.11.): Das Profilbild wurde ausgeblendet, weil dahinter die eigene Kamera-Vorschau lief. Vor stehender
         // Verbindung gibt es diese Vorschau nicht mehr (Datenschutz) – dann den Kreis zeigen statt schwarzem Bildschirm.
+        // Nur im 1:1-Anruf: In Gruppen war der Kreis bisher (Layoutfehler, 0×0) nie sichtbar – so lassen (Regel 7).
+        let isOneOnOneCall = voiceChannel.conversation?.conversationType == .oneOnOne
         establishingCallStatusView.setProfileImage(
-            hidden: configuration.mediaState.isSendingVideo && !voiceChannel.isNovaVideoNotYetConnected
+            hidden: !isOneOnOneCall
+                || (configuration.mediaState.isSendingVideo && !voiceChannel.isNovaVideoNotYetConnected)
         )
         establishingCallStatusView.updateState(state: state)
         establishingCallStatusView.setTitle(title: configuration.title)
@@ -376,9 +379,11 @@ final class CallViewController: UIViewController {
         )
         // Nova E2E (30.11.): Bei ausgehenden Anrufen liefert getSecondParticipant() oft nichts (participants ist keine
         // Liste) – dann das Gegenüber aus dem 1:1-Chat nehmen, sonst bliebe der Kreis leer.
+        let isOneOnOne = voiceChannel.conversation?.conversationType == .oneOnOne
+        // Fallback nur im 1:1-Chat (in Gruppen wäre „irgendein anderes Mitglied“ falsch, Codex 30.11.).
         let counterpart = voiceChannel.getSecondParticipant()
-            ?? voiceChannel.conversation?.connectedUser
-            ?? voiceChannel.conversation?.localParticipants.first { !$0.isSelfUser }
+            ?? (isOneOnOne ? voiceChannel.conversation?.connectedUser : nil)
+            ?? (isOneOnOne ? voiceChannel.conversation?.localParticipants.first { !$0.isSelfUser } : nil)
         guard let user = counterpart,
               let session = userSession as? ZMUserSession else { return }
         // Nova E2E (30.11.): Initialen als Platzhalter, bis (falls vorhanden) das Foto geladen ist.

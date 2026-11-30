@@ -90,6 +90,11 @@ final class EstablishingCallStatusView: UIView {
         // war „top >= stack.bottom + 16“ unlösbar, der Kreis schrumpfte auf 0×0 (fiel bisher nicht auf, weil das Bild im
         // Videoanruf hinter der Kamera-Vorschau ausgeblendet war).
         addSubview(profileImageView)
+        // Ein geladenes Foto darf den 128-pt-Kreis nicht über seine Eigengröße aufblähen (Codex 30.11.).
+        profileImageView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        profileImageView.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        profileImageView.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        profileImageView.setContentHuggingPriority(.defaultLow, for: .vertical)
         [titleLabel, callStateLabel, spaceView].forEach(stackView.addArrangedSubview)
         profileImageView.layer.cornerRadius = 64.0
         profileImageView.layer.masksToBounds = true

@@ -188,7 +188,8 @@ enum NovaLoader {
         callWaitID += 1
         let id = callWaitID
         // Warmstart: Ladebildschirm ist schon weg – kurz wieder zeigen, damit nicht erst die Startseite erscheint.
-        if window == nil, appWindow != nil {
+        // Nicht, wenn schon ein Bildschirm (z. B. der Anruf) darüber liegt – sonst verdeckt der Loader ihn bis zur Grenze.
+        if window == nil, appWindow != nil, appWindow?.rootViewController?.presentedViewController == nil {
             present(name: nil)
         }
         view?.show(.call)
