@@ -358,7 +358,11 @@ final class CallViewController: UIViewController {
             establishingCallStatusView.removeFromSuperview()
             return
         }
-        establishingCallStatusView.setProfileImage(hidden: configuration.mediaState.isSendingVideo)
+        // Nova E2E (30.11.): Das Profilbild wurde ausgeblendet, weil dahinter die eigene Kamera-Vorschau lief. Vor stehender
+        // Verbindung gibt es diese Vorschau nicht mehr (Datenschutz) – dann den Kreis zeigen statt schwarzem Bildschirm.
+        establishingCallStatusView.setProfileImage(
+            hidden: configuration.mediaState.isSendingVideo && !voiceChannel.isNovaVideoNotYetConnected
+        )
         establishingCallStatusView.updateState(state: state)
         establishingCallStatusView.setTitle(title: configuration.title)
         guard establishingCallStatusView.superview == nil else { return }

@@ -139,7 +139,7 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
 
     private func updateState() {
         let heroUser = configuration.audioHeroUser
-        let showHero = (!configuration.isVideoCall || configuration.novaVideoHeroUser != nil) && heroUser != nil
+        let showHero = !configuration.isVideoCall && heroUser != nil
 
         switch configuration.accessoryType {
         case let .participantsList(participants):
@@ -173,7 +173,6 @@ extension CallInfoViewControllerInput {
     /// A 1:1 audio call still resolves the other participant when `accessoryType` is `.none`
     /// (no call-center initiator) or the accessory user is self (outgoing initiator).
     var audioHeroUser: UserType? {
-        if let videoHero = novaVideoHeroUser { return videoHero }
         guard !isVideoCall else { return nil }
         switch accessoryType {
         case let .avatar(user):

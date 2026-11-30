@@ -49,22 +49,6 @@ extension VoiceChannel {
         return conversation?.localParticipants.first { !$0.isSelfUser }
     }
 
-    /// Nova E2E (30.11., Joe): Gegenüber im 1:1-Videoanruf, solange die Verbindung nicht steht oder vom Gegenüber kein
-    /// Video kommt. Dann zeigt der Anrufbildschirm den großen Profilbild-Kreis wie beim Audioanruf; die Kamera bleibt
-    /// bis zur Verbindung aus.
-    var novaVideoHeroUser: UserType? {
-        guard internalIsVideoCall else { return nil }
-        // Kreis, solange die Verbindung nicht steht oder das Gegenüber kein Video sendet (Joe 30.11.).
-        let selfID = ZMUser.selfUser()?.remoteIdentifier
-        let remoteSendsVideo = participants.any { $0.user.remoteIdentifier != selfID && $0.state.isSendingVideo }
-        guard isNovaVideoNotYetConnected || !remoteSendsVideo else { return nil }
-        guard conversation?.conversationType == .oneOnOne else { return nil }
-        if let connected = conversation?.connectedUser, !connected.isSelfUser {
-            return connected
-        }
-        return conversation?.localParticipants.first { !$0.isSelfUser }
-    }
-
     /// In-app audio screen (photo, encryption line, glass buttons). Groups and video stay on the bottom sheet.
     var usesAudioOneOnOneCallScreen: Bool {
         guard conversation?.conversationType == .oneOnOne else { return false }

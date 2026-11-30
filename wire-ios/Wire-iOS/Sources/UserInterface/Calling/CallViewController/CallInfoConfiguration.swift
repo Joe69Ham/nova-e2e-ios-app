@@ -124,7 +124,6 @@ struct CallInfoConfiguration: CallInfoViewControllerInput {
     let allowPresentationModeUpdates: Bool
     let classification: SecurityClassification?
     let oneOnOneAudioCounterpart: UserType?
-    let novaVideoHeroUser: UserType?
 
     private let voiceChannelSnapshot: VoiceChannelSnapshot
 
@@ -160,7 +159,6 @@ struct CallInfoConfiguration: CallInfoViewControllerInput {
         self.videoGridPresentationMode = voiceChannel.videoGridPresentationMode
         self.allowPresentationModeUpdates = voiceChannel.allowPresentationModeUpdates
         self.oneOnOneAudioCounterpart = voiceChannel.audioOneOnOneCounterpart
-        self.novaVideoHeroUser = voiceChannel.novaVideoHeroUser
     }
 
     // This property has to be computed in order to return the correct call duration
