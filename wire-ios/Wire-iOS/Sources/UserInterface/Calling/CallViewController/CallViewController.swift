@@ -373,6 +373,10 @@ final class CallViewController: UIViewController {
         )
         guard let user = voiceChannel.getSecondParticipant(),
               let session = userSession as? ZMUserSession else { return }
+        // Nova E2E (30.11.): Initialen als Platzhalter, bis (falls vorhanden) das Foto geladen ist.
+        if let initials = user.initials, !initials.isEmpty {
+            establishingCallStatusView.setInitials(initials, color: user.accentColor)
+        }
         user.fetchProfileImage(
             session: session,
             imageCache: UIImage.defaultUserImageCache,
