@@ -171,8 +171,12 @@ enum NovaLoader {
     private static var callWaitID = 0
 
     /// Einmal beim Start: auf das Öffnen einer Anruf-Mitteilung hören.
+    /// Ergänzung 8 ist für Build 31 abgeschaltet (Prüfung Grok/Codex: Reihenfolge Mitteilung ↔ Anrufanzeige nicht sicher;
+    /// erst mit TestFlight-Build und echten Mitteilungen testbar). Ohne Beobachter bleibt alles beim bisherigen Verhalten.
+    static let isCallLaunchEnabled = false
+
     static func installCallObserver() {
-        guard callObserver == nil else { return }
+        guard isCallLaunchEnabled, callObserver == nil else { return }
         callObserver = NotificationCenter.default.addObserver(
             forName: incomingCallOpenedNotification,
             object: nil,
