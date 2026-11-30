@@ -132,13 +132,13 @@ final class EstablishingCallStatusView: UIView {
     /// Nova E2E (30.11.): Ohne Profilfoto blieb der Kreis leer (früher lag dahinter die Kamera-Vorschau). Initialen wie im
     /// Chat-Kopf (z. B. „N3“) auf der Akzentfarbe zeigen; ein geladenes Foto ersetzt sie.
     func setInitials(_ initials: String, color: UIColor?) {
-        let size = CGSize(width: 256, height: 256)
+        let size = CGSize(width: 128, height: 128) // = Kreisgröße der Constraints (Eigengröße darf nicht größer sein)
         let image = UIGraphicsImageRenderer(size: size).image { _ in
             (color ?? .darkGray).setFill()
             UIBezierPath(rect: CGRect(origin: .zero, size: size)).fill()
             let text = NSAttributedString(
                 string: initials.localizedUppercase,
-                attributes: [.font: UIFont.systemFont(ofSize: 96, weight: .semibold), .foregroundColor: UIColor.white]
+                attributes: [.font: UIFont.systemFont(ofSize: 48, weight: .semibold), .foregroundColor: UIColor.white]
             )
             let textSize = text.size()
             text.draw(at: CGPoint(x: (size.width - textSize.width) / 2, y: (size.height - textSize.height) / 2))
