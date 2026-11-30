@@ -51,6 +51,8 @@ final class CallViewController: UIViewController {
     private var callGridConfiguration: CallGridConfiguration
     private let callGridViewController: CallGridViewController
     private var cameraType: CaptureDevice = .front
+    /// Nova E2E (Fehler 7): iOS-Kameraabfrage aus dem Kameraknopf ist offen.
+    private var isAwaitingCameraPermission = false
     private var singleTapRecognizer: UITapGestureRecognizer!
     private var doubleTapRecognizer: UITapGestureRecognizer!
 
@@ -250,6 +252,8 @@ final class CallViewController: UIViewController {
     @objc
     private func resumeVideoIfNeeded() {
         guard voiceChannel.videoState.isPaused else { return }
+        // Nova E2E (Fehler 7): ohne Kamera-Erlaubnis nie auf „gestartet“ setzen.
+        guard permissions.canAcceptVideoCalls else { return }
         voiceChannel.videoState = .started
         updateConfiguration()
     }
@@ -414,13 +418,18 @@ final class CallViewController: UIViewController {
     func toggleVideoState() {
         let newState = voiceChannel.videoState.toggledState
 
-        // Nova E2E: Kamera erst einschalten, wenn iOS die Erlaubnis erteilt hat. Vorher wurde der neue Zustand sofort an
-        // AVS gegeben, während die Erlaubnis-Abfrage noch offen war: AVS startete die Aufnahme ohne Erlaubnis, nach dem
-        // „Erlauben“ wurde nichts neu gestartet – das Gegenüber bekam kein Video, der Kamera-Knopf hing (Fehler 7, 30.11.).
+        // Nova E2E (Fehler 7, 30.11.): Beim ersten Einschalten im Anruf fragte iOS nach der Kamera, das Ergebnis wurde
+        // aber verworfen – nach „Erlauben“ blieb die Kamera aus. Jetzt nach erteilter Erlaubnis einschalten, sofern
+        // derselbe Anruf noch läuft und die Kamera inzwischen nicht anders geschaltet wurde. Weitere Tipps während der
+        // offenen Abfrage werden ignoriert.
         if newState.isSending, !permissions.canAcceptVideoCalls {
-            permissions.requestOrWarnAboutVideoPermission { granted in
-                if granted, self.voiceChannel.videoState.toggledState == newState {
-                    self.applyVideoState(newState)
+            guard !isAwaitingCameraPermission else { return }
+            isAwaitingCameraPermission = true
+            permissions.requestOrWarnAboutVideoPermission { [weak self] granted in
+                guard let self else { return }
+                isAwaitingCameraPermission = false
+                if granted, isCallStillRunning, voiceChannel.videoState == .stopped {
+                    applyVideoState(newState)
                 } else {
                     self.disableVideoIfNeeded()
                     self.updateVideoStatusPlaceholder()
@@ -430,6 +439,16 @@ final class CallViewController: UIViewController {
         }
 
         applyVideoState(newState)
+    }
+
+    /// Nova E2E (Fehler 7): Anruf läuft noch (nicht beendet, nicht im Abbau).
+    private var isCallStillRunning: Bool {
+        switch voiceChannel.state {
+        case .none, .terminating, .mediaStopped, .unknown:
+            return false
+        case .outgoing, .incoming, .answered, .establishedDataChannel, .established:
+            return true
+        }
     }
 
     private func applyVideoState(_ newState: VideoState) {
@@ -758,6 +777,8 @@ extension CallViewController {
 
     func proximityStateDidChange(_ raisedToEar: Bool) {
         guard voiceChannel.isVideoCall, voiceChannel.videoState != .stopped else { return }
+        // Nova E2E (Fehler 7): ohne Kamera-Erlaubnis nie auf „gestartet“ setzen.
+        guard raisedToEar || permissions.canAcceptVideoCalls else { return }
         voiceChannel.videoState = raisedToEar ? .paused : .started
         updateConfiguration()
     }

@@ -45,12 +45,12 @@ extension UIApplication: ApplicationProtocol {
     class func wr_requestOrWarnAboutVideoAccess(_ grantedHandler: @escaping (_ granted: Bool) -> Void) {
         UIApplication.wr_requestVideoAccess { granted in
             DispatchQueue.main.async {
+                // Nova E2E (Fehler 7, 30.11.): Ergebnis sofort und genau einmal melden, unabhängig vom Hinweis.
+                // Vorher kam „abgelehnt“ erst über den Knopf des Hinweises; konnte der Hinweis nicht erscheinen
+                // (z. B. über dem Anrufbildschirm), wartete der Aufrufer ewig.
+                grantedHandler(granted)
                 if !granted {
-                    self.wr_warnAboutCameraPermission { _ in
-                        grantedHandler(granted)
-                    }
-                } else {
-                    grantedHandler(granted)
+                    self.wr_warnAboutCameraPermission(withCompletion: nil)
                 }
             }
         }
@@ -93,8 +93,15 @@ extension UIApplication: ApplicationProtocol {
         let alert = UIAlertController.cameraPermissionAlert(completion: completion)
 
         if let appDelegate = UIApplication.shared.delegate as? AppDelegate,
-           let rootViewController = appDelegate.mainWindow?.rootViewController {
-            rootViewController.present(alert, animated: true)
+           var presenter = appDelegate.mainWindow?.rootViewController {
+            // Nova E2E: über dem obersten gezeigten Bildschirm (z. B. Anrufbildschirm) zeigen, sonst verwirft
+            // UIKit den Hinweis, weil der Wurzel-Controller schon etwas zeigt.
+            while let presented = presenter.presentedViewController, !presented.isBeingDismissed {
+                presenter = presented
+            }
+            if !(presenter is UIAlertController) {
+                presenter.present(alert, animated: true)
+            }
         }
     }
 

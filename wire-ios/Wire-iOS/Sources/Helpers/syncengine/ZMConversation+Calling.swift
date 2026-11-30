@@ -60,9 +60,9 @@ extension ZMConversation {
     func joinVoiceChannel(video: Bool) {
         guard let userSession = ZMUserSession.shared() else { return }
 
-        let onGranted: (_ granted: Bool) -> Void = { granted in
+        let onGranted: (_ granted: Bool, _ withVideo: Bool) -> Void = { granted, withVideo in
             if granted {
-                _ = self.voiceChannel?.join(video: video, userSession: userSession)
+                _ = self.voiceChannel?.join(video: withVideo, userSession: userSession)
             } else {
                 self.voiceChannel?.leave(userSession: userSession, completion: nil)
             }
@@ -70,13 +70,15 @@ extension ZMConversation {
 
         UIApplication.wr_requestOrWarnAboutMicrophoneAccess { granted in
             if video {
-                UIApplication.wr_requestOrWarnAboutVideoAccess { _ in
+                UIApplication.wr_requestOrWarnAboutVideoAccess { cameraGranted in
                     // We still allow starting the call, even if the video permissions were not granted.
-                    onGranted(granted)
+                    // Nova E2E (Fehler 7, 30.11.): ohne Kamera-Erlaubnis aber nur mit Ton beitreten, nicht mit
+                    // Video ohne Kamera.
+                    onGranted(granted, cameraGranted)
                 }
             } else {
                 RunLoop.current.run(until: Date().addingTimeInterval(0.1))
-                onGranted(granted)
+                onGranted(granted, false)
             }
         }
 
