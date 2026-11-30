@@ -93,7 +93,6 @@ final class CallController: NSObject {
     }
 
     private func dismissCall() {
-        MainActor.assumeIsolated { NovaLoader.callPresented() } // Ergänzung 8: Anruf vorbei, Ladebildschirm nicht weiter warten lassen
         router?.dismissActiveCall(animated: true, completion: { [weak self] in
             self?.hideCallTopOverlay()
             self?.minimizedCall = nil

@@ -167,6 +167,8 @@ enum NovaLoader {
     static let callWaitLimit: TimeInterval = 10
     static let incomingCallOpenedNotification = Notification.Name("NovaIncomingCallNotificationOpened")
     private static var callObserver: Any?
+    private static weak var appWindow: UIWindow?
+    private static var callWaitID = 0
 
     /// Einmal beim Start: auf das Öffnen einer Anruf-Mitteilung hören.
     static func installCallObserver() {
@@ -183,9 +185,16 @@ enum NovaLoader {
     /// App über eine Anruf-Mitteilung geöffnet.
     static func expectCall() {
         isWaitingForCall = true
+        callWaitID += 1
+        let id = callWaitID
+        // Warmstart: Ladebildschirm ist schon weg – kurz wieder zeigen, damit nicht erst die Startseite erscheint.
+        if window == nil, appWindow != nil {
+            present(name: nil)
+        }
         view?.show(.call)
+        // Grenze erst ab hier; ein späterer Aufruf (zweite Mitteilung) startet sie neu.
         DispatchQueue.main.asyncAfter(deadline: .now() + callWaitLimit) {
-            guard isWaitingForCall else { return }
+            guard isWaitingForCall, callWaitID == id else { return }
             isWaitingForCall = false
             close()
         }
@@ -200,8 +209,14 @@ enum NovaLoader {
 
     /// Beim Start der App, wenn ein Konto angemeldet ist
     static func showAtLaunch(in appWindow: UIWindow, name: String?) {
-        guard isEnabled, !didShowOnce, let scene = appWindow.windowScene else { return }
+        guard isEnabled, !didShowOnce, appWindow.windowScene != nil else { return }
         didShowOnce = true
+        Self.appWindow = appWindow
+        present(name: name)
+    }
+
+    private static func present(name: String?) {
+        guard let scene = appWindow?.windowScene else { return }
         let fenster = UIWindow(windowScene: scene)
         fenster.windowLevel = .alert + 1
         fenster.backgroundColor = .clear
@@ -216,7 +231,7 @@ enum NovaLoader {
         UIAccessibility.post(notification: .screenChanged, argument: loader)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + offlineLimit) {
-            guard window != nil else { return }
+            guard window != nil, !isWaitingForCall else { return }
             close()
         }
     }
@@ -249,12 +264,16 @@ enum NovaLoader {
             guard !isWaitingForCall else { return }
             view?.show(.almostDone)
             let rest = max(0.6, minimumDuration - Date().timeIntervalSince(startedAt))
-            DispatchQueue.main.asyncAfter(deadline: .now() + rest) { close() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + rest) {
+                guard !isWaitingForCall else { return }
+                close()
+            }
         }
     }
 
     /// Sofort weg, z. B. wenn statt der App die Anmeldung oder die App-Sperre kommt
     static func dismissNow() {
+        isWaitingForCall = false // Ergänzung 8: Sperre/Anmeldung – alte Anrufabsicht verwerfen
         guard window != nil else { return }
         close(animated: false)
     }
