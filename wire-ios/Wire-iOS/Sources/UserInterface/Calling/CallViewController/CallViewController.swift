@@ -416,29 +416,39 @@ final class CallViewController: UIViewController {
     }
 
     func toggleVideoState() {
-        let newState = voiceChannel.videoState.toggledState
-
-        // Nova E2E (Fehler 7, 30.11.): Beim ersten Einschalten im Anruf fragte iOS nach der Kamera, das Ergebnis wurde
-        // aber verworfen – nach „Erlauben“ blieb die Kamera aus. Jetzt nach erteilter Erlaubnis einschalten, sofern
-        // derselbe Anruf noch läuft und die Kamera inzwischen nicht anders geschaltet wurde. Weitere Tipps während der
+        // Nova E2E (Fehler 7, 30.11.): Ohne Kamera-Erlaubnis zeigt der Knopf immer „Kamera einschalten“ – auch wenn der
+        // Zustand bei einem eingehenden Videoanruf schon `.started` ist. Ein Tipp heißt dann immer „einschalten“: erst
+        // fragen, nach „Erlauben“ `.started` setzen, solange der Nutzer noch im Anruf ist. Vorher wurde das Ergebnis der
+        // Abfrage verworfen bzw. `.started` zu `.stopped` umgeschaltet – die Kamera blieb aus. Weitere Tipps während der
         // offenen Abfrage werden ignoriert.
-        if newState.isSending, !permissions.canAcceptVideoCalls {
+        if !permissions.canAcceptVideoCalls {
             guard !isAwaitingCameraPermission else { return }
             isAwaitingCameraPermission = true
             permissions.requestOrWarnAboutVideoPermission { [weak self] granted in
                 guard let self else { return }
                 isAwaitingCameraPermission = false
-                if granted, isCallStillRunning, voiceChannel.videoState == .stopped {
-                    applyVideoState(newState)
+                if granted, isSelfInCall {
+                    applyVideoState(.started)
                 } else {
-                    self.disableVideoIfNeeded()
-                    self.updateVideoStatusPlaceholder()
+                    disableVideoIfNeeded()
+                    updateVideoStatusPlaceholder()
                 }
             }
             return
         }
 
-        applyVideoState(newState)
+        applyVideoState(voiceChannel.videoState.toggledState)
+    }
+
+    /// Nova E2E (Fehler 7): Nutzer ist selbst im Anruf (ausgehend, angenommen oder verbunden). `.incoming` zählt nicht:
+    /// Nach dem Verlassen eines Gruppenanrufs steht der Zustand wieder auf `.incoming`.
+    private var isSelfInCall: Bool {
+        switch voiceChannel.state {
+        case .outgoing, .answered, .establishedDataChannel, .established:
+            return true
+        case .none, .incoming, .terminating, .mediaStopped, .unknown:
+            return false
+        }
     }
 
     /// Nova E2E (Fehler 7): Anruf läuft noch (nicht beendet, nicht im Abbau).
