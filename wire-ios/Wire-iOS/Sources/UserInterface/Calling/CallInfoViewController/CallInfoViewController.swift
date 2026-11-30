@@ -226,9 +226,7 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
         }
 
         let arranged: [UIView] = audioHero
-            // Nova E2E (30.11., Joe-Entscheidung, wie WhatsApp): Name/Status oben, Profilbild-Kreis mittig zwischen
-            // Kopfbereich und Knopfleiste – für Audio- und Videoanruf gleich hoch.
-            ? [statusViewController.view, topSpacer, accessoryViewController.view, bottomSpacer, actionsView]
+            ? [topSpacer, accessoryViewController.view, statusViewController.view, bottomSpacer, actionsView]
             : [statusViewController.view, accessoryViewController.view, actionsView]
         arranged.forEach(stackView.addArrangedSubview)
         spacerBalance?.isActive = audioHero
