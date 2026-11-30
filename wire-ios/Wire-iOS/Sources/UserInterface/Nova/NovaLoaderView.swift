@@ -139,6 +139,7 @@ enum NovaLoader {
         case messages
         case almostDone
         case offline
+        case call
 
         // Texte wie in der Web-App (de-DE.json: initValidatedClient, initReceivedUserData, initUpdatedFromNotifications)
         var text: String {
@@ -147,6 +148,7 @@ enum NovaLoader {
             case .messages: "Suche nach neuen Nachrichten"
             case .almostDone: "Fast fertig - viel Erfolg mit Nova E²E"
             case .offline: "Keine Verbindung – warte auf das Netz"
+            case .call: "Anruf wird verbunden …"
             }
         }
     }
@@ -158,6 +160,43 @@ enum NovaLoader {
     private static var observer: Observer?
     private static var isClosing = false
     private static var didShowOnce = false
+    /// Nova E2E (Ergänzung 8, 30.11.): App über die Mitteilung eines eingehenden Anrufs geöffnet – statt der Startseite
+    /// direkt zum Anrufbildschirm. Der Ladebildschirm bleibt mit „Anruf wird verbunden …“ stehen, bis der Anruf gezeigt
+    /// wird, endet oder `callWaitLimit` abläuft.
+    private(set) static var isWaitingForCall = false
+    static let callWaitLimit: TimeInterval = 10
+    static let incomingCallOpenedNotification = Notification.Name("NovaIncomingCallNotificationOpened")
+    private static var callObserver: Any?
+
+    /// Einmal beim Start: auf das Öffnen einer Anruf-Mitteilung hören.
+    static func installCallObserver() {
+        guard callObserver == nil else { return }
+        callObserver = NotificationCenter.default.addObserver(
+            forName: incomingCallOpenedNotification,
+            object: nil,
+            queue: .main
+        ) { _ in
+            MainActor.assumeIsolated { expectCall() }
+        }
+    }
+
+    /// App über eine Anruf-Mitteilung geöffnet.
+    static func expectCall() {
+        isWaitingForCall = true
+        view?.show(.call)
+        DispatchQueue.main.asyncAfter(deadline: .now() + callWaitLimit) {
+            guard isWaitingForCall else { return }
+            isWaitingForCall = false
+            close()
+        }
+    }
+
+    /// Der Anrufbildschirm ist da (oder der Anruf ist vorbei): Ladebildschirm sofort weg.
+    static func callPresented() {
+        guard isWaitingForCall else { return }
+        isWaitingForCall = false
+        close(animated: false)
+    }
 
     /// Beim Start der App, wenn ein Konto angemeldet ist
     static func showAtLaunch(in appWindow: UIWindow, name: String?) {
@@ -202,10 +241,12 @@ enum NovaLoader {
     fileprivate static func update(_ state: NetworkState) {
         switch state {
         case .onlineSynchronizing:
-            view?.show(.messages)
+            view?.show(isWaitingForCall ? .call : .messages)
         case .offline:
             view?.show(.offline)
         case .online:
+            // Ergänzung 8: Bei geöffneter Anruf-Mitteilung nicht zur Startseite – auf den Anrufbildschirm warten.
+            guard !isWaitingForCall else { return }
             view?.show(.almostDone)
             let rest = max(0.6, minimumDuration - Date().timeIntervalSince(startedAt))
             DispatchQueue.main.asyncAfter(deadline: .now() + rest) { close() }

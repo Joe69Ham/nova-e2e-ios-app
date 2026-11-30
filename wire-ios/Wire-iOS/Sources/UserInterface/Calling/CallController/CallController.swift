@@ -85,11 +85,15 @@ final class CallController: NSObject {
         guard let voiceChannel = conversation.voiceChannel else { return }
         if minimizedCall == conversation { minimizedCall = nil }
 
-        let animated = shouldAnimateTransitionForCall(in: conversation)
+        // Nova E2E (Ergänzung 8): Über die Anruf-Mitteilung geöffnet → ohne Übergang direkt zum Anrufbildschirm.
+        let waitingForCall = MainActor.assumeIsolated { NovaLoader.isWaitingForCall }
+        let animated = waitingForCall ? false : shouldAnimateTransitionForCall(in: conversation)
         router?.presentActiveCall(for: voiceChannel, animated: animated)
+        MainActor.assumeIsolated { NovaLoader.callPresented() }
     }
 
     private func dismissCall() {
+        MainActor.assumeIsolated { NovaLoader.callPresented() } // Ergänzung 8: Anruf vorbei, Ladebildschirm nicht weiter warten lassen
         router?.dismissActiveCall(animated: true, completion: { [weak self] in
             self?.hideCallTopOverlay()
             self?.minimizedCall = nil

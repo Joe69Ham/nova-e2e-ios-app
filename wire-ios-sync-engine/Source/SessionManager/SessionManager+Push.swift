@@ -74,6 +74,12 @@ extension SessionManager: UNUserNotificationCenterDelegate {
     ) async {
         // Resume background task creation.
         BackgroundActivityFactory.shared.resume()
+        // Nova E2E (Ergänzung 8, 30.11.): Die App meldet das Öffnen einer Anruf-Mitteilung sofort, damit sie statt der
+        // Startseite direkt auf den Anrufbildschirm wartet.
+        if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+           response.notification.request.content.categoryIdentifier == "incomingCallCategory" {
+            NotificationCenter.default.post(name: Notification.Name("NovaIncomingCallNotificationOpened"), object: nil)
+        }
         // route to user session
         do {
             let userSession = try await loadSession(userInfo: response.notification.userInfo)

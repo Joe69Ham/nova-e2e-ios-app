@@ -118,6 +118,8 @@ final class AppRootRouter {
 
     @MainActor
     func start() {
+        // Nova E2E (Ergänzung 8): Öffnen einer Anruf-Mitteilung führt direkt zum Anrufbildschirm
+        NovaLoader.installCallObserver()
         // Nova E2E: Ladebildschirm beim Kaltstart, wenn ein Konto angemeldet ist (NovaLoader)
         if let account = sessionManager.accountManager.selectedAccount {
             NovaLoader.showAtLaunch(in: mainWindow, name: account.userName)
