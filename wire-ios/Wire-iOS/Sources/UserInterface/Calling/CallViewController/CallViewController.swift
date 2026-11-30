@@ -261,6 +261,9 @@ final class CallViewController: UIViewController {
     @objc
     private func pauseVideoIfNeeded() {
         guard voiceChannel.videoState.isSending else { return }
+        // Nova E2E (Fehler 7, Grok 30.11.): Ohne Kamera-Erlaubnis läuft keine Kamera – nicht auf `.paused` setzen, sonst
+        // bleibt der Zustand nach „Erlauben“ in `.paused` hängen (Fortsetzen prüft die Erlaubnis).
+        guard permissions.canAcceptVideoCalls else { return }
         voiceChannel.videoState = .paused
         updateConfiguration()
     }
@@ -790,7 +793,8 @@ extension CallViewController {
     func proximityStateDidChange(_ raisedToEar: Bool) {
         guard voiceChannel.isVideoCall, voiceChannel.videoState != .stopped else { return }
         // Nova E2E (Fehler 7): ohne Kamera-Erlaubnis nie auf „gestartet“ setzen.
-        guard raisedToEar || permissions.canAcceptVideoCalls else { return }
+        // Ohne Erlaubnis weder `.started` noch `.paused` setzen (sonst Sackgasse in `.paused`, Grok 30.11.).
+        guard permissions.canAcceptVideoCalls else { return }
         voiceChannel.videoState = raisedToEar ? .paused : .started
         updateConfiguration()
     }

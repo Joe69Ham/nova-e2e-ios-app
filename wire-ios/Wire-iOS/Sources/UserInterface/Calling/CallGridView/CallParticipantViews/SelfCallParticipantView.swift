@@ -113,6 +113,12 @@ final class SelfCallParticipantView: BaseCallParticipantView {
             self.previewView = previewView
 
             videoContainerView?.setupVideoView(previewView)
+
+            // Nova E2E (30.11.): Kam `.started` schon vor der Vorschau an, lief `startCapture()` leer, der Zustand war
+            // aber gemerkt – die Aufnahme startete nie. Jetzt beim Anlegen der Vorschau nachholen.
+            if videoState == .some(.started) {
+                startCapture()
+            }
         }
 
         previewView?.shouldFill = shouldFill
