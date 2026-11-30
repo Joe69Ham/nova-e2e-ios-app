@@ -366,6 +366,9 @@ final class CallViewController: UIViewController {
         establishingCallStatusView.updateState(state: state)
         establishingCallStatusView.setTitle(title: configuration.title)
         guard establishingCallStatusView.superview == nil else { return }
+        // Nova E2E (30.11.): Platzhalter-Initialen aus dem angezeigten Namen (wie im Chat-Kopf, z. B. „N3“), unabhängig
+        // davon, ob das Gegenüber-Objekt schon aufgelöst ist; ein geladenes Foto ersetzt sie.
+        establishingCallStatusView.setInitials(Self.novaInitials(from: configuration.title), color: nil)
         establishingCallStatusView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(establishingCallStatusView)
         NSLayoutConstraint.activate(
@@ -392,6 +395,14 @@ final class CallViewController: UIViewController {
                 self?.establishingCallStatusView.setProfileImage(image: image)
             }
         )
+    }
+
+    /// Erste Buchstaben des ersten und letzten Wortes (wie Wire-Initialen).
+    private static func novaInitials(from name: String) -> String {
+        let words = name.split(whereSeparator: { $0.isWhitespace })
+        guard let first = words.first?.first else { return "" }
+        guard words.count > 1, let last = words.last?.first else { return String(first) }
+        return String([first, last])
     }
 
     private func updateIdleTimer() {

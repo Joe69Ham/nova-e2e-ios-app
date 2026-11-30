@@ -86,7 +86,11 @@ final class EstablishingCallStatusView: UIView {
         stackView.alignment = .center
         stackView.spacing = 8
         addSubview(stackView)
-        [titleLabel, callStateLabel, spaceView, profileImageView].forEach(stackView.addArrangedSubview)
+        // Nova E2E (30.11.): Kreis als Geschwister unter dem Stack, wie es die Constraints beschreiben. Als Teil des Stacks
+        // war „top >= stack.bottom + 16“ unlösbar, der Kreis schrumpfte auf 0×0 (fiel bisher nicht auf, weil das Bild im
+        // Videoanruf hinter der Kamera-Vorschau ausgeblendet war).
+        addSubview(profileImageView)
+        [titleLabel, callStateLabel, spaceView].forEach(stackView.addArrangedSubview)
         profileImageView.layer.cornerRadius = 64.0
         profileImageView.layer.masksToBounds = true
         profileImageView.contentMode = .scaleAspectFill
