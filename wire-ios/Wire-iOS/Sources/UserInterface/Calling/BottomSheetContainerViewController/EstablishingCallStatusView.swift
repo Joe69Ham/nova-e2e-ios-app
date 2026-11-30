@@ -129,6 +129,40 @@ final class EstablishingCallStatusView: UIView {
         if let initials { setInitials(initials.text, color: initials.color) }
     }
 
+    private lazy var defaultHeroCenter = profileImageView.centerYAnchor.constraint(
+        equalTo: safeAreaLayoutGuide.centerYAnchor,
+        constant: Self.novaAudioHeroCenterOffset
+    ).withPriority(.defaultHigh - 1.0)
+    private lazy var heroTop = profileImageView.topAnchor.constraint(
+        greaterThanOrEqualTo: stackView.bottomAnchor, constant: 16
+    )
+    private lazy var heroBottom = profileImageView.bottomAnchor.constraint(
+        lessThanOrEqualTo: bottomAnchor, constant: -20
+    )
+    private var referenceHeroCenter: NSLayoutConstraint?
+
+    func alignPhoneHero(to reference: UIView) {
+        NSLayoutConstraint.deactivate([defaultHeroCenter, heroTop, heroBottom, profileImageWidthConstraint])
+        profileImageWidthConstraint.constant = UserImageViewContainer.novaPhoneHeroSize
+        profileImageWidthConstraint.priority = .required
+        heroTop.priority = .defaultHigh
+        heroBottom.priority = .defaultHigh
+        let center = profileImageView.centerYAnchor.constraint(equalTo: reference.centerYAnchor)
+        NSLayoutConstraint.activate([center, heroTop, heroBottom, profileImageWidthConstraint])
+        referenceHeroCenter = center
+    }
+
+    func restoreHeroPlacement() {
+        guard let center = referenceHeroCenter else { return }
+        NSLayoutConstraint.deactivate([center, heroTop, heroBottom, profileImageWidthConstraint])
+        profileImageWidthConstraint.priority = .defaultHigh - 1.0
+        heroTop.priority = .required
+        heroBottom.priority = .required
+        applyHeroSize()
+        NSLayoutConstraint.activate([defaultHeroCenter, heroTop, heroBottom, profileImageWidthConstraint])
+        referenceHeroCenter = nil
+    }
+
     private func setupConstraints() {
         let spacerHeight = (UIScreen.main.bounds.height / 9.0) - 20.0
         NSLayoutConstraint.activate([
@@ -140,16 +174,9 @@ final class EstablishingCallStatusView: UIView {
             profileImageWidthConstraint,
             profileImageView.heightAnchor.constraint(equalTo: profileImageView.widthAnchor),
 
-            // Nova E2E (01.12.): gleiche Höhe wie der Audio-Kreis. Dort teilen zwei gleich große Abstandhalter den Rest,
-            // die Kreismitte liegt daher immer `novaAudioHeroCenterOffset` über der Mitte des sicheren Bereichs.
-            profileImageView.centerYAnchor.constraint(
-                equalTo: safeAreaLayoutGuide.centerYAnchor,
-                constant: Self.novaAudioHeroCenterOffset
-            ).withPriority(.defaultHigh - 1.0),
-            profileImageView.topAnchor.constraint(greaterThanOrEqualTo: stackView.bottomAnchor, constant: 16.0)
-                .withPriority(.required),
-            profileImageView.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -20.0)
-                .withPriority(.required),
+            defaultHeroCenter,
+            heroTop,
+            heroBottom,
             spaceView.heightAnchor.constraint(equalToConstant: spacerHeight)
         ])
     }

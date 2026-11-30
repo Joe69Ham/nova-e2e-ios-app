@@ -314,6 +314,66 @@ final class CallViewController: UIViewController {
     }
 
     private lazy var establishingCallStatusView = EstablishingCallStatusView()
+    /// Höhe der Navigationsleiste über dem Audio-Anrufbildschirm (UINavigationBar, Hochformat iPhone).
+    private static let novaAudioNavigationBarHeight: CGFloat = 44
+    private var phoneHeroReference: (
+        stack: UIStackView, status: CallStatusViewController, actions: CallActionsView
+    )?
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        if traitCollection.verticalSizeClass == .compact || !callInfoConfiguration.isVideoCall {
+            removePhoneHeroReference()
+        }
+        guard phoneHeroReference == nil,
+              establishingCallStatusView.superview != nil,
+              voiceChannel.conversation?.conversationType == .oneOnOne,
+              callInfoConfiguration.isVideoCall,
+              traitCollection.userInterfaceIdiom == .phone,
+              traitCollection.verticalSizeClass != .compact,
+              let container = parent as? CallingBottomSheetViewController else { return }
+
+        let status = CallStatusViewController(configuration: callInfoConfiguration)
+        let actions = CallActionsView()
+        let top = UIView()
+        let hero = UIView()
+        let bottom = UIView()
+        addChild(status)
+        let stack = UIStackView(arrangedSubviews: [top, hero, status.view, bottom, actions])
+        stack.axis = .vertical
+        stack.alignment = .fill
+        stack.spacing = CallInfoViewController.stackSpacing
+        stack.isHidden = true
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(stack)
+        status.didMove(toParent: self)
+        status.view.setContentHuggingPriority(.required, for: .vertical)
+        status.configuration = callInfoConfiguration
+        actions.update(with: callInfoConfiguration)
+        let safeArea = container.view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            // Audio liegt in einem Navigation-Controller: dessen sicherer Bereich beginnt unter der Leiste (Pfeil).
+            stack.topAnchor.constraint(equalTo: safeArea.topAnchor, constant: Self.novaAudioNavigationBarHeight),
+            stack.bottomAnchor.constraint(
+                equalTo: safeArea.bottomAnchor, constant: -CallInfoViewController.stackBottomInset
+            ),
+            stack.leadingAnchor.constraint(equalTo: container.view.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: container.view.trailingAnchor),
+            top.heightAnchor.constraint(equalTo: bottom.heightAnchor),
+            hero.heightAnchor.constraint(equalToConstant: UserImageViewContainer.novaPhoneHeroSize + 16)
+        ])
+        establishingCallStatusView.alignPhoneHero(to: hero)
+        phoneHeroReference = (stack, status, actions)
+    }
+
+    private func removePhoneHeroReference() {
+        guard let reference = phoneHeroReference else { return }
+        establishingCallStatusView.restoreHeroPlacement()
+        reference.status.willMove(toParent: nil)
+        reference.stack.removeFromSuperview()
+        reference.status.removeFromParent()
+        phoneHeroReference = nil
+    }
 
     private func acceptDegradedCall() {
         guard let userSession = userSession as? ZMUserSession else { return }
@@ -355,6 +415,7 @@ final class CallViewController: UIViewController {
         let state = configuration.state
         // The in-app call screen already shows the name, photo and status. This overlay would cover that screen.
         guard !isOverlayEnabled, state.requiresShowingStatusView else {
+            removePhoneHeroReference()
             establishingCallStatusView.removeFromSuperview()
             return
         }
@@ -366,6 +427,8 @@ final class CallViewController: UIViewController {
             hidden: !isOneOnOneCall
                 || (configuration.mediaState.isSendingVideo && !voiceChannel.isNovaVideoNotYetConnected)
         )
+        phoneHeroReference?.status.configuration = configuration
+        phoneHeroReference?.actions.update(with: configuration)
         establishingCallStatusView.updateState(state: state)
         establishingCallStatusView.setTitle(title: configuration.title)
         guard establishingCallStatusView.superview == nil else { return }

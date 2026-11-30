@@ -69,6 +69,9 @@ extension CallInfoViewControllerInput {
 
 final class CallInfoViewController: UIViewController, CallActionsViewDelegate, CallAccessoryViewControllerDelegate {
 
+    static let stackSpacing: CGFloat = 16
+    static let stackBottomInset: CGFloat = 25
+
     weak var delegate: CallInfoViewControllerDelegate?
 
     private let stackView = UIStackView(axis: .vertical)
@@ -141,7 +144,7 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
         view.addSubview(stackView)
         stackView.alignment = .center
         stackView.distribution = .fill
-        stackView.spacing = 16
+        stackView.spacing = Self.stackSpacing
 
         [topSpacer, bottomSpacer].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
@@ -165,7 +168,10 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
             stackView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             stackView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             stackView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            stackView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -25),
+            stackView.bottomAnchor.constraint(
+                equalTo: view.safeAreaLayoutGuide.bottomAnchor,
+                constant: -Self.stackBottomInset
+            ),
             statusViewController.view.widthAnchor.constraint(equalTo: view.widthAnchor),
 
             actionsView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
