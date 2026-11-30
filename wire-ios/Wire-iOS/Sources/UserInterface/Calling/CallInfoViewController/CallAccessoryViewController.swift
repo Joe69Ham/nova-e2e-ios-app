@@ -117,8 +117,7 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
             avatarView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             avatarView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             avatarView.topAnchor.constraint(equalTo: view.topAnchor),
-            // Nova E2E (30.11., Joe): Profilbild-Kreis im Videoanruf-Layout etwas höher (Mitte 32 pt nach oben).
-            avatarView.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -64)
+            avatarView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ]
         heroConstraints = [
             avatarView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -140,7 +139,7 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
 
     private func updateState() {
         let heroUser = configuration.audioHeroUser
-        let showHero = !configuration.isVideoCall && heroUser != nil
+        let showHero = (!configuration.isVideoCall || configuration.novaVideoHeroUser != nil) && heroUser != nil
 
         switch configuration.accessoryType {
         case let .participantsList(participants):
@@ -174,6 +173,7 @@ extension CallInfoViewControllerInput {
     /// A 1:1 audio call still resolves the other participant when `accessoryType` is `.none`
     /// (no call-center initiator) or the accessory user is self (outgoing initiator).
     var audioHeroUser: UserType? {
+        if let videoHero = novaVideoHeroUser { return videoHero }
         guard !isVideoCall else { return nil }
         switch accessoryType {
         case let .avatar(user):

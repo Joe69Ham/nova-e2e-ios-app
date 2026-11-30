@@ -33,6 +33,9 @@ protocol CallInfoViewControllerInput: CallActionsViewInputType, CallStatusViewIn
     var disableIdleTimer: Bool { get }
     /// Other person of a 1:1 audio call. Nil for groups, video, and mocks that only set `accessoryType`.
     var oneOnOneAudioCounterpart: UserType? { get }
+    /// Nova E2E (30.11., Joe): 1:1-Videoanruf, Verbindung steht noch nicht – großer Profilbild-Kreis statt leerem
+    /// Bildschirm (die Kamera bleibt bis zur Verbindung aus).
+    var novaVideoHeroUser: UserType? { get }
 }
 
 // Workaround to make the protocol equatable, it might be possible to conform CallInfoConfiguration
@@ -41,12 +44,14 @@ protocol CallInfoViewControllerInput: CallActionsViewInputType, CallStatusViewIn
 // `Equatable` which we want to avoid.
 extension CallInfoViewControllerInput {
     var oneOnOneAudioCounterpart: UserType? { nil }
+    var novaVideoHeroUser: UserType? { nil }
 
     func isEqual(toConfiguration other: CallInfoViewControllerInput) -> Bool {
         accessoryType == other.accessoryType &&
             degradationState == other.degradationState &&
             videoPlaceholderState == other.videoPlaceholderState &&
             oneOnOneAudioCounterpart?.remoteIdentifier == other.oneOnOneAudioCounterpart?.remoteIdentifier &&
+            novaVideoHeroUser?.remoteIdentifier == other.novaVideoHeroUser?.remoteIdentifier &&
             permissions == other.permissions &&
             disableIdleTimer == other.disableIdleTimer &&
             canToggleMediaType == other.canToggleMediaType &&
@@ -79,6 +84,9 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
     private let actionsView = CallActionsView()
     private var arrangedForAudioHero: Bool?
     private var spacerBalance: NSLayoutConstraint?
+    /// Nova E2E: Videoanruf vor Verbindung – Kreis etwas höher (oberer Abstand 60 % des unteren). Audioanrufe unverändert.
+    private var spacerBalanceHigher: NSLayoutConstraint?
+    private var arrangedForVideoHero: Bool?
     var onAudioHeroImageChange: ((UIImage?) -> Void)?
 
     var configuration: CallInfoViewControllerInput {
@@ -150,6 +158,7 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
             $0.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
         }
         spacerBalance = topSpacer.heightAnchor.constraint(equalTo: bottomSpacer.heightAnchor)
+        spacerBalanceHigher = topSpacer.heightAnchor.constraint(equalTo: bottomSpacer.heightAnchor, multiplier: 0.6)
 
         addChild(statusViewController)
         statusViewController.didMove(toParent: self)
@@ -204,9 +213,11 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
     }
 
     private func updateArrangement() {
-        let audioHero = !configuration.isVideoCall
-        guard arrangedForAudioHero != audioHero else { return }
+        let videoHero = configuration.novaVideoHeroUser != nil
+        let audioHero = !configuration.isVideoCall || videoHero
+        guard arrangedForAudioHero != audioHero || arrangedForVideoHero != videoHero else { return }
         arrangedForAudioHero = audioHero
+        arrangedForVideoHero = videoHero
 
         stackView.arrangedSubviews.forEach { stackView.removeArrangedSubview($0) }
         if audioHero {
@@ -221,7 +232,8 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
             ? [topSpacer, accessoryViewController.view, statusViewController.view, bottomSpacer, actionsView]
             : [statusViewController.view, accessoryViewController.view, actionsView]
         arranged.forEach(stackView.addArrangedSubview)
-        spacerBalance?.isActive = audioHero
+        spacerBalance?.isActive = audioHero && !videoHero
+        spacerBalanceHigher?.isActive = audioHero && videoHero
         topSpacer.isHidden = !audioHero
         bottomSpacer.isHidden = !audioHero
         accessoryViewController.view.setContentHuggingPriority(audioHero ? .required : .defaultLow, for: .vertical)

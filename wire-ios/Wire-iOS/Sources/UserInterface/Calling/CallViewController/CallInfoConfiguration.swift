@@ -29,9 +29,7 @@ extension VoiceChannel {
              .answered,
              .establishedDataChannel,
              .outgoing:
-            // Nova E2E (30.11.): Vor stehender Verbindung gibt es keine eigene Kamera-Vorschau mehr (Datenschutz) – dann
-            // den Profilbild-Kreis zeigen, sonst bliebe nur der Name stehen (Regression im Video-Fix).
-            guard isNovaVideoNotYetConnected || !videoState.isSending,
+            guard !videoState.isSending,
                   let initiator
             else { return .none }
             return .avatar(HashBox(value: initiator))
@@ -126,6 +124,7 @@ struct CallInfoConfiguration: CallInfoViewControllerInput {
     let allowPresentationModeUpdates: Bool
     let classification: SecurityClassification?
     let oneOnOneAudioCounterpart: UserType?
+    let novaVideoHeroUser: UserType?
 
     private let voiceChannelSnapshot: VoiceChannelSnapshot
 
@@ -161,6 +160,7 @@ struct CallInfoConfiguration: CallInfoViewControllerInput {
         self.videoGridPresentationMode = voiceChannel.videoGridPresentationMode
         self.allowPresentationModeUpdates = voiceChannel.allowPresentationModeUpdates
         self.oneOnOneAudioCounterpart = voiceChannel.audioOneOnOneCounterpart
+        self.novaVideoHeroUser = voiceChannel.novaVideoHeroUser
     }
 
     // This property has to be computed in order to return the correct call duration
