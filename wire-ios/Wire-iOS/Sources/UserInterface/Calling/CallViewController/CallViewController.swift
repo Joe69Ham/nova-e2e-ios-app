@@ -581,6 +581,8 @@ extension CallViewController {
 
             conversation.confirmJoiningCallIfNeeded(alertPresenter: self, forceAlertModal: true) {
                 self.checkVideoPermissions { videoGranted in
+                    // Nova E2E (Fehler 7): Hat die Gegenseite während der Kamera-Abfrage aufgelegt, nicht mehr beitreten.
+                    guard self.isCallStillRunning else { return }
                     let video = videoGranted && self.voiceChannel.videoState.isSending
                     conversation.joinVoiceChannel(video: video)
                     self.disableVideoIfNeeded()

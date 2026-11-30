@@ -37,7 +37,9 @@ struct CallGridConfiguration: CallGridViewControllerInput, Equatable {
 
         self.floatingStream = videoStreamArrangment.preview
         self.streams = videoStreamArrangment.grid
-        self.videoState = voiceChannel.videoState
+        // Nova E2E (Datenschutz, 30.11.): Bei einem eingehenden Videoanruf meldet die Anruflogik schon beim Klingeln
+        // „Kamera gestartet“. Die eigene Vorschau (und damit die Kamera, grüner Punkt) erst nach dem Annehmen starten.
+        self.videoState = voiceChannel.isNovaRingingIncoming ? .stopped : voiceChannel.videoState
         self.shouldShowActiveSpeakerFrame = voiceChannel.shouldShowActiveSpeakerFrame
         self.presentationMode = voiceChannel.videoGridPresentationMode
         self.callHasTwoParticipants = voiceChannel.callHasTwoParticipants
@@ -57,6 +59,12 @@ extension VoiceChannel {
     // MARK: - Stream Arrangment
 
     typealias StreamArrangment = (preview: Stream?, grid: [Stream])
+
+    /// Nova E2E (Datenschutz, 30.11.): eingehender Anruf, noch nicht angenommen.
+    var isNovaRingingIncoming: Bool {
+        if case .incoming = state { return true }
+        return false
+    }
 
     fileprivate func createStreamArrangment() -> StreamArrangment {
         guard isEstablished else { return streamArrangementForNonEstablishedCall }
@@ -139,6 +147,9 @@ extension VoiceChannel {
         else {
             return nil
         }
+
+        // Nova E2E (Datenschutz): keine eigene Vorschau, solange ein eingehender Anruf nur klingelt.
+        if isNovaRingingIncoming { return nil }
 
         var isPaused = false
         switch (isUnconnectedOutgoingVideoCall, videoState) {
