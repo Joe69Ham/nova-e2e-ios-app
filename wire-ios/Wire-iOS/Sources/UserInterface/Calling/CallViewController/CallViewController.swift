@@ -393,7 +393,7 @@ final class CallViewController: UIViewController {
         user.fetchProfileImage(
             session: session,
             imageCache: UIImage.defaultUserImageCache,
-            sizeLimit: UserImageView.Size.normal.rawValue,
+            sizeLimit: UserImageView.Size.big.rawValue, // wie der Audio-Kreis (208 pt)
             isDesaturated: false,
             completion: { [weak self] image, _ in
                 guard let image else { return }

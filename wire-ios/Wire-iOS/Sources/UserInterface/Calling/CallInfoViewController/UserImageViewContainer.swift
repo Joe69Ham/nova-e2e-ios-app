@@ -51,7 +51,12 @@ final class UserImageViewContainer: UIView {
     private var wrapsImage = false
 
     static let novaPadMaxSize: CGFloat = 420
-    static let novaPhoneHeroSize: CGFloat = 208
+    /// Nova E2E (01.12., Joe): ein Maß für alle vier Anrufzustände (Audio/Video, ein-/ausgehend) nach WhatsApp-Vorbild:
+    /// 40 % der Bildschirmbreite (Hochformat). Vorher fest 208 pt (Audio) bzw. 128 pt (Video).
+    static var novaPhoneHeroSize: CGFloat {
+        let bounds = UIScreen.main.bounds
+        return (min(bounds.width, bounds.height) * 0.40).rounded()
+    }
 
     var user: UserType? {
         didSet {

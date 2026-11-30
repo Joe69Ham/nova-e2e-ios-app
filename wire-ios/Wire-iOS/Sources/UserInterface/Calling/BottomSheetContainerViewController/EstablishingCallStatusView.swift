@@ -68,6 +68,12 @@ final class EstablishingCallStatusView: UIView {
 
     private let spaceView = UIView()
     private let profileImageView = UIImageView()
+    /// Nova E2E (01.12.): Kreis wie im Audioanruf (`UserImageViewContainer`): Telefon 208 pt, groß 45 % der Breite, max. 420 pt.
+    private lazy var profileImageWidthConstraint = profileImageView.widthAnchor
+        .constraint(equalToConstant: UserImageViewContainer.novaPhoneHeroSize).withPriority(.defaultHigh - 1.0)
+    /// Gemessen am Audio-Anrufbildschirm (Simulator iPhone 17 Pro: Kreismitte 353 pt, Mitte des sicheren Bereichs 451 pt).
+    static let novaAudioHeroCenterOffset: CGFloat = -98
+    private var initials: (text: String, color: UIColor?)?
     private let stackView = UIStackView(axis: .vertical)
 
     init() {
@@ -90,13 +96,13 @@ final class EstablishingCallStatusView: UIView {
         // war „top >= stack.bottom + 16“ unlösbar, der Kreis schrumpfte auf 0×0 (fiel bisher nicht auf, weil das Bild im
         // Videoanruf hinter der Kamera-Vorschau ausgeblendet war).
         addSubview(profileImageView)
-        // Ein geladenes Foto darf den 128-pt-Kreis nicht über seine Eigengröße aufblähen (Codex 30.11.).
+        // Ein geladenes Foto darf den Kreis nicht über seine Eigengröße aufblähen (Codex 30.11.).
         profileImageView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         profileImageView.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
         profileImageView.setContentHuggingPriority(.defaultLow, for: .horizontal)
         profileImageView.setContentHuggingPriority(.defaultLow, for: .vertical)
         [titleLabel, callStateLabel, spaceView].forEach(stackView.addArrangedSubview)
-        profileImageView.layer.cornerRadius = 64.0
+        profileImageView.layer.cornerRadius = UserImageViewContainer.novaPhoneHeroSize / 2
         profileImageView.layer.masksToBounds = true
         profileImageView.contentMode = .scaleAspectFill
     }
@@ -104,6 +110,23 @@ final class EstablishingCallStatusView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         profileImageView.layer.cornerRadius = profileImageView.bounds.width / 2.0
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        guard traitCollection.horizontalSizeClass != previousTraitCollection?.horizontalSizeClass else { return }
+        applyHeroSize()
+    }
+
+    private var novaHeroSize: CGFloat {
+        guard NovaCallLayout.prefersLarge(traitCollection) else { return UserImageViewContainer.novaPhoneHeroSize }
+        let width = bounds.width > 0 ? bounds.width : UIScreen.main.bounds.width
+        return min(width * 0.45, UserImageViewContainer.novaPadMaxSize)
+    }
+
+    private func applyHeroSize() {
+        profileImageWidthConstraint.constant = novaHeroSize
+        if let initials { setInitials(initials.text, color: initials.color) }
     }
 
     private func setupConstraints() {
@@ -114,10 +137,15 @@ final class EstablishingCallStatusView: UIView {
             stackView.leadingAnchor.constraint(equalTo: leadingAnchor),
             stackView.trailingAnchor.constraint(equalTo: trailingAnchor),
             profileImageView.centerXAnchor.constraint(equalTo: centerXAnchor),
-            profileImageView.widthAnchor.constraint(equalToConstant: 128.0).withPriority(.defaultHigh - 1.0),
+            profileImageWidthConstraint,
             profileImageView.heightAnchor.constraint(equalTo: profileImageView.widthAnchor),
 
-            profileImageView.centerYAnchor.constraint(equalTo: centerYAnchor).withPriority(.defaultLow + 1.0),
+            // Nova E2E (01.12.): gleiche Höhe wie der Audio-Kreis. Dort teilen zwei gleich große Abstandhalter den Rest,
+            // die Kreismitte liegt daher immer `novaAudioHeroCenterOffset` über der Mitte des sicheren Bereichs.
+            profileImageView.centerYAnchor.constraint(
+                equalTo: safeAreaLayoutGuide.centerYAnchor,
+                constant: Self.novaAudioHeroCenterOffset
+            ).withPriority(.defaultHigh - 1.0),
             profileImageView.topAnchor.constraint(greaterThanOrEqualTo: stackView.bottomAnchor, constant: 16.0)
                 .withPriority(.required),
             profileImageView.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -20.0)
@@ -131,19 +159,27 @@ final class EstablishingCallStatusView: UIView {
     }
 
     func setProfileImage(image: UIImage?) {
+        initials = nil // ein Foto ersetzt die Initialen dauerhaft
         profileImageView.image = image
     }
 
     /// Nova E2E (30.11.): Ohne Profilfoto blieb der Kreis leer (früher lag dahinter die Kamera-Vorschau). Initialen wie im
     /// Chat-Kopf (z. B. „N3“) auf der Akzentfarbe zeigen; ein geladenes Foto ersetzt sie.
     func setInitials(_ initials: String, color: UIColor?) {
-        let size = CGSize(width: 128, height: 128) // = Kreisgröße der Constraints (Eigengröße darf nicht größer sein)
+        self.initials = (initials, color)
+        // = Kreisgröße der Constraints (Eigengröße darf nicht größer sein); Schrift wie im Audio-Kreis (44 / groß 72).
+        let large = NovaCallLayout.prefersLarge(traitCollection)
+        let side = novaHeroSize
+        let size = CGSize(width: side, height: side)
         let image = UIGraphicsImageRenderer(size: size).image { _ in
             (color ?? .darkGray).setFill()
             UIBezierPath(rect: CGRect(origin: .zero, size: size)).fill()
             let text = NSAttributedString(
                 string: initials.localizedUppercase,
-                attributes: [.font: UIFont.systemFont(ofSize: 48, weight: .semibold), .foregroundColor: UIColor.white]
+                attributes: [
+                    .font: UIFont.systemFont(ofSize: large ? 72 : 44, weight: .semibold),
+                    .foregroundColor: UIColor.white
+                ]
             )
             let textSize = text.size()
             text.draw(at: CGPoint(x: (size.width - textSize.width) / 2, y: (size.height - textSize.height) / 2))
