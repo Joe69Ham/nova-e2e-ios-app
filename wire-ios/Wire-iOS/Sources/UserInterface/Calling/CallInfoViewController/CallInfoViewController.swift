@@ -84,8 +84,6 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
     private let actionsView = CallActionsView()
     private var arrangedForAudioHero: Bool?
     private var spacerBalance: NSLayoutConstraint?
-    /// Nova E2E: Videoanruf vor Verbindung – Kreis etwas höher (oberer Abstand 60 % des unteren). Audioanrufe unverändert.
-    private var spacerBalanceHigher: NSLayoutConstraint?
     private var arrangedForVideoHero: Bool?
     var onAudioHeroImageChange: ((UIImage?) -> Void)?
 
@@ -158,7 +156,6 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
             $0.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
         }
         spacerBalance = topSpacer.heightAnchor.constraint(equalTo: bottomSpacer.heightAnchor)
-        spacerBalanceHigher = topSpacer.heightAnchor.constraint(equalTo: bottomSpacer.heightAnchor, multiplier: 0.6)
 
         addChild(statusViewController)
         statusViewController.didMove(toParent: self)
@@ -229,11 +226,12 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
         }
 
         let arranged: [UIView] = audioHero
-            ? [topSpacer, accessoryViewController.view, statusViewController.view, bottomSpacer, actionsView]
+            // Nova E2E (30.11., Joe-Entscheidung, wie WhatsApp): Name/Status oben, Profilbild-Kreis mittig zwischen
+            // Kopfbereich und Knopfleiste – für Audio- und Videoanruf gleich hoch.
+            ? [statusViewController.view, topSpacer, accessoryViewController.view, bottomSpacer, actionsView]
             : [statusViewController.view, accessoryViewController.view, actionsView]
         arranged.forEach(stackView.addArrangedSubview)
-        spacerBalance?.isActive = audioHero && !videoHero
-        spacerBalanceHigher?.isActive = audioHero && videoHero
+        spacerBalance?.isActive = audioHero
         topSpacer.isHidden = !audioHero
         bottomSpacer.isHidden = !audioHero
         accessoryViewController.view.setContentHuggingPriority(audioHero ? .required : .defaultLow, for: .vertical)
