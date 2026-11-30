@@ -37,9 +37,9 @@ struct CallGridConfiguration: CallGridViewControllerInput, Equatable {
 
         self.floatingStream = videoStreamArrangment.preview
         self.streams = videoStreamArrangment.grid
-        // Nova E2E (Datenschutz, 30.11.): Bei einem eingehenden Videoanruf meldet die Anruflogik schon beim Klingeln
-        // „Kamera gestartet“. Die eigene Vorschau (und damit die Kamera, grüner Punkt) erst nach dem Annehmen starten.
-        self.videoState = voiceChannel.isNovaRingingIncoming ? .stopped : voiceChannel.videoState
+        // Nova E2E (Datenschutz, 30.11.): Bei Videoanrufen meldet die Anruflogik schon beim Klingeln „Kamera gestartet“
+        // (eingehend und ausgehend). Die eigene Vorschau (Kamera, grüner Punkt) erst bei stehender Verbindung starten.
+        self.videoState = voiceChannel.isNovaVideoNotYetConnected ? .stopped : voiceChannel.videoState
         self.shouldShowActiveSpeakerFrame = voiceChannel.shouldShowActiveSpeakerFrame
         self.presentationMode = voiceChannel.videoGridPresentationMode
         self.callHasTwoParticipants = voiceChannel.callHasTwoParticipants
@@ -60,10 +60,16 @@ extension VoiceChannel {
 
     typealias StreamArrangment = (preview: Stream?, grid: [Stream])
 
-    /// Nova E2E (Datenschutz, 30.11.): eingehender Anruf, noch nicht angenommen.
-    var isNovaRingingIncoming: Bool {
-        if case .incoming = state { return true }
-        return false
+    /// Nova E2E (Datenschutz, 30.11., Joe-Entscheidung): Verbindung steht noch nicht – eingehend klingelnd, ausgehend
+    /// klingelnd, angenommen aber noch nicht verbunden, oder Anruf endet. Solange keine eigene Kamera-Vorschau (Kamera und
+    /// grüner Punkt erst an, wenn der Angerufene angenommen hat und die Verbindung steht) – für Anrufer und Angerufenen.
+    var isNovaVideoNotYetConnected: Bool {
+        switch state {
+        case .established, .establishedDataChannel:
+            return false
+        case .none, .outgoing, .incoming, .answered, .mediaStopped, .terminating, .unknown:
+            return true
+        }
     }
 
     fileprivate func createStreamArrangment() -> StreamArrangment {
@@ -148,8 +154,8 @@ extension VoiceChannel {
             return nil
         }
 
-        // Nova E2E (Datenschutz): keine eigene Vorschau, solange ein eingehender Anruf nur klingelt.
-        if isNovaRingingIncoming { return nil }
+        // Nova E2E (Datenschutz): keine eigene Vorschau, solange die Verbindung nicht steht.
+        if isNovaVideoNotYetConnected { return nil }
 
         var isPaused = false
         switch (isUnconnectedOutgoingVideoCall, videoState) {
