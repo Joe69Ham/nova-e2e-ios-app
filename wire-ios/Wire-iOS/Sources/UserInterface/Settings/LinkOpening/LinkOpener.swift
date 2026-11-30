@@ -51,6 +51,12 @@ extension URL {
     /// `openLinksExternally` is true.
     /// - Returns: A view controller to present, or `nil` if already opened externally.
     func browserControllerOrOpenExternally() -> UIViewController? {
+        // Nova E2E (01.12.): Der In-App-Browser (SFSafariViewController) kennt nur http/https und bricht bei
+        // anderen Schemata (z. B. mailto: für „Missbrauch melden“) mit einer Exception ab. Diese direkt ans System geben.
+        guard let scheme = scheme?.lowercased(), scheme == "http" || scheme == "https" else {
+            UIApplication.shared.open(self)
+            return nil
+        }
         if SecurityFlags.openLinksExternally.isEnabled {
             open()
             return nil
