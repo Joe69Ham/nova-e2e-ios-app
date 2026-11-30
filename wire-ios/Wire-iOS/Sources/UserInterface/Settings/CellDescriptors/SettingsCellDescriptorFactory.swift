@@ -153,7 +153,8 @@ struct SettingsCellDescriptorFactory {
                 devicesCell(),
                 optionsGroup,
                 aboutSection(),
-                novaSupportLink
+                novaSupportLink,
+                novaReportAbuseLink
             ]
         }
 
@@ -395,6 +396,23 @@ struct SettingsCellDescriptorFactory {
             accessoryView: .externalLink,
             copiableText: nil,
             settingsTopLevelMenuItem: .support
+        )
+    }
+
+    /// Nova E2E (Joe, 01.12.2026): „Missbrauch melden“ direkt unter „Support“ (Apple-Richtlinie 1.2). Öffnet eine Mail an
+    /// die Support-Adresse (WireURLs.reportAbuse = mailto:e2e@novaos.cloud).
+    private var novaReportAbuseLink: some SettingsCellDescriptorType {
+        SettingsExternalScreenCellDescriptor(
+            title: L10n.Localizable.Self.reportAbuse,
+            isDestructive: false,
+            presentationStyle: .modal,
+            identifier: nil,
+            presentationAction: { WireURLs.shared.reportAbuse.browserControllerOrOpenExternally() },
+            previewGenerator: nil,
+            icon: .flag,
+            accessoryView: .externalLink,
+            copiableText: nil,
+            settingsTopLevelMenuItem: nil
         )
     }
 

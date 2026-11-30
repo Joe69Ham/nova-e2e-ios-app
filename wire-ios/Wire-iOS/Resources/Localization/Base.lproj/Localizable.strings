@@ -2303,6 +2303,7 @@ to reset this device and log in again";
 "nova.licenses.license.title" = "License";
 "nova.licenses.license.body" = "This program is free software. You can redistribute and modify it under the terms of the GNU General Public License, version 3 (GPL-3.0). It comes without any warranty.";
 "nova.licenses.gpl_text" = "GPL-3.0 license text";
+"nova.licenses.source" = "Source code";
 
 // Nova E2E (N5): „+“-Menü und Einladung (Web novaNewChat … novaInviteFriendsHint, inviteMessage)
 "nova.plus.new_chat" = "New chat";

@@ -21,7 +21,7 @@ import WireDesign
 
 /// Nova E2E: Unterseite „Open-Source-Lizenzen“ unter „Über Nova E²E“ (Joe, 15.11.2026, Text freigegeben).
 /// Hier stehen Copyright Wire Swiss GmbH und die GPL-3.0, damit die Lizenz erfüllt bleibt (vorne nur eine kurze Zeile).
-/// Vorerst ohne Quellcode-Link (Joe); vor App Store / externen Testern Repos öffentlich + Link (docs/PLAN.md).
+/// Quellcode-Link auf das öffentliche Repo (Joe, 01.12.2026: App-Repos öffentlich, GPL).
 final class NovaLicensesViewController: UIViewController {
 
     override func viewDidLoad() {
@@ -75,6 +75,22 @@ final class NovaLicensesViewController: UIViewController {
         })
         gplButton.contentHorizontalAlignment = .leading
         stack.addArrangedSubview(gplButton)
+
+        // Nova E2E (01.12.2026): Quellcode-Link (GPL), antippbar, öffnet im Browser.
+        let sourceURL = URL(string: "https://github.com/Joe69Ham/nova-e2e-ios-app")!
+        var sourceConfig = UIButton.Configuration.plain()
+        sourceConfig.title = String(localized: "nova.licenses.source", defaultValue: "Source code") + ": " + sourceURL.absoluteString
+        sourceConfig.titleLineBreakMode = .byCharWrapping
+        sourceConfig.contentInsets = .zero
+        sourceConfig.baseForegroundColor = SemanticColors.Label.textDefault
+        let sourceButton = UIButton(configuration: sourceConfig, primaryAction: UIAction { [weak self] _ in
+            guard let browser = sourceURL.browserControllerOrOpenExternally() else { return }
+            self?.present(browser, animated: true)
+        })
+        sourceButton.contentHorizontalAlignment = .leading
+        sourceButton.accessibilityTraits = .link
+        stack.setCustomSpacing(14, after: gplButton)
+        stack.addArrangedSubview(sourceButton)
     }
 
     private func label(_ text: String, font: UIFont) -> UILabel {

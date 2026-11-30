@@ -2301,6 +2301,7 @@
 "nova.licenses.license.title" = "Lizenz";
 "nova.licenses.license.body" = "Dieses Programm ist freie Software. Du kannst es unter den Bedingungen der GNU General Public License, Version 3 (GPL-3.0), weitergeben und verändern. Es wird ohne jede Gewährleistung bereitgestellt.";
 "nova.licenses.gpl_text" = "GPL-3.0-Lizenztext";
+"nova.licenses.source" = "Quellcode";
 
 // Nova E2E (N5): „+“-Menü und Einladung (Web novaNewChat … novaInviteFriendsHint, inviteMessage)
 "nova.plus.new_chat" = "Neuer Chat";
