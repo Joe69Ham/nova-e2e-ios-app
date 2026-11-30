@@ -314,24 +314,36 @@ final class CallViewController: UIViewController {
     }
 
     private lazy var establishingCallStatusView = EstablishingCallStatusView()
-    /// Höhe der Navigationsleiste über dem Audio-Anrufbildschirm (UINavigationBar, Hochformat iPhone).
-    private static let novaAudioNavigationBarHeight: CGFloat = 44
+    /// Höhe der Navigationsleiste über dem Audio-Anrufbildschirm (UINavigationBar: iPhone 44 pt, iPad 50 pt).
+    private var novaAudioNavigationBarHeight: CGFloat {
+        traitCollection.userInterfaceIdiom == .pad ? 50 : 44
+    }
+    /// Nova E2E (01.12.): unsichtbarer Nachbau des Audio-Stapels (CallInfoViewController), damit der Video-Kreis vor dem
+    /// Verbinden genau dort sitzt, wo der Audio-Kreis säße (gleiche Schrift-/Knopfhöhen, gleiche Größe).
     private var phoneHeroReference: (
-        stack: UIStackView, status: CallStatusViewController, actions: CallActionsView
+        stack: UIStackView, status: CallStatusViewController, actions: CallActionsView, large: Bool
     )?
 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
-        if traitCollection.verticalSizeClass == .compact || !callInfoConfiguration.isVideoCall {
+        let large = NovaCallLayout.prefersLarge(traitCollection)
+        if traitCollection.verticalSizeClass == .compact || !callInfoConfiguration.isVideoCall
+            || phoneHeroReference?.large != large && phoneHeroReference != nil {
             removePhoneHeroReference()
         }
         guard phoneHeroReference == nil,
               establishingCallStatusView.superview != nil,
               voiceChannel.conversation?.conversationType == .oneOnOne,
               callInfoConfiguration.isVideoCall,
-              traitCollection.userInterfaceIdiom == .phone,
               traitCollection.verticalSizeClass != .compact,
               let container = parent as? CallingBottomSheetViewController else { return }
+
+        // Größe wie der Audio-Kreis (UserImageViewContainer.applyLargeLayout): Telefon 40 % der Bildschirmbreite,
+        // groß (iPad, aufgeklapptes Faltgerät) 45 % der Breite, höchstens 420 pt.
+        let width = container.view.bounds.width > 0 ? container.view.bounds.width : UIScreen.main.bounds.width
+        let heroSize = large
+            ? min(width * 0.45, UserImageViewContainer.novaPadMaxSize)
+            : UserImageViewContainer.novaPhoneHeroSize
 
         let status = CallStatusViewController(configuration: callInfoConfiguration)
         let actions = CallActionsView()
@@ -344,26 +356,32 @@ final class CallViewController: UIViewController {
         stack.alignment = .fill
         stack.spacing = CallInfoViewController.stackSpacing
         stack.isHidden = true
+        stack.isUserInteractionEnabled = false
+        stack.accessibilityElementsHidden = true
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
         status.didMove(toParent: self)
         status.view.setContentHuggingPriority(.required, for: .vertical)
-        status.configuration = callInfoConfiguration
-        actions.update(with: callInfoConfiguration)
+        status.applyLargeLayout(large)
+        // Referenz zuerst merken: `actions.update` löst ein Layout aus, das sonst einen zweiten Stapel bauen würde.
+        phoneHeroReference = (stack, status, actions, large)
         let safeArea = container.view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             // Audio liegt in einem Navigation-Controller: dessen sicherer Bereich beginnt unter der Leiste (Pfeil).
-            stack.topAnchor.constraint(equalTo: safeArea.topAnchor, constant: Self.novaAudioNavigationBarHeight),
+            stack.topAnchor.constraint(equalTo: safeArea.topAnchor, constant: novaAudioNavigationBarHeight),
             stack.bottomAnchor.constraint(
                 equalTo: safeArea.bottomAnchor, constant: -CallInfoViewController.stackBottomInset
             ),
             stack.leadingAnchor.constraint(equalTo: container.view.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: container.view.trailingAnchor),
             top.heightAnchor.constraint(equalTo: bottom.heightAnchor),
-            hero.heightAnchor.constraint(equalToConstant: UserImageViewContainer.novaPhoneHeroSize + 16)
+            hero.heightAnchor.constraint(equalToConstant: heroSize + 16)
         ])
-        establishingCallStatusView.alignPhoneHero(to: hero)
-        phoneHeroReference = (stack, status, actions)
+        status.configuration = callInfoConfiguration
+        UIView.performWithoutAnimation {
+            actions.update(with: callInfoConfiguration)
+        }
+        establishingCallStatusView.alignPhoneHero(to: hero, size: heroSize)
     }
 
     private func removePhoneHeroReference() {

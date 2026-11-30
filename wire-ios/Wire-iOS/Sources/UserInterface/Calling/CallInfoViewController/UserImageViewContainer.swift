@@ -54,6 +54,8 @@ final class UserImageViewContainer: UIView {
     /// Nova E2E (01.12., Joe): ein Maß für alle vier Anrufzustände (Audio/Video, ein-/ausgehend) nach WhatsApp-Vorbild:
     /// 40 % der Bildschirmbreite (Hochformat). Vorher fest 208 pt (Audio) bzw. 128 pt (Video).
     static var novaPhoneHeroSize: CGFloat {
+        // iPad mit schmaler Spalte (geteilter Bildschirm) läuft hier auch durch: dort bisherige 208 pt statt 40 % des Geräts.
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return 208 }
         let bounds = UIScreen.main.bounds
         return (min(bounds.width, bounds.height) * 0.40).rounded()
     }

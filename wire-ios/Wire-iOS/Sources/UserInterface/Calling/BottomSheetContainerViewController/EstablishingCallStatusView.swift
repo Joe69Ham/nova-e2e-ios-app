@@ -141,26 +141,33 @@ final class EstablishingCallStatusView: UIView {
     )
     private var referenceHeroCenter: NSLayoutConstraint?
 
-    func alignPhoneHero(to reference: UIView) {
+    /// Nova E2E (01.12., Grok): Beim Ausrichten zählt nur der Abstand unter Name/Status (ohne den Abstandhalter) – der ist
+    /// Pflicht, damit der Kreis auf kleinen iPhones/großer Schrift nie Name oder Status überdeckt; dort sitzt er dann etwas tiefer.
+    private lazy var heroTopAligned = profileImageView.topAnchor.constraint(
+        greaterThanOrEqualTo: callStateLabel.bottomAnchor, constant: 16
+    )
+
+    func alignPhoneHero(to reference: UIView, size: CGFloat) {
         NSLayoutConstraint.deactivate([defaultHeroCenter, heroTop, heroBottom, profileImageWidthConstraint])
-        profileImageWidthConstraint.constant = UserImageViewContainer.novaPhoneHeroSize
-        profileImageWidthConstraint.priority = .required
-        heroTop.priority = .defaultHigh
-        heroBottom.priority = .defaultHigh
+        profileImageWidthConstraint.constant = size
+        profileImageWidthConstraint.priority = .required - 1
+        heroBottom.priority = .required
         let center = profileImageView.centerYAnchor.constraint(equalTo: reference.centerYAnchor)
-        NSLayoutConstraint.activate([center, heroTop, heroBottom, profileImageWidthConstraint])
+            .withPriority(.required - 1)
+        NSLayoutConstraint.activate([center, heroTopAligned, heroBottom, profileImageWidthConstraint])
         referenceHeroCenter = center
+        if let initials { setInitials(initials.text, color: initials.color, side: size) }
     }
 
     func restoreHeroPlacement() {
         guard let center = referenceHeroCenter else { return }
-        NSLayoutConstraint.deactivate([center, heroTop, heroBottom, profileImageWidthConstraint])
+        NSLayoutConstraint.deactivate([center, heroTopAligned, heroBottom, profileImageWidthConstraint])
         profileImageWidthConstraint.priority = .defaultHigh - 1.0
         heroTop.priority = .required
         heroBottom.priority = .required
+        referenceHeroCenter = nil
         applyHeroSize()
         NSLayoutConstraint.activate([defaultHeroCenter, heroTop, heroBottom, profileImageWidthConstraint])
-        referenceHeroCenter = nil
     }
 
     private func setupConstraints() {
@@ -192,11 +199,11 @@ final class EstablishingCallStatusView: UIView {
 
     /// Nova E2E (30.11.): Ohne Profilfoto blieb der Kreis leer (früher lag dahinter die Kamera-Vorschau). Initialen wie im
     /// Chat-Kopf (z. B. „N3“) auf der Akzentfarbe zeigen; ein geladenes Foto ersetzt sie.
-    func setInitials(_ initials: String, color: UIColor?) {
+    func setInitials(_ initials: String, color: UIColor?, side explicitSide: CGFloat? = nil) {
         self.initials = (initials, color)
         // = Kreisgröße der Constraints (Eigengröße darf nicht größer sein); Schrift wie im Audio-Kreis (44 / groß 72).
         let large = NovaCallLayout.prefersLarge(traitCollection)
-        let side = novaHeroSize
+        let side = explicitSide ?? (referenceHeroCenter != nil ? profileImageWidthConstraint.constant : novaHeroSize)
         let size = CGSize(width: side, height: side)
         let image = UIGraphicsImageRenderer(size: size).image { _ in
             (color ?? .darkGray).setFill()
