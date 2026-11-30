@@ -371,7 +371,12 @@ final class CallViewController: UIViewController {
         NSLayoutConstraint.activate(
             NSLayoutConstraint.forView(view: establishingCallStatusView, inContainer: view, withInsets: .zero)
         )
-        guard let user = voiceChannel.getSecondParticipant(),
+        // Nova E2E (30.11.): Bei ausgehenden Anrufen liefert getSecondParticipant() oft nichts (participants ist keine
+        // Liste) – dann das Gegenüber aus dem 1:1-Chat nehmen, sonst bliebe der Kreis leer.
+        let counterpart = voiceChannel.getSecondParticipant()
+            ?? voiceChannel.conversation?.connectedUser
+            ?? voiceChannel.conversation?.localParticipants.first { !$0.isSelfUser }
+        guard let user = counterpart,
               let session = userSession as? ZMUserSession else { return }
         // Nova E2E (30.11.): Initialen als Platzhalter, bis (falls vorhanden) das Foto geladen ist.
         if let initials = user.initials, !initials.isEmpty {
