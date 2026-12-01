@@ -26,7 +26,7 @@ class CallingActionButton: IconLabelButton {
         super.init(input: input)
 
         subtitleTransformLabel.text = input.label
-        subtitleTransformLabel.textTransform = .capitalize
+        subtitleTransformLabel.textTransform = .none // Variante D: Beschriftung wie geschrieben
         titleLabel?.font = UIFont.systemFont(ofSize: 12)
         subtitleTransformLabel.font = titleLabel?.font
         iconButton.setIcon(input.icon(forState: .normal), size: iconSize, for: .normal)
@@ -34,53 +34,8 @@ class CallingActionButton: IconLabelButton {
     }
 
     override func apply(_ configuration: CallActionAppearance) {
-        iconButton.borderWidth = 1
-
-        setTitleColor(
-            SemanticColors.Button.textCallingNormal.resolvedColor(with: traitCollection),
-            for: .normal
-        )
-
-        iconButton.setBorderColor(
-            SemanticColors.Button.borderCallingNormal.resolvedColor(with: traitCollection),
-            for: .normal
-        )
-        iconButton.setIconColor(
-            SemanticColors.Button.iconCallingNormal.resolvedColor(with: traitCollection),
-            for: .normal
-        )
-        iconButton.setBackgroundImageColor(
-            SemanticColors.Button.backgroundCallingNormal.resolvedColor(with: traitCollection),
-            for: .normal
-        )
-        iconButton.setBorderColor(
-            SemanticColors.Button.borderCallingSelected.resolvedColor(with: traitCollection),
-            for: .selected
-        )
-        iconButton.setIconColor(
-            SemanticColors.Button.iconCallingSelected.resolvedColor(with: traitCollection),
-            for: .selected
-        )
-        iconButton.setBackgroundImageColor(
-            SemanticColors.Button.backgroundCallingSelected.resolvedColor(with: traitCollection),
-            for: .selected
-        )
-
-        setTitleColor(SemanticColors.Button.textCallingDisabled, for: .disabled)
-        iconButton
-            .setBorderColor(
-                SemanticColors.Button.borderCallingDisabled
-                    .resolvedColor(with: traitCollection),
-                for: .disabled
-            )
-        iconButton.setIconColor(
-            SemanticColors.Button.iconCallingDisabled.resolvedColor(with: traitCollection),
-            for: .disabled
-        )
-        iconButton.setBackgroundImageColor(
-            SemanticColors.Button.backgroundCallingDisabled.resolvedColor(with: traitCollection),
-            for: .disabled
-        )
+        // Variante D: gleiche Glasknöpfe wie der Audio-Bildschirm (aktiv = weiß), statt Wire-Grau.
+        super.apply(configuration)
     }
 
 }

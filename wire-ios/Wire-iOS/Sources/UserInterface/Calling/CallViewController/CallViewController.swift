@@ -947,6 +947,8 @@ extension CallViewController: CallGridViewControllerDelegate {
 
 extension CallViewController {
 
+    static let novaKeepsControlsVisible = true
+
     var isOverlayVisible: Bool {
         callInfoRootViewController.view.alpha > 0
     }
@@ -956,6 +958,9 @@ extension CallViewController {
     }
 
     private var canHideOverlay: Bool {
+        // Variante D (Joe 01.12.2026): Knöpfe bleiben auch im laufenden Video stehen – kein Ausblenden,
+        // damit der erste Tipp auf „Auflegen“ nicht nur die Leiste zurückholt (Befund Mitte).
+        if Self.novaKeepsControlsVisible { return false }
         // Audio keeps the name, photo, encryption line and buttons on screen. Video may still reveal the picture.
         guard callInfoConfiguration.isVideoCall else { return false }
         guard case .established = callInfoConfiguration.state else { return false }

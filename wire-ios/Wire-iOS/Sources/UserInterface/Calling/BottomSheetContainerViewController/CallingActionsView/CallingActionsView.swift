@@ -71,14 +71,21 @@ final class CallingActionsView: UIView {
         return button
     }()
 
+    /// Variante D: Video „Stumm · Kamera · Wechseln · Lautsprecher · Auflegen“,
+    /// Gruppe/Audio „Mikrofon · Lautsprecher · Kamera · Verlassen“ (Wechseln nur bei eigenem Video).
     private var establishedCallButtons: [IconLabelButton] {
-        [
-            microphoneButton,
-            cameraButton,
-            speakerButton,
-            flipCameraButton,
-            endCallButton
-        ]
+        if input?.isVideoCall ?? true {
+            return [microphoneButton, cameraButton, flipCameraButton, speakerButton, endCallButton]
+        }
+        return [microphoneButton, speakerButton, cameraButton, flipCameraButton, endCallButton]
+    }
+
+    private func novaArrangeEstablishedButtons() {
+        guard !isIncomingCall else { return }
+        let wanted = establishedCallButtons
+        guard !topStackView.arrangedSubviews.elementsEqual(wanted, by: ===) else { return }
+        topStackView.removeSubviews()
+        wanted.forEach(topStackView.addArrangedSubview)
     }
 
     private var largeButtonsPortraitConstraints: [NSLayoutConstraint] = []
@@ -127,6 +134,7 @@ final class CallingActionsView: UIView {
 
     private func setupViews() {
         backgroundColor = .clear
+        microphoneButton.novaActiveState = .normal // Stumm aktiv = weiß (isSelected = Mikrofon an)
         topStackView.distribution = .equalSpacing
         verticalStackView.alignment = .fill
         verticalStackView.spacing = 10
@@ -253,6 +261,8 @@ final class CallingActionsView: UIView {
         flipCameraButton.isEnabled = input.mediaState.isSendingVideo && input.permissions.canAcceptVideoCalls
         speakerButton.isSelected = input.mediaState.isSpeakerEnabled
         speakerButton.isEnabled = canToggleSpeakerButton(input)
+        novaArrangeEstablishedButtons()
+        flipCameraButton.isHidden = !input.isVideoCall && !input.mediaState.isSendingVideo
         if isIncomingCall {
             // Variante D: Videoanruf → „Ablehnen · Nur Audio · Mit Video“; Gruppen-Audioanruf → „Ablehnen · Annehmen“.
             audioOnlyButton.isHidden = !input.isVideoCall
