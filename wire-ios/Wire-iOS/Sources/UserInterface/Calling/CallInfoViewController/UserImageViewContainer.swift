@@ -52,6 +52,8 @@ final class UserImageViewContainer: UIView {
     private var wrapsImage = false
 
     static let novaPadMaxSize: CGFloat = 420
+    /// Joe 01.12.2026: Profilkreis überall 40 % der Breite (iPad höchstens 420 pt), wie auf dem iPhone.
+    static let novaPadHeroFraction: CGFloat = 0.40
     /// Nova E2E (01.12., Joe): ein Maß für alle vier Anrufzustände (Audio/Video, ein-/ausgehend) nach WhatsApp-Vorbild:
     /// 40 % der Bildschirmbreite (Hochformat). Vorher fest 208 pt (Audio) bzw. 128 pt (Video).
     static var novaPhoneHeroSize: CGFloat {
@@ -125,7 +127,7 @@ final class UserImageViewContainer: UIView {
         wrapBottomConstraint = userImageView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8)
         maxWidthConstraint = userImageView.widthAnchor.constraint(lessThanOrEqualToConstant: compactMaxSize)
         maxHeightConstraint = userImageView.heightAnchor.constraint(lessThanOrEqualToConstant: compactMaxSize)
-        largeWidthConstraint = userImageView.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 0.45)
+        largeWidthConstraint = userImageView.widthAnchor.constraint(equalTo: widthAnchor, multiplier: Self.novaPadHeroFraction)
         largeWidthConstraint.priority = .defaultHigh
         squareConstraint = userImageView.heightAnchor.constraint(equalTo: userImageView.widthAnchor)
         preferredWidthConstraint = userImageView.widthAnchor.constraint(equalToConstant: Self.novaPhoneHeroSize)
@@ -159,7 +161,7 @@ final class UserImageViewContainer: UIView {
         updatePulse()
     }
 
-    /// Regular width (iPad, unfolded foldable): 45 % of the width, at most 420 pt. Phone stays the hero size.
+    /// Regular width (iPad, unfolded foldable): 40 % of the width, at most 420 pt. Phone stays the hero size.
     func applyLargeLayout(_ large: Bool) {
         guard wrapsImage else { return }
         largeWidthConstraint.isActive = large

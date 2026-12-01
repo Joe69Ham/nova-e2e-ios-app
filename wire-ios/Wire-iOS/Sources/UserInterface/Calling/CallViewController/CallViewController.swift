@@ -341,10 +341,10 @@ final class CallViewController: UIViewController {
               let container = parent as? CallingBottomSheetViewController else { return }
 
         // Größe wie der Audio-Kreis (UserImageViewContainer.applyLargeLayout): Telefon 40 % der Bildschirmbreite,
-        // groß (iPad, aufgeklapptes Faltgerät) 45 % der Breite, höchstens 420 pt.
+        // groß (iPad, aufgeklapptes Faltgerät) 40 % der Breite, höchstens 420 pt.
         let width = container.view.bounds.width > 0 ? container.view.bounds.width : UIScreen.main.bounds.width
         let heroSize = large
-            ? min(width * 0.45, UserImageViewContainer.novaPadMaxSize)
+            ? min(width * UserImageViewContainer.novaPadHeroFraction, UserImageViewContainer.novaPadMaxSize)
             : UserImageViewContainer.novaPhoneHeroSize
 
         // Wie Audio aussähe: ohne Video und ohne „Sprecher/Alle“-Umschalter (den gibt es nur im Video, eine Zeile mehr).
