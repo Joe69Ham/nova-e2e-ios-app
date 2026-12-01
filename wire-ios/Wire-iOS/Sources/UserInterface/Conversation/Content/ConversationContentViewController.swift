@@ -479,6 +479,11 @@ final class ConversationContentViewController: UIViewController {
         if !hasDoneInitialLayout {
             hasDoneInitialLayout = true
             scroll(to: messageVisibleOnLoad)
+            // Nova E2E (Joe, 01.12.): Öffnet der Chat bei der ersten ungelesenen Nachricht, zeigt der Pfeil gleich die
+            // Anzahl ungelesener Nachrichten (wie Android); ganz unten angekommen setzt scrollViewDidScroll sie auf 0.
+            if messageVisibleOnLoad != nil, conversation.estimatedUnreadCount > 0 {
+                novaUnseenCount = max(novaUnseenCount, Int(conversation.estimatedUnreadCount))
+            }
         }
     }
 
