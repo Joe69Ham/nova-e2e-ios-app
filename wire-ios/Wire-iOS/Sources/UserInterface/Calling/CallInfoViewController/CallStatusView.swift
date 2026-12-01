@@ -119,6 +119,13 @@ final class CallStatusView: UIView {
         applyForeground()
     }
 
+    /// Variante D · laufendes Video (Anruftest 02.12.): Name, Zeit und E2E oben links statt mittig.
+    func applyNovaVideoStyle(_ video: Bool) {
+        stackView.alignment = video ? .leading : .center
+        [titleLabel, subtitleLabel, encryptionLabel].forEach { $0.textAlignment = video ? .natural : .center }
+        encryptionStack.isHidden = !video
+    }
+
     func applyLargeLayout(_ large: Bool) {
         titleLabel.font = .systemFont(ofSize: large ? 40 : 20, weight: .semibold)
         subtitleLabel.font = .systemFont(ofSize: large ? 20 : 15, weight: .semibold)

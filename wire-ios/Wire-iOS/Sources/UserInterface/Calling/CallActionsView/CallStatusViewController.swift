@@ -77,6 +77,10 @@ final class CallStatusViewController: UIViewController {
         stackView.fitIn(view: view)
     }
 
+    func applyNovaVideoStyle(_ video: Bool) {
+        statusView.applyNovaVideoStyle(video)
+    }
+
     func applyLargeLayout(_ large: Bool) {
         statusView.applyLargeLayout(large)
     }
