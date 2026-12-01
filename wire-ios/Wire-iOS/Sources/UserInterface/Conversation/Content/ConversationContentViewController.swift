@@ -391,6 +391,14 @@ final class ConversationContentViewController: UIViewController {
     }
 
     private func handleScrollToBottomTapped() {
+        // Nova E2E (Joe, 01.12.): Sind beim Hochscrollen neue Nachrichten angekommen (Zähler am Pfeil), zur ERSTEN
+        // ungelesenen springen statt ans Ende. `scroll(to:)` lädt sie gezielt nach – vorher konnte nach dem Tippen
+        // die neue Nachricht fehlen, wenn das geladene Fenster sie noch nicht enthielt.
+        if novaUnseenCount > 0, let firstUnread = conversation.firstUnreadMessage {
+            novaUnseenCount = 0
+            scroll(to: firstUnread)
+            return
+        }
         scrollToBottomIfNeeded()
     }
 

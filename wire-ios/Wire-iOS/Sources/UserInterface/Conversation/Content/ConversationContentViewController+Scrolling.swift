@@ -71,6 +71,13 @@ extension ConversationContentViewController {
         novaScrollToBottomPending = shouldAnimate
         novaScrollToExactBottom(animated: shouldAnimate)
         updateTableViewHeaderView()
+        // Nova E2E (01.12.): `loadMessages()` kann das Nachrichtenfenster erst im nächsten Durchlauf erweitern (neue
+        // Zeilen) – dann ohne Animation noch einmal an den exakten Rand, damit die neueste Nachricht sichtbar ist.
+        DispatchQueue.main.async { [weak self] in
+            // Mit Animation korrigiert scrollViewDidEndScrollingAnimation am Ende selbst (novaScrollToBottomPending).
+            guard let self, !shouldAnimate, !self.isScrolledToBottom, !self.tableView.isDragging else { return }
+            self.novaScrollToExactBottom(animated: false)
+        }
     }
 
     /// Nova E2E: unterster Rand der umgedrehten Tabelle (= oberer Rand der normalen)
