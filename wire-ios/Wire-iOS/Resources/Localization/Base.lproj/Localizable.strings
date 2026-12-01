@@ -2363,3 +2363,12 @@ to reset this device and log in again";
 /* Nova E2E: Profilbild ansehen */
 "nova.profile.picture.view" = "View";
 "nova.image.viewer.close" = "Close";
+
+/* Nova E2E Variante D: Mit Nachricht ablehnen */
+"nova.call.message" = "Message";
+"nova.call.quick.title" = "Decline with message";
+"nova.call.quick.busy" = "Can't talk right now.";
+"nova.call.quick.callback" = "I'll call you back soon.";
+"nova.call.quick.text" = "Please text me.";
+"nova.call.quick.custom" = "Custom message …";
+"nova.call.quick.send" = "Send";

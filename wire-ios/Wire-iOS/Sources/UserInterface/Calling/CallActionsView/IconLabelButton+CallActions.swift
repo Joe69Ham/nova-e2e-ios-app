@@ -48,6 +48,15 @@ extension IconLabelButton {
         return button
     }
 
+    /// Variante D: „Nachricht“ – Sprechblase (SF Symbol), Glas wie die übrigen Knöpfe.
+    static func declineWithMessage() -> IconLabelButton {
+        let button = IconLabelButton(callActionIcon: .declineWithMessage, iconSize: .small)
+        let bubble = UIImage(systemName: "message", withConfiguration: UIImage.SymbolConfiguration(pointSize: 20, weight: .medium))
+        button.iconButton.setImage(bubble?.withTintColor(.white, renderingMode: .alwaysOriginal), for: .normal)
+        button.iconButton.setImage(bubble?.withTintColor(.white, renderingMode: .alwaysOriginal), for: .highlighted)
+        return button
+    }
+
     static func acceptCall() -> IconLabelButton {
         let button = IconLabelButton(callActionIcon: .pickUp, iconSize: .small)
         button.iconButton.setIcon(.phone, size: .small, for: .normal)
