@@ -71,13 +71,21 @@ final class CallingActionsView: UIView {
         return button
     }()
 
-    /// Variante D: Video „Stumm · Kamera · Wechseln · Lautsprecher · Auflegen“,
-    /// Gruppe/Audio „Mikrofon · Lautsprecher · Kamera · Verlassen“ (Wechseln nur bei eigenem Video).
+    /// Variante D: laufendes 1:1-Video „Stumm · Kamera · Wechseln · Lautsprecher · Auflegen“;
+    /// Klingeln und Gruppe „Mikrofon · Lautsprecher · Kamera · Verlassen“ (Wechseln nur bei eigener Kamera).
+    /// Grok R2 MITTEL 3: Gruppe = mehr als 2 Teilnehmer (allowPresentationModeUpdates), Video-Reihe erst verbunden.
     private var establishedCallButtons: [IconLabelButton] {
-        if input?.isVideoCall ?? true {
+        guard let input else { return [microphoneButton, speakerButton, cameraButton, flipCameraButton, endCallButton] }
+        let oneToOneVideo = input.isVideoCall && input.callState.isConnected && !input.allowPresentationModeUpdates
+        if oneToOneVideo {
             return [microphoneButton, cameraButton, flipCameraButton, speakerButton, endCallButton]
         }
         return [microphoneButton, speakerButton, cameraButton, flipCameraButton, endCallButton]
+    }
+
+    /// Grok R2 NIEDRIG 6: nur sichtbare Knöpfe (für Large Content Viewer).
+    private var visibleEstablishedCallButtons: [IconLabelButton] {
+        establishedCallButtons.filter { !$0.isHidden }
     }
 
     private func novaArrangeEstablishedButtons() {
@@ -262,7 +270,7 @@ final class CallingActionsView: UIView {
         speakerButton.isSelected = input.mediaState.isSpeakerEnabled
         speakerButton.isEnabled = canToggleSpeakerButton(input)
         novaArrangeEstablishedButtons()
-        flipCameraButton.isHidden = !input.isVideoCall && !input.mediaState.isSendingVideo
+        flipCameraButton.isHidden = !input.mediaState.isSendingVideo // Grok R2 MITTEL 3
         if isIncomingCall {
             // Variante D: Videoanruf → „Ablehnen · Nur Audio · Mit Video“; Gruppen-Audioanruf → „Ablehnen · Annehmen“.
             audioOnlyButton.isHidden = !input.isVideoCall
@@ -363,10 +371,12 @@ extension CallingActionsView: UILargeContentViewerInteractionDelegate {
         _: UILargeContentViewerInteraction,
         itemAt: CGPoint
     ) -> UILargeContentViewerItem? {
-        let itemWidth = frame.width / CGFloat(establishedCallButtons.count)
-        let position = Int(itemAt.x / itemWidth)
-        largeContentTitle = establishedCallButtons[position].subtitleTransformLabel.text
-        largeContentImage = establishedCallButtons[position].iconButton.imageView?.image
+        let buttons = visibleEstablishedCallButtons
+        guard !buttons.isEmpty, frame.width > 0 else { return nil }
+        let itemWidth = frame.width / CGFloat(buttons.count)
+        let position = min(max(Int(itemAt.x / itemWidth), 0), buttons.count - 1)
+        largeContentTitle = buttons[position].subtitleTransformLabel.text
+        largeContentImage = buttons[position].iconButton.imageView?.image
 
         return self
     }
