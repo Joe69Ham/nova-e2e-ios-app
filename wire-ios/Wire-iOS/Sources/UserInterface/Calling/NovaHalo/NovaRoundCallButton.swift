@@ -107,9 +107,16 @@ final class NovaRoundCallButton: UIControl {
 
     convenience init(title: String, image: UIImage?, style: Style = .normal) {
         self.init(frame: .zero)
+        // Gerätetest 02.12. (Verpasst: leere graue Kreise): `didSet` läuft im eigenen Initialisierer nicht –
+        // Titel, Symbol und Stil daher ausdrücklich anwenden.
         self.title = title
         self.image = image
         self.style = style
+        caption.text = title
+        accessibilityLabel = title
+        iconView.image = image?.withRenderingMode(.alwaysTemplate)
+        isSelected = style == .selected
+        updateAppearance()
     }
 
     required init?(coder: NSCoder) {

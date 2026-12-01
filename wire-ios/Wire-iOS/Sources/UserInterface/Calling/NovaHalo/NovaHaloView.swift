@@ -106,6 +106,9 @@ final class NovaHaloView: UIView {
 
             rim.bounds = CGRect(x: 0, y: 0, width: rimSide, height: rimSide)
             rim.position = center
+            // Joe 02.12. (eckiges Türkis hinter dem Kreis): Verlaufsflächen zusätzlich rund beschneiden.
+            rim.cornerRadius = rimSide / 2
+            rim.masksToBounds = true
             rimMask.frame = rim.bounds
             let rimInset = rimSide / 2 - rimRadius
             rimMask.path = UIBezierPath(
@@ -114,6 +117,8 @@ final class NovaHaloView: UIView {
 
             glow.bounds = CGRect(x: 0, y: 0, width: 2 * glowRadius, height: 2 * glowRadius)
             glow.position = center
+            glow.cornerRadius = glowRadius
+            glow.masksToBounds = true
             let innerStop = NSNumber(value: Double(rimRadius / glowRadius))
             glow.locations = [0, innerStop, 1]
 
@@ -132,7 +137,9 @@ final class NovaHaloView: UIView {
 
         glow.type = .radial
         glow.startPoint = CGPoint(x: 0.5, y: 0.5)
-        glow.endPoint = CGPoint(x: 1, y: 0.5)
+        // Gerätetest 02.12. (eckiges Türkis): bei `.radial` sind die Radien |end − start| je Achse – mit y = 0.5 war der
+        // senkrechte Radius 0 und die ganze Ebene wurde gefüllt. (1, 1) ⇒ Kreis mit halber Kantenlänge.
+        glow.endPoint = CGPoint(x: 1, y: 1)
         let glowColor = Self.turquoise.withAlphaComponent(0.35).cgColor
         glow.colors = [glowColor, glowColor, Self.turquoise.withAlphaComponent(0).cgColor]
 
