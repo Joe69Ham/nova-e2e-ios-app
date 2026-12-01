@@ -92,6 +92,7 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
     /// (Audio-Kreis, iPad-Block mittig) – zuletzt angeordnet.
     private var arrangedForAudioHero: (hero: Bool, centered: Bool)?
     private var spacerBalance: NSLayoutConstraint?
+    private var novaCenterBalance: NSLayoutConstraint?
     private lazy var novaLogoClearanceConstraint = topSpacer.heightAnchor
         .constraint(greaterThanOrEqualToConstant: Self.novaLogoClearance)
     var onAudioHeroImageChange: ((UIImage?) -> Void)?
@@ -252,6 +253,16 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
         )
         novaLogoClearanceConstraint.isActive = centered
         spacerBalance?.isActive = audioHero
+        // iPad-Mitte: Diagnose 02.12. – `spacerBalance` wirkt im Lauf nicht (unten 0, oben der Rest; so ist auch die
+        // freigegebene iPhone-Lage). Für den mittigen Block eine eigene Gleichheitsregel frisch anlegen.
+        novaCenterBalance?.isActive = false
+        novaCenterBalance = nil
+        if centered {
+            let balance = topSpacer.heightAnchor.constraint(equalTo: bottomSpacer.heightAnchor)
+            balance.priority = .required - 1
+            balance.isActive = true
+            novaCenterBalance = balance
+        }
         topSpacer.isHidden = !audioHero
         bottomSpacer.isHidden = !audioHero
         accessoryViewController.view.setContentHuggingPriority(audioHero ? .required : .defaultLow, for: .vertical)
