@@ -40,6 +40,10 @@ final class CallController: NSObject {
     private var dateOfLastErrorAlertByConversationId = [AVSIdentifier: Date]()
     /// Nova E2E (Variante D): Beginn verbundener Anrufe für „Anruf beendet · mm:ss“.
     private var novaCallStart = [UUID: Date]()
+    /// Beginn der Sprechzeit (erstes `.established`), für „Anruf beendet · mm:ss“.
+    private var novaEstablished = [UUID: Date]()
+    private var novaPendingMissed: (ZMConversation, UserType, Date)?
+    private var novaObservesBecomeActive = false
     private var alertDebounceInterval: TimeInterval { 15 * .oneMinute  }
 
     // MARK: - Init
@@ -189,24 +193,34 @@ extension CallController: WireCallCenterCallStateObserver {
     private func novaHandleCallEnd(callState: CallState, conversation: ZMConversation, previousCallState: CallState?) {
         guard let id = conversation.remoteIdentifier else { return }
         switch callState {
-        case .established, .establishedDataChannel:
-            if novaCallStart[id] == nil {
-                novaCallStart[id] = conversation.voiceChannel?.callStartDate ?? Date()
-            }
+        case .answered, .established, .establishedDataChannel:
+            // Grok R3 HOCH 1: eigene Startzeit (Wires callStartDate behält den Start des vorigen Gesprächs).
+            // Grok R3 MITTEL 4: auch „angenommen, noch verbindend“ zählt als begonnen.
+            if novaCallStart[id] == nil { novaCallStart[id] = Date() }
+            if case .established = callState, novaEstablished[id] == nil { novaEstablished[id] = Date() }
         default:
             break
         }
         guard case let .terminating(reason) = callState else { return }
-        let start = novaCallStart.removeValue(forKey: id)
+        let wasAnswered = novaCallStart.removeValue(forKey: id) != nil
+        let talkStart = novaEstablished.removeValue(forKey: id)
         guard conversation.conversationType == .oneOnOne,
-              let user = conversation.connectedUser,
-              UIApplication.shared.applicationState == .active else { return }
+              let user = conversation.connectedUser else { return }
+        guard UIApplication.shared.applicationState == .active else {
+            // Grok R3 MITTEL 3: verpasster Anruf bei App im Hintergrund → beim Zurückkehren zeigen.
+            if !wasAnswered, case let .incoming(_, shouldRing, _)? = previousCallState, shouldRing,
+               [.canceled, .timeout, .normal].contains(reason) {
+                novaPendingMissed = (conversation, user, Date())
+                novaObserveBecomeActive()
+            }
+            return
+        }
         // Anruftest 02.12.: beim Ende kommt `previousCallState` nicht verlässlich als „verbunden“ an (kein Endbildschirm).
         // Wie Wires CallQualityController: verbunden gewesen = Startzeit gemerkt.
         let kind: NovaCallEndedViewController.Kind
-        if let start {
+        if wasAnswered {
             guard reason != .answeredElsewhere else { return }
-            kind = .ended(duration: Date().timeIntervalSince(start))
+            kind = .ended(duration: talkStart.map { Date().timeIntervalSince($0) })
         } else if case let .incoming(_, shouldRing, _)? = previousCallState {
             // Grok MITTEL 5: nur wirklich verpasst – es klingelte noch (nicht selbst abgelehnt/ignoriert),
             // keine Antwort bzw. Anrufer hat aufgelegt; nicht anderswo angenommen/abgelehnt.
@@ -217,6 +231,26 @@ extension CallController: WireCallCenterCallStateObserver {
             return
         }
         novaPresentEndScreen(conversation: conversation, user: user, kind: kind, attempt: 0)
+    }
+
+    /// Grok R3 MITTEL 3: verpasster Anruf, während die App nicht aktiv war → beim nächsten Aktivwerden zeigen.
+    private func novaObserveBecomeActive() {
+        guard !novaObservesBecomeActive else { return }
+        novaObservesBecomeActive = true
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(novaAppDidBecomeActive),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil
+        )
+    }
+
+    @objc private func novaAppDidBecomeActive() {
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+        novaObservesBecomeActive = false
+        guard let pending = novaPendingMissed else { return }
+        novaPendingMissed = nil
+        novaPresentEndScreen(conversation: pending.0, user: pending.1, kind: .missed(at: pending.2), attempt: 0)
     }
 
     /// Grok HOCH 1: erst zeigen, wenn der Anrufbildschirm wirklich weg ist (sonst verschwindet der Endbildschirm mit ihm);
@@ -257,7 +291,8 @@ extension CallController: WireCallCenterCallStateObserver {
                   !(top is NovaCallEndedViewController) else { return }
             guard !top.containsCallScreen, !top.isBeingDismissed, !top.isBeingPresented,
                   !(top is UIAlertController) else {
-                if attempt < 25 {
+                // Grok R3 MITTEL 7: bei offenem Dialog (z. B. Sicherheitswarnung) länger warten (bis ~60 s).
+                if attempt < (top is UIAlertController ? 150 : 25) {
                     novaPresentEndScreen(conversation: conversation, user: user, kind: kind, attempt: attempt + 1)
                 } else {
                     WireLogger.calling.info("nova end screen: gave up, top=\(type(of: top))")

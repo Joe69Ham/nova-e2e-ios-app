@@ -178,8 +178,13 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
             audioBackdrop.setHeroImage(nil)
         }
 
+        // Grok R3 HOCH 2: laufendes Video im Vollbild – nur leichter Schleier statt 64 % Schwarz.
+        var isVideoEstablished = false
+        if configuration.isVideoCall, case .established = configuration.state { isVideoEstablished = true }
         UIView.animate(withDuration: 0.2) { [view, configuration] in
-            view?.backgroundColor = configuration.isVideoCall ? configuration.overlayBackgroundColor : .clear
+            view?.backgroundColor = isVideoEstablished
+                ? UIColor(white: 0, alpha: 0.18)
+                : (configuration.isVideoCall ? configuration.overlayBackgroundColor : .clear)
         }
 
         updatePresentedParticipantsListIfNeeded()
