@@ -2374,3 +2374,5 @@
 "nova.call.missed" = "Verpasster Anruf";
 "nova.call.callback" = "Zurückrufen";
 "nova.call.close" = "Schließen";
+"nova.call.audio_only" = "Nur Audio";
+"nova.call.with_video" = "Mit Video";

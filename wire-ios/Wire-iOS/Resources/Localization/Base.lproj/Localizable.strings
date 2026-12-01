@@ -2376,3 +2376,5 @@ to reset this device and log in again";
 "nova.call.missed" = "Missed call";
 "nova.call.callback" = "Call back";
 "nova.call.close" = "Close";
+"nova.call.audio_only" = "Audio only";
+"nova.call.with_video" = "With video";

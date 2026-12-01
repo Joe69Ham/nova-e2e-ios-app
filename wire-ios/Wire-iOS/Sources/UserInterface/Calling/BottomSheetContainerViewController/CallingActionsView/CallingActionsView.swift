@@ -60,6 +60,16 @@ final class CallingActionsView: UIView {
     private let handleContainerView = UIView()
     private let largePickUpButton = PickUpButton.bigPickUpButton()
     private let largeHangUpButton = EndCallButton.bigEndCallButton()
+    /// Nova E2E (Variante D, Joe 01.12.2026): eingehender Videoanruf „Ablehnen · Nur Audio · Mit Video“ in einer Linie.
+    private let audioOnlyButton: IconLabelButton = {
+        let button = IconLabelButton(callActionIcon: .pickUp, iconSize: .small)
+        button.iconButton.setIcon(.phone, size: .small, for: .normal)
+        button.iconButton.setIcon(.phone, size: .small, for: .selected)
+        button.subtitleTransformLabel.text = String(localized: "nova.call.audio_only", defaultValue: "Audio only")
+        button.accessibilityLabel = button.subtitleTransformLabel.text
+        button.accessibilityIdentifier = "AcceptAudioOnlyButton"
+        return button
+    }()
 
     private var establishedCallButtons: [IconLabelButton] {
         [
@@ -81,13 +91,12 @@ final class CallingActionsView: UIView {
             handleContainerView.isHidden = isIncomingCall
             handleView.accessibilityElementsHidden = isIncomingCall
             if isIncomingCall {
-                [
-                    microphoneButton,
-                    cameraButton,
-                    speakerButton
-                ].forEach(topStackView.addArrangedSubview)
-
-                addIncomingCallControllButtons()
+                // Variante D: alle Knöpfe in einer Linie statt Mikrofon/Kamera/Lautsprecher + zwei großer Knöpfe darunter.
+                largeHangUpButton.accessibilityIdentifier = Locators.IncomingCallPage.declineCall.rawValue
+                [largeHangUpButton, audioOnlyButton, largePickUpButton].forEach {
+                    $0.updateButtonWidth(width: 72.0)
+                    topStackView.addArrangedSubview($0)
+                }
                 verticalStackView.layoutMargins = UIEdgeInsets(top: 16, left: 4, bottom: 0, right: 4)
             } else {
                 establishedCallButtons.forEach(topStackView.addArrangedSubview)
@@ -141,7 +150,8 @@ final class CallingActionsView: UIView {
             speakerButton,
             endCallButton,
             largeHangUpButton,
-            largePickUpButton
+            largePickUpButton,
+            audioOnlyButton
         ].forEach { $0.addTarget(self, action: #selector(performButtonAction), for: .touchUpInside) }
 
         setupContentViewer()
@@ -243,6 +253,17 @@ final class CallingActionsView: UIView {
         flipCameraButton.isEnabled = input.mediaState.isSendingVideo && input.permissions.canAcceptVideoCalls
         speakerButton.isSelected = input.mediaState.isSpeakerEnabled
         speakerButton.isEnabled = canToggleSpeakerButton(input)
+        if isIncomingCall {
+            // Variante D: Videoanruf → „Ablehnen · Nur Audio · Mit Video“; Gruppen-Audioanruf → „Ablehnen · Annehmen“.
+            audioOnlyButton.isHidden = !input.isVideoCall
+            largeHangUpButton.subtitleTransformLabel.text = L10n.Localizable.Voice.DeclineButton.title
+            largePickUpButton.subtitleTransformLabel.text = input.isVideoCall
+                ? String(localized: "nova.call.with_video", defaultValue: "With video")
+                : L10n.Localizable.Voice.AcceptButton.title
+            let pickUpIcon: StyleKitIcon = input.isVideoCall ? .camera : .phone
+            largePickUpButton.iconButton.setIcon(pickUpIcon, size: .small, for: .normal)
+            largePickUpButton.iconButton.setIcon(pickUpIcon, size: .small, for: .selected)
+        }
         updateAccessibilityElements(with: input)
         setNeedsLayout()
         layoutIfNeeded()
@@ -272,6 +293,7 @@ final class CallingActionsView: UIView {
         case flipCameraButton: .flipCamera
         case endCallButton, largeHangUpButton: .terminateCall
         case largePickUpButton: .acceptCall
+        case audioOnlyButton: .acceptCallAudioOnly
         default: fatalError("Unexpected Button: \(button)")
         }
     }
