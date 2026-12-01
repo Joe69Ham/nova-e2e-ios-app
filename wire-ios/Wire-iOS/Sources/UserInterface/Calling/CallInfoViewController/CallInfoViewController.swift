@@ -208,7 +208,12 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
     }
 
     private func updateAccessoryView() {
-        let isHidden = traitCollection.verticalSizeClass == .compact && !configuration.callState.isConnected
+        var isHidden = traitCollection.verticalSizeClass == .compact && !configuration.callState.isConnected
+        // Variante D · 1:1-Video: keine Zeile „Teilnehmer (2)“, Vollbild mit Name/Zeit/E2E oben links.
+        if configuration.isVideoCall, case let .participantsList(list) = configuration.accessoryType, list.count <= 2 {
+            isHidden = true
+        }
+        statusViewController.applyNovaVideoStyle(configuration.isVideoCall)
 
         accessoryViewController.view.isHidden = isHidden
     }
