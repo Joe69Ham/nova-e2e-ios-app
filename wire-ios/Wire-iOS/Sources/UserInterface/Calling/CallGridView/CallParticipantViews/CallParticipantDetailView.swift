@@ -100,7 +100,7 @@ final class CallParticipantDetailsView: RoundedBlurView {
 
         microphoneImageView.image = StyleKitIcon.microphoneOff.makeImage(
             size: .tiny,
-            color: IconColors.foregroundMicrophone
+            color: IconLabelButton.novaRed // Variante D: stumm = rotes Symbol (nur Kacheln)
         )
         microphoneImageView.backgroundColor = IconColors.foregroundDefaultWhite
         microphoneImageView.contentMode = .center
@@ -147,9 +147,6 @@ final class CallParticipantDetailsView: RoundedBlurView {
             nameLabel.textColor = SemanticColors.Label.textDefaultWhite
         case .muted:
             makeMicrophone(hidden: false)
-            // Variante D: stumm = rotes Symbol (nur in den Kacheln, Teilnehmerliste unverändert).
-            microphoneImageView.tintColor = IconLabelButton.novaRed
-            microphoneIconView.tintColor = IconLabelButton.novaRed
         case .unmuted, .hidden:
             break
         }
@@ -166,7 +163,7 @@ final class CallParticipantDetailsView: RoundedBlurView {
         guard previousTraitCollection?.userInterfaceStyle != traitCollection.userInterfaceStyle else { return }
         microphoneImageView.image = StyleKitIcon.microphoneOff.makeImage(
             size: .tiny,
-            color: IconColors.foregroundMicrophone
+            color: IconLabelButton.novaRed
         )
     }
 }
