@@ -355,10 +355,15 @@ final class CallViewController: UIViewController {
         let hero = UIView()
         let bottom = UIView()
         addChild(status)
-        let stack = UIStackView(arrangedSubviews: [top, hero, status.view, bottom, actions])
+        // Grok R2 HOCH 2: iPad wie CallInfoViewController.updateArrangement – Block senkrecht mittig.
+        let centered = CallInfoViewController.novaCentersBlock(traitCollection)
+        let stack = UIStackView(arrangedSubviews: centered
+            ? [top, hero, status.view, actions, bottom]
+            : [top, hero, status.view, bottom, actions])
         stack.axis = .vertical
         stack.alignment = .fill
         stack.spacing = CallInfoViewController.stackSpacing
+        if centered { stack.setCustomSpacing(CallInfoViewController.novaCenteredActionsSpacing, after: status.view) }
         stack.isHidden = true
         stack.isUserInteractionEnabled = false
         stack.accessibilityElementsHidden = true
@@ -389,9 +394,14 @@ final class CallViewController: UIViewController {
             stack.trailingAnchor.constraint(equalTo: container.view.trailingAnchor),
             // Gemessen im echten Audio-Stapel (01.12.): der untere Abstandhalter bleibt 0, der obere nimmt den ganzen Rest –
             // der Kreis hängt also von unten an Status und Knöpfen.
-            bottom.heightAnchor.constraint(equalToConstant: 0),
             hero.heightAnchor.constraint(equalToConstant: heroSize + 16)
         ])
+        NSLayoutConstraint.activate(centered
+            ? [
+                top.heightAnchor.constraint(equalTo: bottom.heightAnchor),
+                top.heightAnchor.constraint(greaterThanOrEqualToConstant: CallInfoViewController.novaLogoClearance)
+            ]
+            : [bottom.heightAnchor.constraint(equalToConstant: 0)])
         status.configuration = audioConfiguration
         UIView.performWithoutAnimation {
             actions.update(with: audioConfiguration)

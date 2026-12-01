@@ -70,6 +70,15 @@ extension CallInfoViewControllerInput {
 final class CallInfoViewController: UIViewController, CallActionsViewDelegate, CallAccessoryViewControllerDelegate {
 
     static let stackSpacing: CGFloat = 16
+    /// Variante D (iPad): Abstand Name → Knöpfe im mittigen Block.
+    static let novaCenteredActionsSpacing: CGFloat = 48
+    /// Grok R2 HOCH 1: Platz für Wortmarke + „END-TO-END ENCRYPTED“ über dem Kreis (Logo oben fest).
+    static let novaLogoClearance: CGFloat = 60
+
+    /// iPad / aufgeklapptes Faltgerät hochkant oder breit, nicht compact in der Höhe.
+    static func novaCentersBlock(_ traits: UITraitCollection) -> Bool {
+        NovaCallLayout.prefersLarge(traits) && traits.verticalSizeClass != .compact
+    }
     static let stackBottomInset: CGFloat = 25
 
     weak var delegate: CallInfoViewControllerDelegate?
@@ -83,6 +92,8 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
     /// (Audio-Kreis, iPad-Block mittig) – zuletzt angeordnet.
     private var arrangedForAudioHero: (hero: Bool, centered: Bool)?
     private var spacerBalance: NSLayoutConstraint?
+    private lazy var novaLogoClearanceConstraint = topSpacer.heightAnchor
+        .constraint(greaterThanOrEqualToConstant: Self.novaLogoClearance)
     var onAudioHeroImageChange: ((UIImage?) -> Void)?
 
     var configuration: CallInfoViewControllerInput {
@@ -215,8 +226,7 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
         let audioHero = !configuration.isVideoCall
         // Variante D: auf dem iPad bilden Kreis, Name und Knöpfe einen Block in der senkrechten Mitte
         // (Knöpfe direkt unter dem Namen, Ausgleich oben und unten gleich groß). iPhone unverändert.
-        let centered = audioHero && NovaCallLayout.prefersLarge(traitCollection)
-            && traitCollection.verticalSizeClass != .compact
+        let centered = audioHero && Self.novaCentersBlock(traitCollection)
         if let arranged = arrangedForAudioHero, arranged.hero == audioHero, arranged.centered == centered { return }
         arrangedForAudioHero = (audioHero, centered)
 
@@ -237,7 +247,10 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
             [statusViewController.view, accessoryViewController.view, actionsView]
         }
         arranged.forEach(stackView.addArrangedSubview)
-        stackView.setCustomSpacing(centered ? 48 : Self.stackSpacing, after: statusViewController.view)
+        stackView.setCustomSpacing(
+            centered ? Self.novaCenteredActionsSpacing : Self.stackSpacing, after: statusViewController.view
+        )
+        novaLogoClearanceConstraint.isActive = centered
         spacerBalance?.isActive = audioHero
         topSpacer.isHidden = !audioHero
         bottomSpacer.isHidden = !audioHero
