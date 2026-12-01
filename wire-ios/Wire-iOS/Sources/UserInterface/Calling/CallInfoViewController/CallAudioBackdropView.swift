@@ -28,6 +28,9 @@ final class CallAudioBackdropView: UIView {
     private let blurView = UIVisualEffectView(effect: UIBlurEffect(style: .systemChromeMaterialDark))
     private let dimView = UIView()
     private let gradient = CAGradientLayer()
+    /// Nova E2E (Variante D · Halo+Orbit): Zeichen-Quallen der Web-Anmeldeseite, abgedunkelt, statt unscharfem Kontaktfoto.
+    private let jellies = NovaWebJelliesView(mode: .auth)
+    private let jelliesDim = UIView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -40,18 +43,21 @@ final class CallAudioBackdropView: UIView {
         gradient.colors = [
             // #1A1D22 / #24292E / #0B0D10 (UIColor(novaHex:) ist nur in WireDesign sichtbar).
             // Fest dunkel: der Anrufbildschirm hat immer weiße Schrift; `accent900` wäre im hellen Modus weiß.
-            UIColor(red: 26 / 255, green: 29 / 255, blue: 34 / 255, alpha: 1).cgColor,
-            UIColor(red: 36 / 255, green: 41 / 255, blue: 46 / 255, alpha: 1).cgColor,
+            UIColor(red: 14 / 255, green: 17 / 255, blue: 21 / 255, alpha: 1).cgColor, // Variante D: dunkler (#0E1115)
+            UIColor(red: 16 / 255, green: 20 / 255, blue: 25 / 255, alpha: 1).cgColor,
             UIColor(red: 11 / 255, green: 13 / 255, blue: 16 / 255, alpha: 1).cgColor
         ]
         gradient.locations = [0, 0.55, 1]
         gradient.startPoint = CGPoint(x: 0.5, y: 0)
         gradient.endPoint = CGPoint(x: 0.5, y: 1)
 
-        [photoView, blurView, dimView].forEach {
+        jellies.alpha = 0.55
+        jelliesDim.backgroundColor = UIColor(red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: 0.35)
+        [photoView, blurView, dimView, jellies, jelliesDim].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
             addSubview($0)
         }
+        [jellies, jelliesDim].forEach { $0.isUserInteractionEnabled = false }
         layer.insertSublayer(gradient, at: 0)
         showGradient()
 
@@ -67,7 +73,15 @@ final class CallAudioBackdropView: UIView {
             dimView.leadingAnchor.constraint(equalTo: leadingAnchor),
             dimView.trailingAnchor.constraint(equalTo: trailingAnchor),
             dimView.topAnchor.constraint(equalTo: topAnchor),
-            dimView.bottomAnchor.constraint(equalTo: bottomAnchor)
+            dimView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            jellies.leadingAnchor.constraint(equalTo: leadingAnchor),
+            jellies.trailingAnchor.constraint(equalTo: trailingAnchor),
+            jellies.topAnchor.constraint(equalTo: topAnchor),
+            jellies.bottomAnchor.constraint(equalTo: bottomAnchor),
+            jelliesDim.leadingAnchor.constraint(equalTo: leadingAnchor),
+            jelliesDim.trailingAnchor.constraint(equalTo: trailingAnchor),
+            jelliesDim.topAnchor.constraint(equalTo: topAnchor),
+            jelliesDim.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
     }
 
@@ -84,9 +98,12 @@ final class CallAudioBackdropView: UIView {
     /// Increases with every `setHeroImage`, so a slower blur of an older image cannot overwrite a newer one.
     private var heroImageGeneration = 0
 
+    static let novaHaloDesign = true
+
     func setHeroImage(_ image: UIImage?) {
         heroImageGeneration += 1
-        guard let image else {
+        // Variante D: dunkler Grund mit Quallen, kein Kontaktfoto im Hintergrund (Foto bleibt im Kreis).
+        guard let image, !Self.novaHaloDesign else {
             showGradient()
             return
         }
