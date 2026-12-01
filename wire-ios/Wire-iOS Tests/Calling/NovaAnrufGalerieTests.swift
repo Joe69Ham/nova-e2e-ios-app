@@ -78,6 +78,21 @@ final class NovaAnrufGalerieTests: XCTestCase {
         }
     }
 
+    /// Diagnose iPad-Mitte: Rahmen der Stapel-Elemente und Höhen-Regeln der Abstandhalter.
+    @MainActor
+    private func diagnoseStapel(_ view: UIView, name: String) {
+        if let stack = view as? UIStackView, stack.axis == .vertical, stack.arrangedSubviews.count == 5 {
+            let rahmen = stack.arrangedSubviews.map { "\(type(of: $0)) y=\(Int($0.frame.minY)) h=\(Int($0.frame.height))" }
+            print("NOVA-STAPEL \(name) \(rahmen.joined(separator: " | "))")
+            if let oben = stack.arrangedSubviews.first {
+                for regel in oben.constraintsAffectingLayout(for: .vertical) {
+                    print("NOVA-REGEL \(name) \(regel.debugDescription) aktiv=\(regel.isActive)")
+                }
+            }
+        }
+        view.subviews.forEach { diagnoseStapel($0, name: name) }
+    }
+
     @MainActor
     private func speichere(_ controller: UIViewController, geraet: Geraet, name: String) throws {
         let fenster = UIWindow(frame: CGRect(origin: .zero, size: geraet.size))
@@ -98,6 +113,7 @@ final class NovaAnrufGalerieTests: XCTestCase {
             context.fill(CGRect(origin: .zero, size: geraet.size))
             fenster.layer.render(in: context.cgContext)
         }
+        diagnoseStapel(controller.view, name: "\(geraet.name)-\(name)")
         let datei = ausgabe.appendingPathComponent("\(geraet.name)-\(name).png")
         try XCTUnwrap(bild.pngData()).write(to: datei)
         print("NOVA-GALERIE \(datei.path)")
