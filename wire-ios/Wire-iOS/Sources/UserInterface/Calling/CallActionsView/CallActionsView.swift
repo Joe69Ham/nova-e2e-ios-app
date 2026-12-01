@@ -135,6 +135,7 @@ final class CallActionsView: UIView {
         speakerButton.accessibilityLabel = Voice.SpeakerButton.title
         flipCameraButton.accessibilityLabel = Voice.FlipVideoButton.title
         acceptCallButton.accessibilityLabel = Voice.AcceptButton.title
+        messageButton.accessibilityLabel = messageButton.subtitleTransformLabel.text
     }
 
     private func createConstraints() {
@@ -206,7 +207,9 @@ final class CallActionsView: UIView {
         // Variante D: mit 5 Knöpfen kompakt (iPhone 64 pt, iPad 76 pt), sonst 72/84 pt.
         let isPad = UIDevice.current.userInterfaceIdiom == .pad
         let visibleCount = topStackView.arrangedSubviews.filter { !$0.isHidden }.count
-        let buttonWidth: CGFloat = visibleCount >= 5 ? (isPad ? 76 : 64) : (isPad ? 84 : 72)
+        let narrow = UIScreen.main.bounds.width < 360 // iPhone SE/mini, schmaler Split-View (Grok HOCH 3)
+        let buttonWidth: CGFloat = (visibleCount >= 5 || narrow) ? (isPad ? 76 : 64) : (isPad ? 84 : 72)
+        topStackView.spacing = narrow ? 10 : 18
         allButtons.compactMap { $0 as? IconLabelButton }.forEach { $0.updateButtonWidth(width: buttonWidth) }
     }
 

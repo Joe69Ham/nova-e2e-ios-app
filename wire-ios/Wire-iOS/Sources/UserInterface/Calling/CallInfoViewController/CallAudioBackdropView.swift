@@ -52,6 +52,8 @@ final class CallAudioBackdropView: UIView {
         gradient.endPoint = CGPoint(x: 0.5, y: 1)
 
         jellies.alpha = 0.55
+        // Grok MITTEL 9: bei „Bewegung reduzieren“ keine laufenden Quallen
+        jellies.isHidden = UIAccessibility.isReduceMotionEnabled
         jelliesDim.backgroundColor = UIColor(red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: 0.35)
         [photoView, blurView, dimView, jellies, jelliesDim].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false

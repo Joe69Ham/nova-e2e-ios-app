@@ -36,6 +36,7 @@ final class NovaCallEndedViewController: UIViewController {
     private let halo = NovaHaloView()
     private let avatar = UserImageView(size: .big)
     private var closeTimer: Timer?
+    private var isClosing = false
 
     init(conversation: ZMConversation, user: UserType, kind: Kind, userSession: UserSession?) {
         self.conversation = conversation
@@ -156,9 +157,11 @@ final class NovaCallEndedViewController: UIViewController {
             status.topAnchor.constraint(equalTo: accent.bottomAnchor, constant: 10),
             status.leadingAnchor.constraint(equalTo: name.leadingAnchor),
             status.trailingAnchor.constraint(equalTo: name.trailingAnchor),
-            card.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
-            card.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            // Grok MITTEL 8: Kanten als Grenzen, Breite höchstens 560 pt (iPad/Querformat lösbar).
+            card.leadingAnchor.constraint(greaterThanOrEqualTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
+            card.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
             card.widthAnchor.constraint(lessThanOrEqualToConstant: 560),
+            card.widthAnchor.constraint(equalTo: view.safeAreaLayoutGuide.widthAnchor, constant: -32).withPriority(.defaultHigh),
             card.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             encryption.topAnchor.constraint(equalTo: card.topAnchor, constant: 14),
             encryption.centerXAnchor.constraint(equalTo: card.centerXAnchor),
@@ -195,10 +198,16 @@ final class NovaCallEndedViewController: UIViewController {
 
     private static func format(_ duration: TimeInterval) -> String {
         let seconds = Int(duration.rounded())
+        if seconds >= 3600 {
+            return String(format: "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+        }
         return String(format: "%02d:%02d", seconds / 60, seconds % 60)
     }
 
     private func close(completion: (() -> Void)? = nil) {
+        // Grok MITTEL 8: Timer und Knopf schließen nur einmal; die Aktion (z. B. Zurückrufen) läuft sicher danach.
+        guard !isClosing else { return }
+        isClosing = true
         closeTimer?.invalidate()
         closeTimer = nil
         guard presentingViewController != nil else { completion?(); return }

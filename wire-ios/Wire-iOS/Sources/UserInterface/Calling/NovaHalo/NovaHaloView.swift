@@ -68,6 +68,10 @@ final class NovaHaloView: UIView {
         configureLayers()
     }
 
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
     func setDiameter(_ diameter: CGFloat) {
         circleDiameter = diameter
     }

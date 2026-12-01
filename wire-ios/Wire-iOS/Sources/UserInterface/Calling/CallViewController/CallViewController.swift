@@ -666,6 +666,10 @@ extension CallViewController: WireCallCenterCallStateObserver {
         previousCallState: CallState?
     ) {
         updateConfiguration()
+        // Nova E2E (Grok MITTEL 6): Anruf endet, während „Mit Nachricht ablehnen“ offen ist → Blatt schließen.
+        if case .terminating = callState, presentedViewController is UIAlertController {
+            dismiss(animated: false)
+        }
         hideOverlayAfterCallEstablishedIfNeeded()
         hapticsController.updateCallState(callState)
         offerMicrophoneSettingsHintAfterAcceptIfNeeded()
@@ -753,6 +757,9 @@ extension CallViewController {
             conversation.confirmJoiningCallIfNeeded(alertPresenter: self, forceAlertModal: true) {
                 if audioOnly {
                     guard self.isCallStillRunning else { return }
+                    // Grok HOCH 2: der eingehende Videoanruf hat videoState .started gespeichert – sonst schaltet
+                    // handleEstablishedCall die Kamera nach dem Verbinden doch ein.
+                    self.voiceChannel.videoState = .stopped
                     conversation.joinVoiceChannel(video: false)
                     return
                 }
@@ -810,6 +817,7 @@ extension CallViewController {
 
     /// Schnellantworten wie bei WhatsApp. Die Auswahl lehnt den Anruf ab, sendet die Nachricht und öffnet den Chat.
     func novaPresentQuickReplies(userSession: ZMUserSession) {
+        guard presentedViewController == nil else { return }
         let replies = [
             String(localized: "nova.call.quick.busy", defaultValue: "Can't talk right now."),
             String(localized: "nova.call.quick.callback", defaultValue: "I'll call you back soon."),
@@ -858,6 +866,11 @@ extension CallViewController {
 
     private func novaDecline(sending text: String, userSession: ZMUserSession) {
         guard let conversation = voiceChannel.conversation else { return }
+        // Grok MITTEL 6: nur senden, wenn der Anruf noch eingehend ist – sonst nur den Chat öffnen.
+        guard case .incoming = voiceChannel.state else {
+            ZClientViewController.shared?.showConversation(conversation, at: nil)
+            return
+        }
         voiceChannel.leave(userSession: userSession, completion: nil)
         userSession.enqueue {
             do {
