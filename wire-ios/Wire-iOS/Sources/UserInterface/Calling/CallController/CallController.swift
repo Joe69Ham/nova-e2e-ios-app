@@ -185,24 +185,32 @@ extension CallController: WireCallCenterCallStateObserver {
     /// nicht angenommenen eingehenden Anruf „Verpasster Anruf“ (bleibt stehen). Nur bei aktiver App, nie in Gruppen.
     private func novaHandleCallEnd(callState: CallState, conversation: ZMConversation, previousCallState: CallState?) {
         guard let id = conversation.remoteIdentifier else { return }
-        if case .established = callState, novaCallStart[id] == nil {
-            novaCallStart[id] = conversation.voiceChannel?.callStartDate ?? Date()
+        switch callState {
+        case .established, .establishedDataChannel:
+            if novaCallStart[id] == nil {
+                novaCallStart[id] = conversation.voiceChannel?.callStartDate ?? Date()
+            }
+        default:
+            break
         }
         guard case let .terminating(reason) = callState else { return }
         let start = novaCallStart.removeValue(forKey: id)
         guard conversation.conversationType == .oneOnOne,
               let user = conversation.connectedUser,
               UIApplication.shared.applicationState == .active else { return }
+        // Anruftest 02.12.: beim Ende kommt `previousCallState` nicht verlässlich als „verbunden“ an (kein Endbildschirm).
+        // Wie Wires CallQualityController: verbunden gewesen = Startzeit gemerkt.
         let kind: NovaCallEndedViewController.Kind
-        switch previousCallState {
-        case .established?, .establishedDataChannel?, .answered?:
-            kind = .ended(duration: start.map { Date().timeIntervalSince($0) })
-        case let .incoming(_, shouldRing, _)?:
+        if let start {
+            guard reason != .answeredElsewhere else { return }
+            kind = .ended(duration: Date().timeIntervalSince(start))
+        } else if case let .incoming(_, shouldRing, _)? = previousCallState {
             // Grok MITTEL 5: nur wirklich verpasst – es klingelte noch (nicht selbst abgelehnt/ignoriert),
             // keine Antwort bzw. Anrufer hat aufgelegt; nicht anderswo angenommen/abgelehnt.
             guard shouldRing, [.canceled, .timeout, .normal].contains(reason) else { return }
             kind = .missed(at: Date())
-        default:
+        } else {
+            WireLogger.calling.info("nova end screen: no start, previous=\(String(describing: previousCallState))")
             return
         }
         novaPresentEndScreen(conversation: conversation, user: user, kind: kind, attempt: 0)

@@ -93,6 +93,13 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
     private var arrangedForAudioHero: (hero: Bool, centered: Bool)?
     private var spacerBalance: NSLayoutConstraint?
     private var novaCenterBalance: NSLayoutConstraint?
+    private let novaVideoSpacer: UIView = {
+        let spacer = UIView()
+        spacer.isUserInteractionEnabled = false
+        spacer.setContentHuggingPriority(.init(1), for: .vertical)
+        spacer.setContentCompressionResistancePriority(.init(1), for: .vertical)
+        return spacer
+    }()
     private lazy var novaLogoClearanceConstraint = topSpacer.heightAnchor
         .constraint(greaterThanOrEqualToConstant: Self.novaLogoClearance)
     var onAudioHeroImageChange: ((UIImage?) -> Void)?
@@ -245,12 +252,15 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
             [topSpacer, bottomSpacer].forEach { $0.removeFromSuperview() }
         }
 
+        // Anruftest 02.12.: im 1:1-Video ohne Teilnehmerzeile nimmt dieser Abstandhalter den Platz,
+        // sonst dehnt sich der Status und „Ende-zu-Ende-verschlüsselt“ rutscht in die Bildmitte.
+        if audioHero { novaVideoSpacer.removeFromSuperview() }
         let arranged: [UIView] = if centered {
             [topSpacer, accessoryViewController.view, statusViewController.view, actionsView, bottomSpacer]
         } else if audioHero {
             [topSpacer, accessoryViewController.view, statusViewController.view, bottomSpacer, actionsView]
         } else {
-            [statusViewController.view, accessoryViewController.view, actionsView]
+            [statusViewController.view, accessoryViewController.view, novaVideoSpacer, actionsView]
         }
         arranged.forEach(stackView.addArrangedSubview)
         stackView.setCustomSpacing(
