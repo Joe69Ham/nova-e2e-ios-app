@@ -140,6 +140,14 @@ final class CallActionsView: UIView {
         messageButton.accessibilityLabel = messageButton.subtitleTransformLabel.text
     }
 
+    /// Variante D (iPad): Knöpfe über die Karte verteilt (Entwurf), auf dem iPhone unverändert eng.
+    private lazy var novaPadSpreadConstraint = verticalStackView.widthAnchor
+        .constraint(equalTo: novaCardView.widthAnchor, constant: -120)
+
+    private func updateNovaPadSpread() {
+        novaPadSpreadConstraint.isActive = traitCollection.horizontalSizeClass == .regular
+    }
+
     private func createConstraints() {
         [verticalStackView, bottomStackView, cameraButtonDisabled, speakersAllSegmentedView, novaCardView, novaEncryptionLabel].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
@@ -147,8 +155,12 @@ final class CallActionsView: UIView {
         NSLayoutConstraint.activate([
             novaCardView.topAnchor.constraint(equalTo: topAnchor),
             novaCardView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            novaCardView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
-            novaCardView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            // Variante D (iPad): Karte höchstens 560 pt breit und mittig, wie im Entwurf; iPhone bleibt 16 pt vom Rand.
+            novaCardView.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 16),
+            novaCardView.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -16),
+            novaCardView.widthAnchor.constraint(equalTo: widthAnchor, constant: -32).withPriority(.defaultHigh),
+            novaCardView.widthAnchor.constraint(lessThanOrEqualToConstant: 560),
+            novaCardView.centerXAnchor.constraint(equalTo: centerXAnchor),
             novaEncryptionLabel.topAnchor.constraint(equalTo: novaCardView.topAnchor, constant: 14),
             novaEncryptionLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
             verticalStackView.topAnchor.constraint(equalTo: novaEncryptionLabel.bottomAnchor, constant: 14),
@@ -167,6 +179,7 @@ final class CallActionsView: UIView {
             speakersAllSegmentedView.widthAnchor.constraint(equalToConstant: 180),
             speakersAllSegmentedView.heightAnchor.constraint(equalToConstant: 25)
         ])
+        updateNovaPadSpread()
 
         // Variante D: nur noch eine Reihe – die zweite Reihe (bottomStackView) bleibt leer und ausgeblendet.
         regularConstraints = [
@@ -225,6 +238,7 @@ final class CallActionsView: UIView {
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         guard traitCollection.didSizeClassChange(from: previousTraitCollection) else { return }
+        updateNovaPadSpread()
         updateToLayoutSize(layoutSize)
         setNeedsLayout()
         layoutIfNeeded()
