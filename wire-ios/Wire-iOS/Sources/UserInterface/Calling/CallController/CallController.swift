@@ -17,6 +17,7 @@
 //
 
 import UIKit
+import WireLogging
 import WireSyncEngine
 
 final class CallController: NSObject {
@@ -216,18 +217,43 @@ extension CallController: WireCallCenterCallStateObserver {
         attempt: Int
     ) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-            guard let self,
-                  priorityCallConversation == nil,
-                  UIApplication.shared.applicationState == .active,
-                  let top = UIApplication.shared.topmostViewController(onlyFullScreen: false),
+            guard let self else { return }
+            // Gerätetest 02.12.: nach eigenem Auflegen bleibt dieselbe Unterhaltung noch eine Weile „Prioritätsanruf“
+            // (terminating) – nur ein ANDERER bzw. wieder laufender Anruf verhindert den Endbildschirm.
+            if let priority = priorityCallConversation {
+                let sameCall = priority.remoteIdentifier == conversation.remoteIdentifier
+                var stillActive = true
+                if sameCall {
+                    if let state = priority.voiceChannel?.state {
+                        switch state {
+                        case .terminating, .none: stillActive = false
+                        default: stillActive = true
+                        }
+                    } else {
+                        stillActive = false
+                    }
+                }
+                if !sameCall || stillActive {
+                    WireLogger.calling.info("nova end screen: skipped, another/active call")
+                    return
+                }
+            }
+            guard UIApplication.shared.applicationState == .active else {
+                WireLogger.calling.info("nova end screen: skipped, app not active")
+                return
+            }
+            guard let top = UIApplication.shared.topmostViewController(onlyFullScreen: false),
                   !(top is NovaCallEndedViewController) else { return }
             guard !top.containsCallScreen, !top.isBeingDismissed, !top.isBeingPresented,
                   !(top is UIAlertController) else {
-                if attempt < 10 {
+                if attempt < 25 {
                     novaPresentEndScreen(conversation: conversation, user: user, kind: kind, attempt: attempt + 1)
+                } else {
+                    WireLogger.calling.info("nova end screen: gave up, top=\(type(of: top))")
                 }
                 return
             }
+            WireLogger.calling.info("nova end screen: present on \(type(of: top)) attempt \(attempt)")
             top.present(
                 NovaCallEndedViewController(conversation: conversation, user: user, kind: kind, userSession: userSession),
                 animated: true
