@@ -26,6 +26,8 @@ enum CallAction {
     case toggleSpeakerState
     case continueDegradedCall
     case acceptCall
+    /// Nova E2E (Variante D): eingehenden Videoanruf „Nur Audio“ annehmen – Kamera bleibt aus
+    case acceptCallAudioOnly
     case acceptDegradedCall
     case terminateCall
     /// Nova E2E (Variante D, Joe 01.12.2026): eingehenden Anruf ablehnen und eine Schnellantwort senden

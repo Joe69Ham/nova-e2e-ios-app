@@ -738,7 +738,8 @@ extension CallViewController {
         UIApplication.wr_presentMicrophoneSettingsHint(allowOverCallScreen: true)
     }
 
-    private func acceptCallIfPossible() {
+    /// - Parameter audioOnly: Nova E2E (Variante D): „Nur Audio“ – ohne Kamera-Abfrage beitreten, Kamera bleibt aus.
+    private func acceptCallIfPossible(audioOnly: Bool = false) {
         guard let conversation else {
             fatalError("Trying to accept a call for a voice channel without conversation.")
         }
@@ -750,6 +751,11 @@ extension CallViewController {
             }
 
             conversation.confirmJoiningCallIfNeeded(alertPresenter: self, forceAlertModal: true) {
+                if audioOnly {
+                    guard self.isCallStillRunning else { return }
+                    conversation.joinVoiceChannel(video: false)
+                    return
+                }
                 self.checkVideoPermissions { videoGranted in
                     // Nova E2E (Fehler 7): Hat die Gegenseite während der Kamera-Abfrage aufgelegt, nicht mehr beitreten.
                     guard self.isCallStillRunning else { return }
@@ -874,6 +880,7 @@ extension CallViewController: CallInfoRootViewControllerDelegate {
         case .continueDegradedCall: userSession
             .enqueue { self.voiceChannel.continueByDecreasingConversationSecurity(userSession: userSession) }
         case .acceptCall: acceptCallIfPossible()
+        case .acceptCallAudioOnly: acceptCallIfPossible(audioOnly: true)
         case .acceptDegradedCall: acceptDegradedCall()
         case .terminateCall: voiceChannel.leave(userSession: userSession, completion: nil)
         case .declineWithMessage: novaPresentQuickReplies(userSession: userSession)
