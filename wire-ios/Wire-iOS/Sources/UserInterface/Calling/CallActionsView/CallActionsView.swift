@@ -48,13 +48,14 @@ final class CallActionsView: UIView {
     private let endCallButton = IconLabelButton.endCall()
     private let secondBottomRowSpacer = UIView()
     private let acceptCallButton = IconLabelButton.acceptCall()
+    private let messageButton = IconLabelButton.declineWithMessage()
 
     /// Variante D: Glas-Karte hinter den Knöpfen mit „Ende-zu-Ende-verschlüsselt“ oben (immer sichtbar).
     private let novaCardView = UIView()
     private let novaEncryptionLabel = UILabel()
 
     private var allButtons: [UIButton] {
-        [microphoneButton, cameraButton, speakerButton, flipCameraButton, endCallButton, acceptCallButton]
+        [microphoneButton, cameraButton, speakerButton, flipCameraButton, endCallButton, messageButton, acceptCallButton]
     }
 
     // MARK: - Setup
@@ -106,7 +107,7 @@ final class CallActionsView: UIView {
         addSubview(verticalStackView)
         // Nova E2E (Variante D · Halo+Orbit, Joe 01.12.2026): alle Knöpfe in EINER Linie –
         // Klingeln/laufend: Mikrofon · Lautsprecher · Kamera · (Wechseln) · Auflegen; eingehend: Ablehnen · Annehmen.
-        [microphoneButton, speakerButton, cameraButton, flipCameraButton, endCallButton, acceptCallButton]
+        [microphoneButton, speakerButton, cameraButton, flipCameraButton, endCallButton, messageButton, acceptCallButton]
             .forEach(topStackView.addArrangedSubview)
         [firstBottomRowSpacer, secondBottomRowSpacer].forEach(bottomStackView.addArrangedSubview)
         bottomStackView.isHidden = true
@@ -201,6 +202,7 @@ final class CallActionsView: UIView {
         cameraButtonDisabled.isHidden = canAcceptCall
         flipCameraButton.isHidden = canAcceptCall || !sendingVideo
         acceptCallButton.isHidden = !canAcceptCall
+        messageButton.isHidden = !canAcceptCall
         // Variante D: mit 5 Knöpfen kompakt (iPhone 64 pt, iPad 76 pt), sonst 72/84 pt.
         let isPad = UIDevice.current.userInterfaceIdiom == .pad
         let visibleCount = topStackView.arrangedSubviews.filter { !$0.isHidden }.count
@@ -240,7 +242,7 @@ final class CallActionsView: UIView {
         flipCameraButton.isEnabled = input.mediaState.isSendingVideo && input.permissions.canAcceptVideoCalls
         speakerButton.isSelected = input.mediaState.isSpeakerEnabled
         speakerButton.isEnabled = canToggleSpeakerButton(input)
-        [microphoneButton, cameraButton, flipCameraButton, speakerButton, endCallButton, acceptCallButton]
+        [microphoneButton, cameraButton, flipCameraButton, speakerButton, endCallButton, messageButton, acceptCallButton]
             .forEach { $0.appearance = input.appearance }
         endCallButton.subtitleTransformLabel.text = input.callState.canAccept
             ? L10n.Localizable.Voice.DeclineButton.title
@@ -280,6 +282,7 @@ final class CallActionsView: UIView {
         if sender === flipCameraButton { return .flipCamera }
         if sender === endCallButton { return .terminateCall }
         if sender === acceptCallButton { return .acceptCall }
+        if sender === messageButton { return .declineWithMessage }
         fatalError("Unexpected Button: \(sender)")
     }
 

@@ -28,6 +28,8 @@ enum CallAction {
     case acceptCall
     case acceptDegradedCall
     case terminateCall
+    /// Nova E2E (Variante D, Joe 01.12.2026): eingehenden Anruf ablehnen und eine Schnellantwort senden
+    case declineWithMessage
     case terminateDegradedCall
     case flipCamera
     case minimizeOverlay

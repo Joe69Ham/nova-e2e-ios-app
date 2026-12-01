@@ -28,6 +28,7 @@ enum CallActionIconType: IconLabelButtonInput {
     case flipCamera
     case endCall
     case pickUp
+    case declineWithMessage
 
     func icon(forState state: UIControl.State) -> StyleKitIcon {
         switch state {
@@ -46,6 +47,7 @@ enum CallActionIconType: IconLabelButtonInput {
         case .flipCamera: return Voice.FlipCameraButton.title
         case .endCall:  return Voice.HangUpButton.title
         case .pickUp: return Voice.PickUpButton.title
+        case .declineWithMessage: return String(localized: "nova.call.message", defaultValue: "Message")
         }
     }
 
@@ -57,6 +59,7 @@ enum CallActionIconType: IconLabelButtonInput {
         case .flipCamera: "CallFlipCameraButton"
         case .endCall: "EndCallButton"
         case .pickUp: "PickUpButton"
+        case .declineWithMessage: "DeclineWithMessageButton"
         }
     }
 
@@ -68,6 +71,7 @@ enum CallActionIconType: IconLabelButtonInput {
         case .flipCamera: .flipCamera
         case .endCall: .endCall
         case .pickUp: .endCall
+        case .declineWithMessage: .reply
         }
     }
 
@@ -79,6 +83,7 @@ enum CallActionIconType: IconLabelButtonInput {
         case .flipCamera: .flipCamera
         case .endCall: .endCall
         case .pickUp: .endCall
+        case .declineWithMessage: .reply
         }
     }
 }

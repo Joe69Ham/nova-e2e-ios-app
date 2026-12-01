@@ -798,6 +798,72 @@ extension CallViewController: ConstantBitRateAudioObserver {
 
 }
 
+// MARK: - Nova E2E: Mit Nachricht ablehnen (Variante D, Joe 01.12.2026)
+
+extension CallViewController {
+
+    /// Schnellantworten wie bei WhatsApp. Die Auswahl lehnt den Anruf ab, sendet die Nachricht und öffnet den Chat.
+    func novaPresentQuickReplies(userSession: ZMUserSession) {
+        let replies = [
+            String(localized: "nova.call.quick.busy", defaultValue: "Can't talk right now."),
+            String(localized: "nova.call.quick.callback", defaultValue: "I'll call you back soon."),
+            String(localized: "nova.call.quick.text", defaultValue: "Please text me.")
+        ]
+        let sheet = UIAlertController(
+            title: String(localized: "nova.call.quick.title", defaultValue: "Decline with message"),
+            message: nil,
+            preferredStyle: .actionSheet
+        )
+        for reply in replies {
+            sheet.addAction(UIAlertAction(title: reply, style: .default) { [weak self] _ in
+                self?.novaDecline(sending: reply, userSession: userSession)
+            })
+        }
+        sheet.addAction(UIAlertAction(
+            title: String(localized: "nova.call.quick.custom", defaultValue: "Custom message …"),
+            style: .default
+        ) { [weak self] _ in
+            self?.novaPresentCustomReply(userSession: userSession)
+        })
+        sheet.addAction(UIAlertAction(title: L10n.Localizable.General.cancel, style: .cancel))
+        sheet.popoverPresentationController?.sourceView = view
+        sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 120, width: 1, height: 1)
+        present(sheet, animated: true)
+    }
+
+    private func novaPresentCustomReply(userSession: ZMUserSession) {
+        let alert = UIAlertController(
+            title: String(localized: "nova.call.quick.title", defaultValue: "Decline with message"),
+            message: nil,
+            preferredStyle: .alert
+        )
+        alert.addTextField { field in
+            field.placeholder = String(localized: "nova.call.quick.custom", defaultValue: "Custom message …")
+            field.autocapitalizationType = .sentences
+        }
+        alert.addAction(UIAlertAction(title: L10n.Localizable.General.cancel, style: .cancel))
+        alert.addAction(UIAlertAction(title: String(localized: "nova.call.quick.send", defaultValue: "Send"), style: .default) { [weak self, weak alert] _ in
+            let text = alert?.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            guard !text.isEmpty else { return }
+            self?.novaDecline(sending: text, userSession: userSession)
+        })
+        present(alert, animated: true)
+    }
+
+    private func novaDecline(sending text: String, userSession: ZMUserSession) {
+        guard let conversation = voiceChannel.conversation else { return }
+        voiceChannel.leave(userSession: userSession, completion: nil)
+        userSession.enqueue {
+            do {
+                try conversation.appendText(content: text)
+            } catch {
+                WireLogger.calling.warn("Schnellantwort konnte nicht gesendet werden")
+            }
+        }
+        ZClientViewController.shared?.showConversation(conversation, at: nil)
+    }
+}
+
 extension CallViewController: CallInfoRootViewControllerDelegate {
 
     func callingActionsViewPerformAction(_ action: CallAction) {
@@ -810,6 +876,7 @@ extension CallViewController: CallInfoRootViewControllerDelegate {
         case .acceptCall: acceptCallIfPossible()
         case .acceptDegradedCall: acceptDegradedCall()
         case .terminateCall: voiceChannel.leave(userSession: userSession, completion: nil)
+        case .declineWithMessage: novaPresentQuickReplies(userSession: userSession)
         case .terminateDegradedCall: userSession.enqueue { self.voiceChannel.leave(
                 userSession: userSession,
                 completion: nil
