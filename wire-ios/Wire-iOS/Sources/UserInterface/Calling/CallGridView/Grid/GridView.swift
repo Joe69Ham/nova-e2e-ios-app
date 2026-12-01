@@ -82,6 +82,14 @@ final class GridView: UICollectionView {
 
     }
 
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if traitCollection.horizontalSizeClass != previousTraitCollection?.horizontalSizeClass
+            || traitCollection.verticalSizeClass != previousTraitCollection?.verticalSizeClass {
+            layout.invalidateLayout() // Variante D: iPad-Reihe ↔ Raster
+        }
+    }
+
     // MARK: - Public Interface
 
     var numberOfPages: Int {
@@ -208,7 +216,23 @@ extension GridView: UICollectionViewDelegateFlowLayout {
         sizeForNewUIItem(withIndexPath: indexPath, collectionView: collectionView)
     }
 
+    /// Variante D (iPad): bis zu 4 Kacheln auf einer Seite in EINER Reihe, senkrecht mittig. iPhone unverändert.
+    private var novaSingleRowCount: Int? {
+        guard traitCollection.horizontalSizeClass == .regular,
+              traitCollection.verticalSizeClass == .regular,
+              let count = dataSource?.collectionView(self, numberOfItemsInSection: 0),
+              (3...4).contains(count), count <= maxItemsPerPage else { return nil }
+        return count
+    }
+
+    private var novaSingleRowTileSize: CGSize? {
+        guard let count = novaSingleRowCount else { return nil }
+        let width = (bounds.width - CGFloat(count - 1)) / CGFloat(count)
+        return CGSize(width: width, height: min(bounds.height, width * 1.3))
+    }
+
     private func sizeForNewUIItem(withIndexPath indexPath: IndexPath, collectionView: UICollectionView) -> CGSize {
+        if let tile = novaSingleRowTileSize { return tile }
         let itemsInRow = numberOfItemsIn(.row, for: indexPath)
         let itemsInColumn = numberOfItemsIn(.column, for: indexPath)
 
@@ -240,8 +264,9 @@ extension GridView: UICollectionViewDelegateFlowLayout {
         layout collectionViewLayout: UICollectionViewLayout,
         insetForSectionAt section: Int
     ) -> UIEdgeInsets {
-
-        .zero
+        guard let tile = novaSingleRowTileSize else { return .zero }
+        let vertical = max(0, (bounds.height - tile.height) / 2)
+        return UIEdgeInsets(top: vertical, left: 0, bottom: vertical, right: 0)
     }
 
     func collectionView(
