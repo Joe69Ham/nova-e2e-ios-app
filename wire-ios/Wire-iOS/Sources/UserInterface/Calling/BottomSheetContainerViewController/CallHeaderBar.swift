@@ -30,6 +30,20 @@ final class CallHeaderBar: UIView {
     )
     let minimalizeButton = UIButton()
 
+    // Variante D · laufendes Video: Kopfzeile liegt über dem Vollbild-Video, Name/Zeit/E2E oben links.
+    private let novaEncryptionLabel = UILabel()
+    private let novaScrim = CAGradientLayer()
+    private var novaCenteredConstraints: [NSLayoutConstraint] = []
+    private var novaLeadingConstraints: [NSLayoutConstraint] = []
+    private var isNovaEstablished = false
+
+    var novaOverlayStyle = false {
+        didSet {
+            guard novaOverlayStyle != oldValue else { return }
+            applyNovaStyle()
+        }
+    }
+
     init() {
         super.init(frame: .zero)
         setupViews()
@@ -57,14 +71,35 @@ final class CallHeaderBar: UIView {
         verticalStackView.addArrangedSubview(titleLabel)
         verticalStackView.addArrangedSubview(timeLabel)
         verticalStackView.addArrangedSubview(bitrateLabel)
+        verticalStackView.addArrangedSubview(novaEncryptionLabel)
+
+        let lock = NSTextAttachment(image: UIImage(systemName: "lock.fill") ?? UIImage())
+        lock.bounds = CGRect(x: 0, y: -1, width: 10, height: 11)
+        let encryption = NSMutableAttributedString(attachment: lock)
+        encryption.append(NSAttributedString(string: " " + L10n.Localizable.Call.Status.endToEndEncrypted))
+        encryption.addAttributes(
+            [.font: UIFont.systemFont(ofSize: 12, weight: .medium), .foregroundColor: UIColor(white: 1, alpha: 0.7)],
+            range: NSRange(location: 0, length: encryption.length)
+        )
+        novaEncryptionLabel.attributedText = encryption
+        novaEncryptionLabel.accessibilityLabel = L10n.Localizable.Call.Status.endToEndEncrypted
+        novaEncryptionLabel.isHidden = true
+        novaScrim.colors = [UIColor(white: 0, alpha: 0.55).cgColor, UIColor(white: 0, alpha: 0).cgColor]
+        novaScrim.isHidden = true
+        layer.insertSublayer(novaScrim, at: 0)
 
         bitrateLabel.accessibilityIdentifier = "bitrate-indicator"
         timeLabel.accessibilityIdentifier = Locators.OngoingCallPage.timeLabel.rawValue
     }
 
     private func setupConstraints() {
+        novaCenteredConstraints = [verticalStackView.centerXAnchor.constraint(equalTo: centerXAnchor)]
+        novaLeadingConstraints = [
+            verticalStackView.leadingAnchor.constraint(equalTo: minimalizeButton.trailingAnchor, constant: 10),
+            verticalStackView.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -140)
+        ]
+        NSLayoutConstraint.activate(novaCenteredConstraints)
         NSLayoutConstraint.activate([
-            verticalStackView.centerXAnchor.constraint(equalTo: centerXAnchor),
             verticalStackView.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor, constant: 10.0),
             verticalStackView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6.0),
             minimalizeButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20.0),
@@ -84,5 +119,36 @@ final class CallHeaderBar: UIView {
         timeLabel.text = configuration.displayString
         bitrateLabel.isHidden = !configuration.shouldShowBitrateLabel
         bitrateLabel.bitRateStatus = BitRateStatus(configuration.isConstantBitRate)
+        if case .established = configuration.state { isNovaEstablished = true } else { isNovaEstablished = false }
+        applyNovaTimeColor()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        novaScrim.frame = bounds.insetBy(dx: 0, dy: -bounds.height * 0.5).offsetBy(dx: 0, dy: bounds.height * 0.5)
+        CATransaction.commit()
+    }
+
+    private func applyNovaStyle() {
+        let overlay = novaOverlayStyle
+        backgroundColor = overlay ? .clear : SemanticColors.View.backgroundDefault
+        novaScrim.isHidden = !overlay
+        novaEncryptionLabel.isHidden = !overlay
+        verticalStackView.alignment = overlay ? .leading : .center
+        NSLayoutConstraint.deactivate(overlay ? novaCenteredConstraints : novaLeadingConstraints)
+        NSLayoutConstraint.activate(overlay ? novaLeadingConstraints : novaCenteredConstraints)
+        titleLabel.textColor = overlay ? .white : SemanticColors.Label.textDefault
+        minimalizeButton.tintColor = overlay ? .white : SemanticColors.View.backgroundDefaultBlack
+        applyNovaTimeColor()
+    }
+
+    private func applyNovaTimeColor() {
+        if novaOverlayStyle {
+            timeLabel.textColor = isNovaEstablished ? IconLabelButton.novaTurquoise : .white
+        } else {
+            timeLabel.textColor = SemanticColors.Label.textDefault
+        }
     }
 }

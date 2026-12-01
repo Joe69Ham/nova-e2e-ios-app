@@ -41,6 +41,7 @@ final class CallingBottomSheetViewController: BottomSheetContainerViewController
     private var participantsObserverToken: Any?
     private var voiceChannel: VoiceChannel
     private let headerBar = CallHeaderBar()
+    private var novaHeaderAttachment: NSLayoutConstraint?
     private let overlay = PassThroughOpaqueView()
     private var callStateObserverToken: Any?
     private weak var callDurationTimer: Timer?
@@ -138,12 +139,11 @@ final class CallingBottomSheetViewController: BottomSheetContainerViewController
         overlay.translatesAutoresizingMaskIntoConstraints = false
         callDegradationController.view.fitIn(view: view)
 
+        novaAttachHeader(to: visibleVoiceChannelViewController.view)
         NSLayoutConstraint.activate([
             headerBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             headerBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             headerBar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            headerBar.bottomAnchor.constraint(equalTo: visibleVoiceChannelViewController.view.topAnchor)
-                .withPriority(.required),
             overlay.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             overlay.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             overlay.topAnchor.constraint(equalTo: view.topAnchor),
@@ -195,12 +195,8 @@ final class CallingBottomSheetViewController: BottomSheetContainerViewController
             animations: nil,
             completion: { _ in
                 self.addContentViewController(contentViewController: toViewController)
-                NSLayoutConstraint.activate(
-                    [
-                        self.headerBar.bottomAnchor.constraint(equalTo: toViewController.view.topAnchor)
-                            .withPriority(.required)
-                    ]
-                )
+                self.novaAttachHeader(to: toViewController.view)
+                self.view.insertSubview(self.headerBar, belowSubview: self.overlay)
                 fromViewController.removeFromParent()
                 self.view.bringSubviewToFront(self.bottomSheetViewController.view)
             }
@@ -235,7 +231,26 @@ final class CallingBottomSheetViewController: BottomSheetContainerViewController
         overlay.alpha = fullHeightPercentage * 0.7
     }
 
+    /// Variante D: Im laufenden Videoanruf liegt das Video im Vollbild unter einer durchsichtigen Kopfzeile
+    /// (Name/Zeit/E2E oben links). Sonst hängt das Video wie bisher unter der Kopfzeile.
+    private func novaAttachHeader(to content: UIView) {
+        novaHeaderAttachment?.isActive = false
+        novaHeaderAttachment = headerBar.bottomAnchor.constraint(equalTo: content.topAnchor)
+        novaUpdateFullscreenVideo()
+    }
+
+    private func novaUpdateFullscreenVideo() {
+        var fullscreen = false
+        if let configuration = callInfoConfiguration, configuration.isVideoCall,
+           case .established = configuration.state {
+            fullscreen = true
+        }
+        novaHeaderAttachment?.isActive = !fullscreen
+        headerBar.novaOverlayStyle = fullscreen
+    }
+
     private func updateState() {
+        novaUpdateFullscreenVideo()
         switch callInfoConfiguration?.state {
         case .established: startCallDurationTimer()
         case .terminating: stopCallDurationTimer()
@@ -271,6 +286,7 @@ extension CallingBottomSheetViewController: CallInfoConfigurationObserver {
             callInfoConfiguration = configuration
         }
 
+        novaUpdateFullscreenVideo() // auch wenn nur Video an/aus wechselt
         callDegradationController.state = configuration.degradationState
         callingActionsInfoViewController.didUpdateConfiguration(configuration: configuration)
         panGesture.isEnabled = !configuration.state.isIncoming
