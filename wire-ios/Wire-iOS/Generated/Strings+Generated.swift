@@ -4993,6 +4993,8 @@ internal enum L10n {
       internal enum Licenses {
         /// GPL-3.0 license text
         internal static let gplText = L10n.tr("Localizable", "nova.licenses.gpl_text", fallback: "GPL-3.0 license text")
+        /// Source code
+        internal static let source = L10n.tr("Localizable", "nova.licenses.source", fallback: "Source code")
         /// Open-source licenses
         internal static let title = L10n.tr("Localizable", "nova.licenses.title", fallback: "Open-source licenses")
         /// Nova E²E is based on Wire, © Wire Swiss GmbH.

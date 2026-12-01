@@ -345,7 +345,9 @@ final class CallViewController: UIViewController {
             ? min(width * 0.45, UserImageViewContainer.novaPadMaxSize)
             : UserImageViewContainer.novaPhoneHeroSize
 
-        let status = CallStatusViewController(configuration: callInfoConfiguration)
+        // Wie Audio aussähe: ohne Video und ohne „Sprecher/Alle“-Umschalter (den gibt es nur im Video, eine Zeile mehr).
+        let audioConfiguration = NovaAudioReferenceConfiguration(base: callInfoConfiguration)
+        let status = CallStatusViewController(configuration: audioConfiguration)
         let actions = CallActionsView()
         let top = UIView()
         let hero = UIView()
@@ -362,6 +364,15 @@ final class CallViewController: UIViewController {
         view.addSubview(stack)
         status.didMove(toParent: self)
         status.view.setContentHuggingPriority(.required, for: .vertical)
+        // Wie im echten Audio-Stapel: nur die Abstandhalter wachsen/schrumpfen, Status und Knöpfe behalten ihre Höhe.
+        // (Gerätetest 01.12.: ohne das dehnte sich die Knopfleiste mit, der Video-Kreis saß 112 pt zu hoch.)
+        [top, bottom].forEach {
+            $0.setContentHuggingPriority(.defaultLow, for: .vertical)
+            $0.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        }
+        actions.setContentHuggingPriority(.required, for: .vertical)
+        actions.setContentCompressionResistancePriority(.required, for: .vertical)
+        status.view.setContentCompressionResistancePriority(.required, for: .vertical)
         status.applyLargeLayout(large)
         // Referenz zuerst merken: `actions.update` löst ein Layout aus, das sonst einen zweiten Stapel bauen würde.
         phoneHeroReference = (stack, status, actions, large)
@@ -377,9 +388,9 @@ final class CallViewController: UIViewController {
             top.heightAnchor.constraint(equalTo: bottom.heightAnchor),
             hero.heightAnchor.constraint(equalToConstant: heroSize + 16)
         ])
-        status.configuration = callInfoConfiguration
+        status.configuration = audioConfiguration
         UIView.performWithoutAnimation {
-            actions.update(with: callInfoConfiguration)
+            actions.update(with: audioConfiguration)
         }
         establishingCallStatusView.alignPhoneHero(to: hero, size: heroSize)
     }
@@ -445,8 +456,10 @@ final class CallViewController: UIViewController {
             hidden: !isOneOnOneCall
                 || (configuration.mediaState.isSendingVideo && !voiceChannel.isNovaVideoNotYetConnected)
         )
-        phoneHeroReference?.status.configuration = configuration
-        phoneHeroReference?.actions.update(with: configuration)
+        phoneHeroReference?.status.configuration = NovaAudioReferenceConfiguration(base: configuration)
+        UIView.performWithoutAnimation {
+            phoneHeroReference?.actions.update(with: NovaAudioReferenceConfiguration(base: configuration))
+        }
         establishingCallStatusView.updateState(state: state)
         establishingCallStatusView.setTitle(title: configuration.title)
         guard establishingCallStatusView.superview == nil else { return }
@@ -908,4 +921,28 @@ extension CallViewController {
         voiceChannel.videoState = raisedToEar ? .paused : .started
         updateConfiguration()
     }
+}
+
+/// Nova E2E (01.12.): Konfiguration für den unsichtbaren Audio-Nachbau (Kreis-Position im Videoanruf vor dem Verbinden):
+/// alles wie im Anruf, nur als Audioanruf (Statuszeilen wie Audio) und ohne „Sprecher/Alle“-Umschalter.
+private struct NovaAudioReferenceConfiguration: CallActionsViewInputType, CallStatusViewInputType {
+    let base: CallInfoConfiguration
+
+    var isVideoCall: Bool { false }
+    var allowPresentationModeUpdates: Bool { false }
+
+    var canToggleMediaType: Bool { base.canToggleMediaType }
+    var isMuted: Bool { base.isMuted }
+    var mediaState: MediaState { base.mediaState }
+    var permissions: CallPermissionsConfiguration { base.permissions }
+    var cameraType: CaptureDevice { base.cameraType }
+    var callState: CallStateExtending { base.callState }
+    var videoGridPresentationMode: VideoGridPresentationMode { base.videoGridPresentationMode }
+
+    var state: CallStatusViewState { base.state }
+    var isConstantBitRate: Bool { base.isConstantBitRate }
+    var title: String { base.title }
+    var classification: SecurityClassification? { base.classification }
+    var userEnabledCBR: Bool { base.userEnabledCBR }
+    var isForcedCBR: Bool { base.isForcedCBR }
 }
