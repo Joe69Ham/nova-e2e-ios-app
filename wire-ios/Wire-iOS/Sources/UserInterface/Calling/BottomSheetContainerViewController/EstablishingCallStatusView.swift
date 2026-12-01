@@ -68,6 +68,8 @@ final class EstablishingCallStatusView: UIView {
 
     private let spaceView = UIView()
     private let profileImageView = UIImageView()
+    /// Variante D · Halo+Orbit (Joe 01.12.2026): wie im Audioanruf – Verlaufsring, Lichthof, ASCII-Punktringe beim Klingeln.
+    private let halo = NovaHaloView()
     /// Nova E2E (01.12.): Kreis wie im Audioanruf (`UserImageViewContainer`): Telefon 208 pt, groß 45 % der Breite, max. 420 pt.
     private lazy var profileImageWidthConstraint = profileImageView.widthAnchor
         .constraint(equalToConstant: UserImageViewContainer.novaPhoneHeroSize).withPriority(.defaultHigh - 1.0)
@@ -95,6 +97,9 @@ final class EstablishingCallStatusView: UIView {
         // Nova E2E (30.11.): Kreis als Geschwister unter dem Stack, wie es die Constraints beschreiben. Als Teil des Stacks
         // war „top >= stack.bottom + 16“ unlösbar, der Kreis schrumpfte auf 0×0 (fiel bisher nicht auf, weil das Bild im
         // Videoanruf hinter der Kamera-Vorschau ausgeblendet war).
+        halo.translatesAutoresizingMaskIntoConstraints = false
+        halo.mode = .ringing // nur vor dem Verbinden sichtbar
+        addSubview(halo)
         addSubview(profileImageView)
         // Ein geladenes Foto darf den Kreis nicht über seine Eigengröße aufblähen (Codex 30.11.).
         profileImageView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -110,6 +115,7 @@ final class EstablishingCallStatusView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         profileImageView.layer.cornerRadius = profileImageView.bounds.width / 2.0
+        halo.circleDiameter = profileImageView.bounds.width
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -178,6 +184,10 @@ final class EstablishingCallStatusView: UIView {
             stackView.leadingAnchor.constraint(equalTo: leadingAnchor),
             stackView.trailingAnchor.constraint(equalTo: trailingAnchor),
             profileImageView.centerXAnchor.constraint(equalTo: centerXAnchor),
+            halo.centerXAnchor.constraint(equalTo: profileImageView.centerXAnchor),
+            halo.centerYAnchor.constraint(equalTo: profileImageView.centerYAnchor),
+            halo.widthAnchor.constraint(equalTo: profileImageView.widthAnchor, multiplier: 1.7),
+            halo.heightAnchor.constraint(equalTo: profileImageView.heightAnchor, multiplier: 1.7),
             profileImageWidthConstraint,
             profileImageView.heightAnchor.constraint(equalTo: profileImageView.widthAnchor),
 
@@ -227,6 +237,7 @@ final class EstablishingCallStatusView: UIView {
 
     func setProfileImage(hidden: Bool) {
         profileImageView.isHidden = hidden
+        halo.isHidden = hidden
     }
 
 }

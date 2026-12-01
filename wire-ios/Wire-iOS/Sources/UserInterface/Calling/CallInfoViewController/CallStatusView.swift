@@ -89,6 +89,8 @@ final class CallStatusView: UIView {
         encryptionStack.addArrangedSubview(encryptionLabel)
 
         [titleLabel, subtitleLabel, encryptionStack].forEach(stackView.addArrangedSubview)
+        // Variante D: „Ende-zu-Ende-verschlüsselt“ steht jetzt oben in der Glas-Karte der Knöpfe (CallActionsView).
+        encryptionStack.isHidden = true
         [titleLabel, subtitleLabel, bitrateLabel, encryptionLabel].forEach {
             $0.textAlignment = .center
         }
