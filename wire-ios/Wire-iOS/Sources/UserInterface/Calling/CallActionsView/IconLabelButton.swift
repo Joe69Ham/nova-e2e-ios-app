@@ -27,8 +27,9 @@ protocol IconLabelButtonInput {
 }
 
 class IconLabelButton: ButtonWithLargerHitArea {
-    /// Nova E2E (Variante D · Halo+Orbit, Joe 01.12.2026): runde große Knöpfe zum Drücken – iPhone 72 pt, iPad 84 pt.
-    private static var width: CGFloat { UIDevice.current.userInterfaceIdiom == .pad ? 84 : 72 }
+    /// Grundgröße (auch Video-/Gruppenleiste im unteren Blatt). Variante D setzt 72/84 pt nur im Audio-Bildschirm
+    /// über `updateButtonWidth` (Grok HOCH 3: die Leiste im Blatt ist auf 85 pt Höhe/392 pt Breite ausgelegt).
+    private static let width: CGFloat = 64
 
     /// Variante D: Türkis → Blau (Annehmen, „Mit Video“, Zurückrufen) und Rot (Ablehnen, Auflegen).
     static let novaTurquoise = UIColor(red: 63 / 255, green: 208 / 255, blue: 201 / 255, alpha: 1)
@@ -209,13 +210,17 @@ class IconLabelButton: ButtonWithLargerHitArea {
         )
         if glassTone == .accept {
             // Variante D: Verlauf Türkis → Blau
-            let normal = Self.novaGradientImage(dimmed: false)
-            let pressed = Self.novaGradientImage(dimmed: true)
+            let normal = Self.novaGradientNormal
+            let pressed = Self.novaGradientPressed
             iconButton.setBackgroundImage(normal, for: .normal)
             iconButton.setBackgroundImage(pressed, for: .highlighted)
             iconButton.setBackgroundImage(pressed, for: .selectedAndHighlighted)
         }
     }
+
+    /// Grok MITTEL 10: einmal zeichnen statt bei jeder Zustandsänderung.
+    private static let novaGradientNormal = novaGradientImage(dimmed: false)
+    private static let novaGradientPressed = novaGradientImage(dimmed: true)
 
     private static func novaGradientImage(dimmed: Bool) -> UIImage {
         let size = CGSize(width: 84, height: 84)

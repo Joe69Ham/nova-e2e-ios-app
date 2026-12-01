@@ -194,20 +194,40 @@ extension CallController: WireCallCenterCallStateObserver {
               UIApplication.shared.applicationState == .active else { return }
         let kind: NovaCallEndedViewController.Kind
         switch previousCallState {
-        case .established?, .establishedDataChannel?:
+        case .established?, .establishedDataChannel?, .answered?:
             kind = .ended(duration: start.map { Date().timeIntervalSince($0) })
-        case .incoming?:
-            // Nur wirklich verpasst (Anrufer hat aufgelegt / keine Antwort) – nicht selbst abgelehnt oder anderswo angenommen.
-            guard reason == .canceled || reason == .timeout else { return }
+        case let .incoming(_, shouldRing, _)?:
+            // Grok MITTEL 5: nur wirklich verpasst – es klingelte noch (nicht selbst abgelehnt/ignoriert),
+            // keine Antwort bzw. Anrufer hat aufgelegt; nicht anderswo angenommen/abgelehnt.
+            guard shouldRing, [.canceled, .timeout, .normal].contains(reason) else { return }
             kind = .missed(at: Date())
         default:
             return
         }
-        let userSession = userSession
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-            guard UIApplication.shared.applicationState == .active,
+        novaPresentEndScreen(conversation: conversation, user: user, kind: kind, attempt: 0)
+    }
+
+    /// Grok HOCH 1: erst zeigen, wenn der Anrufbildschirm wirklich weg ist (sonst verschwindet der Endbildschirm mit ihm);
+    /// nicht bei einem neuen Anruf, nicht doppelt, nur bei aktiver App.
+    private func novaPresentEndScreen(
+        conversation: ZMConversation,
+        user: UserType,
+        kind: NovaCallEndedViewController.Kind,
+        attempt: Int
+    ) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+            guard let self,
+                  priorityCallConversation == nil,
+                  UIApplication.shared.applicationState == .active,
                   let top = UIApplication.shared.topmostViewController(onlyFullScreen: false),
                   !(top is NovaCallEndedViewController) else { return }
+            guard !top.containsCallScreen, !top.isBeingDismissed, !top.isBeingPresented,
+                  !(top is UIAlertController) else {
+                if attempt < 10 {
+                    novaPresentEndScreen(conversation: conversation, user: user, kind: kind, attempt: attempt + 1)
+                }
+                return
+            }
             top.present(
                 NovaCallEndedViewController(conversation: conversation, user: user, kind: kind, userSession: userSession),
                 animated: true
