@@ -129,6 +129,8 @@ final class NovaCallEndedViewController: UIViewController {
         encryption.font = .systemFont(ofSize: 12, weight: .medium)
         encryption.textColor = UIColor(white: 1, alpha: 0.7)
         encryption.textAlignment = .center
+        // Grok NIEDRIG 11: VoiceOver liest den Text, nicht das Schloss-Emoji.
+        encryption.accessibilityLabel = L10n.Localizable.Call.Status.endToEndEncrypted
 
         [halo, avatar, name, accent, status, card, encryption, buttons].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false

@@ -856,11 +856,18 @@ extension CallViewController {
             field.autocapitalizationType = .sentences
         }
         alert.addAction(UIAlertAction(title: L10n.Localizable.General.cancel, style: .cancel))
-        alert.addAction(UIAlertAction(title: String(localized: "nova.call.quick.send", defaultValue: "Send"), style: .default) { [weak self, weak alert] _ in
+        let send = UIAlertAction(title: String(localized: "nova.call.quick.send", defaultValue: "Send"), style: .default) { [weak self, weak alert] _ in
             let text = alert?.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             guard !text.isEmpty else { return }
             self?.novaDecline(sending: text, userSession: userSession)
-        })
+        }
+        // Grok NIEDRIG 13: „Senden“ erst mit Text – kein stilles Schließen bei leerem Feld.
+        send.isEnabled = false
+        alert.textFields?.first?.addAction(UIAction { [weak send] action in
+            let text = (action.sender as? UITextField)?.text ?? ""
+            send?.isEnabled = !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }, for: .editingChanged)
+        alert.addAction(send)
         present(alert, animated: true)
     }
 

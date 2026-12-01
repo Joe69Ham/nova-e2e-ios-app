@@ -76,6 +76,11 @@ final class NovaHaloView: UIView {
         circleDiameter = diameter
     }
 
+    /// Grok NIEDRIG 12: versteckt = keine Animation im Hintergrund.
+    override var isHidden: Bool {
+        didSet { if isHidden != oldValue { updateAppearance() } }
+    }
+
     override func didMoveToWindow() {
         super.didMoveToWindow()
         setNeedsLayout()
@@ -164,7 +169,7 @@ final class NovaHaloView: UIView {
     private func updateAppearance() {
         let reduceMotion = UIAccessibility.isReduceMotionEnabled
         let hasGeometry = avatarRadius > 0
-        let ringing = window != nil && mode == .ringing && !reduceMotion && hasGeometry
+        let ringing = window != nil && !isHidden && mode == .ringing && !reduceMotion && hasGeometry
         let opacity: Float = mode == .dimmed ? 0.35 : 1
 
         CATransaction.begin()
