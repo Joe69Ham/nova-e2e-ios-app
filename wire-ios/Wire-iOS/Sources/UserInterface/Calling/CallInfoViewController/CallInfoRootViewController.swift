@@ -43,6 +43,14 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
     private let contentNavigationController: UINavigationController
     private let callDegradationController: CallDegradationController
     private let audioBackdrop = CallAudioBackdropView()
+    /// Nova E2E (Variante D · Halo+Orbit): Wortmarke „Nova E²E – END-TO-END ENCRYPTED“ oben, wie die Web-Anmeldeseite.
+    private let novaWordmark: UIImageView = {
+        let view = UIImageView(image: UIImage(named: "nova-wortmarke"))
+        view.contentMode = .scaleAspectFit
+        view.isAccessibilityElement = false
+        view.isUserInteractionEnabled = false
+        return view
+    }()
 
     private weak var participantsViewController: CallParticipantsListViewController?
 
@@ -98,6 +106,8 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
     private func setupViews() {
         audioBackdrop.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(audioBackdrop)
+        novaWordmark.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(novaWordmark)
         addToSelf(contentNavigationController)
         addToSelf(callDegradationController)
         contentController.delegate = self
@@ -120,7 +130,11 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
             audioBackdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             audioBackdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             audioBackdrop.topAnchor.constraint(equalTo: view.topAnchor),
-            audioBackdrop.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            audioBackdrop.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            novaWordmark.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 6),
+            novaWordmark.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            novaWordmark.heightAnchor.constraint(equalToConstant: 34),
+            novaWordmark.widthAnchor.constraint(equalToConstant: 135)
         ])
     }
 
@@ -137,6 +151,7 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
 
         let showAudioBackdrop = !configuration.isVideoCall
         audioBackdrop.isHidden = !showAudioBackdrop
+        novaWordmark.isHidden = !showAudioBackdrop || traitCollection.verticalSizeClass == .compact
         if !showAudioBackdrop {
             audioBackdrop.setHeroImage(nil)
         }
