@@ -107,6 +107,9 @@ final class CallController: NSObject {
     }
 
     private func dismissCall() {
+        // Nova E2E (Joe 02.12.): nach Anrufende kein grüner Balken „Zum Anruf zurückkehren / Auflegen…“ –
+        // sofort ausblenden statt erst nach dem Wegblenden des Anrufbildschirms.
+        hideCallTopOverlay()
         router?.dismissActiveCall(animated: true, completion: { [weak self] in
             self?.hideCallTopOverlay()
             self?.minimizedCall = nil
