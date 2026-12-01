@@ -418,8 +418,13 @@ final class CallViewController: UIViewController {
                 verticalFittingPriority: .fittingSizeLevel
             ).height
         }
-        heights.status.constant = fit(reference.status.view)
-        heights.actions.constant = fit(reference.actions)
+        // Eigene Höhenvorgabe beim Messen abschalten, sonst drückt sie das Ergebnis (gemessen 01.12.: 46 pt zu tief).
+        NSLayoutConstraint.deactivate([heights.status, heights.actions])
+        let statusHeight = fit(reference.status.view)
+        let actionsHeight = fit(reference.actions)
+        heights.status.constant = statusHeight
+        heights.actions.constant = actionsHeight
+        NSLayoutConstraint.activate([heights.status, heights.actions])
     }
 
     private func removePhoneHeroReference() {
