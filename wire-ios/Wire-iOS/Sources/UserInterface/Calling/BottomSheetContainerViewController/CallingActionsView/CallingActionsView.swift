@@ -312,8 +312,10 @@ final class CallingActionsView: UIView {
             .VideoOnButton.description
         flipCameraButton.accessibilityLabel = input.cameraType == .front ? Calling.FlipCameraBackButton
             .description : Calling.FlipCameraFrontButton.description
-        largePickUpButton.accessibilityLabel = Calling.AcceptButton.description
-        largeHangUpButton.accessibilityLabel = Calling.HangUpButton.description
+        // Grok MITTEL 7: VoiceOver liest, was sichtbar ist („Ablehnen“, „Nur Audio“, „Mit Video“).
+        largePickUpButton.accessibilityLabel = largePickUpButton.subtitleTransformLabel.text ?? Calling.AcceptButton.description
+        largeHangUpButton.accessibilityLabel = largeHangUpButton.subtitleTransformLabel.text ?? Calling.HangUpButton.description
+        audioOnlyButton.accessibilityLabel = audioOnlyButton.subtitleTransformLabel.text
     }
 
     private func updateHandleViewAccessibilityLabel() {
