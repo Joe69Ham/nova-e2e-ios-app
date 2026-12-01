@@ -60,7 +60,7 @@ final class NovaCallEndedViewController: UIViewController {
         let isPad = traitCollection.horizontalSizeClass == .regular
         let screen = UIScreen.main.bounds
         let diameter = isPad
-            ? min(screen.width * 0.45, UserImageViewContainer.novaPadMaxSize)
+            ? min(screen.width * UserImageViewContainer.novaPadHeroFraction, UserImageViewContainer.novaPadMaxSize)
             : UserImageViewContainer.novaPhoneHeroSize
 
         avatar.user = user
