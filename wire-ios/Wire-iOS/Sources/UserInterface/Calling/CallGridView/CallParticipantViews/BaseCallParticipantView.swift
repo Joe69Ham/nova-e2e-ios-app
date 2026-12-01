@@ -165,8 +165,9 @@ class BaseCallParticipantView: OrientableView {
         // Variante D: abgerundete Kacheln (14 pt) wie die Glaskarte.
         layer.cornerRadius = 14
         layer.masksToBounds = true
-        borderLayer.borderColor = SemanticColors.View.backgroundDefaultWhite.cgColor
-        borderLayer.borderWidth = 5.0
+        // Grok R2 MITTEL 4: Sprecherrahmen = borderLayer in Türkis, 3 pt.
+        borderLayer.borderColor = IconLabelButton.novaTurquoise.cgColor
+        borderLayer.borderWidth = 3.0
         borderLayer.cornerRadius = 14
         layer.insertSublayer(borderLayer, above: layer)
     }
@@ -193,7 +194,7 @@ class BaseCallParticipantView: OrientableView {
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         guard previousTraitCollection?.userInterfaceStyle != traitCollection.userInterfaceStyle else { return }
-        borderLayer.borderColor = SemanticColors.View.backgroundDefaultWhite.cgColor
+        borderLayer.borderColor = IconLabelButton.novaTurquoise.cgColor
     }
 
     private func hideVideoViewsIfNeeded() {
@@ -251,9 +252,12 @@ class BaseCallParticipantView: OrientableView {
     private func updateBorderStyle() {
         let showBorderForActiveSpeaker = shouldShowActiveSpeakerFrame && stream.isParticipantUnmutedAndSpeakingNow
 
-        // Variante D: Sprecher mit Türkis-Rahmen.
-        layer.borderWidth = showBorderForActiveSpeaker ? 2 : 0
-        layer.borderColor = showBorderForActiveSpeaker ? IconLabelButton.novaTurquoise.cgColor : UIColor.clear.cgColor
+        // Variante D: Sprecher mit Türkis-Rahmen (borderLayer); Vollbild ohne Rundung (Grok R2 MITTEL 4).
+        layer.borderWidth = 0
+        layer.borderColor = UIColor.clear.cgColor
+        let radius: CGFloat = isMaximized ? 0 : 14
+        layer.cornerRadius = radius
+        borderLayer.cornerRadius = radius
         borderLayer.isHidden = !showBorderForActiveSpeaker
     }
 
