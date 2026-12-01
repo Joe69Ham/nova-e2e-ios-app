@@ -1,0 +1,217 @@
+//
+// Nova E2E
+// Copyright (C) 2026 Avegando AI Labs LLC
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program. If not, see http://www.gnu.org/licenses/.
+//
+
+import UIKit
+import WireDataModel
+import WireSyncEngine
+
+/// Nova E2E (Variante D · Halo+Orbit, Joe 01.12.2026): „Anruf beendet“ (schließt nach 2,5 s selbst) und
+/// „Verpasster Anruf“ (bleibt, bis Zurückrufen, Nachricht oder Schließen getippt wird). Kreis 40 %, gedämpft.
+final class NovaCallEndedViewController: UIViewController {
+
+    enum Kind {
+        case ended(duration: TimeInterval?)
+        case missed(at: Date)
+    }
+
+    private let conversation: ZMConversation
+    private let user: UserType
+    private let kind: Kind
+    private let userSession: UserSession?
+    private let halo = NovaHaloView()
+    private let avatar = UserImageView(size: .big)
+    private var closeTimer: Timer?
+
+    init(conversation: ZMConversation, user: UserType, kind: Kind, userSession: UserSession?) {
+        self.conversation = conversation
+        self.user = user
+        self.kind = kind
+        self.userSession = userSession
+        super.init(nibName: nil, bundle: nil)
+        modalPresentationStyle = .overFullScreen
+        modalTransitionStyle = .crossDissolve
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor(red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: 1)
+
+        let isPad = traitCollection.horizontalSizeClass == .regular
+        let screen = UIScreen.main.bounds
+        let diameter = isPad
+            ? min(screen.width * 0.45, UserImageViewContainer.novaPadMaxSize)
+            : UserImageViewContainer.novaPhoneHeroSize
+
+        avatar.user = user
+        avatar.userSession = userSession
+        avatar.alpha = 0.55
+        avatar.isAccessibilityElement = false
+        halo.mode = .dimmed
+
+        let name = UILabel()
+        name.text = user.name
+        name.font = .systemFont(ofSize: isPad ? 34 : 28, weight: .bold)
+        name.textColor = .white
+        name.textAlignment = .center
+        name.adjustsFontSizeToFitWidth = true
+        name.minimumScaleFactor = 0.6
+
+        let accent = UIView()
+        accent.backgroundColor = IconLabelButton.novaTurquoise
+        accent.layer.cornerRadius = 1
+
+        let status = UILabel()
+        status.font = .systemFont(ofSize: 14, weight: .medium)
+        status.textAlignment = .center
+        switch kind {
+        case let .ended(duration):
+            let ended = String(localized: "nova.call.ended", defaultValue: "Call ended")
+            status.text = duration.map { "\(ended) · \(Self.format($0))" } ?? ended
+            status.textColor = UIColor(white: 1, alpha: 0.6)
+        case let .missed(date):
+            let missed = String(localized: "nova.call.missed", defaultValue: "Missed call")
+            status.text = "\(missed) · \(DateFormatter.localizedString(from: date, dateStyle: .none, timeStyle: .short))"
+            status.textColor = IconLabelButton.novaRed
+        }
+
+        let callBack = NovaRoundCallButton(
+            title: String(localized: "nova.call.callback", defaultValue: "Call back"),
+            image: UIImage(systemName: "phone.fill"),
+            style: .primary
+        )
+        let message = NovaRoundCallButton(
+            title: String(localized: "nova.call.message", defaultValue: "Message"),
+            image: UIImage(systemName: "message"),
+            style: .normal
+        )
+        let close = NovaRoundCallButton(
+            title: String(localized: "nova.call.close", defaultValue: "Close"),
+            image: UIImage(systemName: "chevron.down"),
+            style: .normal
+        )
+        callBack.addAction(UIAction { [weak self] _ in self?.callBack() }, for: .touchUpInside)
+        message.addAction(UIAction { [weak self] _ in self?.openChat() }, for: .touchUpInside)
+        close.addAction(UIAction { [weak self] _ in self?.close() }, for: .touchUpInside)
+
+        let buttons = UIStackView(arrangedSubviews: [callBack, message, close])
+        buttons.axis = .horizontal
+        buttons.distribution = .equalSpacing
+        buttons.alignment = .top
+
+        let card = UIView()
+        card.backgroundColor = UIColor(white: 1, alpha: 0.06)
+        card.layer.cornerRadius = 28
+        card.layer.borderWidth = 1
+        card.layer.borderColor = UIColor(white: 1, alpha: 0.10).cgColor
+        let encryption = UILabel()
+        encryption.text = "🔒 " + L10n.Localizable.Call.Status.endToEndEncrypted
+        encryption.font = .systemFont(ofSize: 12, weight: .medium)
+        encryption.textColor = UIColor(white: 1, alpha: 0.7)
+        encryption.textAlignment = .center
+
+        [halo, avatar, name, accent, status, card, encryption, buttons].forEach {
+            $0.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview($0)
+        }
+        view.sendSubviewToBack(halo)
+
+        // iPad: Kreis, Name und Knöpfe als Block senkrecht mittig; iPhone: Kreis oben, Karte unten.
+        let block = UILayoutGuide()
+        view.addLayoutGuide(block)
+        NSLayoutConstraint.activate([
+            avatar.widthAnchor.constraint(equalToConstant: diameter),
+            avatar.heightAnchor.constraint(equalToConstant: diameter),
+            avatar.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            halo.centerXAnchor.constraint(equalTo: avatar.centerXAnchor),
+            halo.centerYAnchor.constraint(equalTo: avatar.centerYAnchor),
+            halo.widthAnchor.constraint(equalTo: avatar.widthAnchor, multiplier: 1.7),
+            halo.heightAnchor.constraint(equalTo: avatar.heightAnchor, multiplier: 1.7),
+            name.topAnchor.constraint(equalTo: avatar.bottomAnchor, constant: 36),
+            name.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor),
+            name.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor),
+            accent.topAnchor.constraint(equalTo: name.bottomAnchor, constant: 8),
+            accent.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            accent.widthAnchor.constraint(equalToConstant: 36),
+            accent.heightAnchor.constraint(equalToConstant: 2),
+            status.topAnchor.constraint(equalTo: accent.bottomAnchor, constant: 10),
+            status.leadingAnchor.constraint(equalTo: name.leadingAnchor),
+            status.trailingAnchor.constraint(equalTo: name.trailingAnchor),
+            card.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
+            card.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
+            card.widthAnchor.constraint(lessThanOrEqualToConstant: 560),
+            card.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            encryption.topAnchor.constraint(equalTo: card.topAnchor, constant: 14),
+            encryption.centerXAnchor.constraint(equalTo: card.centerXAnchor),
+            buttons.topAnchor.constraint(equalTo: encryption.bottomAnchor, constant: 14),
+            buttons.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 36),
+            buttons.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -36),
+            buttons.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -16),
+            block.topAnchor.constraint(equalTo: avatar.topAnchor),
+            block.bottomAnchor.constraint(equalTo: card.bottomAnchor)
+        ])
+        if isPad {
+            NSLayoutConstraint.activate([
+                card.topAnchor.constraint(equalTo: status.bottomAnchor, constant: 48),
+                block.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor)
+            ])
+        } else {
+            NSLayoutConstraint.activate([
+                card.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12),
+                avatar.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor, constant: -110)
+            ])
+        }
+
+        if case .ended = kind {
+            closeTimer = Timer.scheduledTimer(withTimeInterval: 2.5, repeats: false) { [weak self] _ in
+                self?.close()
+            }
+        }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        halo.circleDiameter = avatar.bounds.width
+    }
+
+    private static func format(_ duration: TimeInterval) -> String {
+        let seconds = Int(duration.rounded())
+        return String(format: "%02d:%02d", seconds / 60, seconds % 60)
+    }
+
+    private func close(completion: (() -> Void)? = nil) {
+        closeTimer?.invalidate()
+        closeTimer = nil
+        guard presentingViewController != nil else { completion?(); return }
+        dismiss(animated: true, completion: completion)
+    }
+
+    private func callBack() {
+        let conversation = conversation
+        close { conversation.startAudioCall() }
+    }
+
+    private func openChat() {
+        let conversation = conversation
+        close { ZClientViewController.shared?.showConversation(conversation, at: nil) }
+    }
+}

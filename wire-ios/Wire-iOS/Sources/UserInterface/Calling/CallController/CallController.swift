@@ -37,6 +37,8 @@ final class CallController: NSObject {
     }
 
     private var dateOfLastErrorAlertByConversationId = [AVSIdentifier: Date]()
+    /// Nova E2E (Variante D): Beginn verbundener Anrufe für „Anruf beendet · mm:ss“.
+    private var novaCallStart = [UUID: Date]()
     private var alertDebounceInterval: TimeInterval { 15 * .oneMinute  }
 
     // MARK: - Init
@@ -170,10 +172,46 @@ extension CallController: WireCallCenterCallStateObserver {
     ) {
 
         presentUnsupportedVersionAlertIfNecessary(callState: callState)
+        novaHandleCallEnd(callState: callState, conversation: conversation, previousCallState: previousCallState)
         presentSecurityDegradedAlertIfNecessary(for: conversation, callState: callState) { continueCall in
             if continueCall {
                 self.updateActiveCallPresentationState()
             }
+        }
+    }
+
+    /// Nova E2E (Variante D · Halo+Orbit, Joe 01.12.2026): nach einem 1:1-Anruf „Anruf beendet“ (2,5 s) bzw. nach einem
+    /// nicht angenommenen eingehenden Anruf „Verpasster Anruf“ (bleibt stehen). Nur bei aktiver App, nie in Gruppen.
+    private func novaHandleCallEnd(callState: CallState, conversation: ZMConversation, previousCallState: CallState?) {
+        guard let id = conversation.remoteIdentifier else { return }
+        if case .established = callState, novaCallStart[id] == nil {
+            novaCallStart[id] = conversation.voiceChannel?.callStartDate ?? Date()
+        }
+        guard case let .terminating(reason) = callState else { return }
+        let start = novaCallStart.removeValue(forKey: id)
+        guard conversation.conversationType == .oneOnOne,
+              let user = conversation.connectedUser,
+              UIApplication.shared.applicationState == .active else { return }
+        let kind: NovaCallEndedViewController.Kind
+        switch previousCallState {
+        case .established?, .establishedDataChannel?:
+            kind = .ended(duration: start.map { Date().timeIntervalSince($0) })
+        case .incoming?:
+            // Nur wirklich verpasst (Anrufer hat aufgelegt / keine Antwort) – nicht selbst abgelehnt oder anderswo angenommen.
+            guard reason == .canceled || reason == .timeout else { return }
+            kind = .missed(at: Date())
+        default:
+            return
+        }
+        let userSession = userSession
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            guard UIApplication.shared.applicationState == .active,
+                  let top = UIApplication.shared.topmostViewController(onlyFullScreen: false),
+                  !(top is NovaCallEndedViewController) else { return }
+            top.present(
+                NovaCallEndedViewController(conversation: conversation, user: user, kind: kind, userSession: userSession),
+                animated: true
+            )
         }
     }
 

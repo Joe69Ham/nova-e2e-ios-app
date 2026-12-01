@@ -2370,3 +2370,7 @@
 "nova.call.quick.text" = "Schreib mir bitte.";
 "nova.call.quick.custom" = "Eigene Nachricht …";
 "nova.call.quick.send" = "Senden";
+"nova.call.ended" = "Anruf beendet";
+"nova.call.missed" = "Verpasster Anruf";
+"nova.call.callback" = "Zurückrufen";
+"nova.call.close" = "Schließen";

@@ -2372,3 +2372,7 @@ to reset this device and log in again";
 "nova.call.quick.text" = "Please text me.";
 "nova.call.quick.custom" = "Custom message …";
 "nova.call.quick.send" = "Send";
+"nova.call.ended" = "Call ended";
+"nova.call.missed" = "Missed call";
+"nova.call.callback" = "Call back";
+"nova.call.close" = "Close";
