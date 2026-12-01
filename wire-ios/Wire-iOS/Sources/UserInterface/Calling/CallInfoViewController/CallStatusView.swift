@@ -137,7 +137,12 @@ final class CallStatusView: UIView {
     private func applyForeground() {
         let color = UIColor.white
         titleLabel.textColor = color
-        subtitleLabel.textColor = color
+        // Grok MITTEL 7 / Variante D: laufende Anrufzeit in Türkis, sonst Weiß.
+        if case .established = configuration.state {
+            subtitleLabel.textColor = IconLabelButton.novaTurquoise
+        } else {
+            subtitleLabel.textColor = color
+        }
         encryptionLabel.textColor = color.withAlphaComponent(0.78)
         lockView.tintColor = color.withAlphaComponent(0.78)
         bitrateLabel.textColor = color

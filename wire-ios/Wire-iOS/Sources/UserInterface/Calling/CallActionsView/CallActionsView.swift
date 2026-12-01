@@ -79,6 +79,8 @@ final class CallActionsView: UIView {
 
     private func setupViews() {
         setupSegmentedView()
+        // Grok MITTEL 7: Stumm aktiv = weiß (isSelected heißt hier „Mikrofon an“).
+        microphoneButton.novaActiveState = .normal
         cameraButtonDisabled.addGestureRecognizer(videoButtonDisabledTapRecognizer!)
         topStackView.distribution = .equalSpacing
         topStackView.spacing = 18
@@ -300,6 +302,7 @@ final class CallActionsView: UIView {
             .toggleSpeakerOn
         acceptCallButton.accessibilityLabel = Label.acceptCall
         endCallButton.accessibilityLabel = input.callState.canAccept ? Label.rejectCall : Label.terminateCall
+        messageButton.accessibilityLabel = messageButton.subtitleTransformLabel.text // Grok MITTEL 7
         cameraButtonDisabled.accessibilityLabel = Label.toggleVideoOn
         cameraButton.accessibilityLabel = input.mediaState.isSendingVideo ? Label.toggleVideoOff : Label.toggleVideoOn
         flipCameraButton.accessibilityLabel = input.cameraType == .front ? Label.switchToBackCamera : Label

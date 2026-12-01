@@ -58,6 +58,14 @@ class IconLabelButton: ButtonWithLargerHitArea {
         }
     }
 
+    /// Variante D (Grok MITTEL 7): „aktiv“ = weißer Kreis mit dunklem Symbol. Beim Mikrofon heißt
+    /// `isSelected` „Mikrofon an“; aktiv (stumm) ist dort der Normalzustand – daher `.normal` setzen.
+    var novaActiveState: UIControl.State = .selected {
+        didSet { updateState() }
+    }
+
+    private static let novaDarkIcon = UIColor(red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: 1)
+
     init(input: IconLabelButtonInput, iconSize: StyleKitIcon.Size = .tiny) {
         super.init()
         setupViews()
@@ -188,17 +196,23 @@ class IconLabelButton: ButtonWithLargerHitArea {
         setTitleColor(label.withAlphaComponent(0.4), for: .disabledAndSelected)
         subtitleTransformLabel.textColor = label
 
-        iconButton.setIconColor(.white, for: .normal)
-        iconButton.setIconColor(.white, for: .selected)
-        iconButton.setIconColor(UIColor.white.withAlphaComponent(0.4), for: .disabled)
-        iconButton.setIconColor(UIColor.white.withAlphaComponent(0.4), for: .disabledAndSelected)
-
-        iconButton.setBackgroundImageColor(glassFill(highlighted: false), for: .normal)
-        iconButton.setBackgroundImageColor(glassFill(highlighted: true), for: .selected)
-        iconButton.setBackgroundImageColor(glassFill(highlighted: false), for: .disabled)
-        iconButton.setBackgroundImageColor(glassFill(highlighted: true), for: .disabledAndSelected)
-        iconButton.setBackgroundImageColor(glassFill(highlighted: true), for: .highlighted)
-        iconButton.setBackgroundImageColor(glassFill(highlighted: true), for: .selectedAndHighlighted)
+        let iconStates: [UIControl.State] = [.normal, .selected, .highlighted, .selectedAndHighlighted]
+        for state in iconStates {
+            iconButton.setIconColor(isNovaActive(state) ? Self.novaDarkIcon : .white, for: state)
+            let highlighted = state.contains(.highlighted)
+            iconButton.setBackgroundImageColor(
+                isNovaActive(state) ? UIColor(white: 1, alpha: highlighted ? 0.8 : 1) : glassFill(highlighted: highlighted),
+                for: state
+            )
+        }
+        for state in [UIControl.State.disabled, .disabledAndSelected] {
+            iconButton.setIconColor(
+                (isNovaActive(state) ? Self.novaDarkIcon : .white).withAlphaComponent(0.4), for: state
+            )
+            iconButton.setBackgroundImageColor(
+                isNovaActive(state) ? UIColor(white: 1, alpha: 0.4) : glassFill(highlighted: false), for: state
+            )
+        }
 
         let states: [UIControl.State] = [
             .normal, .selected, .disabled, .highlighted, .disabledAndSelected, .selectedAndHighlighted
@@ -219,8 +233,8 @@ class IconLabelButton: ButtonWithLargerHitArea {
     }
 
     /// Grok MITTEL 10: einmal zeichnen statt bei jeder Zustandsänderung.
-    private static let novaGradientNormal = novaGradientImage(dimmed: false)
-    private static let novaGradientPressed = novaGradientImage(dimmed: true)
+    static let novaGradientNormal = novaGradientImage(dimmed: false)
+    static let novaGradientPressed = novaGradientImage(dimmed: true)
 
     private static func novaGradientImage(dimmed: Bool) -> UIImage {
         let size = CGSize(width: 84, height: 84)
@@ -236,6 +250,13 @@ class IconLabelButton: ButtonWithLargerHitArea {
                 context.fill(CGRect(origin: .zero, size: size))
             }
         }
+    }
+
+    /// Nur neutrale Glasknöpfe werden „aktiv weiß“; Annehmen/Ablehnen bleiben farbig.
+    private func isNovaActive(_ state: UIControl.State) -> Bool {
+        guard glassTone == .neutral else { return false }
+        let selected = state.contains(.selected)
+        return novaActiveState == .normal ? !selected : selected
     }
 
     private func glassFill(highlighted: Bool) -> UIColor {

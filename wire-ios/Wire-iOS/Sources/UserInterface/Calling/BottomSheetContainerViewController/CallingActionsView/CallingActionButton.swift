@@ -88,19 +88,23 @@ class CallingActionButton: IconLabelButton {
 final class EndCallButton: CallingActionButton {
 
     override func apply(_ configuration: CallActionAppearance) {
-        let redColor = SemanticColors.Button.backgroundLikeHighlighted
-        setTitleColor(SemanticColors.Button.textCallingNormal, for: .normal)
-        iconButton.setIconColor(SemanticColors.View.backgroundDefaultWhite, for: .normal)
-        iconButton.setBackgroundImageColor(redColor, for: .normal)
+        // Variante D: Ablehnen/Auflegen in Nova-Rot, Beschriftung Weiß 85 %.
+        setTitleColor(UIColor(white: 1, alpha: 0.85), for: .normal)
+        iconButton.borderWidth = 0
+        iconButton.setIconColor(.white, for: .normal)
+        iconButton.setBackgroundImageColor(Self.novaRed, for: .normal)
+        iconButton.setBackgroundImageColor(Self.novaRed.withAlphaComponent(0.8), for: .highlighted)
     }
 }
 
 final class PickUpButton: CallingActionButton {
 
     override func apply(_ configuration: CallActionAppearance) {
-        let greenColor = SemanticColors.Button.backgroundPickUp
-        setTitleColor(SemanticColors.Label.textDefault, for: .normal)
-        iconButton.setIconColor(SemanticColors.View.backgroundDefaultWhite, for: .normal)
-        iconButton.setBackgroundImageColor(greenColor, for: .normal)
+        // Grok MITTEL 7: „Mit Video“/„Annehmen“ im Verlauf Türkis → Blau statt Grün (wie der Audio-Knopf).
+        setTitleColor(UIColor(white: 1, alpha: 0.85), for: .normal)
+        iconButton.borderWidth = 0
+        iconButton.setIconColor(.white, for: .normal)
+        iconButton.setBackgroundImage(Self.novaGradientNormal, for: .normal)
+        iconButton.setBackgroundImage(Self.novaGradientPressed, for: .highlighted)
     }
 }
