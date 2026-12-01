@@ -475,6 +475,11 @@ final class CallViewController: UIViewController {
         )
 
         callInfoRootViewController.configuration = callInfoConfiguration
+        // Testrunde 2 (Joe): Knöpfe blenden nie aus → das Raster gilt als „bedeckt“, sonst bleiben der abgedunkelte
+        // Hinweis „Schlechte Verbindung“ oben und das Namensschild „Lena“ unter der Karte sichtbar.
+        if isOverlayEnabled, Self.novaKeepsControlsVisible {
+            callGridViewController.isCovered = isOverlayVisible
+        }
         callGridConfiguration = CallGridConfiguration(voiceChannel: voiceChannel)
         callGridViewController.configuration = callGridConfiguration
         updateOverlayAfterStateChanged()
