@@ -53,6 +53,7 @@ final class CallActionsView: UIView {
     /// Variante D: Glas-Karte hinter den Knöpfen mit „Ende-zu-Ende-verschlüsselt“ oben (immer sichtbar).
     private let novaCardView = UIView()
     private let novaEncryptionLabel = UILabel()
+    private var novaEncryptionText: NSAttributedString?
 
     private var allButtons: [UIButton] {
         [microphoneButton, cameraButton, speakerButton, flipCameraButton, endCallButton, messageButton, acceptCallButton]
@@ -99,6 +100,7 @@ final class CallActionsView: UIView {
         lock.bounds = CGRect(x: 0, y: -1, width: 9, height: 11)
         let encryption = NSMutableAttributedString(attachment: lock)
         encryption.append(NSAttributedString(string: "  " + L10n.Localizable.Call.Status.endToEndEncrypted))
+        novaEncryptionText = encryption
         novaEncryptionLabel.attributedText = encryption
         novaEncryptionLabel.font = .systemFont(ofSize: 12, weight: .medium)
         novaEncryptionLabel.textColor = UIColor(white: 1, alpha: 0.7)
@@ -249,6 +251,12 @@ final class CallActionsView: UIView {
     // Single entry point for all state changes.
     // All side effects should be started from this method.
     func update(with input: CallActionsViewInputType) {
+        // Grok R3 HOCH 2: im Video steht E2E oben links unter Name/Zeit – in der Karte nicht doppelt (leerer Text
+        // statt isHidden, damit die Zeile keinen Platz belegt).
+        let showCardEncryption = !input.isVideoCall
+        if showCardEncryption != (novaEncryptionLabel.attributedText != nil) {
+            novaEncryptionLabel.attributedText = showCardEncryption ? novaEncryptionText : nil
+        }
         self.input = input
         speakersAllSegmentedView.isHidden = !input.allowPresentationModeUpdates
         speakersAllSegmentedView.setSelected(true, forItemAt: input.videoGridPresentationMode.index)

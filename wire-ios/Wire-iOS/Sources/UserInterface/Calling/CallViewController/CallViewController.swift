@@ -477,8 +477,15 @@ final class CallViewController: UIViewController {
         callInfoRootViewController.configuration = callInfoConfiguration
         // Testrunde 2 (Joe): Knöpfe blenden nie aus → das Raster gilt als „bedeckt“, sonst bleiben der abgedunkelte
         // Hinweis „Schlechte Verbindung“ oben und das Namensschild „Lena“ unter der Karte sichtbar.
+        // Grok R3 MITTEL 6: nur im Video – im Audioanruf bleibt der Hinweis „Schlechte Verbindung“ sichtbar.
         if isOverlayEnabled, Self.novaKeepsControlsVisible {
-            callGridViewController.isCovered = isOverlayVisible
+            callGridViewController.isCovered = isOverlayVisible && callInfoConfiguration.isVideoCall
+        } else if !isOverlayEnabled, voiceChannel.conversation?.conversationType == .oneOnOne {
+            // Grok R3 HOCH 2: 1:1-Video im unteren Blatt (als Video gestartet) – Name/Zeit/E2E stehen in der Kopfzeile,
+            // daher keine Namensschilder und kein abgedunkelter Hinweis auf den Kacheln. Gruppen bleiben unverändert.
+            var established = false
+            if case .established = callInfoConfiguration.state { established = true }
+            callGridViewController.isCovered = established && callInfoConfiguration.isVideoCall
         }
         callGridConfiguration = CallGridConfiguration(voiceChannel: voiceChannel)
         callGridViewController.configuration = callGridConfiguration
