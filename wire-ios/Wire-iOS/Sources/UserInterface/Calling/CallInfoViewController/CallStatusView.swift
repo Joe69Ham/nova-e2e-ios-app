@@ -34,6 +34,7 @@ final class CallStatusView: UIView {
 
     private let titleLabel = UILabel()
     private let subtitleLabel = UILabel()
+    private let novaAccentLine = UIView()
     private let encryptionStack = UIStackView()
     private let lockView = UIImageView()
     private let encryptionLabel = UILabel()
@@ -88,7 +89,18 @@ final class CallStatusView: UIView {
         encryptionStack.addArrangedSubview(lockView)
         encryptionStack.addArrangedSubview(encryptionLabel)
 
-        [titleLabel, subtitleLabel, encryptionStack].forEach(stackView.addArrangedSubview)
+        // Variante D: türkise Akzentlinie (36 × 2 pt) unter dem Namen, wie im Entwurf und auf dem Endbildschirm.
+        novaAccentLine.backgroundColor = IconLabelButton.novaTurquoise
+        novaAccentLine.layer.cornerRadius = 1
+        novaAccentLine.isAccessibilityElement = false
+        novaAccentLine.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            novaAccentLine.widthAnchor.constraint(equalToConstant: 36),
+            novaAccentLine.heightAnchor.constraint(equalToConstant: 2)
+        ])
+        [titleLabel, novaAccentLine, subtitleLabel, encryptionStack].forEach(stackView.addArrangedSubview)
+        stackView.setCustomSpacing(8, after: titleLabel)
+        stackView.setCustomSpacing(10, after: novaAccentLine)
         // Variante D: „Ende-zu-Ende-verschlüsselt“ steht jetzt oben in der Glas-Karte der Knöpfe (CallActionsView).
         encryptionStack.isHidden = true
         [titleLabel, subtitleLabel, bitrateLabel, encryptionLabel].forEach {
