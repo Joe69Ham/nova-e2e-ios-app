@@ -80,7 +80,8 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
     private let statusViewController: CallStatusViewController
     private let accessoryViewController: CallAccessoryViewController
     private let actionsView = CallActionsView()
-    private var arrangedForAudioHero: Bool?
+    /// (Audio-Kreis, iPad-Block mittig) – zuletzt angeordnet.
+    private var arrangedForAudioHero: (hero: Bool, centered: Bool)?
     private var spacerBalance: NSLayoutConstraint?
     var onAudioHeroImageChange: ((UIImage?) -> Void)?
 
@@ -136,6 +137,7 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
 
         updateAccessoryView()
         updateCallChrome()
+        updateArrangement()
     }
 
     private func setupViews() {
@@ -211,8 +213,12 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
 
     private func updateArrangement() {
         let audioHero = !configuration.isVideoCall
-        guard arrangedForAudioHero != audioHero else { return }
-        arrangedForAudioHero = audioHero
+        // Variante D: auf dem iPad bilden Kreis, Name und Knöpfe einen Block in der senkrechten Mitte
+        // (Knöpfe direkt unter dem Namen, Ausgleich oben und unten gleich groß). iPhone unverändert.
+        let centered = audioHero && NovaCallLayout.prefersLarge(traitCollection)
+            && traitCollection.verticalSizeClass != .compact
+        if let arranged = arrangedForAudioHero, arranged.hero == audioHero, arranged.centered == centered { return }
+        arrangedForAudioHero = (audioHero, centered)
 
         stackView.arrangedSubviews.forEach { stackView.removeArrangedSubview($0) }
         if audioHero {
@@ -223,10 +229,15 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
             [topSpacer, bottomSpacer].forEach { $0.removeFromSuperview() }
         }
 
-        let arranged: [UIView] = audioHero
-            ? [topSpacer, accessoryViewController.view, statusViewController.view, bottomSpacer, actionsView]
-            : [statusViewController.view, accessoryViewController.view, actionsView]
+        let arranged: [UIView] = if centered {
+            [topSpacer, accessoryViewController.view, statusViewController.view, actionsView, bottomSpacer]
+        } else if audioHero {
+            [topSpacer, accessoryViewController.view, statusViewController.view, bottomSpacer, actionsView]
+        } else {
+            [statusViewController.view, accessoryViewController.view, actionsView]
+        }
         arranged.forEach(stackView.addArrangedSubview)
+        stackView.setCustomSpacing(centered ? 48 : Self.stackSpacing, after: statusViewController.view)
         spacerBalance?.isActive = audioHero
         topSpacer.isHidden = !audioHero
         bottomSpacer.isHidden = !audioHero
