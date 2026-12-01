@@ -142,10 +142,14 @@ final class CallParticipantDetailsView: RoundedBlurView {
 
         switch microphoneIconStyle {
         case .unmutedPulsing:
-            labelsContainerView.backgroundColor = UIColor.accent()
+            // Variante D: Sprecher in Türkis statt Akzentfarbe.
+            labelsContainerView.backgroundColor = IconLabelButton.novaTurquoise
             nameLabel.textColor = SemanticColors.Label.textDefaultWhite
         case .muted:
             makeMicrophone(hidden: false)
+            // Variante D: stumm = rotes Symbol (nur in den Kacheln, Teilnehmerliste unverändert).
+            microphoneImageView.tintColor = IconLabelButton.novaRed
+            microphoneIconView.tintColor = IconLabelButton.novaRed
         case .unmuted, .hidden:
             break
         }

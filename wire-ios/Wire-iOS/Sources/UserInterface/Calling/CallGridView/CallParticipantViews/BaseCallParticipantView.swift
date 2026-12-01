@@ -162,11 +162,12 @@ class BaseCallParticipantView: OrientableView {
         avatarView.userSession = userSession
         userDetailsView.alpha = 1
 
-        layer.cornerRadius = 3
+        // Variante D: abgerundete Kacheln (14 pt) wie die Glaskarte.
+        layer.cornerRadius = 14
         layer.masksToBounds = true
         borderLayer.borderColor = SemanticColors.View.backgroundDefaultWhite.cgColor
         borderLayer.borderWidth = 5.0
-        borderLayer.cornerRadius = 3
+        borderLayer.cornerRadius = 14
         layer.insertSublayer(borderLayer, above: layer)
     }
 
@@ -250,8 +251,9 @@ class BaseCallParticipantView: OrientableView {
     private func updateBorderStyle() {
         let showBorderForActiveSpeaker = shouldShowActiveSpeakerFrame && stream.isParticipantUnmutedAndSpeakingNow
 
+        // Variante D: Sprecher mit Türkis-Rahmen.
         layer.borderWidth = showBorderForActiveSpeaker ? 2 : 0
-        layer.borderColor = showBorderForActiveSpeaker ? UIColor.accent().cgColor : UIColor.clear.cgColor
+        layer.borderColor = showBorderForActiveSpeaker ? IconLabelButton.novaTurquoise.cgColor : UIColor.clear.cgColor
         borderLayer.isHidden = !showBorderForActiveSpeaker
     }
 
