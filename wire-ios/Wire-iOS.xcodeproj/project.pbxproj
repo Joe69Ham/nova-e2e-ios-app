@@ -549,6 +549,7 @@
 				Calling/ActiveCallRouterTests.swift,
 				Calling/Analytics/CallEndedAnalyticsControllerTests.swift,
 				Calling/CallActionsViewSnapshotTests.swift,
+				Calling/NovaAnrufGalerieTests.swift,
 				Calling/CallGridViewControllerSnapshotTests.swift,
 				Calling/CallHapticsControllerTests.swift,
 				Calling/CallInfoConfigurationTests.swift,
