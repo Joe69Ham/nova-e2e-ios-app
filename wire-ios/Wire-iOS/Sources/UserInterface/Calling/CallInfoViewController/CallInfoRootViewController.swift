@@ -52,6 +52,23 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
         return view
     }()
 
+    /// Variante D: Zeile „END-TO-END ENCRYPTED“ unter der Wortmarke (die Grafik enthält nur „Nova E²E“).
+    private let novaTagline: UILabel = {
+        let label = UILabel()
+        label.attributedText = NSAttributedString(
+            string: "END-TO-END ENCRYPTED",
+            attributes: [
+                .font: UIFont.systemFont(ofSize: 10, weight: .semibold),
+                .kern: 2.4,
+                .foregroundColor: UIColor(white: 1, alpha: 0.55)
+            ]
+        )
+        label.textAlignment = .center
+        label.isAccessibilityElement = false // E2E wird in der Glaskarte vorgelesen
+        label.isUserInteractionEnabled = false
+        return label
+    }()
+
     private weak var participantsViewController: CallParticipantsListViewController?
 
     var context: Context = .overview {
@@ -108,6 +125,8 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
         view.addSubview(audioBackdrop)
         novaWordmark.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(novaWordmark)
+        novaTagline.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(novaTagline)
         addToSelf(contentNavigationController)
         addToSelf(callDegradationController)
         contentController.delegate = self
@@ -134,7 +153,9 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
             novaWordmark.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 6),
             novaWordmark.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             novaWordmark.heightAnchor.constraint(equalToConstant: 34),
-            novaWordmark.widthAnchor.constraint(equalToConstant: 135)
+            novaWordmark.widthAnchor.constraint(equalToConstant: 135),
+            novaTagline.topAnchor.constraint(equalTo: novaWordmark.bottomAnchor, constant: 4),
+            novaTagline.centerXAnchor.constraint(equalTo: view.centerXAnchor)
         ])
     }
 
@@ -152,6 +173,7 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
         let showAudioBackdrop = !configuration.isVideoCall
         audioBackdrop.isHidden = !showAudioBackdrop
         novaWordmark.isHidden = !showAudioBackdrop || traitCollection.verticalSizeClass == .compact
+        novaTagline.isHidden = novaWordmark.isHidden
         if !showAudioBackdrop {
             audioBackdrop.setHeroImage(nil)
         }
