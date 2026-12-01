@@ -327,14 +327,16 @@ final class CallViewController: UIViewController {
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         let large = NovaCallLayout.prefersLarge(traitCollection)
-        if traitCollection.verticalSizeClass == .compact || !callInfoConfiguration.isVideoCall
+        // Nicht `isVideoCall`: vor dem Verbinden meldet die Konfiguration „kein Video“ (Kamera bleibt aus, Datenschutz-Fix),
+        // der Nachbau wurde dadurch nie gebaut (Messung 01.12.). Maßgeblich ist der Video-Bildschirm (kein Audio-Overlay).
+        if traitCollection.verticalSizeClass == .compact || isOverlayEnabled
             || phoneHeroReference?.large != large && phoneHeroReference != nil {
             removePhoneHeroReference()
         }
         guard phoneHeroReference == nil,
               establishingCallStatusView.superview != nil,
               voiceChannel.conversation?.conversationType == .oneOnOne,
-              callInfoConfiguration.isVideoCall,
+              !isOverlayEnabled,
               traitCollection.verticalSizeClass != .compact,
               let container = parent as? CallingBottomSheetViewController else { return }
 
