@@ -57,6 +57,8 @@ class CallQualityController: NSObject {
     /// The range of scores where we consider the call quality is not satisfying.
     let callQualityRejectionRange = 1 ... 2
 
+    static let novaSurveyDisabled = true
+
     /// The minimum duration for calls to trigger a survey.
     let miminumSignificantCallDuration: TimeInterval = 0
 
@@ -110,6 +112,9 @@ class CallQualityController: NSObject {
 
     /// Presents the call quality survey after a successful call.
     private func handleCallSuccess(callStartDate: Date, callEndDate: Date) {
+        // Nova E2E (Joe 02.12.2026): Umfrage abgeschaltet – Ergebnis ginge an WireAnalytics (Weitergabe unklar).
+        // Kein Anzeigen, kein Senden, auch kein „nicht angezeigt“-Ereignis. Nach dem Anruf kommt „Anruf beendet“.
+        guard !Self.novaSurveyDisabled else { return }
         let callDuration = callEndDate.timeIntervalSince(callStartDate)
 
         guard callDuration >= miminumSignificantCallDuration else {
