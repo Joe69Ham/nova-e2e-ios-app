@@ -233,6 +233,15 @@ final class EstablishingCallStatusView: UIView {
 
     func updateState(state: CallStatusViewState) {
         callStateLabel.text = state.displayString
+        // Grok NIEDRIG 12: Orbit nur beim Klingeln/Verbinden, danach ruhiger Ring.
+        switch state {
+        case .ringingIncoming, .ringingOutgoing, .connecting:
+            halo.mode = .ringing
+        case .terminating:
+            halo.mode = .dimmed
+        default:
+            halo.mode = .active
+        }
     }
 
     func setProfileImage(hidden: Bool) {

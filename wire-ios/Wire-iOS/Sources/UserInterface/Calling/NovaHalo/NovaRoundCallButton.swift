@@ -64,7 +64,10 @@ final class NovaRoundCallButton: UIControl {
     private let feedback = UIImpactFeedbackGenerator(style: .light)
 
     private let labelSpacing: CGFloat = 8
-    private let labelHeight: CGFloat = 16
+    /// Grok NIEDRIG 11: Zeilenhöhe folgt der (gedeckelten) Dynamic-Type-Schrift.
+    private var labelHeight: CGFloat { ceil(caption.font.lineHeight) }
+    /// Beschriftung darf seitlich über den Kreis hinausragen („Zurückrufen“, „Lautsprecher“).
+    private let captionOverhang: CGFloat = 10
 
     private var diameter: CGFloat {
         if traitCollection.horizontalSizeClass == .regular {
@@ -116,7 +119,8 @@ final class NovaRoundCallButton: UIControl {
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
-        if previousTraitCollection?.horizontalSizeClass != traitCollection.horizontalSizeClass {
+        if previousTraitCollection?.horizontalSizeClass != traitCollection.horizontalSizeClass
+            || previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
             invalidateIntrinsicContentSize()
             setNeedsLayout()
         }
@@ -140,9 +144,9 @@ final class NovaRoundCallButton: UIControl {
         pressOverlay.frame = circle.bounds
 
         caption.frame = CGRect(
-            x: bounds.minX,
+            x: bounds.minX - captionOverhang,
             y: bounds.minY + diameter + labelSpacing,
-            width: bounds.width,
+            width: bounds.width + 2 * captionOverhang,
             height: labelHeight
         )
     }
@@ -201,7 +205,11 @@ final class NovaRoundCallButton: UIControl {
 
         caption.isUserInteractionEnabled = false
         caption.isAccessibilityElement = false
-        caption.font = .systemFont(ofSize: 12, weight: .medium)
+        caption.font = UIFontMetrics(forTextStyle: .caption1)
+            .scaledFont(for: .systemFont(ofSize: 12, weight: .medium), maximumPointSize: 16)
+        caption.adjustsFontForContentSizeCategory = true
+        caption.adjustsFontSizeToFitWidth = true
+        caption.minimumScaleFactor = 0.7
         caption.textColor = UIColor(white: 1, alpha: 0.85)
         caption.textAlignment = .center
         caption.numberOfLines = 1
