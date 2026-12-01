@@ -49,6 +49,10 @@ final class CallActionsView: UIView {
     private let secondBottomRowSpacer = UIView()
     private let acceptCallButton = IconLabelButton.acceptCall()
 
+    /// Variante D: Glas-Karte hinter den Knöpfen mit „Ende-zu-Ende-verschlüsselt“ oben (immer sichtbar).
+    private let novaCardView = UIView()
+    private let novaEncryptionLabel = UILabel()
+
     private var allButtons: [UIButton] {
         [microphoneButton, cameraButton, speakerButton, flipCameraButton, endCallButton, acceptCallButton]
     }
@@ -82,10 +86,30 @@ final class CallActionsView: UIView {
         bottomStackView.spacing = 28
         verticalStackView.alignment = .center
         verticalStackView.spacing = 37
+        novaCardView.backgroundColor = UIColor(white: 1, alpha: 0.06)
+        novaCardView.layer.cornerRadius = 28
+        novaCardView.layer.borderWidth = 1
+        novaCardView.layer.borderColor = UIColor(white: 1, alpha: 0.10).cgColor
+        novaCardView.isUserInteractionEnabled = false
+        let lock = NSTextAttachment(image: UIImage(systemName: "lock.fill")?
+            .withTintColor(UIColor(white: 1, alpha: 0.7), renderingMode: .alwaysOriginal) ?? UIImage())
+        lock.bounds = CGRect(x: 0, y: -1, width: 9, height: 11)
+        let encryption = NSMutableAttributedString(attachment: lock)
+        encryption.append(NSAttributedString(string: "  " + L10n.Localizable.Call.Status.endToEndEncrypted))
+        novaEncryptionLabel.attributedText = encryption
+        novaEncryptionLabel.font = .systemFont(ofSize: 12, weight: .medium)
+        novaEncryptionLabel.textColor = UIColor(white: 1, alpha: 0.7)
+        novaEncryptionLabel.textAlignment = .center
+        novaEncryptionLabel.accessibilityLabel = L10n.Localizable.Call.Status.endToEndEncrypted
+        addSubview(novaCardView)
+        addSubview(novaEncryptionLabel)
         addSubview(verticalStackView)
-        [microphoneButton, cameraButton, flipCameraButton, speakerButton].forEach(topStackView.addArrangedSubview)
-        [firstBottomRowSpacer, endCallButton, secondBottomRowSpacer, acceptCallButton]
-            .forEach(bottomStackView.addArrangedSubview)
+        // Nova E2E (Variante D · Halo+Orbit, Joe 01.12.2026): alle Knöpfe in EINER Linie –
+        // Klingeln/laufend: Mikrofon · Lautsprecher · Kamera · (Wechseln) · Auflegen; eingehend: Ablehnen · Annehmen.
+        [microphoneButton, speakerButton, cameraButton, flipCameraButton, endCallButton, acceptCallButton]
+            .forEach(topStackView.addArrangedSubview)
+        [firstBottomRowSpacer, secondBottomRowSpacer].forEach(bottomStackView.addArrangedSubview)
+        bottomStackView.isHidden = true
         [speakersAllSegmentedView, topStackView].forEach(verticalStackView.addArrangedSubview)
         allButtons.forEach { $0.addTarget(self, action: #selector(performButtonAction), for: .touchUpInside) }
         addSubview(cameraButtonDisabled)
@@ -113,11 +137,17 @@ final class CallActionsView: UIView {
     }
 
     private func createConstraints() {
-        [verticalStackView, bottomStackView, cameraButtonDisabled, speakersAllSegmentedView].forEach {
+        [verticalStackView, bottomStackView, cameraButtonDisabled, speakersAllSegmentedView, novaCardView, novaEncryptionLabel].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         NSLayoutConstraint.activate([
-            verticalStackView.topAnchor.constraint(equalTo: topAnchor),
+            novaCardView.topAnchor.constraint(equalTo: topAnchor),
+            novaCardView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            novaCardView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
+            novaCardView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            novaEncryptionLabel.topAnchor.constraint(equalTo: novaCardView.topAnchor, constant: 14),
+            novaEncryptionLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
+            verticalStackView.topAnchor.constraint(equalTo: novaEncryptionLabel.bottomAnchor, constant: 14),
             verticalStackView.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 8),
             verticalStackView.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -8),
             verticalStackView.centerXAnchor.constraint(equalTo: centerXAnchor),
@@ -134,20 +164,17 @@ final class CallActionsView: UIView {
             speakersAllSegmentedView.heightAnchor.constraint(equalToConstant: 25)
         ])
 
+        // Variante D: nur noch eine Reihe – die zweite Reihe (bottomStackView) bleibt leer und ausgeblendet.
         regularConstraints = [
-            bottomStackView.topAnchor.constraint(equalTo: verticalStackView.bottomAnchor, constant: 40),
+            bottomStackView.topAnchor.constraint(equalTo: verticalStackView.bottomAnchor),
             bottomStackView.centerXAnchor.constraint(equalTo: centerXAnchor),
-            bottomStackView.widthAnchor.constraint(equalTo: verticalStackView.widthAnchor),
-            bottomStackView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            bottomStackView.heightAnchor.constraint(equalTo: endCallButton.heightAnchor)
+            verticalStackView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -16)
         ]
 
         compactConstraints = [
-            bottomStackView.topAnchor.constraint(equalTo: topStackView.topAnchor),
-            bottomStackView.heightAnchor.constraint(equalTo: endCallButton.heightAnchor),
-            bottomStackView.trailingAnchor.constraint(lessThanOrEqualTo: topStackView.leadingAnchor),
-            bottomStackView.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 40),
-            verticalStackView.bottomAnchor.constraint(equalTo: bottomAnchor)
+            bottomStackView.topAnchor.constraint(equalTo: verticalStackView.bottomAnchor),
+            bottomStackView.centerXAnchor.constraint(equalTo: centerXAnchor),
+            verticalStackView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -16)
         ]
     }
 
@@ -168,10 +195,17 @@ final class CallActionsView: UIView {
             block()
         }
 
-        bottomStackView.alignment = isCompact ? .trailing : .top
-        secondBottomRowSpacer.isHidden = isCompact
-        firstBottomRowSpacer.isHidden = isCompact || canAcceptCall
-        acceptCallButton.isHidden = isCompact || !canAcceptCall
+        // Variante D: eingehend nur Ablehnen · Annehmen, sonst Mikrofon · Lautsprecher · Kamera · (Wechseln) · Auflegen.
+        let sendingVideo = input?.mediaState.isSendingVideo ?? false
+        [microphoneButton, speakerButton, cameraButton].forEach { $0.isHidden = canAcceptCall }
+        cameraButtonDisabled.isHidden = canAcceptCall
+        flipCameraButton.isHidden = canAcceptCall || !sendingVideo
+        acceptCallButton.isHidden = !canAcceptCall
+        // Variante D: mit 5 Knöpfen kompakt (iPhone 64 pt, iPad 76 pt), sonst 72/84 pt.
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        let visibleCount = topStackView.arrangedSubviews.filter { !$0.isHidden }.count
+        let buttonWidth: CGFloat = visibleCount >= 5 ? (isPad ? 76 : 64) : (isPad ? 84 : 72)
+        allButtons.compactMap { $0 as? IconLabelButton }.forEach { $0.updateButtonWidth(width: buttonWidth) }
     }
 
     private var layoutSize: LayoutSize {

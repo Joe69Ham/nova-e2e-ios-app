@@ -27,7 +27,13 @@ protocol IconLabelButtonInput {
 }
 
 class IconLabelButton: ButtonWithLargerHitArea {
-    private static let width: CGFloat = 64
+    /// Nova E2E (Variante D · Halo+Orbit, Joe 01.12.2026): runde große Knöpfe zum Drücken – iPhone 72 pt, iPad 84 pt.
+    private static var width: CGFloat { UIDevice.current.userInterfaceIdiom == .pad ? 84 : 72 }
+
+    /// Variante D: Türkis → Blau (Annehmen, „Mit Video“, Zurückrufen) und Rot (Ablehnen, Auflegen).
+    static let novaTurquoise = UIColor(red: 63 / 255, green: 208 / 255, blue: 201 / 255, alpha: 1)
+    static let novaBlue = UIColor(red: 58 / 255, green: 123 / 255, blue: 1, alpha: 1)
+    static let novaRed = UIColor(red: 240 / 255, green: 84 / 255, blue: 95 / 255, alpha: 1)
 
     enum GlassTone: Equatable {
         case neutral
@@ -82,7 +88,7 @@ class IconLabelButton: ButtonWithLargerHitArea {
         blurView.layer.cornerRadius = IconLabelButton.width / 2
         blurView.isUserInteractionEnabled = false
         subtitleTransformLabel.translatesAutoresizingMaskIntoConstraints = false
-        subtitleTransformLabel.textTransform = .upper
+        subtitleTransformLabel.textTransform = .none // Variante D: „Ablehnen“, nicht „ABLEHNEN“
         subtitleTransformLabel.textAlignment = .center
         subtitleTransformLabel.adjustsFontSizeToFitWidth = true
         subtitleTransformLabel.minimumScaleFactor = 0.7
@@ -90,7 +96,7 @@ class IconLabelButton: ButtonWithLargerHitArea {
         subtitleTransformLabel.setContentHuggingPriority(.required, for: .horizontal)
         subtitleTransformLabel.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
         subtitleTransformLabel.isUserInteractionEnabled = false
-        titleLabel?.font = FontSpec(.small, .semibold).font!
+        titleLabel?.font = .systemFont(ofSize: 12, weight: .medium) // Variante D
         isAccessibilityElement = true
         accessibilityTraits = .button
         iconButton.isAccessibilityElement = false
@@ -170,9 +176,10 @@ class IconLabelButton: ButtonWithLargerHitArea {
     // The content of this method needs to be deleted and replaced with
     // what's in CallingActionButton
     func apply(_ configuration: CallActionAppearance) {
-        let border = UIColor(white: 1, alpha: 0.55)
-        let label = UIColor(white: 1, alpha: 0.9)
-        iconButton.borderWidth = 1
+        // Variante D: Glasrand dezent (Weiß 12 %), farbige Knöpfe ohne Rand, Beschriftung Weiß 85 %.
+        let border = UIColor(white: 1, alpha: glassTone == .neutral ? 0.12 : 0)
+        let label = UIColor(white: 1, alpha: 0.85)
+        iconButton.borderWidth = glassTone == .neutral ? 1 : 0
         blurView.isHidden = false
 
         setTitleColor(label, for: .normal)
@@ -196,20 +203,44 @@ class IconLabelButton: ButtonWithLargerHitArea {
             .normal, .selected, .disabled, .highlighted, .disabledAndSelected, .selectedAndHighlighted
         ]
         states.forEach { iconButton.setBorderColor(border, for: $0) }
-        blurView.isHidden = false
+        blurView.isHidden = glassTone != .neutral
         blurView.effect = UIBlurEffect(
             style: configuration.showBlur ? .systemUltraThinMaterialDark : .systemThinMaterialDark
         )
+        if glassTone == .accept {
+            // Variante D: Verlauf Türkis → Blau
+            let normal = Self.novaGradientImage(dimmed: false)
+            let pressed = Self.novaGradientImage(dimmed: true)
+            iconButton.setBackgroundImage(normal, for: .normal)
+            iconButton.setBackgroundImage(pressed, for: .highlighted)
+            iconButton.setBackgroundImage(pressed, for: .selectedAndHighlighted)
+        }
+    }
+
+    private static func novaGradientImage(dimmed: Bool) -> UIImage {
+        let size = CGSize(width: 84, height: 84)
+        return UIGraphicsImageRenderer(size: size).image { context in
+            let colors = [novaTurquoise.cgColor, novaBlue.cgColor] as CFArray
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
+                context.cgContext.drawLinearGradient(
+                    gradient, start: .zero, end: CGPoint(x: size.width, y: size.height), options: []
+                )
+            }
+            if dimmed {
+                UIColor(white: 0, alpha: 0.18).setFill()
+                context.fill(CGRect(origin: .zero, size: size))
+            }
+        }
     }
 
     private func glassFill(highlighted: Bool) -> UIColor {
         switch glassTone {
         case .neutral:
-            UIColor(white: 1, alpha: highlighted ? 0.32 : 0.16)
+            UIColor(white: 1, alpha: highlighted ? 0.24 : 0.10) // Variante D: Glas 10 %
         case .accept:
-            SemanticColors.Button.backgroundPickUp.withAlphaComponent(highlighted ? 0.72 : 0.5)
+            Self.novaTurquoise.withAlphaComponent(highlighted ? 0.8 : 1)
         case .decline:
-            SemanticColors.Button.backgroundHangUp.withAlphaComponent(highlighted ? 0.72 : 0.5)
+            Self.novaRed.withAlphaComponent(highlighted ? 0.8 : 1)
         }
     }
 

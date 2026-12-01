@@ -36,7 +36,8 @@ enum NovaCallLayout {
 
 final class UserImageViewContainer: UIView {
     private let userImageView: UserImageView
-    private let pulseRings = CallPulseRingsView()
+    /// Nova E2E (Variante D · Halo+Orbit): Verlaufsring, Lichthof und ASCII-Punktringe statt der alten Pulsringe.
+    private let halo = NovaHaloView()
     private let compactMaxSize: CGFloat
     private let yOffset: CGFloat
     private var centerYConstraint: NSLayoutConstraint!
@@ -105,9 +106,8 @@ final class UserImageViewContainer: UIView {
         userImageView.isAccessibilityElement = false
         userImageView.translatesAutoresizingMaskIntoConstraints = false
         userImageView.initialsColor = .white
-        pulseRings.translatesAutoresizingMaskIntoConstraints = false
-        pulseRings.isUserInteractionEnabled = false
-        addSubview(pulseRings)
+        halo.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(halo)
         addSubview(userImageView)
 
         let priority: Float = 249
@@ -145,10 +145,11 @@ final class UserImageViewContainer: UIView {
             userImageView.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor),
             maxWidthConstraint,
             maxHeightConstraint,
-            pulseRings.centerXAnchor.constraint(equalTo: userImageView.centerXAnchor),
-            pulseRings.centerYAnchor.constraint(equalTo: userImageView.centerYAnchor),
-            pulseRings.widthAnchor.constraint(equalTo: userImageView.widthAnchor),
-            pulseRings.heightAnchor.constraint(equalTo: userImageView.heightAnchor)
+            halo.centerXAnchor.constraint(equalTo: userImageView.centerXAnchor),
+            halo.centerYAnchor.constraint(equalTo: userImageView.centerYAnchor),
+            // Punktringe laufen bis 1,45× Radius nach außen – Fläche größer als der Kreis, ohne das Layout zu verändern.
+            halo.widthAnchor.constraint(equalTo: userImageView.widthAnchor, multiplier: 1.7),
+            halo.heightAnchor.constraint(equalTo: userImageView.heightAnchor, multiplier: 1.7)
         ])
     }
 
@@ -185,11 +186,12 @@ final class UserImageViewContainer: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        halo.circleDiameter = userImageView.bounds.width
         updatePulse()
     }
 
     func setCallChrome(enabled: Bool) {
-        userImageView.container.layer.borderWidth = enabled ? 2 : 0
+        userImageView.container.layer.borderWidth = 0 // Variante D: Verlaufsring (NovaHaloView) statt weißem Rand
         userImageView.container.layer.borderColor = UIColor(white: 1, alpha: 0.88).cgColor
         if enabled {
             userImageView.initialsColor = .white
@@ -202,7 +204,8 @@ final class UserImageViewContainer: UIView {
     }
 
     private func updatePulse() {
-        pulseRings.setActive(pulseWanted && !UIAccessibility.isReduceMotionEnabled)
+        // Reduce Motion behandelt NovaHaloView selbst (nur stehender Ring).
+        halo.mode = pulseWanted ? .ringing : .active
     }
 }
 
