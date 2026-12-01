@@ -387,18 +387,44 @@ final class CallViewController: UIViewController {
             ),
             stack.leadingAnchor.constraint(equalTo: container.view.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: container.view.trailingAnchor),
-            top.heightAnchor.constraint(equalTo: bottom.heightAnchor),
+            // Gemessen im echten Audio-Stapel (01.12.): der untere Abstandhalter bleibt 0, der obere nimmt den ganzen Rest –
+            // der Kreis hängt also von unten an Status und Knöpfen.
+            bottom.heightAnchor.constraint(equalToConstant: 0),
             hero.heightAnchor.constraint(equalToConstant: heroSize + 16)
         ])
         status.configuration = audioConfiguration
         UIView.performWithoutAnimation {
             actions.update(with: audioConfiguration)
         }
+        // Status und Knöpfe auf ihre kompakte Höhe festlegen (ohne Eigengröße dehnt der Stapel sonst die Knopfleiste statt
+        // der Abstandhalter); im echten Audio-Stapel sitzen beide kompakt, nur die Abstandhalter wachsen.
+        let statusHeight = status.view.heightAnchor.constraint(equalToConstant: 0).withPriority(.required - 1)
+        let actionsHeight = actions.heightAnchor.constraint(equalToConstant: 0).withPriority(.required - 1)
+        NSLayoutConstraint.activate([statusHeight, actionsHeight])
+        phoneHeroReferenceHeights = (statusHeight, actionsHeight, width)
+        updatePhoneHeroReferenceHeights()
         establishingCallStatusView.alignPhoneHero(to: hero, size: heroSize)
+    }
+
+    private var phoneHeroReferenceHeights: (status: NSLayoutConstraint, actions: NSLayoutConstraint, width: CGFloat)?
+
+    /// Kompakte Höhe von Status und Knöpfen des Nachbaus (ändert sich mit dem Anrufzustand, z. B. „Annehmen“).
+    private func updatePhoneHeroReferenceHeights() {
+        guard let reference = phoneHeroReference, let heights = phoneHeroReferenceHeights else { return }
+        let fit = { (v: UIView) -> CGFloat in
+            v.systemLayoutSizeFitting(
+                CGSize(width: heights.width, height: UIView.layoutFittingCompressedSize.height),
+                withHorizontalFittingPriority: .required,
+                verticalFittingPriority: .fittingSizeLevel
+            ).height
+        }
+        heights.status.constant = fit(reference.status.view)
+        heights.actions.constant = fit(reference.actions)
     }
 
     private func removePhoneHeroReference() {
         guard let reference = phoneHeroReference else { return }
+        phoneHeroReferenceHeights = nil
         establishingCallStatusView.restoreHeroPlacement()
         reference.status.willMove(toParent: nil)
         reference.stack.removeFromSuperview()
@@ -462,6 +488,7 @@ final class CallViewController: UIViewController {
         UIView.performWithoutAnimation {
             phoneHeroReference?.actions.update(with: NovaAudioReferenceConfiguration(base: configuration))
         }
+        updatePhoneHeroReferenceHeights()
         establishingCallStatusView.updateState(state: state)
         establishingCallStatusView.setTitle(title: configuration.title)
         guard establishingCallStatusView.superview == nil else { return }
