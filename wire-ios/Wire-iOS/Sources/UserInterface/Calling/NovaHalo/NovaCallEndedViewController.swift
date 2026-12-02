@@ -187,17 +187,18 @@ final class NovaCallEndedViewController: UIViewController {
             ])
         }
 
-        if case .ended = kind {
-            closeTimer = Timer.scheduledTimer(withTimeInterval: 2.5, repeats: false) { [weak self] _ in
-                self?.close(reason: "timer")
-            }
-        }
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         // Nachtest 02.12. (Mitte): Anzeigedauer aus dem App-Log messbar machen.
         WireLogger.calling.info("nova end screen: shown \(kindName)")
+        // Nachtest 02.12. (Mitte: nur 1,9 s sichtbar): 2,5 s ab Sichtbarkeit zählen, nicht ab dem Laden.
+        if case .ended = kind, closeTimer == nil, !isClosing {
+            closeTimer = Timer.scheduledTimer(withTimeInterval: 2.5, repeats: false) { [weak self] _ in
+                self?.close(reason: "timer")
+            }
+        }
     }
 
     private var kindName: String {

@@ -201,7 +201,17 @@ extension CallController: WireCallCenterCallStateObserver {
         default:
             break
         }
-        guard case let .terminating(reason) = callState else { return }
+        // Nachtest 02.12. (Mitte: 3 s bis „Anruf beendet“): Bei einem angenommenen Anruf ist „Medien gestoppt“ schon das
+        // Ende – nicht erst auf „terminating“ warten (kommt erst nach AVS' Aufräumen). Nur einmal (zweite Meldung leer).
+        var reason: CallClosedReason = .normal
+        switch callState {
+        case .mediaStopped where novaCallStart[id] != nil:
+            break
+        case let .terminating(closedReason):
+            reason = closedReason
+        default:
+            return
+        }
         let wasAnswered = novaCallStart.removeValue(forKey: id) != nil
         let talkStart = novaEstablished.removeValue(forKey: id)
         guard conversation.conversationType == .oneOnOne,
@@ -261,7 +271,9 @@ extension CallController: WireCallCenterCallStateObserver {
         kind: NovaCallEndedViewController.Kind,
         attempt: Int
     ) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+        // Nachtest 02.12.: kürzerer Takt (erster Versuch nach 0,1 s, dann alle 0,15 s) – Endbildschirm direkt nach dem
+        // Wegblenden des Anrufbildschirms; Wartegrenzen unverändert (~10 s bzw. ~60 s bei Dialog).
+        DispatchQueue.main.asyncAfter(deadline: .now() + (attempt == 0 ? 0.1 : 0.15)) { [weak self] in
             guard let self else { return }
             // Gerätetest 02.12.: nach eigenem Auflegen bleibt dieselbe Unterhaltung noch eine Weile „Prioritätsanruf“
             // (terminating) – nur ein ANDERER bzw. wieder laufender Anruf verhindert den Endbildschirm.
@@ -271,7 +283,7 @@ extension CallController: WireCallCenterCallStateObserver {
                 if sameCall {
                     if let state = priority.voiceChannel?.state {
                         switch state {
-                        case .terminating, .none: stillActive = false
+                        case .terminating, .mediaStopped, .none: stillActive = false
                         default: stillActive = true
                         }
                     } else {
@@ -292,7 +304,7 @@ extension CallController: WireCallCenterCallStateObserver {
             guard !top.containsCallScreen, !top.isBeingDismissed, !top.isBeingPresented,
                   !(top is UIAlertController) else {
                 // Grok R3 MITTEL 7: bei offenem Dialog (z. B. Sicherheitswarnung) länger warten (bis ~60 s).
-                if attempt < (top is UIAlertController ? 150 : 25) {
+                if attempt < (top is UIAlertController ? 400 : 66) {
                     novaPresentEndScreen(conversation: conversation, user: user, kind: kind, attempt: attempt + 1)
                 } else {
                     WireLogger.calling.info("nova end screen: gave up, top=\(type(of: top))")
