@@ -206,16 +206,17 @@ final class MLSDecryptionServiceTests: ZMConversationTestsBase {
             )
             XCTFail("expected bufferedFutureEpoch")
         } catch let error as MLSDecryptionService.MLSMessageDecryptionError {
-            XCTAssertEqual(error, .bufferedFutureEpoch)
+            XCTAssertEqual(error, .bufferedFutureEpoch(groupID: groupID))
         }
         XCTAssertFalse(NovaMLSFutureEpochSignal.shared.take(groupID))
     }
 
-    // Nova E2E (02.12.2026, Epochen-Fix): ohne Signal bleibt „nil“ ein leeres Ergebnis (wie bisher).
+    // Nova E2E (02.12.2026, Epochen-Fix): ohne (bzw. mit liegengebliebenem altem) Signal bleibt „nil“ ein leeres Ergebnis.
     func test_Decrypt_ReturnsEmptyResult_WhenExecutorReturnsNilWithoutFutureEpoch() async throws {
         // Given
         let groupID = MLSGroupID.random()
         let messageBytes = [UInt8](Data.random())
+        NovaMLSFutureEpochSignal.shared.record(groupID) // veraltet, aus einem früheren Aufruf
         mockMLSActionExecutor.mockDecryptMessage = { _, _ in nil }
 
         // When

@@ -1312,10 +1312,13 @@ public final class MLSService: MLSServiceInterface {
     }
 
     public func fetchAndRepairGroup(with groupID: MLSGroupID) async {
-        if let subgroupInfo = await subconversationGroupIDRepository.findSubgroupTypeAndParentID(for: groupID) {
-            await fetchAndRepairSubgroup(parentGroupID: subgroupInfo.parentID)
-        } else {
-            await fetchAndRepairParentGroup(with: groupID)
+        // Nova E2E (02.12.2026, Epochen-Fix): nur eine Reparatur je Gruppe gleichzeitig (sonst doppelter External Commit).
+        await launchGroupRepairTaskIfNotInProgress(for: groupID) {
+            if let subgroupInfo = await self.subconversationGroupIDRepository.findSubgroupTypeAndParentID(for: groupID) {
+                await self.fetchAndRepairSubgroup(parentGroupID: subgroupInfo.parentID)
+            } else {
+                await self.fetchAndRepairParentGroup(with: groupID)
+            }
         }
     }
 

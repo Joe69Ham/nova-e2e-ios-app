@@ -102,7 +102,7 @@ public final class MLSDecryptionService: MLSDecryptionServiceInterface {
         case wrongEpoch
         /// Nova E2E (02.12.2026): CoreCrypto hat die Nachricht für eine zukünftige Epoche gepuffert – das Gerät liegt
         /// möglicherweise hinter der Gruppe (verpasster Commit). Kein Inhalt; Aufrufer sollte die Gruppe prüfen/reparieren.
-        case bufferedFutureEpoch
+        case bufferedFutureEpoch(groupID: MLSGroupID)
 
         public static func == (
             lhs: MLSDecryptionService.MLSMessageDecryptionError,
@@ -112,7 +112,7 @@ public final class MLSDecryptionService: MLSDecryptionServiceInterface {
             case (.failedToConvertMessageToBytes, .failedToConvertMessageToBytes): true
             case (.failedToDecryptMessage, .failedToDecryptMessage): true
             case (.failedToDecodeSenderClientID, .failedToDecodeSenderClientID): true
-            case (.bufferedFutureEpoch, .bufferedFutureEpoch): true
+            case let (.bufferedFutureEpoch(lhsID), .bufferedFutureEpoch(rhsID)): lhsID == rhsID
             default: false
             }
         }
@@ -157,6 +157,9 @@ public final class MLSDecryptionService: MLSDecryptionServiceInterface {
             debugInfo.append("; subconversationGroupID: \(subconversationGroupID)")
         }
 
+        // Epochen-Fix (Grok NIEDRIG): ein liegengebliebenes Signal darf dieses Ergebnis nicht einfärben.
+        _ = NovaMLSFutureEpochSignal.shared.take(groupID)
+
         do {
             let decryptedMessage = try await mlsActionExecutor.decryptMessage(
                 messageData,
@@ -168,7 +171,8 @@ public final class MLSDecryptionService: MLSDecryptionServiceInterface {
                 return try decryptResults(from: decryptedMessage)
             } else if NovaMLSFutureEpochSignal.shared.take(groupID) {
                 // Transaktion ist bereits gespeichert (Executor lieferte nil) – nur melden.
-                throw MLSMessageDecryptionError.bufferedFutureEpoch
+                // Untergruppe (Anruf) bzw. Gruppe, in der wirklich entschlüsselt wurde (Grok HOCH 2).
+                throw MLSMessageDecryptionError.bufferedFutureEpoch(groupID: groupID)
             } else {
                 return []
             }
@@ -220,8 +224,8 @@ public final class MLSDecryptionService: MLSDecryptionServiceInterface {
         } catch MLSActionExecutor.Failure.bufferedDecryptedMessage {
             // [WPB-16231] fix CC transaction is not saved
             return []
-        } catch MLSMessageDecryptionError.bufferedFutureEpoch {
-            throw MLSMessageDecryptionError.bufferedFutureEpoch
+        } catch let MLSMessageDecryptionError.bufferedFutureEpoch(bufferedGroupID) {
+            throw MLSMessageDecryptionError.bufferedFutureEpoch(groupID: bufferedGroupID)
         } catch {
             WireLogger.mls
                 .error(

@@ -100,8 +100,9 @@ struct MLSMessageDecryptor: MLSMessageDecryptorProtocol {
             switch error {
             case .wrongEpoch:
                 throw MLSMessageDecryptorError.wrongEpoch(mlsGroupID: mlsGroupID)
-            case .bufferedFutureEpoch:
-                throw MLSMessageDecryptorError.bufferedFutureEpoch(mlsGroupID: mlsGroupID)
+            case let .bufferedFutureEpoch(bufferedGroupID):
+                // Bei Anrufen die Untergruppe melden – fetchAndRepairGroup repariert dann die Untergruppe.
+                throw MLSMessageDecryptorError.bufferedFutureEpoch(mlsGroupID: bufferedGroupID)
             default:
                 throw error
             }

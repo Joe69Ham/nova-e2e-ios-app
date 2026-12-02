@@ -166,6 +166,7 @@ public struct IncrementalSync: IncrementalSyncProtocol {
             }
 
             await mlsGroupRepairAgent.repairConversations()
+            await mlsGroupRepairAgent.repairOutOfSyncConversations()
 
             let liveEventTask = Task { @Sendable [self] in
                 logger.info("handling live event stream", attributes: .incrementalSyncV2, .safePublic)
@@ -502,11 +503,15 @@ extension IncrementalSync {
     /// 5 s reparieren lassen. `fetchAndRepairGroup` gleicht die Epoche mit dem Server ab und tritt nur neu bei, wenn das Gerät
     /// wirklich zurückliegt (kam der fehlende Commit inzwischen, passiert nichts).
     private func novaScheduleFutureEpochCheck(_ groupIDs: Set<String>) {
-        guard !groupIDs.isEmpty else { return }
-        journal.addValues(groupIDs, for: .brokenMLSGroupIDs)
+        // Grok HOCH 3 / Mitte: erst nach der Wartezeit ins Journal (sonst verbraucht ein anderer Reparaturlauf den Eintrag
+        // zu früh); je Gruppe nur eine ausstehende Prüfung.
+        let fresh = NovaFutureEpochCheckDebounce.shared.claim(groupIDs)
+        guard !fresh.isEmpty else { return }
         Task { @Sendable [self] in
             try? await Task.sleep(nanoseconds: 5_000_000_000)
-            liveBrokenGroupSubject.send(groupIDs)
+            NovaFutureEpochCheckDebounce.shared.release(fresh)
+            journal.addValues(fresh, for: .brokenMLSGroupIDs)
+            liveBrokenGroupSubject.send(fresh)
         }
     }
 }

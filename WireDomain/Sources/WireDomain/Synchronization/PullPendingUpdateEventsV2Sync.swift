@@ -165,7 +165,10 @@ public struct PullPendingUpdateEventsSyncV2: PullPendingUpdateEventsSyncV2Protoc
         )
         let decryptionEventsResult = await decryptor.decryptEvents(in: envelope, context: context)
 
+        // Nova E2E (02.12.2026, Epochen-Fix, Grok HOCH 1): Zukunfts-Epoche auch hier (u. a. Mitteilungs-Erweiterung) merken;
+        // repariert wird beim nächsten Sync-Start.
         let brokenMLSGroupIDs = decryptionEventsResult.brokenMLSGroupIDs
+            .union(decryptionEventsResult.bufferedFutureMLSGroupIDs)
         if !brokenMLSGroupIDs.isEmpty {
             journal.addValues(Set(brokenMLSGroupIDs), for: .brokenMLSGroupIDs)
         }
