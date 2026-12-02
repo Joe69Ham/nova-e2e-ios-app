@@ -179,6 +179,8 @@ final class SettingsTableViewController: SettingsBaseTableViewController {
     fileprivate var sections: [SettingsSectionDescriptorType]
     fileprivate var selfUserObserver: NSObjectProtocol!
     private let userSession: UserSession
+    /// Nova E2E (Joe 02.12.2026): versteckter Debug-Bericht für den Support – langes Drücken auf „Über Nova E²E“.
+    private let novaDebugReportPresenter = ShareDebugReportPresenter()
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
@@ -246,6 +248,28 @@ final class SettingsTableViewController: SettingsBaseTableViewController {
         }
 
         setupNavigationBarAccessibility()
+        novaInstallHiddenDebugReport()
+    }
+
+    /// Nova E2E (Joe 02.12.2026): Der Debug-Bericht ist seit dem Einstellungs-Umbau (16.11.) nicht mehr sichtbar.
+    /// Versteckt erreichbar: 2 s auf „Über Nova E²E“ drücken. Sonst keine sichtbare Änderung.
+    private func novaInstallHiddenDebugReport() {
+        // Nur die Zeile „Über Nova E²E“ (gibt es nur auf der Startseite) reagiert, siehe Handler.
+        guard group.items.flatMap(\.cellDescriptors).contains(where: { $0.settingsTopLevelMenuItem == .about }) else { return }
+        let press = UILongPressGestureRecognizer(target: self, action: #selector(novaHandleLongPress(_:)))
+        press.minimumPressDuration = 2
+        tableView.addGestureRecognizer(press)
+    }
+
+    @objc private func novaHandleLongPress(_ recognizer: UILongPressGestureRecognizer) {
+        guard recognizer.state == .began,
+              let indexPath = tableView.indexPathForRow(at: recognizer.location(in: tableView)),
+              sections.indices.contains(indexPath.section),
+              sections[indexPath.section].visibleCellDescriptors.indices.contains(indexPath.row),
+              sections[indexPath.section].visibleCellDescriptors[indexPath.row].settingsTopLevelMenuItem == .about
+        else { return }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        novaDebugReportPresenter.present(from: self)
     }
 
     func configureNavigationBarAppearance() {
