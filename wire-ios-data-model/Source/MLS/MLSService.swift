@@ -1312,19 +1312,44 @@ public final class MLSService: MLSServiceInterface {
     }
 
     public func fetchAndRepairGroup(with groupID: MLSGroupID) async {
-        // Nova E2E (02.12.2026, Epochen-Fix): nur eine Reparatur je Gruppe gleichzeitig (sonst doppelter External Commit).
+        await novaFetchAndRepairGroup(with: groupID)
+    }
+
+    /// Nova E2E (02.12.2026, Epochen-Fix): wie `fetchAndRepairGroup`, liefert aber, ob die Gruppe danach in Ordnung ist
+    /// (nicht zurück bzw. erfolgreich neu beigetreten). Nur eine Reparatur je Gruppe gleichzeitig (sonst doppelter External
+    /// Commit); vorher den Gruppen-Cache der App nachladen (die Mitteilungs-Erweiterung kann den Commit schon verarbeitet haben).
+    @discardableResult
+    public func novaFetchAndRepairGroup(with groupID: MLSGroupID) async -> Bool {
+        var repaired = true
         await launchGroupRepairTaskIfNotInProgress(for: groupID) {
+            await self.novaReloadConversationCache()
             if let subgroupInfo = await self.subconversationGroupIDRepository.findSubgroupTypeAndParentID(for: groupID) {
-                await self.fetchAndRepairSubgroup(parentGroupID: subgroupInfo.parentID)
+                repaired = await self.fetchAndRepairSubgroup(parentGroupID: subgroupInfo.parentID)
             } else {
-                await self.fetchAndRepairParentGroup(with: groupID)
+                repaired = await self.fetchAndRepairParentGroup(with: groupID)
             }
+        }
+        return repaired
+    }
+
+    /// Nova E2E (02.12.2026, Epochen-Fix): CoreCrypto hält MLS-Gruppen im Speicher (LRU) und liest sie nicht neu, wenn die
+    /// Mitteilungs-Erweiterung sie auf der Platte weitergeschrieben hat (Commit verarbeitet). Ein abgebrochener Vorgang leert
+    /// diesen Cache (core-crypto v10.5.3 `TransactionContext::abort` → `conversation_cache.clear()`); danach wird frisch geladen.
+    public func novaReloadConversationCache() async {
+        struct NovaCacheReload: Error {}
+        do {
+            try await coreCrypto.transaction { _ -> Void in throw NovaCacheReload() }
+        } catch is NovaCacheReload {
+            logger.info("nova: reloaded MLS conversation cache")
+        } catch {
+            logger.warn("nova: failed to reload MLS conversation cache: \(String(describing: error))")
         }
     }
 
-    private func fetchAndRepairParentGroup(with groupID: MLSGroupID) async {
+    @discardableResult
+    private func fetchAndRepairParentGroup(with groupID: MLSGroupID) async -> Bool {
         guard let context else {
-            return
+            return false
         }
 
         do {
@@ -1335,7 +1360,7 @@ public final class MLSService: MLSServiceInterface {
                 in: context
             ) else {
                 logger.warn("conversation not found", attributes: groupID.safeAttributes)
-                return
+                return true // nichts zu reparieren
             }
 
             try await actionsProvider.syncConversation(
@@ -1349,7 +1374,7 @@ public final class MLSService: MLSServiceInterface {
                 context: context
             ) else {
                 logger.info("conversation is not out of sync", attributes: groupID.safeAttributes)
-                return
+                return true
             }
 
             try await joinGroupAndAppendGapSystemMessage(
@@ -1357,11 +1382,13 @@ public final class MLSService: MLSServiceInterface {
                 conversation: conversationInfo.conversation,
                 context: context
             )
+            return true
         } catch {
             logger.warn(
                 "failed to repair conversation: \(String(describing: error))",
                 attributes: groupID.safeAttributes
             )
+            return false
         }
     }
 
@@ -1394,8 +1421,9 @@ public final class MLSService: MLSServiceInterface {
         }
     }
 
-    private func fetchAndRepairSubgroup(parentGroupID: MLSGroupID) async {
-        guard let context else { return }
+    @discardableResult
+    private func fetchAndRepairSubgroup(parentGroupID: MLSGroupID) async -> Bool {
+        guard let context else { return false }
 
         do {
             logger.info("repairing out of sync subgroup...", attributes: parentGroupID.safeAttributes)
@@ -1405,7 +1433,7 @@ public final class MLSService: MLSServiceInterface {
                 in: context
             ) else {
                 logger.warn("conversation not found", attributes: parentGroupID.safeAttributes)
-                return
+                return true // nichts zu reparieren
             }
 
             let subgroup = try await fetchSubgroup(
@@ -1422,7 +1450,7 @@ public final class MLSService: MLSServiceInterface {
                     .info(
                         "subgroup is not out of sync (parent: \(parentGroupID.safeForLoggingDescription), subgroup: \(subgroup.groupID.safeForLoggingDescription))"
                     )
-                return
+                return true
             }
 
             try await joinSubgroup(
@@ -1434,11 +1462,13 @@ public final class MLSService: MLSServiceInterface {
                 .info(
                     "repaired out of sync subgroup! (parent: \(parentGroupID.safeForLoggingDescription), subgroup: \(subgroup.groupID.safeForLoggingDescription))"
                 )
+            return true
         } catch {
             logger
                 .warn(
                     "failed to repair subgroup (parent: \(parentGroupID.safeForLoggingDescription)). error: \(String(describing: error))"
                 )
+            return false
         }
     }
 

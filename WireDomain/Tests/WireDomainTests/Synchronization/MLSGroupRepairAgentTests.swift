@@ -112,6 +112,30 @@ class MLSGroupRepairAgentTests: XCTestCase {
         XCTAssertEqual(debounce.claim(["a"]), ["a"])
     }
 
+    // Nova E2E (02.12.2026, Mitte/Joe): fehlgeschlagene Reparatur bleibt im Journal, nach 3 Fehlschlägen aufgeben.
+    func test_failedRepair_StaysInJournal_UntilMaxAttempts() async throws {
+        // Given
+        let groupID = Data("broken-group".utf8).base64EncodedString()
+        journal[.brokenMLSGroupIDs] = [groupID]
+        mockMLSService.novaFetchAndRepairGroupWith_MockMethod = { _ in false }
+
+        // When / Then
+        await sut.repairConversations()
+        XCTAssertEqual(journal[.brokenMLSGroupIDs], [groupID])
+        await sut.repairConversations()
+        XCTAssertEqual(journal[.brokenMLSGroupIDs], [groupID])
+        await sut.repairConversations()
+        XCTAssertEqual(journal[.brokenMLSGroupIDs], [])
+        XCTAssertEqual(mockMLSService.novaFetchAndRepairGroupWith_Invocations.count, 3)
+    }
+
+    // Nova E2E (02.12.2026): beim Sync-Start erst den Gruppen-Cache nachladen.
+    func test_repairOutOfSyncConversations_ReloadsConversationCacheFirst() async throws {
+        mockMLSService.repairOutOfSyncConversations_MockMethod = {}
+        await sut.repairOutOfSyncConversations()
+        XCTAssertEqual(mockMLSService.novaReloadConversationCache_Invocations.count, 1)
+    }
+
     private enum TestError: Error { case failed }
 
 }

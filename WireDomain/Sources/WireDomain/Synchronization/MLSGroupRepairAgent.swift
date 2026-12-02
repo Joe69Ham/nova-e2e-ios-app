@@ -55,6 +55,8 @@ final class MLSGroupRepairAgent: MLSGroupRepairAgentProtocol {
     /// liegt das Gerät zurück, neu beitreten. Hatte bisher keinen Aufrufer. Nur beim Sync-Start nach den gespeicherten
     /// Ereignissen (nicht im Live-Betrieb, wo ein Commit noch unterwegs sein kann).
     public func repairOutOfSyncConversations() async {
+        // Mitte/Joe: Gruppen-Cache nachladen – die Mitteilungs-Erweiterung kann Commits schon verarbeitet haben.
+        await mlsService.novaReloadConversationCache()
         do {
             try await mlsService.repairOutOfSyncConversations()
         } catch {
@@ -80,10 +82,35 @@ final class MLSGroupRepairAgent: MLSGroupRepairAgentProtocol {
         }
 
         for (groupID, mlsGroupID) in mlsGroups {
-            await mlsService.fetchAndRepairGroup(with: mlsGroupID)
-            journal.removeValue(groupID, for: .brokenMLSGroupIDs)
-            WireLogger.sync.debug("Successfully repaired group: \(groupID)")
+            // Nova E2E (02.12.2026, Mitte/Joe): nur nach Erfolg aus dem Journal streichen; nach wiederholtem Fehlschlag
+            // trotzdem streichen, damit eine dauerhaft kaputte Gruppe nicht ewig Proposal-Commits blockiert.
+            let repaired = await mlsService.novaFetchAndRepairGroup(with: mlsGroupID)
+            if repaired || novaRegisterFailure(groupID) >= Self.novaMaxRepairAttempts {
+                novaClearFailures(groupID)
+                journal.removeValue(groupID, for: .brokenMLSGroupIDs)
+                WireLogger.sync.debug(repaired ? "Successfully repaired group: \(groupID)" : "Giving up repairing group: \(groupID)")
+            } else {
+                WireLogger.sync.warn("Repair of group failed, will retry: \(groupID)")
+            }
         }
+    }
+
+    static let novaMaxRepairAttempts = 3
+    private let novaLock = NSLock()
+    private var novaFailedAttempts: [String: Int] = [:]
+
+    private func novaRegisterFailure(_ groupID: String) -> Int {
+        novaLock.lock()
+        defer { novaLock.unlock() }
+        let attempts = (novaFailedAttempts[groupID] ?? 0) + 1
+        novaFailedAttempts[groupID] = attempts
+        return attempts
+    }
+
+    private func novaClearFailures(_ groupID: String) {
+        novaLock.lock()
+        defer { novaLock.unlock() }
+        novaFailedAttempts[groupID] = nil
     }
 
 }

@@ -414,6 +414,12 @@ public protocol MLSServiceInterface: MLSEncryptionServiceInterface, MLSDecryptio
 
     func fetchAndRepairGroup(with groupID: MLSGroupID) async
 
+    /// Nova E2E (02.12.2026, Epochen-Fix): wie `fetchAndRepairGroup`, liefert `true`, wenn die Gruppe danach in Ordnung ist.
+    func novaFetchAndRepairGroup(with groupID: MLSGroupID) async -> Bool
+
+    /// Nova E2E (02.12.2026, Epochen-Fix): Gruppen-Cache von CoreCrypto leeren, damit von der Platte frisch geladen wird.
+    func novaReloadConversationCache() async
+
     // MARK: - Epoch
 
     /// - Returns: A stream of epoch changes events
@@ -487,4 +493,16 @@ public protocol MLSServiceInterface: MLSEncryptionServiceInterface, MLSDecryptio
     // MARK: - delegate
 
     func setResetBrokenMLSConversationDelegate(_ delegate: any ResetBrokenMLSConversationDelegate)
+}
+
+/// Nova E2E (02.12.2026): Standard für Mocks/andere Implementierungen.
+public extension MLSServiceInterface {
+
+    func novaFetchAndRepairGroup(with groupID: MLSGroupID) async -> Bool {
+        await fetchAndRepairGroup(with: groupID)
+        return true
+    }
+
+    func novaReloadConversationCache() async {}
+
 }
