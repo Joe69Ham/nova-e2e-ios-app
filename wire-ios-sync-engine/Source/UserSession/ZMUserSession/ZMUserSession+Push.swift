@@ -167,6 +167,16 @@ extension ZMUserSession {
         // foreground notification responder exists on the UI context, so we
         // need to switch to that context
         managedObjectContext.perform {
+            // Nova E2E (Joe 02.12.): Ein verspätetes „Jemand ruft an“ für den Anruf, den der Anrufbildschirm gerade
+            // zeigt, nicht als Banner einblenden. Nur Anruf-Mitteilungen genau dieses Chats; alle anderen bleiben.
+            if Self.novaIsIncomingCallCategory(categoryIdentifier),
+               let conversation = userInfo.conversation(in: self.managedObjectContext),
+               let state = conversation.voiceChannel?.state,
+               state != .none, state != .unknown {
+                WireLogger.notifications.info("nova: in-app call banner suppressed, call state \(state)")
+                completionHandler([])
+                return
+            }
             let responder = self.sessionManager?.foregroundNotificationResponder
             let shouldPresent = responder?.shouldPresentNotification(with: userInfo) ?? true
 
@@ -175,6 +185,12 @@ extension ZMUserSession {
 
             completionHandler(options)
         }
+    }
+
+    /// Alte (`incomingCallCategory`) und neue (`incomingCall`, WireDomain) Kennung der Anruf-Mitteilung.
+    static func novaIsIncomingCallCategory(_ identifier: String) -> Bool {
+        identifier == PushNotificationCategory.incomingCall.rawValue
+            || identifier == WireDomain.NotificationCategory.incomingCall.rawValue
     }
 
     func handleNotificationResponse(
