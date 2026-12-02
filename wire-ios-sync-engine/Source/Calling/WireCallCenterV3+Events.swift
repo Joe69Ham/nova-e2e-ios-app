@@ -178,8 +178,17 @@ extension WireCallCenterV3 {
         )
 
         handleEvent("incoming-call") {
+            // Nova E2E (Joe 02.12.2026): hängenden, nie verbundenen Anruf in einer ANDEREN Unterhaltung beenden, damit der
+            // neue Anruf klingelt (Vorfall 16:09: alter Anruf an M blockierte CallKit, Antwort ging in die falsche Gruppe).
+            let closedStale = self.novaEndStaleUnconnectedCalls(except: conversationId)
+            let isFresh = abs(messageTime.timeIntervalSinceNow) < Self.novaFreshIncomingCallAge
+            let novaShouldRing = shouldRing || (closedStale && isFresh)
+            Self.logger.info(
+                "nova call routing: incoming call in \(conversationId.safeForLoggingDescription), shouldRing=\(novaShouldRing), "
+                    + "closedStale=\(closedStale), other calls: \(self.novaDescribeOtherCalls(except: conversationId))"
+            )
             let isDegraded = self.isDegraded(conversationId: conversationId)
-            let callState = CallState.incoming(isVideo: isVideoCall, shouldRing: shouldRing, degraded: isDegraded)
+            let callState = CallState.incoming(isVideo: isVideoCall, shouldRing: novaShouldRing, degraded: isDegraded)
             let members = [AVSCallMember(client: client)]
 
             self.createSnapshot(
@@ -379,6 +388,11 @@ extension WireCallCenterV3 {
                 return
             }
 
+            // Nova E2E (Joe 02.12.2026): Zuordnung belegbar machen (in welche Unterhaltung AVS sendet).
+            Self.logger.info(
+                "nova call routing: AVS sends \(data.count) bytes in \(conversationId.safeForLoggingDescription), "
+                    + "state=\(String(describing: self.callSnapshots[conversationId]?.callState))"
+            )
             self.send(
                 token: token,
                 conversationId: conversationId,
@@ -782,4 +796,54 @@ extension AVSIdentifier: @retroactive SafeForLoggingStringConvertible {
         "\(identifier) - \(String(describing: domain ?? "<nil>"))"
     }
 
+}
+
+// MARK: - Nova E2E: hängende, nie verbundene Anrufe (Joe 02.12.2026)
+
+extension WireCallCenterV3 {
+
+    /// Ein nie verbundener Anruf gilt erst nach dieser Zeit als hängend (AVS beendet normale Klingelversuche nach ~60 s).
+    static let novaStaleUnconnectedCallAge: TimeInterval = 90
+    /// Nur ein frischer Anruf darf nach dem Aufräumen klingeln (alte/nachgeholte Anrufe bleiben still).
+    static let novaFreshIncomingCallAge: TimeInterval = 30
+
+    /// Beendet Anrufe in anderen Unterhaltungen, die nie verbunden waren und älter als `novaStaleUnconnectedCallAge` sind.
+    /// Verbundene Gespräche (auch gehaltene) und frische Klingel-/Wählversuche bleiben unberührt – Anklopfen wie bisher.
+    /// - Returns: ob mindestens ein Anruf beendet wurde.
+    func novaEndStaleUnconnectedCalls(except conversationId: AVSIdentifier, now: Date = Date()) -> Bool {
+        var closedAny = false
+        for (otherID, snapshot) in callSnapshots where otherID != conversationId {
+            guard Self.novaIsNeverConnected(snapshot.callState),
+                  let createdAt = novaCallCreatedAt[otherID],
+                  now.timeIntervalSince(createdAt) > Self.novaStaleUnconnectedCallAge
+            else { continue }
+            Self.logger.warn(
+                "nova call routing: ending stale unconnected call in \(otherID.safeForLoggingDescription) "
+                    + "(state=\(snapshot.callState), age=\(Int(now.timeIntervalSince(createdAt)))s)"
+            )
+            if case .incoming = snapshot.callState {
+                rejectCall(conversationId: otherID)
+            } else {
+                closeCall(conversationId: otherID)
+            }
+            closedAny = true
+        }
+        return closedAny
+    }
+
+    /// Nie verbunden: klingelt, wählt oder wurde angenommen, aber nie aufgebaut. Alles Verbundene oder Endende zählt nicht.
+    static func novaIsNeverConnected(_ state: CallState) -> Bool {
+        switch state {
+        case .incoming, .outgoing, .answered:
+            true
+        default:
+            false
+        }
+    }
+
+    func novaDescribeOtherCalls(except conversationId: AVSIdentifier) -> String {
+        let others = callSnapshots.filter { $0.key != conversationId }
+        guard !others.isEmpty else { return "none" }
+        return others.map { "\($0.key.safeForLoggingDescription)=\($0.value.callState)" }.joined(separator: ", ")
+    }
 }

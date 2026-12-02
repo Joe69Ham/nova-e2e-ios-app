@@ -552,6 +552,66 @@ final class WireCallCenterV3Tests: MessagingTest {
         XCTAssertTrue(mockAVSWrapper.didCallEndCall)
     }
 
+    // MARK: - Nova E2E (Joe 02.12.2026): hängende, nie verbundene Anrufe
+
+    func testThatAStaleUnconnectedOutgoingCallIsEndedWhenANewCallComesIn() throws {
+        // given: eigener Anrufversuch in der Gruppe, der seit 2 Minuten nie verbunden wurde
+        try sut.startCall(in: groupConversation, isVideo: false)
+        sut.novaCallCreatedAt[groupConversationID] = Date().addingTimeInterval(-120)
+
+        // when: neuer Anruf in der 1:1
+        sut.handleIncomingCall(
+            conversationId: oneOnOneConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: false,
+            conversationType: .oneToOne
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+
+        // then: alter Anruf beendet, neuer klingelt
+        XCTAssertTrue(mockAVSWrapper.didCallEndCall)
+        XCTAssertEqual(
+            sut.callState(conversationId: oneOnOneConversationID),
+            .incoming(isVideo: false, shouldRing: true, degraded: false)
+        )
+    }
+
+    func testThatAFreshOutgoingCallIsKeptWhenANewCallComesIn() throws {
+        // given: eigener Anrufversuch vor wenigen Sekunden (Anklopfen unverändert)
+        try sut.startCall(in: groupConversation, isVideo: false)
+
+        // when
+        sut.handleIncomingCall(
+            conversationId: oneOnOneConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: false,
+            conversationType: .oneToOne
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+
+        // then
+        XCTAssertFalse(mockAVSWrapper.didCallEndCall)
+        XCTAssertEqual(
+            sut.callState(conversationId: oneOnOneConversationID),
+            .incoming(isVideo: false, shouldRing: false, degraded: false)
+        )
+    }
+
+    func testThatOnlyNeverConnectedStatesCountAsStale() {
+        XCTAssertTrue(WireCallCenterV3.novaIsNeverConnected(.outgoing(isVideo: false, degraded: false)))
+        XCTAssertTrue(WireCallCenterV3.novaIsNeverConnected(.incoming(isVideo: false, shouldRing: true, degraded: false)))
+        XCTAssertTrue(WireCallCenterV3.novaIsNeverConnected(.answered(degraded: false)))
+        XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.established))
+        XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.establishedDataChannel))
+        XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.terminating(reason: .normal)))
+    }
+
     func testThatOtherIncomingCallsAreRejectedWhenWeStartCall() throws {
         // given
         sut.handleIncomingCall(
