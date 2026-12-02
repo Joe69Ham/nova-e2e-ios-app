@@ -48,6 +48,8 @@ final class CallViewController: UIViewController {
 
     private var voiceChannelObserverTokens: [Any] = []
     private var conversationObserverToken: Any?
+    /// Nachtest 02.12. (Mitte: „L“ statt Profilbild): Foto nachladen, sobald es heruntergeladen ist.
+    private var novaHeroImageObserver: NovaHeroImageObserver?
     private var callGridConfiguration: CallGridConfiguration
     private let callGridViewController: CallGridViewController
     private var cameraType: CaptureDevice = .front
@@ -540,16 +542,26 @@ final class CallViewController: UIViewController {
         if let initials = user.initials, !initials.isEmpty {
             establishingCallStatusView.setInitials(initials, color: user.accentColor)
         }
-        user.fetchProfileImage(
-            session: session,
-            imageCache: UIImage.defaultUserImageCache,
-            sizeLimit: UserImageView.Size.big.rawValue, // wie der Audio-Kreis (208 pt)
-            isDesaturated: false,
-            completion: { [weak self] image, _ in
-                guard let image else { return }
-                self?.establishingCallStatusView.setProfileImage(image: image)
-            }
-        )
+        let loadPhoto = { [weak self, weak session] in
+            guard let session else { return }
+            user.fetchProfileImage(
+                session: session,
+                imageCache: UIImage.defaultUserImageCache,
+                sizeLimit: UserImageView.Size.big.rawValue, // wie der Audio-Kreis (208 pt)
+                isDesaturated: false,
+                completion: { [weak self] image, _ in
+                    guard let image else { return }
+                    self?.establishingCallStatusView.setProfileImage(image: image)
+                    self?.novaHeroImageObserver = nil
+                }
+            )
+        }
+        // Beim Klingeln ist das große Foto oft noch nicht geladen: fetchProfileImage stößt den Download nur an und
+        // liefert nil – wie `UserImageView` auf die Benutzeränderung warten und dann erneut laden.
+        if !ProcessInfo.processInfo.isRunningTests {
+            novaHeroImageObserver = NovaHeroImageObserver(user: user, session: session, onImage: loadPhoto)
+        }
+        loadPhoto()
     }
 
     /// Erste Buchstaben des ersten und letzten Wortes (wie Wire-Initialen).
@@ -1100,4 +1112,23 @@ private struct NovaAudioReferenceConfiguration: CallActionsViewInputType, CallSt
     var classification: SecurityClassification? { base.classification }
     var userEnabledCBR: Bool { base.userEnabledCBR }
     var isForcedCBR: Bool { base.isForcedCBR }
+}
+
+/// Nachtest 02.12.: meldet, wenn das Profilfoto des Gegenübers (groß oder klein) geladen wurde.
+private final class NovaHeroImageObserver: NSObject, UserObserving {
+
+    private let onImage: () -> Void
+    private var token: NSObjectProtocol?
+
+    init(user: UserType, session: ZMUserSession, onImage: @escaping () -> Void) {
+        self.onImage = onImage
+        super.init()
+        token = UserChangeInfo.add(observer: self, for: user, in: session)
+    }
+
+    func userDidChange(_ changeInfo: UserChangeInfo) {
+        if changeInfo.imageMediumDataChanged || changeInfo.imageSmallProfileDataChanged {
+            onImage()
+        }
+    }
 }
