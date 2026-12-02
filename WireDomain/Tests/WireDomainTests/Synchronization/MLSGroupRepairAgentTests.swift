@@ -54,14 +54,14 @@ class MLSGroupRepairAgentTests: XCTestCase {
         let validGroupID = Data("valid-group".utf8).base64EncodedString()
         journal[.brokenMLSGroupIDs] = [validGroupID]
 
-        mockMLSService.fetchAndRepairGroupWith_MockMethod = { _ in }
+        mockMLSService.novaFetchAndRepairGroupWith_MockValue = true // Nova: Reparatur mit Erfolgsmeldung
 
         // When
         await sut.repairConversations()
 
         // Then
         XCTAssertEqual(
-            mockMLSService.fetchAndRepairGroupWith_Invocations.count,
+            mockMLSService.novaFetchAndRepairGroupWith_Invocations.count,
             1
         )
 
@@ -85,6 +85,7 @@ class MLSGroupRepairAgentTests: XCTestCase {
     func test_repairOutOfSyncConversations_InvokesMLSService() async throws {
         // Given
         mockMLSService.repairOutOfSyncConversations_MockMethod = {}
+        mockMLSService.novaReloadConversationCache_MockMethod = {}
 
         // When
         await sut.repairOutOfSyncConversations()
@@ -97,6 +98,7 @@ class MLSGroupRepairAgentTests: XCTestCase {
     func test_repairOutOfSyncConversations_SwallowsErrors() async throws {
         // Given
         mockMLSService.repairOutOfSyncConversations_MockMethod = { throw TestError.failed }
+        mockMLSService.novaReloadConversationCache_MockMethod = {}
 
         // When / Then (kein Absturz, kein Fehler nach außen)
         await sut.repairOutOfSyncConversations()
@@ -132,6 +134,7 @@ class MLSGroupRepairAgentTests: XCTestCase {
     // Nova E2E (02.12.2026): beim Sync-Start erst den Gruppen-Cache nachladen.
     func test_repairOutOfSyncConversations_ReloadsConversationCacheFirst() async throws {
         mockMLSService.repairOutOfSyncConversations_MockMethod = {}
+        mockMLSService.novaReloadConversationCache_MockMethod = {}
         await sut.repairOutOfSyncConversations()
         XCTAssertEqual(mockMLSService.novaReloadConversationCache_Invocations.count, 1)
     }

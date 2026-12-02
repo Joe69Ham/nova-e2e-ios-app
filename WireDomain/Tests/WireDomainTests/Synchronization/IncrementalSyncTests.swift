@@ -177,6 +177,7 @@ final class IncrementalSyncTests: XCTestCase {
 
         // Repair broken MLS conversations
         mlsGroupRepairAgent.repairConversations_MockMethod = {}
+        mlsGroupRepairAgent.repairOutOfSyncConversations_MockMethod = {}
 
         // When
         let token = try await sut.perform()
@@ -310,6 +311,7 @@ final class IncrementalSyncTests: XCTestCase {
 
         // Repair broken MLS conversations
         mlsGroupRepairAgent.repairConversations_MockMethod = {}
+        mlsGroupRepairAgent.repairOutOfSyncConversations_MockMethod = {}
 
         // When
         let expectation = expectation(description: "one mls broken group should be detected live")
@@ -397,6 +399,7 @@ final class IncrementalSyncTests: XCTestCase {
 
         // Repair broken MLS conversations
         mlsGroupRepairAgent.repairConversations_MockMethod = {}
+        mlsGroupRepairAgent.repairOutOfSyncConversations_MockMethod = {}
 
         // When
         let task = Task {
@@ -531,6 +534,7 @@ final class IncrementalSyncTests: XCTestCase {
         updateEventsStore.calculateLastUnreadMessages_MockMethod = {}
         databaseSaver.save_MockMethod = {}
         mlsGroupRepairAgent.repairConversations_MockMethod = {}
+        mlsGroupRepairAgent.repairOutOfSyncConversations_MockMethod = {}
 
         // When
         _ = try await sut.perform()
@@ -569,6 +573,7 @@ final class IncrementalSyncTests: XCTestCase {
         updateEventsStore.calculateLastUnreadMessages_MockMethod = {}
         databaseSaver.save_MockMethod = {}
         mlsGroupRepairAgent.repairConversations_MockMethod = {}
+        mlsGroupRepairAgent.repairOutOfSyncConversations_MockMethod = {}
 
         // When
         _ = try await sut.performForCallingEventsOnly()
@@ -601,6 +606,7 @@ final class IncrementalSyncTests: XCTestCase {
         updateEventsStore.calculateLastUnreadMessages_MockMethod = {}
         databaseSaver.save_MockMethod = {}
         mlsGroupRepairAgent.repairConversations_MockMethod = {}
+        mlsGroupRepairAgent.repairOutOfSyncConversations_MockMethod = {}
 
         // When
         _ = try await sut.performForCallingEventsOnly()
@@ -636,6 +642,7 @@ final class IncrementalSyncTests: XCTestCase {
         updateEventsSync.pullPublicKeys_MockMethod = { _ in AsyncStream { [] } }
         setupPushChannel()
         mlsGroupRepairAgent.repairConversations_MockMethod = {}
+        mlsGroupRepairAgent.repairOutOfSyncConversations_MockMethod = {}
 
         // Simulate lock occurring while processing the first envelope's events
         processor.processEvent_MockMethod = { [weak self] _ in
@@ -676,6 +683,7 @@ final class IncrementalSyncTests: XCTestCase {
         updateEventsSync.pullPublicKeys_MockMethod = { _ in AsyncStream { [] } }
         setupPushChannel()
         mlsGroupRepairAgent.repairConversations_MockMethod = {}
+        mlsGroupRepairAgent.repairOutOfSyncConversations_MockMethod = {}
 
         // Simulate the database locking after batch 1 is saved (between batches)
         databaseSaver.save_MockMethod = { [weak self] in

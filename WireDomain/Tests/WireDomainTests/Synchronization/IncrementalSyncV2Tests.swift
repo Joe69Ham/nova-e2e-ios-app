@@ -111,6 +111,7 @@ final class IncrementalSyncV2Tests: XCTestCase {
         pushChannelState.markAsClosed_MockMethod = {}
         // Repair broken MLS conversations
         mlsGroupRepairAgent.repairConversations_MockMethod = {}
+        mlsGroupRepairAgent.repairOutOfSyncConversations_MockMethod = {}
 
     }
 
