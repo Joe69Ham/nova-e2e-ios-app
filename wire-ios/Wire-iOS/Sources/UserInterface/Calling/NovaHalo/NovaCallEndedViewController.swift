@@ -18,6 +18,7 @@
 
 import UIKit
 import WireDataModel
+import WireLogging
 import WireSyncEngine
 
 /// Nova E2E (Variante D · Halo+Orbit, Joe 01.12.2026): „Anruf beendet“ (schließt nach 2,5 s selbst) und
@@ -188,9 +189,20 @@ final class NovaCallEndedViewController: UIViewController {
 
         if case .ended = kind {
             closeTimer = Timer.scheduledTimer(withTimeInterval: 2.5, repeats: false) { [weak self] _ in
-                self?.close()
+                self?.close(reason: "timer")
             }
         }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // Nachtest 02.12. (Mitte): Anzeigedauer aus dem App-Log messbar machen.
+        WireLogger.calling.info("nova end screen: shown \(kindName)")
+    }
+
+    private var kindName: String {
+        if case .missed = kind { return "missed" }
+        return "ended"
     }
 
     override func viewDidLayoutSubviews() {
@@ -206,12 +218,13 @@ final class NovaCallEndedViewController: UIViewController {
         return String(format: "%02d:%02d", seconds / 60, seconds % 60)
     }
 
-    private func close(completion: (() -> Void)? = nil) {
+    private func close(reason: String = "button", completion: (() -> Void)? = nil) {
         // Grok MITTEL 8: Timer und Knopf schließen nur einmal; die Aktion (z. B. Zurückrufen) läuft sicher danach.
         guard !isClosing else { return }
         isClosing = true
         closeTimer?.invalidate()
         closeTimer = nil
+        WireLogger.calling.info("nova end screen: dismissed \(kindName) by \(reason)")
         guard presentingViewController != nil else { completion?(); return }
         dismiss(animated: true, completion: completion)
     }
