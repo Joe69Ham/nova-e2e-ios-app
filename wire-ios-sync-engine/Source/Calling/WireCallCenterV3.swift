@@ -209,7 +209,10 @@ extension WireCallCenterV3 {
         let token = ConversationChangeInfo.add(observer: self, for: conversation)
         let group = conversation.conversationType == .group
 
-        novaCallCreatedAt[conversationId] = Date()
+        // Grok B33 NIEDRIG: Alter nur beim ersten Anlegen setzen (weitere Ereignisse verjüngen den Anruf nicht).
+        if callSnapshots[conversationId] == nil {
+            novaCallCreatedAt[conversationId] = Date()
+        }
         callSnapshots[conversationId] = CallSnapshot(
             messageProtocol: conversation.messageProtocol,
             callParticipants: callParticipants,

@@ -144,6 +144,13 @@ public extension JournalKey where Value == Set<String> {
         defaultValue: []
     )
 
+    /// Nova E2E (02.12.2026, Epochen-Fix, Grok B33 MITTEL): Zukunfts-Epochen aus Rückstand/Mitteilungs-Erweiterung –
+    /// werden erst nach dem Sync-Start verzögert geprüft (ein noch im Live-Strom wartender Commit soll zuerst ankommen).
+    static let novaFutureEpochGroupIDs = Self(
+        "novaFutureEpochGroupIDs",
+        defaultValue: []
+    )
+
 }
 
 public extension JournalKey where Value == Date? {

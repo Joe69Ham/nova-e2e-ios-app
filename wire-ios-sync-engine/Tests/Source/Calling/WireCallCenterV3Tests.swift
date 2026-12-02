@@ -554,58 +554,86 @@ final class WireCallCenterV3Tests: MessagingTest {
 
     // MARK: - Nova E2E (Joe 02.12.2026): hängende, nie verbundene Anrufe
 
-    func testThatAStaleUnconnectedOutgoingCallIsEndedWhenANewCallComesIn() throws {
-        // given: eigener Anrufversuch in der Gruppe, der seit 2 Minuten nie verbunden wurde
-        try sut.startCall(in: groupConversation, isVideo: false)
-        sut.novaCallCreatedAt[groupConversationID] = Date().addingTimeInterval(-120)
+    func testThatAStaleUnconnectedOneOnOneCallIsEndedWhenANewCallComesIn() throws {
+        // given: eigener 1:1-Anrufversuch, seit 2 Minuten nie verbunden
+        try sut.startCall(in: oneOnOneConversation, isVideo: false)
+        sut.novaCallCreatedAt[oneOnOneConversationID] = Date().addingTimeInterval(-120)
 
-        // when: neuer Anruf in der 1:1
+        // when: neuer (Gruppen-)Anruf
         sut.handleIncomingCall(
-            conversationId: oneOnOneConversationID.serialized,
+            conversationId: groupConversationID.serialized,
             messageTime: Date(),
             userId: otherUserID.serialized,
             clientId: otherUserClientID,
             isVideoCall: false,
             shouldRing: false,
-            conversationType: .oneToOne
+            conversationType: .group
         )
         XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
 
-        // then: alter Anruf beendet, neuer klingelt
+        // then: alter 1:1-Versuch beendet; Klingeln in Gruppen wird NICHT erzwungen
         XCTAssertTrue(mockAVSWrapper.didCallEndCall)
         XCTAssertEqual(
-            sut.callState(conversationId: oneOnOneConversationID),
-            .incoming(isVideo: false, shouldRing: true, degraded: false)
+            sut.callState(conversationId: groupConversationID),
+            .incoming(isVideo: false, shouldRing: false, degraded: false)
         )
     }
 
-    func testThatAFreshOutgoingCallIsKeptWhenANewCallComesIn() throws {
-        // given: eigener Anrufversuch vor wenigen Sekunden (Anklopfen unverändert)
-        try sut.startCall(in: groupConversation, isVideo: false)
+    func testThatAJoinableGroupCallIsNotRejectedWhenANewCallComesIn() {
+        // given: beitretbarer Gruppenanruf (klingelt nicht), seit 2 Minuten
+        sut.handleIncomingCall(
+            conversationId: groupConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: false,
+            conversationType: .group
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+        sut.novaCallCreatedAt[groupConversationID] = Date().addingTimeInterval(-120)
 
-        // when
+        // when: neuer 1:1-Anruf
         sut.handleIncomingCall(
             conversationId: oneOnOneConversationID.serialized,
             messageTime: Date(),
             userId: otherUserID.serialized,
             clientId: otherUserClientID,
             isVideoCall: false,
-            shouldRing: false,
+            shouldRing: true,
             conversationType: .oneToOne
         )
         XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
 
         // then
+        XCTAssertFalse(mockAVSWrapper.didCallRejectCall)
         XCTAssertFalse(mockAVSWrapper.didCallEndCall)
-        XCTAssertEqual(
-            sut.callState(conversationId: oneOnOneConversationID),
-            .incoming(isVideo: false, shouldRing: false, degraded: false)
-        )
     }
 
-    func testThatOnlyNeverConnectedStatesCountAsStale() {
+    func testThatAFreshOutgoingCallIsKeptWhenANewCallComesIn() throws {
+        // given: eigener Anrufversuch vor wenigen Sekunden (Anklopfen unverändert)
+        try sut.startCall(in: oneOnOneConversation, isVideo: false)
+
+        // when
+        sut.handleIncomingCall(
+            conversationId: groupConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: false,
+            conversationType: .group
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+
+        // then
+        XCTAssertFalse(mockAVSWrapper.didCallEndCall)
+    }
+
+    func testThatOnlyRingingOrDialingStatesCountAsStale() {
         XCTAssertTrue(WireCallCenterV3.novaIsNeverConnected(.outgoing(isVideo: false, degraded: false)))
         XCTAssertTrue(WireCallCenterV3.novaIsNeverConnected(.incoming(isVideo: false, shouldRing: true, degraded: false)))
+        XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.incoming(isVideo: false, shouldRing: false, degraded: false)))
         XCTAssertTrue(WireCallCenterV3.novaIsNeverConnected(.answered(degraded: false)))
         XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.established))
         XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.establishedDataChannel))

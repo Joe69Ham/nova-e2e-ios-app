@@ -122,7 +122,9 @@ public struct PullPendingUpdateEventsSync: PullPendingUpdateEventsSyncProtocol {
                     brokenMLSGroupIDs = brokenMLSGroupIDs.union(decryptionEventsResult.brokenMLSGroupIDs)
                     // Nova E2E (02.12.2026, Epochen-Fix, Grok HOCH 1): Zukunfts-Epoche auch im Rückstand/in der Extension
                     // merken; repariert wird beim nächsten Sync-Start, nachdem alle gespeicherten Ereignisse verarbeitet sind.
-                    brokenMLSGroupIDs = brokenMLSGroupIDs.union(decryptionEventsResult.bufferedFutureMLSGroupIDs)
+                    if !decryptionEventsResult.bufferedFutureMLSGroupIDs.isEmpty {
+                        journal.addValues(decryptionEventsResult.bufferedFutureMLSGroupIDs, for: .novaFutureEpochGroupIDs)
+                    }
 
                     if !envelope.isTransient {
                         lastEnvelopeID = envelope.id

@@ -182,7 +182,11 @@ extension WireCallCenterV3 {
             // neue Anruf klingelt (Vorfall 16:09: alter Anruf an M blockierte CallKit, Antwort ging in die falsche Gruppe).
             let closedStale = self.novaEndStaleUnconnectedCalls(except: conversationId)
             let isFresh = abs(messageTime.timeIntervalSinceNow) < Self.novaFreshIncomingCallAge
-            let novaShouldRing = shouldRing || (closedStale && isFresh)
+            // Grok B33 HOCH: Klingeln nur für einen frischen 1:1-Anruf erzwingen (Gruppen/Anklopfen wie bisher).
+            let isOneOnOne = self.uiMOC.flatMap {
+                ZMConversation.fetch(with: conversationId.identifier, domain: conversationId.domain, in: $0)
+            }?.conversationType == .oneOnOne
+            let novaShouldRing = shouldRing || (closedStale && isFresh && isOneOnOne)
             Self.logger.info(
                 "nova call routing: incoming call in \(conversationId.safeForLoggingDescription), shouldRing=\(novaShouldRing), "
                     + "closedStale=\(closedStale), other calls: \(self.novaDescribeOtherCalls(except: conversationId))"
@@ -813,7 +817,9 @@ extension WireCallCenterV3 {
     func novaEndStaleUnconnectedCalls(except conversationId: AVSIdentifier, now: Date = Date()) -> Bool {
         var closedAny = false
         for (otherID, snapshot) in callSnapshots where otherID != conversationId {
-            guard Self.novaIsNeverConnected(snapshot.callState),
+            // Grok B33 HOCH: nur 1:1 – laufende/beitretbare Gruppenanrufe nie anfassen.
+            guard !snapshot.isGroup,
+                  Self.novaIsNeverConnected(snapshot.callState),
                   let createdAt = novaCallCreatedAt[otherID],
                   now.timeIntervalSince(createdAt) > Self.novaStaleUnconnectedCallAge
             else { continue }
@@ -826,6 +832,7 @@ extension WireCallCenterV3 {
             } else {
                 closeCall(conversationId: otherID)
             }
+            novaCallCreatedAt[otherID] = nil
             closedAny = true
         }
         return closedAny
@@ -834,7 +841,8 @@ extension WireCallCenterV3 {
     /// Nie verbunden: klingelt, wählt oder wurde angenommen, aber nie aufgebaut. Alles Verbundene oder Endende zählt nicht.
     static func novaIsNeverConnected(_ state: CallState) -> Bool {
         switch state {
-        case .incoming, .outgoing, .answered:
+        case .incoming(_, shouldRing: true, _), .outgoing, .answered:
+            // `.incoming(shouldRing: false)` = stiller/beitretbarer Anruf – nicht hängend (Grok B33 HOCH).
             true
         default:
             false

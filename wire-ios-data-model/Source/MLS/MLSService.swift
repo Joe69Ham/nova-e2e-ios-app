@@ -1320,7 +1320,14 @@ public final class MLSService: MLSServiceInterface {
     /// Commit); vorher den Gruppen-Cache der App nachladen (die Mitteilungs-Erweiterung kann den Commit schon verarbeitet haben).
     @discardableResult
     public func novaFetchAndRepairGroup(with groupID: MLSGroupID) async -> Bool {
-        var repaired = true
+        // Grok B33 MITTEL: läuft schon eine Reparatur dieser Gruppe, auf ihr Ende warten (max. ~30 s), statt ungeprüft
+        // „Erfolg“ zu melden; danach selbst prüfen (fetchAndRepair… ist idempotent).
+        var waited = 0
+        while await groupsBeingRepaired.contains(group: groupID), waited < 60 {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            waited += 1
+        }
+        var repaired = false
         await launchGroupRepairTaskIfNotInProgress(for: groupID) {
             await self.novaReloadConversationCache()
             if let subgroupInfo = await self.subconversationGroupIDRepository.findSubgroupTypeAndParentID(for: groupID) {
