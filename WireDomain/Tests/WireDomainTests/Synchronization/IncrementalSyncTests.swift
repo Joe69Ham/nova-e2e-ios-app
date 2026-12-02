@@ -63,6 +63,8 @@ final class IncrementalSyncTests: XCTestCase {
         syncStateSubject = CurrentValueSubject(.idle)
         liveBrokenGroupSubject = PassthroughSubject()
         mlsGroupRepairAgent = MockMLSGroupRepairAgentProtocol()
+        // Nova E2E (02.12.2026, Epochen-Fix): Abgleich beim Sync-Start
+        mlsGroupRepairAgent.repairOutOfSyncConversations_MockMethod = {}
         cancellables = Set<AnyCancellable>()
         earService = MockEARServiceInterface()
         notificationContext = MockNotificationContext()
