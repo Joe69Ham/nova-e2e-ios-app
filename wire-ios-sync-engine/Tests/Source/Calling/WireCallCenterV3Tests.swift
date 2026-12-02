@@ -634,7 +634,7 @@ final class WireCallCenterV3Tests: MessagingTest {
         XCTAssertTrue(WireCallCenterV3.novaIsNeverConnected(.outgoing(isVideo: false, degraded: false)))
         XCTAssertTrue(WireCallCenterV3.novaIsNeverConnected(.incoming(isVideo: false, shouldRing: true, degraded: false)))
         XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.incoming(isVideo: false, shouldRing: false, degraded: false)))
-        XCTAssertTrue(WireCallCenterV3.novaIsNeverConnected(.answered(degraded: false)))
+        XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.answered(degraded: false)))
         XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.established))
         XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.establishedDataChannel))
         XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.terminating(reason: .normal)))

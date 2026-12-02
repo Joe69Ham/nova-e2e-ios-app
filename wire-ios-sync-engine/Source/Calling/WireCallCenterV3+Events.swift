@@ -841,7 +841,8 @@ extension WireCallCenterV3 {
     /// Nie verbunden: klingelt, wählt oder wurde angenommen, aber nie aufgebaut. Alles Verbundene oder Endende zählt nicht.
     static func novaIsNeverConnected(_ state: CallState) -> Bool {
         switch state {
-        case .incoming(_, shouldRing: true, _), .outgoing, .answered:
+        case .incoming(_, shouldRing: true, _), .outgoing:
+            // `.answered` (Nutzer hat angenommen, Aufbau läuft) nie beenden – Grok B33 Runde 2.
             // `.incoming(shouldRing: false)` = stiller/beitretbarer Anruf – nicht hängend (Grok B33 HOCH).
             true
         default:

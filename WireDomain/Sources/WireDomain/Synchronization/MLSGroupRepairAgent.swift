@@ -56,12 +56,10 @@ final class MLSGroupRepairAgent: MLSGroupRepairAgentProtocol {
     /// Ereignissen (nicht im Live-Betrieb, wo ein Commit noch unterwegs sein kann).
     public func repairOutOfSyncConversations() async {
         // Mitte/Joe: Gruppen-Cache nachladen – die Mitteilungs-Erweiterung kann Commits schon verarbeitet haben.
+        // Grok B33 Runde 2 HOCH: KEIN Epochen-Abgleich gegen die gespeicherte Server-Epoche beim Sync-Start – der fehlende
+        // Commit kann noch im Live-Strom kommen; ein External Commit wäre dann unnötig (Lücke). Rückstand wird über
+        // Zukunfts-Epochen erkannt und verzögert repariert.
         await mlsService.novaReloadConversationCache()
-        do {
-            try await mlsService.repairOutOfSyncConversations()
-        } catch {
-            WireLogger.sync.warn("Failed to repair out-of-sync MLS conversations: \(String(describing: error))")
-        }
     }
 
     public func repairConversations() async {

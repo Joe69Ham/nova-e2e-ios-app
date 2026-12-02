@@ -160,7 +160,8 @@ public struct IncrementalSyncV2: LiveSyncProtocol {
         await mlsGroupRepairAgent.repairOutOfSyncConversations()
         // Grok B33 MITTEL: Zukunfts-Epochen aus Rückstand/Erweiterung erst verzögert prüfen (Live-Strom zuerst).
         let novaDeferred = journal[.novaFutureEpochGroupIDs]
-        journal[.novaFutureEpochGroupIDs] = []
+        // Grok B33 Runde 2: nur die gelesenen Einträge entfernen (Erweiterung kann parallel neue schreiben).
+        for groupID in novaDeferred { journal.removeValue(groupID, for: .novaFutureEpochGroupIDs) }
         novaScheduleFutureEpochCheck(novaDeferred)
 
         let task = Task { @Sendable [self] in

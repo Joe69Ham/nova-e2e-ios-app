@@ -81,28 +81,18 @@ class MLSGroupRepairAgentTests: XCTestCase {
         XCTAssertTrue(mockMLSService.repairOutOfSyncConversations_Invocations.isEmpty)
     }
 
-    // Nova E2E (02.12.2026, Epochen-Fix)
-    func test_repairOutOfSyncConversations_InvokesMLSService() async throws {
+    // Nova E2E (02.12.2026, Grok B33 Runde 2): beim Sync-Start nur Cache nachladen, KEIN Epochen-Abgleich/Rejoin.
+    func test_repairOutOfSyncConversations_OnlyReloadsCache() async throws {
         // Given
-        mockMLSService.repairOutOfSyncConversations_MockMethod = {}
         mockMLSService.novaReloadConversationCache_MockMethod = {}
+        mockMLSService.repairOutOfSyncConversations_MockMethod = {}
 
         // When
         await sut.repairOutOfSyncConversations()
 
         // Then
-        XCTAssertEqual(mockMLSService.repairOutOfSyncConversations_Invocations.count, 1)
-    }
-
-    // Nova E2E (02.12.2026, Epochen-Fix)
-    func test_repairOutOfSyncConversations_SwallowsErrors() async throws {
-        // Given
-        mockMLSService.repairOutOfSyncConversations_MockMethod = { throw TestError.failed }
-        mockMLSService.novaReloadConversationCache_MockMethod = {}
-
-        // When / Then (kein Absturz, kein Fehler nach außen)
-        await sut.repairOutOfSyncConversations()
-        XCTAssertEqual(mockMLSService.repairOutOfSyncConversations_Invocations.count, 1)
+        XCTAssertEqual(mockMLSService.novaReloadConversationCache_Invocations.count, 1)
+        XCTAssertTrue(mockMLSService.repairOutOfSyncConversations_Invocations.isEmpty)
     }
 
     // Nova E2E (02.12.2026, Epochen-Fix): je Gruppe nur eine ausstehende verzögerte Prüfung.
