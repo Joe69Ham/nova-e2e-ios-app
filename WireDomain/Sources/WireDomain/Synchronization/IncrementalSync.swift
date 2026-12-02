@@ -246,6 +246,7 @@ public struct IncrementalSync: IncrementalSyncProtocol {
                     journal.addValues(brokenMLSGroupIDs, for: .brokenMLSGroupIDs)
                     liveBrokenGroupSubject.send(brokenMLSGroupIDs)
                 }
+                novaScheduleFutureEpochCheck(decryptionEventsResult.bufferedFutureMLSGroupIDs)
 
                 let index: Int64
                 do {
@@ -492,5 +493,20 @@ extension IncrementalSyncV1: SyncMigratorProtocol {
             privateKeys: privateKeys,
             backgroundAccessibleOnly: false
         )
+    }
+}
+
+extension IncrementalSync {
+
+    /// Nova E2E (02.12.2026, Epochen-Fix): Nachricht aus zukünftiger Epoche gepuffert → Gruppe als zu prüfen merken und nach
+    /// 5 s reparieren lassen. `fetchAndRepairGroup` gleicht die Epoche mit dem Server ab und tritt nur neu bei, wenn das Gerät
+    /// wirklich zurückliegt (kam der fehlende Commit inzwischen, passiert nichts).
+    private func novaScheduleFutureEpochCheck(_ groupIDs: Set<String>) {
+        guard !groupIDs.isEmpty else { return }
+        journal.addValues(groupIDs, for: .brokenMLSGroupIDs)
+        Task { @Sendable [self] in
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            liveBrokenGroupSubject.send(groupIDs)
+        }
     }
 }

@@ -28,4 +28,7 @@ enum MLSMessageDecryptorError: Error {
 
     case wrongEpoch(mlsGroupID: MLSGroupID)
 
+    /// Nova E2E (02.12.2026): Nachricht/Commit aus zukünftiger Epoche gepuffert – Gerät liegt evtl. hinter der Gruppe.
+    case bufferedFutureEpoch(mlsGroupID: MLSGroupID)
+
 }

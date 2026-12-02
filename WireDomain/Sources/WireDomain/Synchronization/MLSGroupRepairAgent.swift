@@ -42,6 +42,14 @@ final class MLSGroupRepairAgent: MLSGroupRepairAgentProtocol {
     }
 
     public func repairConversations() async {
+        // Nova E2E (02.12.2026, Epochen-Fix): zusätzlich lokale Epoche (CoreCrypto) gegen die gespeicherte Server-Epoche
+        // abgleichen; liegt das Gerät zurück (verpasster Commit), neu beitreten. Hatte bisher keinen Aufrufer.
+        do {
+            try await mlsService.repairOutOfSyncConversations()
+        } catch {
+            WireLogger.sync.warn("Failed to repair out-of-sync MLS conversations: \(String(describing: error))")
+        }
+
         let brokenGroupIDs = journal[.brokenMLSGroupIDs]
         guard !brokenGroupIDs.isEmpty else {
             WireLogger.sync.debug("No broken MLS groups to repair")

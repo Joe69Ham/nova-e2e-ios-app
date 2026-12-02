@@ -100,6 +100,9 @@ public final class MLSDecryptionService: MLSDecryptionServiceInterface {
         case failedToDecryptMessage(reason: Error)
         case failedToDecodeSenderClientID
         case wrongEpoch
+        /// Nova E2E (02.12.2026): CoreCrypto hat die Nachricht für eine zukünftige Epoche gepuffert – das Gerät liegt
+        /// möglicherweise hinter der Gruppe (verpasster Commit). Kein Inhalt; Aufrufer sollte die Gruppe prüfen/reparieren.
+        case bufferedFutureEpoch
 
         public static func == (
             lhs: MLSDecryptionService.MLSMessageDecryptionError,
@@ -109,6 +112,7 @@ public final class MLSDecryptionService: MLSDecryptionServiceInterface {
             case (.failedToConvertMessageToBytes, .failedToConvertMessageToBytes): true
             case (.failedToDecryptMessage, .failedToDecryptMessage): true
             case (.failedToDecodeSenderClientID, .failedToDecodeSenderClientID): true
+            case (.bufferedFutureEpoch, .bufferedFutureEpoch): true
             default: false
             }
         }
@@ -162,6 +166,9 @@ public final class MLSDecryptionService: MLSDecryptionServiceInterface {
 
             if let decryptedMessage {
                 return try decryptResults(from: decryptedMessage)
+            } else if NovaMLSFutureEpochSignal.shared.take(groupID) {
+                // Transaktion ist bereits gespeichert (Executor lieferte nil) – nur melden.
+                throw MLSMessageDecryptionError.bufferedFutureEpoch
             } else {
                 return []
             }
@@ -213,6 +220,8 @@ public final class MLSDecryptionService: MLSDecryptionServiceInterface {
         } catch MLSActionExecutor.Failure.bufferedDecryptedMessage {
             // [WPB-16231] fix CC transaction is not saved
             return []
+        } catch MLSMessageDecryptionError.bufferedFutureEpoch {
+            throw MLSMessageDecryptionError.bufferedFutureEpoch
         } catch {
             WireLogger.mls
                 .error(

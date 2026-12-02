@@ -168,7 +168,7 @@ final class MockMLSActionExecutor: MLSActionExecutorProtocol {
 
     // MARK: - Decrypt
 
-    typealias DecryptMessage = (Data, MLSGroupID) async throws -> DecryptedMessage
+    typealias DecryptMessage = (Data, MLSGroupID) async throws -> DecryptedMessage? // Nova: nil = gepuffert
     private var mockDecryptMessage_: DecryptMessage?
     var mockDecryptMessage: DecryptMessage? {
         get { serialQueue.sync { mockDecryptMessage_ } }

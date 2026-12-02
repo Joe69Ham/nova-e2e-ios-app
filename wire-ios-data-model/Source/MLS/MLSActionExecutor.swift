@@ -25,6 +25,30 @@ enum MLSActionExecutorError: Error {
     case failedToFindCredential
 }
 
+/// Nova E2E (02.12.2026, Epochen-Fix): merkt sich Gruppen, für die CoreCrypto eine Nachricht bzw. einen Commit aus einer
+/// ZUKÜNFTIGEN Epoche zwischengespeichert hat. Der Executor muss dabei `nil` liefern (sonst wird die Transaktion nicht
+/// gespeichert) – dieses Signal sagt dem Entschlüsselungsdienst trotzdem, dass das Gerät hinter der Gruppe liegen kann.
+public final class NovaMLSFutureEpochSignal: @unchecked Sendable {
+
+    public static let shared = NovaMLSFutureEpochSignal()
+
+    private let lock = NSLock()
+    private var groupIDs = Set<MLSGroupID>()
+
+    func record(_ groupID: MLSGroupID) {
+        lock.lock()
+        defer { lock.unlock() }
+        groupIDs.insert(groupID)
+    }
+
+    /// Liefert `true` (und vergisst die Gruppe), wenn seit dem letzten Abruf eine Zukunfts-Epoche gemeldet wurde.
+    public func take(_ groupID: MLSGroupID) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return groupIDs.remove(groupID) != nil
+    }
+}
+
 public protocol MLSActionExecutorProtocol {
 
     /// Processes a welcome message.
@@ -363,6 +387,7 @@ public actor MLSActionExecutor: MLSActionExecutorProtocol {
             switch error {
             case .BufferedFutureMessage, .BufferedCommit:
                 // ignore error so transaction is saved and message is saved too.
+                NovaMLSFutureEpochSignal.shared.record(groupID)
                 return nil
             default:
                 throw CoreCryptoError.Mls(mlsError: error)

@@ -55,6 +55,7 @@ class MLSGroupRepairAgentTests: XCTestCase {
         journal[.brokenMLSGroupIDs] = [validGroupID]
 
         mockMLSService.fetchAndRepairGroupWith_MockMethod = { _ in }
+        mockMLSService.repairOutOfSyncConversations_MockMethod = {}
 
         // When
         await sut.repairConversations()
@@ -67,5 +68,37 @@ class MLSGroupRepairAgentTests: XCTestCase {
 
         XCTAssertEqual(journal[.brokenMLSGroupIDs], [])
     }
+
+    // Nova E2E (02.12.2026, Epochen-Fix)
+    func test_itChecksOutOfSyncConversations_EvenWithoutBrokenGroups() async throws {
+        // Given
+        journal[.brokenMLSGroupIDs] = []
+        mockMLSService.repairOutOfSyncConversations_MockMethod = {}
+
+        // When
+        await sut.repairConversations()
+
+        // Then
+        XCTAssertEqual(mockMLSService.repairOutOfSyncConversations_Invocations.count, 1)
+        XCTAssertTrue(mockMLSService.fetchAndRepairGroupWith_Invocations.isEmpty)
+    }
+
+    // Nova E2E (02.12.2026, Epochen-Fix)
+    func test_itStillRepairsBrokenGroups_WhenOutOfSyncCheckFails() async throws {
+        // Given
+        let validGroupID = Data("valid-group".utf8).base64EncodedString()
+        journal[.brokenMLSGroupIDs] = [validGroupID]
+        mockMLSService.repairOutOfSyncConversations_MockMethod = { throw TestError.failed }
+        mockMLSService.fetchAndRepairGroupWith_MockMethod = { _ in }
+
+        // When
+        await sut.repairConversations()
+
+        // Then
+        XCTAssertEqual(mockMLSService.fetchAndRepairGroupWith_Invocations.count, 1)
+        XCTAssertEqual(journal[.brokenMLSGroupIDs], [])
+    }
+
+    private enum TestError: Error { case failed }
 
 }

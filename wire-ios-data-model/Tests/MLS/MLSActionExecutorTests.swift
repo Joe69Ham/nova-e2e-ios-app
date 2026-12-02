@@ -421,6 +421,9 @@ class MLSActionExecutorTests: ZMBaseManagedObjectTest {
         // Then
         XCTAssertEqual(mockCoreCryptoContext.decryptMessageConversationIdPayload_Invocations.count, 1)
         XCTAssertNil(result)
+        // Nova E2E (02.12.2026, Epochen-Fix): die Zukunfts-Epoche wird für den Entschlüsselungsdienst gemeldet (einmalig).
+        XCTAssertTrue(NovaMLSFutureEpochSignal.shared.take(groupID))
+        XCTAssertFalse(NovaMLSFutureEpochSignal.shared.take(groupID))
     }
 
     func test_decryptMessage_successfully() async throws {

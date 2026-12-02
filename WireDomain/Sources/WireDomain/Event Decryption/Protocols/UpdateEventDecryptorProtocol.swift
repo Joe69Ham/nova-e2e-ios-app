@@ -37,5 +37,7 @@ public struct EventDecryptorResult {
 
     let events: [UpdateEvent]
     let brokenMLSGroupIDs: Set<String>
+    /// Nova E2E (02.12.2026, Epochen-Fix): Gruppen mit gepufferter Zukunfts-Epoche – nach kurzer Wartezeit prüfen.
+    var bufferedFutureMLSGroupIDs: Set<String> = []
 
 }
