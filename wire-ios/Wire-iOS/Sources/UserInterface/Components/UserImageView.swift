@@ -57,6 +57,16 @@ class UserImageView: AvatarImageView, UserObserving {
         didSet { updateUser() }
     }
 
+    /// Initialen ohne Benutzerobjekt (Galerie, ausgehendes Video vor dem Verbinden).
+    /// Fläche wie die deckende Karte bei „Transparenz reduzieren“ (`#1A1D22`), keine neue Farbe.
+    func novaShowFallbackInitials(_ initials: String) {
+        let text = initials.localizedUppercase
+        shape = .circle
+        avatar = text.isEmpty ? .init() : .text(text)
+        container.backgroundColor = UIColor(red: 26 / 255, green: 29 / 255, blue: 34 / 255, alpha: 1)
+        initialsColor = .white
+    }
+
     /// Profile photo currently shown. Nil when the view shows initials.
     var onAvatarContentChange: ((UIImage?) -> Void)?
 

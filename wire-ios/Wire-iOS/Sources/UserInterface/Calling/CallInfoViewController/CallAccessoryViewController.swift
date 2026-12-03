@@ -138,8 +138,10 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
     }
 
     private func updateState() {
+        let designD = NovaCirclePlacement.applies(to: configuration)
         let heroUser = configuration.audioHeroUser
-        let showHero = !configuration.isVideoCall && heroUser != nil
+        let fallback = heroUser == nil && designD ? NovaCallInitials.from(name: configuration.title) : ""
+        let showHero = heroUser != nil ? (!configuration.isVideoCall || designD) : !fallback.isEmpty
 
         switch configuration.accessoryType {
         case let .participantsList(participants):
@@ -149,6 +151,9 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
         }
 
         avatarView.user = heroUser
+        if showHero, heroUser == nil {
+            avatarView.showFallbackInitials(fallback)
+        }
         avatarView.setCallChrome(enabled: showHero)
         avatarView.setWrapsImage(showHero)
         avatarView.setPulseEnabled(showHero && configuration.state.isRinging)
@@ -169,11 +174,11 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
 }
 
 extension CallInfoViewControllerInput {
-    /// Person shown large on an audio call. Video calls keep their own surfaces.
-    /// A 1:1 audio call still resolves the other participant when `accessoryType` is `.none`
-    /// (no call-center initiator) or the accessory user is self (outgoing initiator).
+    /// Person im großen Kreis. Laufendes Video behält seine eigene Fläche.
+    /// 1:1 vor dem Verbinden (Audio und Video) nimmt das Gegenüber, auch wenn `accessoryType` `.none` ist.
     var audioHeroUser: UserType? {
-        guard !isVideoCall else { return nil }
+        let designDVideo = isVideoCall && NovaCirclePlacement.applies(to: self)
+        guard !isVideoCall || designDVideo else { return nil }
         switch accessoryType {
         case let .avatar(user):
             let shown = user.value

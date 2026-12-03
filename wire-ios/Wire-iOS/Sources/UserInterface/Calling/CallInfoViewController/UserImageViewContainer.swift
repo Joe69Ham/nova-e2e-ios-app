@@ -69,6 +69,10 @@ final class UserImageViewContainer: UIView {
         }
     }
 
+    func showFallbackInitials(_ initials: String) {
+        userImageView.novaShowFallbackInitials(initials)
+    }
+
     var onHeroImageChange: ((UIImage?) -> Void)? {
         didSet { userImageView.onAvatarContentChange = onHeroImageChange }
     }

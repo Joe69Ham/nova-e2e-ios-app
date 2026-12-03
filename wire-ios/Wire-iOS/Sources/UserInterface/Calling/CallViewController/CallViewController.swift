@@ -27,6 +27,12 @@ protocol CallViewControllerDelegate: AnyObject {
         _ callController: CallViewController,
         for conversation: ZMConversation?
     )
+    /// 1:1-Video ist verbunden. Das Design-D-Blatt schließt, das laufende Vollbild kommt darüber.
+    func callViewControllerNeedsEstablishedVideoLayout(_ callController: CallViewController)
+}
+
+extension CallViewControllerDelegate {
+    func callViewControllerNeedsEstablishedVideoLayout(_ callController: CallViewController) {}
 }
 
 final class CallViewController: UIViewController {
@@ -61,6 +67,10 @@ final class CallViewController: UIViewController {
     private var isInteractiveDismissal = false
     /// One settings hint per accepted call when the microphone is already denied.
     private var didOfferMicrophoneSettingsHint = false
+    /// Wechsel auf das laufende Video-Layout ist schon angestoßen.
+    private var novaDidRequestEstablishedVideoLayout = false
+    /// Dieses Blatt wird nur ersetzt. Die Kamera nicht nebenbei auf Pause stellen.
+    private var novaSuppressVideoPause = false
 
     let userSession: UserSession
 
@@ -224,7 +234,9 @@ final class CallViewController: UIViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         proximityMonitorManager?.stopListening()
-        pauseVideoIfNeeded()
+        if !novaSuppressVideoPause {
+            pauseVideoIfNeeded()
+        }
         isInteractiveDismissal = transitionCoordinator?.isInteractive == true
     }
 
@@ -465,6 +477,10 @@ final class CallViewController: UIViewController {
     }
 
     private func updateConfiguration() {
+        if novaShouldLeaveForEstablishedVideo() {
+            novaSwapToEstablishedVideoLayoutIfNeeded()
+            return
+        }
         callInfoConfiguration = CallInfoConfiguration(
             voiceChannel: voiceChannel,
             preferedVideoPlaceholderState: preferedVideoPlaceholderState,
@@ -699,6 +715,22 @@ extension CallViewController: WireCallCenterCallStateObserver {
         hideOverlayAfterCallEstablishedIfNeeded()
         hapticsController.updateCallState(callState)
         offerMicrophoneSettingsHintAfterAcceptIfNeeded()
+    }
+
+    /// Nur ein echter Videoanruf, der gerade verbunden wurde. Ein Audioanruf mit später eingeschalteter Kamera bleibt.
+    private func novaShouldLeaveForEstablishedVideo() -> Bool {
+        guard isOverlayEnabled, !novaDidRequestEstablishedVideoLayout else { return false }
+        guard case .established = voiceChannel.state else { return false }
+        guard voiceChannel.isVideoCall else { return false }
+        return voiceChannel.conversation?.conversationType == .oneOnOne
+    }
+
+    private func novaSwapToEstablishedVideoLayoutIfNeeded() {
+        guard novaShouldLeaveForEstablishedVideo() else { return }
+        novaDidRequestEstablishedVideoLayout = true
+        novaSuppressVideoPause = true
+        callInfoRootViewController.novaReleaseCameraPreview()
+        delegate?.callViewControllerNeedsEstablishedVideoLayout(self)
     }
 
 }

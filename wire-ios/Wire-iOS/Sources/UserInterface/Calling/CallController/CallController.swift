@@ -891,6 +891,11 @@ extension CallController: CallViewControllerDelegate {
     ) {
         activeCallViewControllerDidDisappear(callController, for: conversation)
     }
+
+    func callViewControllerNeedsEstablishedVideoLayout(_ callController: CallViewController) {
+        // Der Abschluss liest den Anruf neu. Verbundenes 1:1-Video bekommt dann das untere Blatt.
+        router?.dismissActiveCall(animated: false, completion: nil)
+    }
 }
 
 // MARK: - WireCallCenterCallErrorObserver

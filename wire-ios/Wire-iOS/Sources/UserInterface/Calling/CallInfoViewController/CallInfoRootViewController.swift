@@ -16,6 +16,7 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
+import avs
 import SafariServices
 import UIKit
 import WireDataModel
@@ -43,6 +44,22 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
     private let contentNavigationController: UINavigationController
     private let callDegradationController: CallDegradationController
     private let audioBackdrop = CallAudioBackdropView()
+    /// Eigene Kamera vor dem Verbinden, vollflächig unter Wortmarke und Karte.
+    private let novaPreviewHost: UIView = {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        view.isHidden = true
+        view.accessibilityIdentifier = "NovaOutgoingVideoPreview"
+        return view
+    }()
+    /// Dieselbe Abdunklung wie der Quallen-Schleier, damit Kreis und Name über der Vorschau lesbar bleiben.
+    private let novaPreviewDim: UIView = {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = UIColor(red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: 0.35)
+        return view
+    }()
+    private var novaLivePreview: UIView?
     /// Nova E2E (Variante D · Halo+Orbit): Wortmarke „Nova E²E – END-TO-END ENCRYPTED“ oben, wie die Web-Anmeldeseite.
     private let novaWordmark: UIImageView = {
         let view = UIImageView(image: UIImage(named: "nova-wortmarke"))
@@ -113,6 +130,10 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
         fatalError("init(coder:) has not been implemented")
     }
 
+    deinit {
+        novaStopLivePreview()
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         setupViews()
@@ -123,6 +144,10 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
     private func setupViews() {
         audioBackdrop.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(audioBackdrop)
+        novaPreviewHost.translatesAutoresizingMaskIntoConstraints = false
+        novaPreviewDim.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(novaPreviewHost)
+        novaPreviewHost.addSubview(novaPreviewDim)
         novaWordmark.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(novaWordmark)
         novaTagline.translatesAutoresizingMaskIntoConstraints = false
@@ -150,6 +175,14 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
             audioBackdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             audioBackdrop.topAnchor.constraint(equalTo: view.topAnchor),
             audioBackdrop.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            novaPreviewHost.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            novaPreviewHost.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            novaPreviewHost.topAnchor.constraint(equalTo: view.topAnchor),
+            novaPreviewHost.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            novaPreviewDim.leadingAnchor.constraint(equalTo: novaPreviewHost.leadingAnchor),
+            novaPreviewDim.trailingAnchor.constraint(equalTo: novaPreviewHost.trailingAnchor),
+            novaPreviewDim.topAnchor.constraint(equalTo: novaPreviewHost.topAnchor),
+            novaPreviewDim.bottomAnchor.constraint(equalTo: novaPreviewHost.bottomAnchor),
             novaWordmark.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 6),
             novaWordmark.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             novaWordmark.heightAnchor.constraint(equalToConstant: 34),
@@ -170,24 +203,87 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
             for: .default
         )
 
-        let showAudioBackdrop = !configuration.isVideoCall
-        audioBackdrop.isHidden = !showAudioBackdrop
-        novaWordmark.isHidden = !showAudioBackdrop || traitCollection.verticalSizeClass == .compact
+        let designD = !configuration.isVideoCall || NovaCirclePlacement.applies(to: configuration)
+        let cameraOn = designD && configuration.isVideoCall && configuration.mediaState.isSendingVideo
+        let showBackdrop = designD && !cameraOn
+        audioBackdrop.isHidden = !showBackdrop
+        novaPreviewHost.isHidden = !cameraOn
+        if cameraOn {
+            novaEnsureLivePreview()
+        } else {
+            novaStopLivePreview()
+        }
+        novaWordmark.isHidden = !designD || traitCollection.verticalSizeClass == .compact
         novaTagline.isHidden = novaWordmark.isHidden
-        if !showAudioBackdrop {
+        if !showBackdrop {
             audioBackdrop.setHeroImage(nil)
         }
 
         // Grok R3 HOCH 2: laufendes Video im Vollbild – nur leichter Schleier statt 64 % Schwarz.
         var isVideoEstablished = false
         if configuration.isVideoCall, case .established = configuration.state { isVideoEstablished = true }
-        UIView.animate(withDuration: 0.2) { [view, configuration] in
-            view?.backgroundColor = isVideoEstablished
-                ? UIColor(white: 0, alpha: 0.18)
-                : (configuration.isVideoCall ? configuration.overlayBackgroundColor : .clear)
+        let background = isVideoEstablished
+            ? UIColor(white: 0, alpha: 0.18)
+            : (designD ? UIColor.clear : (configuration.isVideoCall ? configuration.overlayBackgroundColor : .clear))
+        UIView.animate(withDuration: 0.2) { [view] in
+            view?.backgroundColor = background
         }
 
         updatePresentedParticipantsListIfNeeded()
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        guard traitCollection.verticalSizeClass != previousTraitCollection?.verticalSizeClass else { return }
+        updateConfiguration(animated: false)
+    }
+
+    /// Stoppt die eigene Vorschau, bevor das laufende Video-Layout die Kamera übernimmt.
+    func novaReleaseCameraPreview() {
+        novaStopLivePreview()
+        novaPreviewHost.isHidden = true
+    }
+
+    private func novaEnsureLivePreview() {
+        guard novaLivePreview == nil else { return }
+        let preview = novaMakePreviewView()
+        preview.translatesAutoresizingMaskIntoConstraints = false
+        novaPreviewHost.insertSubview(preview, belowSubview: novaPreviewDim)
+        NSLayoutConstraint.activate([
+            preview.leadingAnchor.constraint(equalTo: novaPreviewHost.leadingAnchor),
+            preview.trailingAnchor.constraint(equalTo: novaPreviewHost.trailingAnchor),
+            preview.topAnchor.constraint(equalTo: novaPreviewHost.topAnchor),
+            preview.bottomAnchor.constraint(equalTo: novaPreviewHost.bottomAnchor)
+        ])
+        novaLivePreview = preview
+    }
+
+    /// Simulator und Tests haben keine Kamera. `AVSVideoPreview` stürzt den iOS-17-Simulator ab, deshalb nur ein Platzhalter.
+    private func novaMakePreviewView() -> UIView {
+        #if targetEnvironment(simulator)
+        let placeholder = true
+        #else
+        let placeholder = ProcessInfo.processInfo.isRunningTests
+        #endif
+        if placeholder {
+            let standIn = UIView()
+            standIn.backgroundColor = UIColor(white: 0.2, alpha: 1)
+            standIn.accessibilityIdentifier = "NovaCameraPreviewPlaceholder"
+            return standIn
+        }
+        let capture = AVSVideoPreview()
+        capture.backgroundColor = .clear
+        capture.shouldFill = true
+        capture.startVideoCapture()
+        return capture
+    }
+
+    private func novaStopLivePreview() {
+        if let capture = novaLivePreview as? AVSVideoPreview {
+            capture.stopVideoCapture()
+        }
+        novaLivePreview?.removeFromSuperview()
+        novaLivePreview = nil
     }
 
     private func presentParticipantsList() {

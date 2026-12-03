@@ -210,9 +210,9 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
     }
 
     private func novaPresentBuiltCall(for voiceChannel: VoiceChannel, animated: Bool) {
-        // Audio 1:1 uses the overlay (CallStatusView + CallActionsView). Groups and video keep the bottom sheet.
+        // 1:1-Audio und 1:1-Video bis zum Verbinden: Design D. Gruppen und laufendes Video: unteres Blatt.
         let activeCallViewController: UIViewController
-        if voiceChannel.usesAudioOneOnOneCallScreen {
+        if voiceChannel.usesDesignDCallScreen {
             let callViewController = CallViewController(
                 voiceChannel: voiceChannel,
                 selfUser: userSession.selfUser,

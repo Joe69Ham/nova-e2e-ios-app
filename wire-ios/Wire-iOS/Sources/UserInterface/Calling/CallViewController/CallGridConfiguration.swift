@@ -37,8 +37,8 @@ struct CallGridConfiguration: CallGridViewControllerInput, Equatable {
 
         self.floatingStream = videoStreamArrangment.preview
         self.streams = videoStreamArrangment.grid
-        // Nova E2E (Datenschutz, 30.11.): Bei Videoanrufen meldet die Anruflogik schon beim Klingeln „Kamera gestartet“
-        // (eingehend und ausgehend). Die eigene Vorschau (Kamera, grüner Punkt) erst bei stehender Verbindung starten.
+        // Das Kachel-Raster startet die Kamera erst bei `.established`.
+        // Vorher zeigt der Design-D-Bildschirm die Vorschau selbst, sonst liefen zwei Aufnahmen.
         self.videoState = voiceChannel.isNovaVideoNotYetConnected ? .stopped : voiceChannel.videoState
         self.shouldShowActiveSpeakerFrame = voiceChannel.shouldShowActiveSpeakerFrame
         self.presentationMode = voiceChannel.videoGridPresentationMode
@@ -60,14 +60,13 @@ extension VoiceChannel {
 
     typealias StreamArrangment = (preview: Stream?, grid: [Stream])
 
-    /// Nova E2E (Datenschutz, 30.11., Joe-Entscheidung): Verbindung steht noch nicht – eingehend klingelnd, ausgehend
-    /// klingelnd, angenommen aber noch nicht verbunden, oder Anruf endet. Solange keine eigene Kamera-Vorschau (Kamera und
-    /// grüner Punkt erst an, wenn der Angerufene angenommen hat und die Verbindung steht) – für Anrufer und Angerufenen.
+    /// Das Kachel-Raster startet die Kamera erst im laufenden Video (`.established`).
+    /// Davor zeigt der Design-D-Bildschirm die Vorschau selbst, sonst liefen zwei Aufnahmen.
     var isNovaVideoNotYetConnected: Bool {
         switch state {
-        case .established, .establishedDataChannel:
+        case .established:
             return false
-        case .none, .outgoing, .incoming, .answered, .mediaStopped, .terminating, .unknown:
+        case .none, .outgoing, .incoming, .answered, .establishedDataChannel, .mediaStopped, .terminating, .unknown:
             return true
         }
     }

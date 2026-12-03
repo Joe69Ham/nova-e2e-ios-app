@@ -38,10 +38,9 @@ extension VoiceChannel {
         conversation?.conversationType == .group
     }
 
-    /// Other person of a 1:1 audio call. Nil for groups, video, and when the conversation has no counterpart.
+    /// Other person of a 1:1 call. Nil for groups and when the conversation has no counterpart.
     /// Outgoing calls often have no call-center initiator yet (`accessoryType == .none`); the conversation still knows who was called.
-    var audioOneOnOneCounterpart: UserType? {
-        guard !internalIsVideoCall else { return nil }
+    var oneOnOneCounterpart: UserType? {
         guard conversation?.conversationType == .oneOnOne else { return nil }
         if let connected = conversation?.connectedUser, !connected.isSelfUser {
             return connected
@@ -49,9 +48,28 @@ extension VoiceChannel {
         return conversation?.localParticipants.first { !$0.isSelfUser }
     }
 
-    /// In-app audio screen (photo, encryption line, glass buttons). Groups and video stay on the bottom sheet.
+    /// Audio-only lookup. Video uses `oneOnOneCounterpart` so the circle before connect still has a person.
+    var audioOneOnOneCounterpart: UserType? {
+        guard !internalIsVideoCall else { return nil }
+        return oneOnOneCounterpart
+    }
+
+    /// In-app audio screen (photo, encryption line, glass buttons). Groups and established video stay on the bottom sheet.
     var usesAudioOneOnOneCallScreen: Bool {
         guard conversation?.conversationType == .oneOnOne else { return false }
         return !internalIsVideoCall
+    }
+
+    /// Design-D-Aufbau (Wortmarke, Kreis bei 36 %, Glaskarte). 1:1-Audio immer.
+    /// 1:1-Video nur bis zum Verbinden. Danach das Vollbild mit Kopfzeile.
+    var usesDesignDCallScreen: Bool {
+        guard conversation?.conversationType == .oneOnOne else { return false }
+        if !internalIsVideoCall { return true }
+        switch state {
+        case .incoming(_, true, _), .outgoing, .answered, .establishedDataChannel:
+            return true
+        default:
+            return false
+        }
     }
 }

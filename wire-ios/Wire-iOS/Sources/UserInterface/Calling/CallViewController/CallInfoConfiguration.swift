@@ -158,7 +158,7 @@ struct CallInfoConfiguration: CallInfoViewControllerInput {
         self.callState = voiceChannel.state
         self.videoGridPresentationMode = voiceChannel.videoGridPresentationMode
         self.allowPresentationModeUpdates = voiceChannel.allowPresentationModeUpdates
-        self.oneOnOneAudioCounterpart = voiceChannel.audioOneOnOneCounterpart
+        self.oneOnOneAudioCounterpart = voiceChannel.oneOnOneCounterpart
     }
 
     // This property has to be computed in order to return the correct call duration
