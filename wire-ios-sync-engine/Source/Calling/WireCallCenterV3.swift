@@ -178,6 +178,8 @@ extension WireCallCenterV3 {
     func clearSnapshot(conversationId: AVSIdentifier) {
         callSnapshots.removeValue(forKey: conversationId)
         clientsRequestCompletionsByConversationId.removeValue(forKey: conversationId)
+        // Zwischen zwei Anrufen derselben Unterhaltung darf die alte Startzeit nicht weitergelten.
+        novaCallCreatedAt.removeValue(forKey: conversationId)
     }
 
     /// Creates a snapshot for the specified call and adds it to the `callSnapshots` array.
@@ -214,8 +216,10 @@ extension WireCallCenterV3 {
         let token = ConversationChangeInfo.add(observer: self, for: conversation)
         let group = conversation.conversationType == .group
 
-        // Grok B33 NIEDRIG: Alter nur beim ersten Anlegen setzen (weitere Ereignisse verjüngen den Anruf nicht).
-        if callSnapshots[conversationId] == nil {
+        // Alter nur für eine neue Instanz setzen. Weitere Ereignisse desselben Gesprächs verjüngen ihn nicht.
+        // Nach Medien-Stopp oder Ende ist der nächste eingehende Anruf eine neue Instanz.
+        let previousState = callSnapshots[conversationId]?.callState
+        if NovaCallInstance.resetsStartDate(previous: previousState) {
             novaCallCreatedAt[conversationId] = Date()
         }
         // Ein neuer Anruf in dieser Unterhaltung ist nicht mehr der automatisch beendete Altanruf.

@@ -201,6 +201,83 @@ extension VoiceChannelV3: CallActions {
         }
     }
 
+    public func answerIncoming(video: Bool) -> Bool {
+        guard
+            let conversation,
+            let callCenter,
+            case .incoming = state
+        else {
+            return false
+        }
+
+        do {
+            try callCenter.answerCall(conversation: conversation, video: video)
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    public func answerIncoming(video: Bool, userSession: ZMUserSession, capturedCreatedAt: Date?) -> Bool {
+        guard
+            let conversation,
+            let conversationId = conversation.avsIdentifier
+        else {
+            return false
+        }
+
+        let currentCreatedAt = userSession.callCenter?.novaCreatedAt(for: conversationId)
+        guard NovaAcceptGate.isStillWaitingToAccept(
+            state: state,
+            capturedCreatedAt: capturedCreatedAt,
+            currentCreatedAt: currentCreatedAt
+        ) else {
+            return false
+        }
+
+        if userSession.callNotificationStyle == .callKit,
+           let manager = userSession.callKitManager as? CallKitManager,
+           manager.requestAnswerIncomingOnly(
+               in: conversation,
+               video: video,
+               capturedCreatedAt: capturedCreatedAt ?? currentCreatedAt
+           ) {
+            return true
+        }
+
+        return answerIncoming(video: video)
+    }
+
+    public func rejectIfStillWaiting(userSession: ZMUserSession, capturedCreatedAt: Date?) {
+        guard
+            let conversation,
+            let conversationId = conversation.avsIdentifier
+        else {
+            return
+        }
+
+        let currentCreatedAt = userSession.callCenter?.novaCreatedAt(for: conversationId)
+        guard NovaAcceptGate.isStillWaitingToAccept(
+            state: state,
+            capturedCreatedAt: capturedCreatedAt,
+            currentCreatedAt: currentCreatedAt
+        ) else {
+            return
+        }
+
+        if userSession.callNotificationStyle == .callKit,
+           let manager = userSession.callKitManager as? CallKitManager,
+           manager.requestEndIfSameInstance(
+               in: conversation,
+               capturedCreatedAt: capturedCreatedAt ?? currentCreatedAt,
+               completion: nil
+           ) {
+            return
+        }
+
+        leave()
+    }
+
     public func leave(userSession: ZMUserSession, completion: (() -> Void)?) {
         if userSession.callNotificationStyle == .callKit {
             userSession.callKitManager?.requestEndCall(in: conversation!, completion: completion)

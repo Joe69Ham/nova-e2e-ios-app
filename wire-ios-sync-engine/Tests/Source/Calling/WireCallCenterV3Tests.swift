@@ -3164,6 +3164,237 @@ extension WireCallCenterV3Tests {
         ))
     }
 
+    func testQuickReplyAndEndDoNotTouchADifferentCallInstance() {
+        let started = Date(timeIntervalSince1970: 10)
+        let waiting = CallState.incoming(isVideo: false, shouldRing: true, degraded: false)
+        XCTAssertTrue(NovaAcceptGate.isStillWaitingToAccept(
+            state: waiting,
+            capturedCreatedAt: started,
+            currentCreatedAt: started
+        ))
+        XCTAssertFalse(NovaAcceptGate.isStillWaitingToAccept(
+            state: .incoming(isVideo: false, shouldRing: false, degraded: false),
+            capturedCreatedAt: started,
+            currentCreatedAt: started
+        ))
+        XCTAssertFalse(NovaCallInstanceGate.mayEnd(
+            capturedCreatedAt: started,
+            currentCreatedAt: Date(timeIntervalSince1970: 99)
+        ))
+        XCTAssertFalse(NovaCallInstanceGate.mayEnd(capturedCreatedAt: started, currentCreatedAt: nil))
+        XCTAssertTrue(NovaCallInstanceGate.mayEnd(capturedCreatedAt: nil, currentCreatedAt: started))
+        XCTAssertTrue(NovaCallInstanceGate.mayEnd(capturedCreatedAt: started, currentCreatedAt: started))
+    }
+
+    func testCallInstanceDateResetsOnlyForANewCall() {
+        XCTAssertTrue(NovaCallInstance.resetsStartDate(previous: nil))
+        XCTAssertTrue(NovaCallInstance.resetsStartDate(previous: .mediaStopped))
+        XCTAssertTrue(NovaCallInstance.resetsStartDate(previous: .terminating(reason: .canceled)))
+        XCTAssertFalse(NovaCallInstance.resetsStartDate(
+            previous: .incoming(isVideo: false, shouldRing: true, degraded: false)
+        ))
+        XCTAssertFalse(NovaCallInstance.resetsStartDate(previous: .established))
+    }
+
+    func testRepeatedIncomingEventKeepsCallInstanceDate() {
+        sut.handleIncomingCall(
+            conversationId: oneOnOneConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: true,
+            conversationType: .oneToOne
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+        let first = sut.novaCreatedAt(for: oneOnOneConversationID)
+
+        sut.handleIncomingCall(
+            conversationId: oneOnOneConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: true,
+            conversationType: .oneToOne
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+
+        XCTAssertNotNil(first)
+        XCTAssertEqual(first, sut.novaCreatedAt(for: oneOnOneConversationID))
+    }
+
+    func testIncomingAfterMediaStoppedResetsCallInstanceDate() {
+        sut.handleIncomingCall(
+            conversationId: oneOnOneConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: true,
+            conversationType: .oneToOne
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+        let first = sut.novaCreatedAt(for: oneOnOneConversationID)
+
+        sut.handle(callState: .mediaStopped, conversationId: oneOnOneConversationID)
+        sut.handleIncomingCall(
+            conversationId: oneOnOneConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: true,
+            conversationType: .oneToOne
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+
+        let second = sut.novaCreatedAt(for: oneOnOneConversationID)
+        XCTAssertNotNil(first)
+        XCTAssertNotNil(second)
+        XCTAssertNotEqual(first, second)
+    }
+
+    func testTerminatingClearsCallInstanceDate() {
+        sut.handleIncomingCall(
+            conversationId: oneOnOneConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: true,
+            conversationType: .oneToOne
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+        XCTAssertNotNil(sut.novaCreatedAt(for: oneOnOneConversationID))
+
+        sut.handle(callState: .terminating(reason: .canceled), conversationId: oneOnOneConversationID)
+
+        XCTAssertNil(sut.novaCreatedAt(for: oneOnOneConversationID))
+    }
+
+    func testMissedEventIsAllowedOnlyWhenTheCallWasNotAnsweredOrDeclined() {
+        var tracker = NovaCallEndTracker()
+        let id = UUID()
+        XCTAssertTrue(tracker.allowsMissedEvent(conversationID: id))
+
+        let ringing = CallState.incoming(isVideo: false, shouldRing: true, degraded: false)
+        tracker.note(state: ringing, previous: nil, conversationID: id, accountShowsInAppRing: true)
+        XCTAssertTrue(tracker.allowsMissedEvent(conversationID: id))
+
+        tracker.note(state: .answered(degraded: false), previous: ringing, conversationID: id, accountShowsInAppRing: true)
+        XCTAssertFalse(tracker.allowsMissedEvent(conversationID: id))
+
+        var muted = NovaCallEndTracker()
+        muted.note(state: ringing, previous: nil, conversationID: id, accountShowsInAppRing: false)
+        XCTAssertFalse(muted.allowsMissedEvent(conversationID: id))
+
+        var declined = NovaCallEndTracker()
+        declined.note(state: ringing, previous: nil, conversationID: id, accountShowsInAppRing: true)
+        declined.note(
+            state: .incoming(isVideo: false, shouldRing: false, degraded: false),
+            previous: ringing,
+            conversationID: id,
+            accountShowsInAppRing: true
+        )
+        XCTAssertFalse(declined.allowsMissedEvent(conversationID: id))
+    }
+
+    func testMissedCallQueueKeepsSeparateCallsAndDropsStaleOnes() {
+        var queue = NovaMissedCallQueue()
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        let first = UUID()
+        let second = UUID()
+        queue.enqueue(conversationID: first, at: now.addingTimeInterval(-10), now: now)
+        queue.enqueue(conversationID: second, at: now.addingTimeInterval(-4), now: now)
+        queue.enqueue(conversationID: first, at: now, now: now)
+
+        XCTAssertEqual(queue.items.count, 2)
+        XCTAssertEqual(queue.popFresh(now: now)?.conversationID, first)
+        XCTAssertEqual(queue.popFresh(now: now)?.conversationID, second)
+        XCTAssertNil(queue.popFresh(now: now))
+
+        queue.enqueue(
+            conversationID: first,
+            at: now.addingTimeInterval(-(NovaMissedCallQueue.maxAge + 1)),
+            now: now
+        )
+        XCTAssertTrue(queue.items.isEmpty)
+
+        let fresh = now.addingTimeInterval(-30)
+        queue.enqueue(conversationID: first, at: fresh, now: now)
+        XCTAssertNil(queue.popFresh(now: fresh.addingTimeInterval(NovaMissedCallQueue.maxAge + 1)))
+
+        let covered = now
+        XCTAssertTrue(NovaMissedCallQueue.belongsToCoveredCall(
+            timestamp: covered.addingTimeInterval(-30),
+            coveredUntil: covered
+        ))
+        XCTAssertTrue(NovaMissedCallQueue.belongsToCoveredCall(
+            timestamp: covered.addingTimeInterval(NovaMissedCallQueue.sameCallSlack),
+            coveredUntil: covered
+        ))
+        XCTAssertFalse(NovaMissedCallQueue.belongsToCoveredCall(
+            timestamp: covered.addingTimeInterval(NovaMissedCallQueue.sameCallSlack + 1),
+            coveredUntil: covered
+        ))
+        XCTAssertFalse(NovaMissedCallQueue.belongsToCoveredCall(timestamp: covered, coveredUntil: nil))
+    }
+
+    func testNetworkQualityStaysVisibleWhenNameLabelsAreCovered() {
+        XCTAssertFalse(NovaCallGridVisibility.hidesNetworkQuality(
+            isCovered: true,
+            showsNetworkQualityWhenCovered: true,
+            qualityIsNormal: false
+        ))
+        XCTAssertTrue(NovaCallGridVisibility.hidesNetworkQuality(
+            isCovered: true,
+            showsNetworkQualityWhenCovered: true,
+            qualityIsNormal: true
+        ))
+        XCTAssertTrue(NovaCallGridVisibility.hidesNetworkQuality(
+            isCovered: true,
+            showsNetworkQualityWhenCovered: false,
+            qualityIsNormal: false
+        ))
+        XCTAssertFalse(NovaCallGridVisibility.hidesNetworkQuality(
+            isCovered: false,
+            showsNetworkQualityWhenCovered: false,
+            qualityIsNormal: false
+        ))
+    }
+
+    func testCallUIVisibilityRequiresTheSurfaceOnScreen() {
+        XCTAssertFalse(NovaCallUIVisibility.isBarOnScreen(
+            matchesConversation: true,
+            viewInWindow: true,
+            height: 0,
+            isBeingDismissed: false
+        ))
+        XCTAssertTrue(NovaCallUIVisibility.isBarOnScreen(
+            matchesConversation: true,
+            viewInWindow: true,
+            height: 44,
+            isBeingDismissed: false
+        ))
+        XCTAssertFalse(NovaCallUIVisibility.isBarOnScreen(
+            matchesConversation: true,
+            viewInWindow: true,
+            height: 44,
+            isBeingDismissed: true
+        ))
+        XCTAssertFalse(NovaCallUIVisibility.isSheetOnScreen(
+            matchesConversation: false,
+            viewInWindow: true,
+            isBeingDismissed: false
+        ))
+        XCTAssertTrue(NovaCallUIVisibility.isSheetOnScreen(
+            matchesConversation: true,
+            viewInWindow: true,
+            isBeingDismissed: false
+        ))
+    }
+
 }
 
 // MARK: - Helpers

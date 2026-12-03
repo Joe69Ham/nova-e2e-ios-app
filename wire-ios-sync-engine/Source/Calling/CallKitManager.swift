@@ -73,6 +73,11 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
     }
 
     private let application: ZMApplication
+    /// Gemerkte Anrufinstanz für eine noch nicht ausgeführte Annahme bzw. ein Auflegen.
+    /// Die Ausführung läuft auf der CallKit-Queue, die Anfrage auf dem Main-Thread.
+    private var novaExpectedAnswerCreatedAt: [UUID: Date] = [:]
+    private var novaExpectedEndCreatedAt: [UUID: Date] = [:]
+    private let novaInstanceLock = NSLock()
     private let delegateQueue = DispatchQueue(label: "CallkitProviderDelegateQueue")
     private let provider: CXProvider
     private let callController: CXCallController
@@ -327,6 +332,65 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
         }
     }
 
+    /// Nimmt nur einen schon bei CallKit bekannten eingehenden Anruf an. Startet keinen neuen Anruf.
+    func requestAnswerIncomingOnly(
+        in conversation: ZMConversation,
+        video: Bool,
+        capturedCreatedAt: Date?
+    ) -> Bool {
+        guard let call = callRegister.lookupCall(by: conversation) else {
+            logger.warn("fail: answer incoming only: call doesn't exist", attributes: .safePublic)
+            return false
+        }
+
+        if let capturedCreatedAt {
+            novaStore(answerCreatedAt: capturedCreatedAt, for: call.id)
+        }
+        requestAnswerCall(in: conversation, video: video)
+        return true
+    }
+
+    /// Legt nur auf, wenn die Ausführung noch dieselbe Instanz vorfindet.
+    func requestEndIfSameInstance(
+        in conversation: ZMConversation,
+        capturedCreatedAt: Date?,
+        completion: (() -> Void)?
+    ) -> Bool {
+        guard let call = callRegister.lookupCall(by: conversation) else {
+            return false
+        }
+
+        if let capturedCreatedAt {
+            novaStore(endCreatedAt: capturedCreatedAt, for: call.id)
+        }
+        requestEndCall(in: conversation, completion: completion)
+        return true
+    }
+
+    private func novaStore(answerCreatedAt: Date, for callID: UUID) {
+        novaInstanceLock.lock()
+        novaExpectedAnswerCreatedAt[callID] = answerCreatedAt
+        novaInstanceLock.unlock()
+    }
+
+    private func novaTakeAnswerCreatedAt(for callID: UUID) -> Date? {
+        novaInstanceLock.lock()
+        defer { novaInstanceLock.unlock() }
+        return novaExpectedAnswerCreatedAt.removeValue(forKey: callID)
+    }
+
+    private func novaStore(endCreatedAt: Date, for callID: UUID) {
+        novaInstanceLock.lock()
+        novaExpectedEndCreatedAt[callID] = endCreatedAt
+        novaInstanceLock.unlock()
+    }
+
+    private func novaTakeEndCreatedAt(for callID: UUID) -> Date? {
+        novaInstanceLock.lock()
+        defer { novaInstanceLock.unlock() }
+        return novaExpectedEndCreatedAt.removeValue(forKey: callID)
+    }
+
     func requestAnswerCall(in conversation: ZMConversation, video: Bool) {
         logger.info("request answer call", attributes: .safePublic)
 
@@ -363,7 +427,19 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
         callController.request(transaction) { [weak self] error in
             if let error {
                 self?.logger.error("fail: request end call: \(error)", attributes: .safePublic)
-                conversation.voiceChannel?.leave()
+                let currentCreatedAt = conversation.avsIdentifier.flatMap {
+                    conversation.managedObjectContext?.zm_callCenter?.novaCreatedAt(for: $0)
+                }
+                if let expected = self?.novaTakeEndCreatedAt(for: call.id) {
+                    if NovaCallInstanceGate.mayEnd(
+                        capturedCreatedAt: expected,
+                        currentCreatedAt: currentCreatedAt
+                    ) {
+                        conversation.voiceChannel?.leave()
+                    }
+                } else {
+                    conversation.voiceChannel?.leave()
+                }
             }
 
             completion?()
@@ -702,12 +778,14 @@ extension CallKitManager: CXProviderDelegate {
 
         guard let call = callRegister.lookupCall(by: action.callUUID) else {
             logger.warn("fail: perform answer call action: call doesn't exist", attributes: .safePublic)
+            _ = novaTakeAnswerCreatedAt(for: action.callUUID)
             action.fail()
             return
         }
 
         guard let delegate else {
             logger.warn("fail: perform answer call action: delegate doesn't exist", attributes: .safePublic)
+            _ = novaTakeAnswerCreatedAt(for: action.callUUID)
             action.fail()
             return
         }
@@ -750,7 +828,35 @@ extension CallKitManager: CXProviderDelegate {
                 logger.info("joining the call...", attributes: .safePublic)
                 mediaManager?.setupAudioDevice()
 
-                if conversation.voiceChannel?.join(video: false) != true {
+                let currentCreatedAt = conversation.avsIdentifier.flatMap {
+                    conversation.managedObjectContext?.zm_callCenter?.novaCreatedAt(for: $0)
+                }
+                let state = conversation.voiceChannel?.state ?? .none
+                if let expected = novaTakeAnswerCreatedAt(for: call.id) {
+                    guard NovaAcceptGate.isStillWaitingToAccept(
+                        state: state,
+                        capturedCreatedAt: expected,
+                        currentCreatedAt: currentCreatedAt
+                    ) else {
+                        logger.error(
+                            "fail: perform answer call action: call instance changed",
+                            attributes: .safePublic
+                        )
+                        action.fail()
+                        return
+                    }
+                } else if case .incoming = state {
+                    // Systemfläche: annehmen, aber keinen neuen Anruf starten.
+                } else {
+                    logger.error(
+                        "fail: perform answer call action: not incoming",
+                        attributes: .safePublic
+                    )
+                    action.fail()
+                    return
+                }
+
+                if conversation.voiceChannel?.answerIncoming(video: false) != true {
                     logger.error("fail: perform answer call action: couldn't join call", attributes: .safePublic)
                     action.fail()
                 }
@@ -760,6 +866,7 @@ extension CallKitManager: CXProviderDelegate {
                     "fail: perform answer call action: couldn't fetch conversation: \(error)",
                     attributes: .safePublic
                 )
+                _ = novaTakeAnswerCreatedAt(for: call.id)
                 action.fail()
             }
         }
@@ -770,12 +877,14 @@ extension CallKitManager: CXProviderDelegate {
 
         guard let call = callRegister.lookupCall(by: action.callUUID) else {
             logger.warn("fail: perform end call action: call doesn't exist", attributes: .safePublic)
+            _ = novaTakeEndCreatedAt(for: action.callUUID)
             action.fail()
             return
         }
 
         guard let delegate else {
             logger.warn("fail: perform end call action: delegate doesn't exist", attributes: .safePublic)
+            _ = novaTakeEndCreatedAt(for: action.callUUID)
             action.fail()
             callRegister.unregisterCall(call)
             return
@@ -789,6 +898,23 @@ extension CallKitManager: CXProviderDelegate {
 
             switch result {
             case let .success(conversation):
+                let currentCreatedAt = conversation.avsIdentifier.flatMap {
+                    conversation.managedObjectContext?.zm_callCenter?.novaCreatedAt(for: $0)
+                }
+                if let expected = novaTakeEndCreatedAt(for: call.id),
+                   !NovaCallInstanceGate.mayEnd(
+                       capturedCreatedAt: expected,
+                       currentCreatedAt: currentCreatedAt
+                   ) {
+                    logger.info(
+                        "perform end call action: skipped, call instance changed",
+                        attributes: .safePublic
+                    )
+                    action.fulfill()
+                    callRegister.unregisterCall(call)
+                    return
+                }
+
                 conversation.voiceChannel?.leave()
                 action.fulfill()
                 callRegister.unregisterCall(call)
@@ -803,6 +929,7 @@ extension CallKitManager: CXProviderDelegate {
                     "fail: perform end call action: couldn't fetch conversation: \(error)",
                     attributes: .safePublic
                 )
+                _ = novaTakeEndCreatedAt(for: call.id)
                 action.fail()
                 callRegister.unregisterCall(call)
             }

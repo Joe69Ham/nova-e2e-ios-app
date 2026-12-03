@@ -74,6 +74,25 @@ public protocol CallActions: NSObjectProtocol {
     func continueByDecreasingConversationSecurity(userSession: ZMUserSession)
     func request(videoStreams: [AVSClientVideoStream])
 
+    /// Nimmt nur einen eingehenden Anruf an. Startet keinen Rückruf, wenn der Anruf nicht mehr eingehend ist.
+    func answerIncoming(video: Bool) -> Bool
+
+    /// Prüft die gemerkte Anrufinstanz unmittelbar vor der Annahme. Kein Rückfall auf `startCall`.
+    func answerIncoming(video: Bool, userSession: ZMUserSession, capturedCreatedAt: Date?) -> Bool
+
+    /// Legt nur auf, wenn genau dieser Anruf noch auf eine lokale Entscheidung wartet.
+    func rejectIfStillWaiting(userSession: ZMUserSession, capturedCreatedAt: Date?)
+
+}
+
+public extension CallActions {
+
+    func answerIncoming(video: Bool) -> Bool { false }
+
+    func answerIncoming(video: Bool, userSession: ZMUserSession, capturedCreatedAt: Date?) -> Bool { false }
+
+    func rejectIfStillWaiting(userSession: ZMUserSession, capturedCreatedAt: Date?) {}
+
 }
 
 @objc
