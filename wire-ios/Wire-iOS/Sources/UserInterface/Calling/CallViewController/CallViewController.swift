@@ -477,17 +477,21 @@ final class CallViewController: UIViewController {
         )
 
         callInfoRootViewController.configuration = callInfoConfiguration
-        // Testrunde 2 (Joe): Knöpfe blenden nie aus → das Raster gilt als „bedeckt“, sonst bleiben der abgedunkelte
-        // Hinweis „Schlechte Verbindung“ oben und das Namensschild „Lena“ unter der Karte sichtbar.
-        // Grok R3 MITTEL 6: nur im Video – im Audioanruf bleibt der Hinweis „Schlechte Verbindung“ sichtbar.
+        // Testrunde 2 (Joe): Knöpfe blenden nie aus → das Raster gilt als „bedeckt“, sonst bleibt das Namensschild
+        // unter der Karte sichtbar. Die Warnung vor schlechter Verbindung folgt diesem Zustand nicht mehr:
+        // ohne Ausblenden der Knöpfe käme sie sonst nie zurück.
         if isOverlayEnabled, Self.novaKeepsControlsVisible {
+            callGridViewController.showsNetworkQualityWhenCovered = true
             callGridViewController.isCovered = isOverlayVisible && callInfoConfiguration.isVideoCall
         } else if !isOverlayEnabled, voiceChannel.conversation?.conversationType == .oneOnOne {
-            // Grok R3 HOCH 2: 1:1-Video im unteren Blatt (als Video gestartet) – Name/Zeit/E2E stehen in der Kopfzeile,
-            // daher keine Namensschilder und kein abgedunkelter Hinweis auf den Kacheln. Gruppen bleiben unverändert.
+            // 1:1-Video im unteren Blatt: Name/Zeit/E2E stehen in der Kopfzeile, daher keine Namensschilder
+            // auf den Kacheln. Die Verbindungsqualität bleibt sichtbar. Gruppen bleiben unverändert.
             var established = false
             if case .established = callInfoConfiguration.state { established = true }
+            callGridViewController.showsNetworkQualityWhenCovered = true
             callGridViewController.isCovered = established && callInfoConfiguration.isVideoCall
+        } else {
+            callGridViewController.showsNetworkQualityWhenCovered = false
         }
         callGridConfiguration = CallGridConfiguration(voiceChannel: voiceChannel)
         callGridViewController.configuration = callGridConfiguration
@@ -774,25 +778,39 @@ extension CallViewController {
 
         let capturedCreatedAt = novaIncomingCallCreatedAt()
         permissions.requestOrWarnAboutAudioPermission { audioGranted in
+            guard let userSession = self.userSession as? ZMUserSession else { return }
             guard audioGranted else {
-                guard let userSession = self.userSession as? ZMUserSession else { return }
-                return self.voiceChannel.leave(userSession: userSession, completion: nil)
+                // Verweigerte Freigabe darf einen inzwischen neuen Anruf nicht auflegen.
+                self.voiceChannel.rejectIfStillWaiting(
+                    userSession: userSession,
+                    capturedCreatedAt: capturedCreatedAt
+                )
+                return
             }
 
             conversation.confirmJoiningCallIfNeeded(alertPresenter: self, forceAlertModal: true) {
-                // Nach dem Dialog nur beitreten, wenn genau dieser Anruf noch auf Annahme wartet.
+                // Nach dem Dialog nur annehmen, wenn genau dieser Anruf noch wartet.
+                // Kein `joinVoiceChannel`: der fragt das Mikrofon noch einmal und fällt sonst auf `startCall` zurück.
                 guard self.novaIsStillWaitingToAccept(capturedCreatedAt: capturedCreatedAt) else { return }
                 if audioOnly {
                     // Grok HOCH 2: der eingehende Videoanruf hat videoState .started gespeichert – sonst schaltet
                     // handleEstablishedCall die Kamera nach dem Verbinden doch ein.
                     self.voiceChannel.videoState = .stopped
-                    conversation.joinVoiceChannel(video: false)
+                    _ = self.voiceChannel.answerIncoming(
+                        video: false,
+                        userSession: userSession,
+                        capturedCreatedAt: capturedCreatedAt
+                    )
                     return
                 }
                 self.checkVideoPermissions { videoGranted in
                     guard self.novaIsStillWaitingToAccept(capturedCreatedAt: capturedCreatedAt) else { return }
                     let video = videoGranted && self.voiceChannel.videoState.isSending
-                    conversation.joinVoiceChannel(video: video)
+                    _ = self.voiceChannel.answerIncoming(
+                        video: video,
+                        userSession: userSession,
+                        capturedCreatedAt: capturedCreatedAt
+                    )
                     self.disableVideoIfNeeded()
                 }
             }
@@ -859,6 +877,7 @@ extension CallViewController {
     /// Schnellantworten wie bei WhatsApp. Die Auswahl lehnt den Anruf ab, sendet die Nachricht und öffnet den Chat.
     func novaPresentQuickReplies(userSession: ZMUserSession) {
         guard presentedViewController == nil else { return }
+        let capturedCreatedAt = novaIncomingCallCreatedAt()
         let replies = [
             String(localized: "nova.call.quick.busy", defaultValue: "Can't talk right now."),
             String(localized: "nova.call.quick.callback", defaultValue: "I'll call you back soon."),
@@ -871,14 +890,14 @@ extension CallViewController {
         )
         for reply in replies {
             sheet.addAction(UIAlertAction(title: reply, style: .default) { [weak self] _ in
-                self?.novaDecline(sending: reply, userSession: userSession)
+                self?.novaDecline(sending: reply, userSession: userSession, capturedCreatedAt: capturedCreatedAt)
             })
         }
         sheet.addAction(UIAlertAction(
             title: String(localized: "nova.call.quick.custom", defaultValue: "Custom message …"),
             style: .default
         ) { [weak self] _ in
-            self?.novaPresentCustomReply(userSession: userSession)
+            self?.novaPresentCustomReply(userSession: userSession, capturedCreatedAt: capturedCreatedAt)
         })
         sheet.addAction(UIAlertAction(title: L10n.Localizable.General.cancel, style: .cancel))
         sheet.popoverPresentationController?.sourceView = view
@@ -886,7 +905,7 @@ extension CallViewController {
         present(sheet, animated: true)
     }
 
-    private func novaPresentCustomReply(userSession: ZMUserSession) {
+    private func novaPresentCustomReply(userSession: ZMUserSession, capturedCreatedAt: Date?) {
         let alert = UIAlertController(
             title: String(localized: "nova.call.quick.title", defaultValue: "Decline with message"),
             message: nil,
@@ -900,7 +919,7 @@ extension CallViewController {
         let send = UIAlertAction(title: String(localized: "nova.call.quick.send", defaultValue: "Send"), style: .default) { [weak self, weak alert] _ in
             let text = alert?.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             guard !text.isEmpty else { return }
-            self?.novaDecline(sending: text, userSession: userSession)
+            self?.novaDecline(sending: text, userSession: userSession, capturedCreatedAt: capturedCreatedAt)
         }
         // Grok NIEDRIG 13: „Senden“ erst mit Text – kein stilles Schließen bei leerem Feld.
         send.isEnabled = false
@@ -912,14 +931,19 @@ extension CallViewController {
         present(alert, animated: true)
     }
 
-    private func novaDecline(sending text: String, userSession: ZMUserSession) {
+    private func novaDecline(sending text: String, userSession: ZMUserSession, capturedCreatedAt: Date?) {
         guard let conversation = voiceChannel.conversation else { return }
-        // Grok MITTEL 6: nur senden, wenn der Anruf noch eingehend ist – sonst nur den Chat öffnen.
-        guard case .incoming = voiceChannel.state else {
+        // Nur dieser Anruf, und nur solange er noch auf eine lokale Entscheidung wartet.
+        // `.incoming(shouldRing: false)` und ein Folgeanruf legen nicht auf und senden nicht.
+        guard NovaAcceptGate.isStillWaitingToAccept(
+            state: voiceChannel.state,
+            capturedCreatedAt: capturedCreatedAt,
+            currentCreatedAt: novaIncomingCallCreatedAt()
+        ) else {
             ZClientViewController.shared?.showConversation(conversation, at: nil)
             return
         }
-        voiceChannel.leave(userSession: userSession, completion: nil)
+        voiceChannel.rejectIfStillWaiting(userSession: userSession, capturedCreatedAt: capturedCreatedAt)
         userSession.enqueue {
             do {
                 try conversation.appendText(content: text)
