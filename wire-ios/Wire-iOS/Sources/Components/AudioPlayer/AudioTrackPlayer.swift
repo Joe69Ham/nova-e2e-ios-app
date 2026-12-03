@@ -294,6 +294,9 @@ final class AudioTrackPlayer: NSObject, MediaPlayer {
         audioTrack = nil
         messageObserverToken = nil
         sourceMessage = nil
+        // Auch wenn der currentItem-Beobachter nicht feuert: Sperrbildschirm und Now Playing weg.
+        setIsRemoteCommandCenterEnabled(false)
+        clearNowPlayingState()
     }
 
     var title: String? {

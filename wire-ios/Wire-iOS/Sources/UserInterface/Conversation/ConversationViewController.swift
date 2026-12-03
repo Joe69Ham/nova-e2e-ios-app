@@ -90,6 +90,7 @@ final class ConversationViewController: UIViewController {
     }
 
     let inputBarController: ConversationInputBarViewController
+    private let mediaPlaybackManager: MediaPlaybackManager?
 
     var collectionController: CollectionsViewController?
     var outgoingConnectionViewController: OutgoingConnectionViewController!
@@ -212,6 +213,7 @@ final class ConversationViewController: UIViewController {
             wireMessagingFactory: wireMessagingFactory
         )
 
+        self.mediaPlaybackManager = mediaPlaybackManager
         self.mediaBarViewController = MediaBarViewController(mediaPlaybackManager: mediaPlaybackManager)
 
         self.titleView = WireMessagingUI.ConversationTitleView(
@@ -379,6 +381,27 @@ final class ConversationViewController: UIViewController {
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         updateLeftNavigationBarItems()
+        beendeSprachnachrichtWennUnterhaltungVerlassenWird()
+    }
+
+    /// Sprachnachricht endet beim echten Verlassen, spielend und pausiert (Joe 03.12.).
+    /// `viewDidDisappear` und nicht `viewWillDisappear`: ein abgebrochener Wisch zurück bleibt hier aus.
+    private func beendeSprachnachrichtWennUnterhaltungVerlassenWird() {
+        guard let mediaPlaybackManager else { return }
+
+        let elternteil = parent
+        let navigation = navigationController
+        let soll = NovaSprachabbruch.sollBeenden(
+            spielerUnterhaltung: mediaPlaybackManager.activeMediaPlayer?.sourceMessage?.conversationLike as AnyObject?,
+            verlasseneUnterhaltung: conversation,
+            selbstWeg: isMovingFromParent || isBeingDismissed,
+            elternteilWeg: (elternteil?.isMovingFromParent ?? false) || (elternteil?.isBeingDismissed ?? false),
+            navigationWeg: (navigation?.isMovingFromParent ?? false) || (navigation?.isBeingDismissed ?? false),
+            zeigtModalesOverlay: presentedViewController != nil,
+            appIstImHintergrund: UIApplication.shared.applicationState == .background
+        )
+        guard soll else { return }
+        mediaPlaybackManager.beendeWeilUnterhaltungVerlassenWird()
     }
 
     func scroll(to message: ZMConversationMessage?) {
