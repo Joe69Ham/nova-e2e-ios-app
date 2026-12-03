@@ -96,7 +96,7 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         let fixture = CallInfoTestFixture(otherUser: sarah, selfUser: selfUser, mockUsers: SwiftMockLoader.mockUsers())
         return [
             Zustand(name: "klingeln-audio", input: fixture.oneToOneIncomingAudioRinging, kameraAn: false),
-            Zustand(name: "klingeln-video", input: fixture.oneToOneIncomingVideoRinging, kameraAn: true),
+            Zustand(name: "klingeln-video", input: fixture.oneToOneIncomingVideoRinging, kameraAn: false),
             Zustand(name: "ausgehend", input: fixture.oneToOneOutgoingAudioRinging, kameraAn: false),
             Zustand(name: "laufend-audio", input: fixture.oneToOneAudioEstablished, kameraAn: false),
             Zustand(name: "ausgehend-video-aus", input: ausgehendesVideo(kameraAn: false), kameraAn: false),
@@ -231,11 +231,15 @@ final class NovaAnrufVorgabenTests: XCTestCase {
             XCTAssertLessThanOrEqual(rahmen.maxX, kartenRahmen.maxX + 0.5, "\(name): Knopf rechts außerhalb")
         }
 
+        let platzhalter = erstes(
+            UIView.self,
+            in: fenster,
+            wo: { $0.accessibilityIdentifier == "NovaCameraPreviewPlaceholder" }
+        )
         if kameraAn {
-            XCTAssertNotNil(
-                erstes(UIView.self, in: flaeche, wo: { $0.accessibilityIdentifier == "NovaCameraPreviewPlaceholder" }),
-                "\(name): Platzhalter-Vorschau"
-            )
+            XCTAssertNotNil(platzhalter, "\(name): Platzhalter-Vorschau")
+        } else {
+            XCTAssertNil(platzhalter, "\(name): keine Kamera-Vorschau")
         }
     }
 

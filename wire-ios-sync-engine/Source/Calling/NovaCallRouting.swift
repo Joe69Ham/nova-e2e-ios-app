@@ -688,3 +688,35 @@ public enum NovaCallingBarLayout {
         contentHeight(buttonWidth: buttonWidth) > designedBarHeight
     }
 }
+
+/// Kamera-Vorschau als Hintergrund des Design-D-Anrufbildschirms.
+/// Nur beim ausgehenden 1:1-Videoanruf vor dem Verbinden, und nur wenn die lokale Kamera an ist.
+/// Der Snapshot eines eingehenden Anrufs ist oft schon `.started`, ohne dass der Nutzer die Kamera eingeschaltet hat.
+public enum NovaCallCameraPreview {
+
+    public enum Phase: Equatable {
+        /// Ausgehend, noch nicht verbunden (wählt oder verbindet).
+        case outgoingBeforeConnect
+        /// Eingehend, klingelt.
+        case incomingRinging
+        /// Eingehend angenommen oder verbindet. Gilt für die App und für CallKit.
+        case incomingAnswered
+        /// Laufend oder vorbei. Das Vollbild startet die Kamera über den bestehenden Pfad.
+        case established
+    }
+
+    /// `snapshotVideoState` ist der AVS-Snapshot. Er schaltet die Vorschau nie ein.
+    public static func showsPreview(
+        phase: Phase,
+        isOneToOne: Bool,
+        localCameraOn: Bool,
+        snapshotVideoState: VideoState
+    ) -> Bool {
+        let snapshotIsKnown: Bool = switch snapshotVideoState {
+        case .stopped, .started, .badConnection, .paused, .screenSharing:
+            true
+        }
+        guard snapshotIsKnown, isOneToOne, localCameraOn else { return false }
+        return phase == .outgoingBeforeConnect
+    }
+}

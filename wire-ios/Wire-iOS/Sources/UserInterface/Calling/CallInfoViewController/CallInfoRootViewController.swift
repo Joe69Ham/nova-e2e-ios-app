@@ -60,6 +60,8 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
         return view
     }()
     private var novaLivePreview: UIView?
+    /// `.answered` trägt die Richtung nicht mehr. Gemerkt, solange der ausgehende Videoanruf noch nicht steht.
+    private var novaOutgoingVideoCall = false
     /// Nova E2E (Variante D · Halo+Orbit): Wortmarke „Nova E²E – END-TO-END ENCRYPTED“ oben, wie die Web-Anmeldeseite.
     private let novaWordmark: UIImageView = {
         let view = UIImageView(image: UIImage(named: "nova-wortmarke"))
@@ -204,7 +206,7 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
         )
 
         let designD = !configuration.isVideoCall || NovaCirclePlacement.applies(to: configuration)
-        let cameraOn = designD && configuration.isVideoCall && configuration.mediaState.isSendingVideo
+        let cameraOn = designD && novaShowsCameraPreview()
         let showBackdrop = designD && !cameraOn
         audioBackdrop.isHidden = !showBackdrop
         novaPreviewHost.isHidden = !cameraOn
@@ -236,6 +238,72 @@ final class CallInfoRootViewController: UIViewController, UINavigationController
         super.traitCollectionDidChange(previousTraitCollection)
         guard traitCollection.verticalSizeClass != previousTraitCollection?.verticalSizeClass else { return }
         updateConfiguration(animated: false)
+    }
+
+    /// Vorschau nur beim ausgehenden 1:1-Videoanruf vor dem Verbinden, und nur bei lokaler Kamera.
+    /// Eingehend ist `mediaState` der Snapshot (oft `.started`) und keine Entscheidung des Nutzers.
+    private func novaShowsCameraPreview() -> Bool {
+        novaNoteCallDirection()
+        let phase = novaPreviewPhase()
+        let snapshot: VideoState = configuration.mediaState.isSendingVideo ? .started : .stopped
+        // Nur der selbst gewählte ausgehende Videoanruf. `mediaState` eines Audioanrufs
+        // wird beim Umschalten zwar „sendet“, der Snapshot bleibt aber ohne Video.
+        let localCameraOn = phase == .outgoingBeforeConnect
+            && novaOutgoingVideoCall
+            && configuration.mediaState.isSendingVideo
+        return NovaCallCameraPreview.showsPreview(
+            phase: phase,
+            isOneToOne: !configuration.allowPresentationModeUpdates,
+            localCameraOn: localCameraOn,
+            snapshotVideoState: snapshot
+        )
+    }
+
+    private func novaNoteCallDirection() {
+        if let state = configuration.callState as? CallState {
+            switch state {
+            case .outgoing(isVideo: true, _):
+                novaOutgoingVideoCall = true
+            case .outgoing(isVideo: false, _), .incoming:
+                novaOutgoingVideoCall = false
+            default:
+                break
+            }
+            return
+        }
+        switch configuration.state {
+        case .ringingOutgoing:
+            novaOutgoingVideoCall = configuration.isVideoCall
+        case .ringingIncoming:
+            novaOutgoingVideoCall = false
+        default:
+            break
+        }
+    }
+
+    private func novaPreviewPhase() -> NovaCallCameraPreview.Phase {
+        if let state = configuration.callState as? CallState {
+            switch state {
+            case .outgoing:
+                return .outgoingBeforeConnect
+            case .incoming(_, let shouldRing, _):
+                return shouldRing ? .incomingRinging : .established
+            case .answered, .establishedDataChannel:
+                return novaOutgoingVideoCall ? .outgoingBeforeConnect : .incomingAnswered
+            case .established, .terminating, .mediaStopped, .none, .unknown:
+                return .established
+            }
+        }
+        switch configuration.state {
+        case .ringingOutgoing:
+            return .outgoingBeforeConnect
+        case .ringingIncoming:
+            return .incomingRinging
+        case .connecting:
+            return novaOutgoingVideoCall ? .outgoingBeforeConnect : .incomingAnswered
+        case .established, .reconnecting, .terminating, .none:
+            return .established
+        }
     }
 
     /// Stoppt die eigene Vorschau, bevor das laufende Video-Layout die Kamera übernimmt.

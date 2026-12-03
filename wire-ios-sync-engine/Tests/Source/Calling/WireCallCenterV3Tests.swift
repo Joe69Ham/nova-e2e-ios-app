@@ -3841,6 +3841,51 @@ extension WireCallCenterV3Tests {
         XCTAssertFalse(NovaCallingBarLayout.incomingBarIsTallerThanDesign(buttonWidth: 61))
     }
 
+    func testCameraPreviewOnlyForOutgoingVideoBeforeConnect() {
+        XCTAssertTrue(NovaCallCameraPreview.showsPreview(
+            phase: .outgoingBeforeConnect,
+            isOneToOne: true,
+            localCameraOn: true,
+            snapshotVideoState: .started
+        ))
+        XCTAssertFalse(NovaCallCameraPreview.showsPreview(
+            phase: .outgoingBeforeConnect,
+            isOneToOne: true,
+            localCameraOn: false,
+            snapshotVideoState: .stopped
+        ))
+        XCTAssertFalse(NovaCallCameraPreview.showsPreview(
+            phase: .incomingRinging,
+            isOneToOne: true,
+            localCameraOn: false,
+            snapshotVideoState: .started
+        ))
+        XCTAssertFalse(NovaCallCameraPreview.showsPreview(
+            phase: .incomingAnswered,
+            isOneToOne: true,
+            localCameraOn: false,
+            snapshotVideoState: .started
+        ))
+        XCTAssertFalse(NovaCallCameraPreview.showsPreview(
+            phase: .incomingAnswered,
+            isOneToOne: true,
+            localCameraOn: true,
+            snapshotVideoState: .started
+        ))
+        XCTAssertFalse(NovaCallCameraPreview.showsPreview(
+            phase: .established,
+            isOneToOne: true,
+            localCameraOn: true,
+            snapshotVideoState: .started
+        ))
+        XCTAssertFalse(NovaCallCameraPreview.showsPreview(
+            phase: .outgoingBeforeConnect,
+            isOneToOne: false,
+            localCameraOn: true,
+            snapshotVideoState: .started
+        ))
+    }
+
 }
 
 // MARK: - Helpers
