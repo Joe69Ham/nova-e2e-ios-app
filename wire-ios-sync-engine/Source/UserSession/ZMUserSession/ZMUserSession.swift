@@ -50,6 +50,10 @@ public final class ZMUserSession: NSObject {
     private var tokens: [Any] = []
     public private(set) var isTornDown = false
 
+    /// Die App setzt das auf den Anruf-Router dieses Accounts.
+    /// nil: keine Anruf-UI bekannt, der Banner bleibt.
+    public weak var novaVisibleCallUI: (any NovaVisibleCallUISource)?
+
     private(set) var isNetworkOnline = true
     private var syncStateCancellable: AnyCancellable?
 

@@ -87,11 +87,16 @@ final class ActiveCallRouter<TopOverlayPresenter>
 
     private var isCallQualityShown = false
     private var isCallTopOverlayShown = false
+    private var novaTopOverlayConversationID: UUID?
     private(set) var scheduledPostCallAction: PostCallAction?
     private(set) weak var presentedDegradedAlert: UIAlertController?
     private weak var presentedActiveCallViewController: UIViewController?
     /// Verhindert, dass das Ersetzen eines Altanrufs sich selbst noch einmal anstößt.
     private var novaIsReplacingStaleCall = false
+    /// Ein UIKit-Dismiss läuft. Ein zweites `dismiss` würde denselben Übergang erneut starten.
+    private var novaDismissInFlight = false
+    /// Animation des Ersetzens, das auf den laufenden Dismiss wartet. nil: keines.
+    private var novaPendingReplaceAnimated: Bool?
 
     init(
         mainWindow: UIWindow,
@@ -114,6 +119,13 @@ final class ActiveCallRouter<TopOverlayPresenter>
 
         callController.router = self
         callQualityController.router = self
+        (userSession as? ZMUserSession)?.novaVisibleCallUI = self
+    }
+
+    deinit {
+        if let session = userSession as? ZMUserSession, session.novaVisibleCallUI === self {
+            session.novaVisibleCallUI = nil
+        }
     }
 
     // MARK: - Public Implementation
@@ -128,6 +140,8 @@ final class ActiveCallRouter<TopOverlayPresenter>
         isPresentingActiveCall = false
         isActiveCallShown = false
         presentedActiveCallViewController = nil
+        isCallTopOverlayShown = false
+        novaTopOverlayConversationID = nil
     }
 }
 
@@ -159,7 +173,7 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         // würde ihn verdecken oder beim späteren Schließen mitnehmen. Nur dieser Altanruf wird ersetzt.
         // Laufende und frisch klingelnde Anrufe (nicht in der Menge) bleiben unverändert.
         if !novaIsReplacingStaleCall, novaPresentedCallIsStaleEnded(comparedTo: voiceChannel) {
-            novaReplaceStaleCall(with: voiceChannel, animated: animated)
+            novaReplaceStaleCall(animated: animated)
             return
         }
         guard
@@ -205,23 +219,31 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
     }
 
     func dismissActiveCall(animated: Bool = true, completion: Completion? = nil) {
-        if let presented = presentedActiveCallViewController {
-            presented.dismiss(animated: animated) { [weak self] in
-                guard let self else { completion?(); return }
-
-                presentedActiveCallViewController = nil
-                isActiveCallShown = false
-                isPresentingActiveCall = false
-
-                if let action = scheduledPostCallAction {
-                    action { completion?() }
-                } else {
-                    completion?()
-                }
-                scheduledPostCallAction = nil
-            }
-        } else {
+        // Ein zweites dismiss auf demselben Blatt startet den Übergang erneut.
+        // Der laufende Abschluss entscheidet danach, was noch gezeigt wird.
+        guard !novaDismissInFlight else { return }
+        guard let presented = presentedActiveCallViewController else {
             completion?()
+            novaRunPendingReplaceIfNeeded()
+            return
+        }
+
+        novaDismissInFlight = true
+        presented.dismiss(animated: animated) { [weak self] in
+            guard let self else { completion?(); return }
+
+            novaDismissInFlight = false
+            presentedActiveCallViewController = nil
+            isActiveCallShown = false
+            isPresentingActiveCall = false
+
+            if let action = scheduledPostCallAction {
+                action { completion?() }
+            } else {
+                completion?()
+            }
+            scheduledPostCallAction = nil
+            novaRunPendingReplaceIfNeeded()
         }
     }
 
@@ -241,11 +263,13 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         callTopOverlayController.delegate = self
         topOverlayPresenter.presentTopOverlay(callTopOverlayController, animated: true)
         isCallTopOverlayShown = true
+        novaTopOverlayConversationID = conversation.remoteIdentifier
     }
 
     func hideCallTopOverlay() {
         topOverlayPresenter.dismissTopOverlay(animated: true)
         isCallTopOverlayShown = false
+        novaTopOverlayConversationID = nil
     }
 
     // MARK: - Alerts
@@ -371,19 +395,47 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         return find(in: presented)
     }
 
-    /// Altes Blatt weg, danach das neue. Das Schließen ist nicht animiert, damit es das neue Blatt
-    /// nicht noch einmal mitnimmt (UIKit ruft den Abschluss erst nach dem Schließen auf).
+    /// Altes Blatt weg, danach den Anruf, der dann noch Priorität hat und läuft.
+    /// Das Schließen ist nicht animiert, damit es das neue Blatt nicht noch einmal mitnimmt.
     /// Der grüne Balken gehört zum alten Anruf und würde sonst stehen bleiben (`show` bricht ab, wenn er schon da ist).
-    private func novaReplaceStaleCall(with voiceChannel: VoiceChannel, animated: Bool) {
+    private func novaReplaceStaleCall(animated: Bool) {
+        guard novaPendingReplaceAnimated == nil, !novaIsReplacingStaleCall else { return }
         novaIsReplacingStaleCall = true
+        novaPendingReplaceAnimated = animated
         hideCallTopOverlay()
         dismissActiveCall(animated: false) { [weak self] in
-            guard let self else { return }
-            self.novaIsReplacingStaleCall = false
-            if let conversation = voiceChannel.conversation {
-                self.showCallTopOverlay(for: conversation)
-            }
-            self.presentActiveCall(for: voiceChannel, animated: animated)
+            self?.novaFinishReplace()
+        }
+    }
+
+    /// Im Abschluss den Prioritätsanruf neu lesen. Legt er während des Übergangs auf oder ist ein anderer
+    /// Anruf vorgerückt, wird nur dieser gezeigt — und nur, solange er noch läuft.
+    private func novaFinishReplace() {
+        guard novaIsReplacingStaleCall || novaPendingReplaceAnimated != nil else { return }
+        novaIsReplacingStaleCall = false
+        let animated = novaPendingReplaceAnimated ?? true
+        novaPendingReplaceAnimated = nil
+        guard let conversation = novaPriorityCallStillRunning(),
+              let channel = conversation.voiceChannel
+        else { return }
+        showCallTopOverlay(for: conversation)
+        presentActiveCall(for: channel, animated: animated)
+    }
+
+    private func novaRunPendingReplaceIfNeeded() {
+        guard novaIsReplacingStaleCall else { return }
+        novaFinishReplace()
+    }
+
+    private func novaPriorityCallStillRunning() -> ZMConversation? {
+        guard let conversation = (userSession as? CallConversationProvider)?.priorityCallConversation,
+              let state = conversation.voiceChannel?.state
+        else { return nil }
+        switch state {
+        case .incoming, .outgoing, .answered, .established, .establishedDataChannel:
+            return conversation
+        case .none, .terminating, .mediaStopped, .unknown:
+            return nil
         }
     }
 
@@ -403,6 +455,19 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         } else {
             scheduledPostCallAction = action
         }
+    }
+}
+
+// MARK: - NovaVisibleCallUISource
+
+extension ActiveCallRouter: NovaVisibleCallUISource {
+
+    func novaIsCallUIVisible(forConversation remoteIdentifier: UUID) -> Bool {
+        if isCallUIActuallyPresented(),
+           novaPresentedCallConversation()?.remoteIdentifier == remoteIdentifier {
+            return true
+        }
+        return isCallTopOverlayShown && novaTopOverlayConversationID == remoteIdentifier
     }
 }
 

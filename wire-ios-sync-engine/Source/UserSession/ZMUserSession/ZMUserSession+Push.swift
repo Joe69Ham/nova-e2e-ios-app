@@ -23,6 +23,12 @@ import WireLogging
 import WireRequestStrategy
 import WireTransport
 
+/// Beantwortet, ob die Anruf-UI (Blatt oder Balken) genau dieser Unterhaltung
+/// in diesem Account gerade sichtbar ist.
+public protocol NovaVisibleCallUISource: AnyObject {
+    func novaIsCallUIVisible(forConversation remoteIdentifier: UUID) -> Bool
+}
+
 struct PushTokenMetadata {
     let isSandbox: Bool
 
@@ -167,13 +173,14 @@ extension ZMUserSession {
         // foreground notification responder exists on the UI context, so we
         // need to switch to that context
         managedObjectContext.perform {
-            // Nova E2E (Joe 02.12.): Ein verspätetes „Jemand ruft an“ für den Anruf, den der Anrufbildschirm gerade
-            // zeigt, nicht als Banner einblenden. Nur Anruf-Mitteilungen genau dieses Chats; alle anderen bleiben.
+            // Nova E2E (Joe 02.12.): Banner nur unterdrücken, wenn die Anruf-UI genau dieser
+            // Unterhaltung in diesem Account sichtbar ist. Ein anderer Anruf im Zustand
+            // `.incoming`, dessen Blatt der Router nicht zeigt, behält Banner und Ton.
             if Self.novaIsIncomingCallCategory(categoryIdentifier),
                let conversation = userInfo.conversation(in: self.managedObjectContext),
-               let state = conversation.voiceChannel?.state,
-               state != .none, state != .unknown {
-                WireLogger.notifications.info("nova: in-app call banner suppressed, call state \(state)")
+               let remoteID = conversation.remoteIdentifier,
+               self.novaVisibleCallUI?.novaIsCallUIVisible(forConversation: remoteID) == true {
+                WireLogger.notifications.info("nova: in-app call banner suppressed, call UI visible")
                 completionHandler([])
                 return
             }
