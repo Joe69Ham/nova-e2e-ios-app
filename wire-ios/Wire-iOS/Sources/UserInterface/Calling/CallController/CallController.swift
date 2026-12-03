@@ -212,6 +212,18 @@ extension CallController: WireCallCenterCallStateObserver {
         default:
             return
         }
+        // Build 33 beendet hängende, nie verbundene 1:1-Anrufe, wenn ein neuer kommt. Deren Endbildschirm
+        // („Verpasst“ / „Anruf beendet“) darf nicht über dem neuen Klingel-Blatt erscheinen. Normale Anrufe
+        // stehen nicht in dieser Menge und laufen unverändert weiter.
+        if novaStaleEndSuppressed(conversation) {
+            novaCallStart[id] = nil
+            novaEstablished[id] = nil
+            if novaPendingMissed?.0.remoteIdentifier == id {
+                novaPendingMissed = nil
+            }
+            WireLogger.calling.info("nova end screen: skipped, stale unconnected call")
+            return
+        }
         let wasAnswered = novaCallStart.removeValue(forKey: id) != nil
         let talkStart = novaEstablished.removeValue(forKey: id)
         guard conversation.conversationType == .oneOnOne,
@@ -241,6 +253,15 @@ extension CallController: WireCallCenterCallStateObserver {
             return
         }
         novaPresentEndScreen(conversation: conversation, user: user, kind: kind, attempt: 0)
+    }
+
+    /// Automatisch beendeter Altanruf (Build 33). Die Menge bleibt gesetzt, bis ein neuer Anruf in derselben
+    /// Unterhaltung beginnt – mehrere End-Meldungen (Medien gestoppt, dann terminating) bleiben so stumm.
+    private func novaStaleEndSuppressed(_ conversation: ZMConversation) -> Bool {
+        guard let avsId = conversation.avsIdentifier,
+              let callCenter = (userSession as? ZMUserSession)?.callCenter
+        else { return false }
+        return callCenter.novaShouldSuppressCallEndScreen(for: avsId)
     }
 
     /// Grok R3 MITTEL 3: verpasster Anruf, während die App nicht aktiv war → beim nächsten Aktivwerden zeigen.

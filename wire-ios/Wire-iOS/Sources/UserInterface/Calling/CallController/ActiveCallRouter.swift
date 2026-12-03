@@ -90,6 +90,8 @@ final class ActiveCallRouter<TopOverlayPresenter>
     private(set) var scheduledPostCallAction: PostCallAction?
     private(set) weak var presentedDegradedAlert: UIAlertController?
     private weak var presentedActiveCallViewController: UIViewController?
+    /// Verhindert, dass das Ersetzen eines Altanrufs sich selbst noch einmal anstößt.
+    private var novaIsReplacingStaleCall = false
 
     init(
         mainWindow: UIWindow,
@@ -151,6 +153,14 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
             isActiveCallShown = false
             isPresentingActiveCall = false
             presentedActiveCallViewController = nil
+        }
+        // Hängender Altanruf (Build 33) liegt noch als Klingel-Blatt oben. `presentActiveCall` würde sonst
+        // abbrechen, weil schon ein Blatt offen ist – der neue Anruf bliebe unsichtbar, das alte Blatt
+        // würde ihn verdecken oder beim späteren Schließen mitnehmen. Nur dieser Altanruf wird ersetzt.
+        // Laufende und frisch klingelnde Anrufe (nicht in der Menge) bleiben unverändert.
+        if !novaIsReplacingStaleCall, novaPresentedCallIsStaleEnded(comparedTo: voiceChannel) {
+            novaReplaceStaleCall(with: voiceChannel, animated: animated)
+            return
         }
         guard
             !isPresentingActiveCall,
@@ -330,6 +340,50 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
     ) {
         mainWindow.rootViewController?.presentedViewController?.dismiss(animated: true) { [weak self] in
             self?.presentActiveCall(modalViewController: modalViewController, animated: animated)
+        }
+    }
+
+    /// Sichtbares Blatt gehört zu einem Anruf, den Build 33 gerade als hängend beendet hat, und nicht zum
+    /// Anruf, der jetzt gezeigt werden soll.
+    private func novaPresentedCallIsStaleEnded(comparedTo voiceChannel: VoiceChannel) -> Bool {
+        guard isActiveCallShown || isPresentingActiveCall else { return false }
+        guard let shownId = novaPresentedCallConversation()?.avsIdentifier,
+              shownId != voiceChannel.conversation?.avsIdentifier,
+              let callCenter = (userSession as? ZMUserSession)?.callCenter,
+              callCenter.novaShouldSuppressCallEndScreen(for: shownId)
+        else { return false }
+        return true
+    }
+
+    private func novaPresentedCallConversation() -> ZMConversation? {
+        guard let presented = presentedActiveCallViewController else { return nil }
+        func find(in controller: UIViewController) -> ZMConversation? {
+            if let call = controller as? CallViewController {
+                return call.conversation
+            }
+            for child in controller.children {
+                if let found = find(in: child) {
+                    return found
+                }
+            }
+            return nil
+        }
+        return find(in: presented)
+    }
+
+    /// Altes Blatt weg, danach das neue. Das Schließen ist nicht animiert, damit es das neue Blatt
+    /// nicht noch einmal mitnimmt (UIKit ruft den Abschluss erst nach dem Schließen auf).
+    /// Der grüne Balken gehört zum alten Anruf und würde sonst stehen bleiben (`show` bricht ab, wenn er schon da ist).
+    private func novaReplaceStaleCall(with voiceChannel: VoiceChannel, animated: Bool) {
+        novaIsReplacingStaleCall = true
+        hideCallTopOverlay()
+        dismissActiveCall(animated: false) { [weak self] in
+            guard let self else { return }
+            self.novaIsReplacingStaleCall = false
+            if let conversation = voiceChannel.conversation {
+                self.showCallTopOverlay(for: conversation)
+            }
+            self.presentActiveCall(for: voiceChannel, animated: animated)
         }
     }
 
