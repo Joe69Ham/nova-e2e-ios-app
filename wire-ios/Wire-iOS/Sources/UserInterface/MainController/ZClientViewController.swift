@@ -748,11 +748,15 @@ final class ZClientViewController: UIViewController {
                     animations: { setupConstraints(for: viewController.view, in: self.view) },
                     completion: { _ in
                         viewController.didMove(toParent: self)
+                        previousViewController.view.removeFromSuperview()
                         previousViewController.removeFromParent()
                         self.topOverlayViewController = viewController
                     }
                 )
             } else {
+                // Ohne Animation bleibt die alte View sonst unter der neuen liegen.
+                previousViewController.view.removeFromSuperview()
+                previousViewController.removeFromParent()
                 topOverlayContainer.addSubview(viewController.view)
                 setupConstraints(for: viewController.view, in: topOverlayContainer)
                 viewController.didMove(toParent: self)
@@ -772,13 +776,18 @@ final class ZClientViewController: UIViewController {
                         self.view.layoutIfNeeded()
                     },
                     completion: { _ in
+                        // Die Höhen-Sperre löst sich auch, wenn inzwischen ein neuer Balken da ist.
                         heightConstraint.isActive = false
-                        // Ein inzwischen eingeblendeter neuer Balken darf hier nicht mit entfernt werden.
-                        guard self.topOverlayViewController === previousViewController else { return }
-
-                        previousViewController.removeFromParent()
-                        previousViewController.view.removeFromSuperview()
-                        self.topOverlayViewController = nil
+                        if previousViewController.view.superview != nil {
+                            previousViewController.view.removeFromSuperview()
+                        }
+                        if previousViewController.parent != nil {
+                            previousViewController.removeFromParent()
+                        }
+                        // Nur diesen Balken austragen. Ein inzwischen gezeigter bleibt.
+                        if self.topOverlayViewController === previousViewController {
+                            self.topOverlayViewController = nil
+                        }
                     }
                 )
             } else {
