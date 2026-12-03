@@ -258,7 +258,30 @@ final class NovaCallEndedViewController: UIViewController {
 
     private func callBack() {
         let conversation = conversation
-        close { conversation.startAudioCall() }
+        close {
+            // Codex R7 HOCH (links 03.12.): Läuft oder klingelt inzwischen ein anderer Anruf (z. B. B über CallKit,
+            // der im Prioritätsanruf bewusst fehlt), würde ein Rückruf ihn über CallKit beenden. Dann nicht
+            // zurückrufen, sondern nur den Chat öffnen.
+            if NovaCallEndedViewController.novaAnotherCallIsActive(besides: conversation) {
+                WireLogger.calling.info("nova end screen: call back skipped, another call active")
+                ZClientViewController.shared?.showConversation(conversation, at: nil)
+                return
+            }
+            conversation.startAudioCall()
+        }
+    }
+
+    /// Wahr, wenn irgendein anderer Anruf als der dieser Unterhaltung nicht im Ruhezustand ist.
+    static func novaAnotherCallIsActive(besides conversation: ZMConversation) -> Bool {
+        guard let callCenter = ZMUserSession.shared()?.callCenter else { return false }
+        let own = conversation.avsIdentifier
+        return callCenter.nonIdleCalls.contains { id, state in
+            guard id != own else { return false }
+            switch state {
+            case .none, .unknown, .terminating, .mediaStopped: return false
+            default: return true
+            }
+        }
     }
 
     private func openChat() {
