@@ -35,6 +35,16 @@ class IconLabelButton: ButtonWithLargerHitArea {
     static let novaTurquoise = UIColor(red: 63 / 255, green: 208 / 255, blue: 201 / 255, alpha: 1)
     static let novaBlue = UIColor(red: 58 / 255, green: 123 / 255, blue: 1, alpha: 1)
     static let novaRed = UIColor(red: 240 / 255, green: 84 / 255, blue: 95 / 255, alpha: 1)
+    /// Joe 03.12.: Farbtönung auf dem Glas, nicht die volle Fläche.
+    static let novaGlassTintAlpha: CGFloat = 0.40
+    /// Rand weiß, wenig Deckkraft. Bei „Kontrast erhöhen“ kräftiger.
+    static let novaGlassBorderAlpha: CGFloat = 0.20
+    static let novaContrastBorderAlpha: CGFloat = 0.55
+    /// Glanz über das obere Drittel des Kreises.
+    static let novaShineAlpha: CGFloat = 0.12
+    /// Dieselbe dunkle Fläche wie der Vorschau-Schleier. Liegt unter der 40-%-Tönung, damit das weiße
+    /// Symbol über einer hellen Kamera mindestens 3:1 hält.
+    static let novaButtonScrimAlpha: CGFloat = 0.40
 
     enum GlassTone: Equatable {
         case neutral
@@ -45,6 +55,8 @@ class IconLabelButton: ButtonWithLargerHitArea {
     private(set) var iconButton = IconButton()
     private(set) var subtitleTransformLabel = TransformLabel()
     private let blurView = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
+    private let shineView = UIView()
+    private let shineLayer = CAGradientLayer()
     private var widthConstraint: NSLayoutConstraint!
     private var circleWidthConstraint: NSLayoutConstraint!
 
@@ -74,6 +86,23 @@ class IconLabelButton: ButtonWithLargerHitArea {
         iconButton.setIcon(input.icon(forState: .selected), size: iconSize, for: .selected)
         subtitleTransformLabel.text = input.label
         accessibilityIdentifier = input.accessibilityIdentifier
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(novaAccessibilityChanged),
+            name: UIAccessibility.reduceTransparencyStatusDidChangeNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(novaAccessibilityChanged),
+            name: UIAccessibility.darkerSystemColorsStatusDidChangeNotification,
+            object: nil
+        )
+    }
+
+    @objc
+    private func novaAccessibilityChanged() {
+        updateState()
     }
 
     @available(*, unavailable)
@@ -96,6 +125,15 @@ class IconLabelButton: ButtonWithLargerHitArea {
         blurView.clipsToBounds = true
         blurView.layer.cornerRadius = IconLabelButton.width / 2
         blurView.isUserInteractionEnabled = false
+        shineView.isUserInteractionEnabled = false
+        shineView.isAccessibilityElement = false
+        shineLayer.colors = [
+            UIColor(white: 1, alpha: Self.novaShineAlpha).cgColor,
+            UIColor(white: 1, alpha: 0).cgColor
+        ]
+        shineLayer.startPoint = CGPoint(x: 0.5, y: 0)
+        shineLayer.endPoint = CGPoint(x: 0.5, y: 1)
+        shineView.layer.addSublayer(shineLayer)
         subtitleTransformLabel.translatesAutoresizingMaskIntoConstraints = false
         subtitleTransformLabel.textTransform = .none // Variante D: „Ablehnen“, nicht „ABLEHNEN“
         subtitleTransformLabel.textAlignment = .center
@@ -150,6 +188,21 @@ class IconLabelButton: ButtonWithLargerHitArea {
     override func layoutSubviews() {
         super.layoutSubviews()
         blurView.layer.cornerRadius = iconButton.bounds.width / 2
+        if shineView.superview !== iconButton {
+            iconButton.insertSubview(shineView, at: 0)
+        }
+        shineView.frame = iconButton.bounds
+        shineView.layer.cornerRadius = iconButton.bounds.width / 2
+        shineView.clipsToBounds = true
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        shineLayer.frame = CGRect(
+            x: 0,
+            y: 0,
+            width: shineView.bounds.width,
+            height: shineView.bounds.height * 0.35
+        )
+        CATransaction.commit()
         let overflow = max(0, subtitleTransformLabel.intrinsicContentSize.width - bounds.width) / 2
         hitAreaPadding.width = overflow
     }
@@ -185,11 +238,22 @@ class IconLabelButton: ButtonWithLargerHitArea {
     // The content of this method needs to be deleted and replaced with
     // what's in CallingActionButton
     func apply(_ configuration: CallActionAppearance) {
-        // Variante D: Glasrand dezent (Weiß 12 %), farbige Knöpfe ohne Rand, Beschriftung Weiß 85 %.
-        let border = UIColor(white: 1, alpha: glassTone == .neutral ? 0.12 : 0)
-        let label = UIColor(white: 1, alpha: 0.85)
-        iconButton.borderWidth = glassTone == .neutral ? 1 : 0
-        blurView.isHidden = false
+        // Joe 03.12.: Glas mit leichter Tönung. Stumm-aktiv bleibt der volle weiße Kreis.
+        // „Transparenz reduzieren“: deckende Farben wie vorher. „Kontrast erhöhen“: kräftigerer Rand.
+        let reduce = UIAccessibility.isReduceTransparencyEnabled
+        let borderAlpha = UIAccessibility.isDarkerSystemColorsEnabled
+            ? Self.novaContrastBorderAlpha
+            : Self.novaGlassBorderAlpha
+        let activeNow = isNovaActive(state)
+        let border = UIColor(white: 1, alpha: activeNow ? 0 : borderAlpha)
+        let label = UIColor.white
+        iconButton.borderWidth = activeNow ? 0 : 1
+        blurView.isHidden = reduce || activeNow
+        shineView.isHidden = reduce || activeNow
+        blurView.effect = Self.novaGlassMaterial(prefersBlur: configuration.showBlur)
+        blurView.contentView.backgroundColor = (reduce || activeNow)
+            ? .clear
+            : UIColor(red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: Self.novaButtonScrimAlpha)
 
         setTitleColor(label, for: .normal)
         setTitleColor(label.withAlphaComponent(0.4), for: .disabled)
@@ -199,18 +263,15 @@ class IconLabelButton: ButtonWithLargerHitArea {
         let iconStates: [UIControl.State] = [.normal, .selected, .highlighted, .selectedAndHighlighted]
         for state in iconStates {
             iconButton.setIconColor(isNovaActive(state) ? Self.novaDarkIcon : .white, for: state)
-            let highlighted = state.contains(.highlighted)
-            iconButton.setBackgroundImageColor(
-                isNovaActive(state) ? UIColor(white: 1, alpha: highlighted ? 0.8 : 1) : glassFill(highlighted: highlighted),
-                for: state
-            )
+            iconButton.setBackgroundImageColor(fill(for: state, reduceTransparency: reduce), for: state)
         }
         for state in [UIControl.State.disabled, .disabledAndSelected] {
             iconButton.setIconColor(
                 (isNovaActive(state) ? Self.novaDarkIcon : .white).withAlphaComponent(0.4), for: state
             )
             iconButton.setBackgroundImageColor(
-                isNovaActive(state) ? UIColor(white: 1, alpha: 0.4) : glassFill(highlighted: false), for: state
+                fill(for: state, reduceTransparency: reduce).withAlphaComponent(0.4),
+                for: state
             )
         }
 
@@ -218,17 +279,39 @@ class IconLabelButton: ButtonWithLargerHitArea {
             .normal, .selected, .disabled, .highlighted, .disabledAndSelected, .selectedAndHighlighted
         ]
         states.forEach { iconButton.setBorderColor(border, for: $0) }
-        blurView.isHidden = glassTone != .neutral
-        blurView.effect = UIBlurEffect(
-            style: configuration.showBlur ? .systemUltraThinMaterialDark : .systemThinMaterialDark
-        )
-        if glassTone == .accept {
-            // Variante D: Verlauf Türkis → Blau
-            let normal = Self.novaGradientNormal
-            let pressed = Self.novaGradientPressed
-            iconButton.setBackgroundImage(normal, for: .normal)
-            iconButton.setBackgroundImage(pressed, for: .highlighted)
-            iconButton.setBackgroundImage(pressed, for: .selectedAndHighlighted)
+        guard reduce, glassTone == .accept else { return }
+        iconButton.setBackgroundImage(Self.novaGradientNormal, for: .normal)
+        iconButton.setBackgroundImage(Self.novaGradientPressed, for: .highlighted)
+        iconButton.setBackgroundImage(Self.novaGradientPressed, for: .selectedAndHighlighted)
+    }
+
+    /// Ab iOS 26 Liquid Glass, darunter das dünne dunkle Systemmaterial.
+    static func novaGlassMaterial(prefersBlur: Bool) -> UIVisualEffect {
+        if #available(iOS 26, *) {
+            return UIGlassEffect(style: .regular)
+        }
+        return UIBlurEffect(style: prefersBlur ? .systemUltraThinMaterialDark : .systemThinMaterialDark)
+    }
+
+    private func fill(for state: UIControl.State, reduceTransparency: Bool) -> UIColor {
+        let highlighted = state.contains(.highlighted)
+        if isNovaActive(state) {
+            return UIColor(white: 1, alpha: highlighted ? 0.8 : 1)
+        }
+        if reduceTransparency {
+            return opaqueFill(highlighted: highlighted)
+        }
+        return glassFill(highlighted: highlighted)
+    }
+
+    private func opaqueFill(highlighted: Bool) -> UIColor {
+        switch glassTone {
+        case .neutral:
+            UIColor(white: highlighted ? 0.32 : 0.22, alpha: 1)
+        case .accept:
+            Self.novaBlue
+        case .decline:
+            Self.novaRed.withAlphaComponent(highlighted ? 0.8 : 1)
         }
     }
 
@@ -260,13 +343,14 @@ class IconLabelButton: ButtonWithLargerHitArea {
     }
 
     private func glassFill(highlighted: Bool) -> UIColor {
+        let alpha = highlighted ? min(1, Self.novaGlassTintAlpha + 0.12) : Self.novaGlassTintAlpha
         switch glassTone {
         case .neutral:
-            UIColor(white: 1, alpha: highlighted ? 0.24 : 0.10) // Variante D: Glas 10 %
+            return UIColor(white: 1, alpha: alpha)
         case .accept:
-            Self.novaTurquoise.withAlphaComponent(highlighted ? 0.8 : 1)
+            return Self.novaBlue.withAlphaComponent(alpha)
         case .decline:
-            Self.novaRed.withAlphaComponent(highlighted ? 0.8 : 1)
+            return Self.novaRed.withAlphaComponent(alpha)
         }
     }
 

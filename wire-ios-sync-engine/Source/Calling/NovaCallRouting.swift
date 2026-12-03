@@ -637,19 +637,36 @@ public enum NovaCallButtonRow {
         guard containerWidth > 0, containerWidth < normalPhoneWidth, visibleCount > 0 else {
             return preferred
         }
-        let available = max(0, containerWidth - horizontalInset)
+        return fitted(
+            visibleCount: visibleCount,
+            preferredWidth: preferredWidth,
+            preferredSpacing: preferredSpacing,
+            availableWidth: max(0, containerWidth - horizontalInset)
+        )
+    }
+
+    /// Passt die Reihe in eine konkrete Innenbreite, auch über 375 pt.
+    /// Die Karte des Anrufbildschirms ist schmaler als das Gerät; fünf Knöpfe dürfen sie nicht überragen.
+    public static func fitted(
+        visibleCount: Int,
+        preferredWidth: CGFloat,
+        preferredSpacing: CGFloat,
+        availableWidth: CGFloat
+    ) -> Fit {
+        let preferred = Fit(width: preferredWidth, spacing: preferredSpacing)
+        guard availableWidth > 0, visibleCount > 0 else { return preferred }
         let gaps = CGFloat(max(visibleCount - 1, 0))
         let needed = CGFloat(visibleCount) * preferredWidth + gaps * preferredSpacing
-        guard needed > available else { return preferred }
+        guard needed > availableWidth else { return preferred }
 
-        let spacingRoom = available - CGFloat(visibleCount) * preferredWidth
+        let spacingRoom = availableWidth - CGFloat(visibleCount) * preferredWidth
         if gaps > 0, spacingRoom / gaps >= minimumSpacing {
             return Fit(width: preferredWidth, spacing: spacingRoom / gaps)
         }
         let spacing = gaps > 0 ? minimumSpacing : 0
         let rawWidth = gaps > 0
-            ? (available - gaps * spacing) / CGFloat(visibleCount)
-            : available
+            ? (availableWidth - gaps * spacing) / CGFloat(visibleCount)
+            : availableWidth
         let width = min(preferredWidth, max(minimumButtonWidth, floor(rawWidth)))
         return Fit(width: width, spacing: spacing)
     }

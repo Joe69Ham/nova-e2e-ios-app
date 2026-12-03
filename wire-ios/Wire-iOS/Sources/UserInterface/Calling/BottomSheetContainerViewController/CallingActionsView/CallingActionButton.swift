@@ -42,24 +42,17 @@ class CallingActionButton: IconLabelButton {
 
 final class EndCallButton: CallingActionButton {
 
-    override func apply(_ configuration: CallActionAppearance) {
-        // Variante D: Ablehnen/Auflegen in Nova-Rot, Beschriftung Weiß 85 %.
-        setTitleColor(UIColor(white: 1, alpha: 0.85), for: .normal)
-        iconButton.borderWidth = 0
-        iconButton.setIconColor(.white, for: .normal)
-        iconButton.setBackgroundImageColor(Self.novaRed, for: .normal)
-        iconButton.setBackgroundImageColor(Self.novaRed.withAlphaComponent(0.8), for: .highlighted)
+    override init(input: IconLabelButtonInput, iconSize: StyleKitIcon.Size = .tiny) {
+        super.init(input: input, iconSize: iconSize)
+        // Joe 03.12.: dasselbe Glas wie die übrigen Knöpfe, nur rot getönt.
+        glassTone = .decline
     }
 }
 
 final class PickUpButton: CallingActionButton {
 
-    override func apply(_ configuration: CallActionAppearance) {
-        // Grok MITTEL 7: „Mit Video“/„Annehmen“ im Verlauf Türkis → Blau statt Grün (wie der Audio-Knopf).
-        setTitleColor(UIColor(white: 1, alpha: 0.85), for: .normal)
-        iconButton.borderWidth = 0
-        iconButton.setIconColor(.white, for: .normal)
-        iconButton.setBackgroundImage(Self.novaGradientNormal, for: .normal)
-        iconButton.setBackgroundImage(Self.novaGradientPressed, for: .highlighted)
+    override init(input: IconLabelButtonInput, iconSize: StyleKitIcon.Size = .tiny) {
+        super.init(input: input, iconSize: iconSize)
+        glassTone = .accept
     }
 }

@@ -49,14 +49,41 @@ final class CallActionsView: UIView {
     private let secondBottomRowSpacer = UIView()
     private let acceptCallButton = IconLabelButton.acceptCall()
     private let messageButton = IconLabelButton.declineWithMessage()
+    /// Eingehendes 1:1-Video: „Nur Audio“ zwischen Ablehnen und „Mit Video“.
+    private let audioOnlyButton: IconLabelButton = {
+        let button = IconLabelButton(callActionIcon: .pickUp, iconSize: .small)
+        button.iconButton.setIcon(.phone, size: .small, for: .normal)
+        button.iconButton.setIcon(.phone, size: .small, for: .selected)
+        button.subtitleTransformLabel.text = String(localized: "nova.call.audio_only", defaultValue: "Audio only")
+        button.glassTone = .accept
+        button.accessibilityIdentifier = "AcceptAudioOnlyButton"
+        button.isHidden = true
+        return button
+    }()
 
     /// Variante D: Glas-Karte hinter den Knöpfen mit „Ende-zu-Ende-verschlüsselt“ oben (immer sichtbar).
     private let novaCardView = UIView()
+    private let novaCardMaterial = UIVisualEffectView()
+    private let novaCardShine = CAGradientLayer()
     private let novaEncryptionLabel = UILabel()
     private var novaEncryptionText: NSAttributedString?
 
+    static let novaCardRadius: CGFloat = 28
+    /// Rand weiß, ca. 18 % (Vorgabe 15–20 %). Bei „Kontrast erhöhen“ kräftiger.
+    static let novaCardBorderAlpha: CGFloat = 0.18
+    static let novaCardContrastBorderAlpha: CGFloat = 0.55
+    static let novaCardShineAlpha: CGFloat = 0.12
+    static let novaCardShadowOpacity: Float = 0.25
+    static let novaCardShadowRadius: CGFloat = 20
+    static let novaCardShadowY: CGFloat = 8
+    /// Knöpfe bleiben innerhalb dieses Abstands vom Kartenrand.
+    static let novaCardInnerInset: CGFloat = 16
+    /// Vorhandene Abdunklung `#0A0C0F` auf der Karte, damit weiße Beschriftung auch über einer hellen
+    /// Vorschau mindestens 4,5:1 hält. Darunter scheint der Hintergrund noch durch.
+    static let novaCardScrimAlpha: CGFloat = 0.45
+
     private var allButtons: [UIButton] {
-        [microphoneButton, cameraButton, speakerButton, flipCameraButton, endCallButton, messageButton, acceptCallButton]
+        [microphoneButton, cameraButton, speakerButton, flipCameraButton, endCallButton, messageButton, audioOnlyButton, acceptCallButton]
     }
 
     // MARK: - Setup
@@ -90,20 +117,53 @@ final class CallActionsView: UIView {
         bottomStackView.spacing = 28
         verticalStackView.alignment = .center
         verticalStackView.spacing = 37
-        novaCardView.backgroundColor = UIColor(white: 1, alpha: 0.06)
-        novaCardView.layer.cornerRadius = 28
-        novaCardView.layer.borderWidth = 1
-        novaCardView.layer.borderColor = UIColor(white: 1, alpha: 0.10).cgColor
+        novaCardView.backgroundColor = .clear
         novaCardView.isUserInteractionEnabled = false
+        novaCardView.layer.shadowColor = UIColor.black.cgColor
+        novaCardView.layer.shadowOpacity = Self.novaCardShadowOpacity
+        novaCardView.layer.shadowRadius = Self.novaCardShadowRadius
+        novaCardView.layer.shadowOffset = CGSize(width: 0, height: Self.novaCardShadowY)
+        novaCardMaterial.translatesAutoresizingMaskIntoConstraints = false
+        novaCardMaterial.clipsToBounds = true
+        novaCardMaterial.layer.cornerRadius = Self.novaCardRadius
+        novaCardMaterial.layer.borderWidth = 1
+        novaCardMaterial.isUserInteractionEnabled = false
+        novaCardMaterial.contentView.backgroundColor = UIColor(
+            red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: Self.novaCardScrimAlpha
+        )
+        novaCardShine.colors = [
+            UIColor(white: 1, alpha: Self.novaCardShineAlpha).cgColor,
+            UIColor(white: 1, alpha: 0).cgColor
+        ]
+        novaCardShine.startPoint = CGPoint(x: 0.5, y: 0)
+        novaCardShine.endPoint = CGPoint(x: 0.5, y: 1)
+        novaCardMaterial.contentView.layer.addSublayer(novaCardShine)
+        novaCardView.addSubview(novaCardMaterial)
+        novaRefreshCardChrome()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(novaAccessibilityChanged),
+            name: UIAccessibility.reduceTransparencyStatusDidChangeNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(novaAccessibilityChanged),
+            name: UIAccessibility.darkerSystemColorsStatusDidChangeNotification,
+            object: nil
+        )
         let lock = NSTextAttachment(image: UIImage(systemName: "lock.fill")?
             .withTintColor(UIColor(white: 1, alpha: 0.7), renderingMode: .alwaysOriginal) ?? UIImage())
         lock.bounds = CGRect(x: 0, y: -1, width: 9, height: 11)
         let encryption = NSMutableAttributedString(attachment: lock)
-        encryption.append(NSAttributedString(string: "  " + L10n.Localizable.Call.Status.endToEndEncrypted))
+        encryption.append(NSAttributedString(
+            string: "  " + L10n.Localizable.Call.Status.endToEndEncrypted,
+            attributes: [.foregroundColor: UIColor.white]
+        ))
         novaEncryptionText = encryption
         novaEncryptionLabel.attributedText = encryption
         novaEncryptionLabel.font = .systemFont(ofSize: 12, weight: .medium)
-        novaEncryptionLabel.textColor = UIColor(white: 1, alpha: 0.7)
+        novaEncryptionLabel.textColor = .white
         novaEncryptionLabel.textAlignment = .center
         novaEncryptionLabel.accessibilityLabel = L10n.Localizable.Call.Status.endToEndEncrypted
         addSubview(novaCardView)
@@ -111,7 +171,7 @@ final class CallActionsView: UIView {
         addSubview(verticalStackView)
         // Nova E2E (Variante D · Halo+Orbit, Joe 01.12.2026): alle Knöpfe in EINER Linie –
         // Klingeln/laufend: Mikrofon · Lautsprecher · Kamera · (Wechseln) · Auflegen; eingehend: Ablehnen · Annehmen.
-        [microphoneButton, speakerButton, cameraButton, flipCameraButton, endCallButton, messageButton, acceptCallButton]
+        [microphoneButton, speakerButton, cameraButton, flipCameraButton, endCallButton, messageButton, audioOnlyButton, acceptCallButton]
             .forEach(topStackView.addArrangedSubview)
         [firstBottomRowSpacer, secondBottomRowSpacer].forEach(bottomStackView.addArrangedSubview)
         bottomStackView.isHidden = true
@@ -155,6 +215,10 @@ final class CallActionsView: UIView {
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         NSLayoutConstraint.activate([
+            novaCardMaterial.leadingAnchor.constraint(equalTo: novaCardView.leadingAnchor),
+            novaCardMaterial.trailingAnchor.constraint(equalTo: novaCardView.trailingAnchor),
+            novaCardMaterial.topAnchor.constraint(equalTo: novaCardView.topAnchor),
+            novaCardMaterial.bottomAnchor.constraint(equalTo: novaCardView.bottomAnchor),
             novaCardView.topAnchor.constraint(equalTo: topAnchor),
             novaCardView.bottomAnchor.constraint(equalTo: bottomAnchor),
             // Variante D (iPad): Karte höchstens 560 pt breit und mittig, wie im Entwurf; iPhone bleibt 16 pt vom Rand.
@@ -166,8 +230,13 @@ final class CallActionsView: UIView {
             novaEncryptionLabel.topAnchor.constraint(equalTo: novaCardView.topAnchor, constant: 14),
             novaEncryptionLabel.centerXAnchor.constraint(equalTo: centerXAnchor),
             verticalStackView.topAnchor.constraint(equalTo: novaEncryptionLabel.bottomAnchor, constant: 14),
-            verticalStackView.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 8),
-            verticalStackView.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -8),
+            // Joe 03.12.: die Reihe bleibt im Karteninnenabstand, auch mit fünf Knöpfen.
+            verticalStackView.leadingAnchor.constraint(
+                greaterThanOrEqualTo: novaCardView.leadingAnchor, constant: Self.novaCardInnerInset
+            ),
+            verticalStackView.trailingAnchor.constraint(
+                lessThanOrEqualTo: novaCardView.trailingAnchor, constant: -Self.novaCardInnerInset
+            ),
             verticalStackView.centerXAnchor.constraint(equalTo: centerXAnchor),
             topStackView.widthAnchor.constraint(equalTo: verticalStackView.widthAnchor),
             firstBottomRowSpacer.widthAnchor.constraint(equalToConstant: IconButton.width),
@@ -214,13 +283,19 @@ final class CallActionsView: UIView {
             block()
         }
 
-        // Variante D: eingehend nur Ablehnen · Annehmen, sonst Mikrofon · Lautsprecher · Kamera · (Wechseln) · Auflegen.
+        // Eingehend Audio: Ablehnen · Nachricht · Annehmen.
+        // Eingehend 1:1-Video: Ablehnen · Nur Audio · Mit Video.
+        // Sonst: Mikrofon · Lautsprecher · Kamera · (Wechseln) · Auflegen.
         let sendingVideo = input?.mediaState.isSendingVideo ?? false
+        let incomingVideo = canAcceptCall
+            && (input?.isVideoCall ?? false)
+            && !(input?.allowPresentationModeUpdates ?? true)
         [microphoneButton, speakerButton, cameraButton].forEach { $0.isHidden = canAcceptCall }
         cameraButtonDisabled.isHidden = canAcceptCall
         flipCameraButton.isHidden = canAcceptCall || !sendingVideo
         acceptCallButton.isHidden = !canAcceptCall
-        messageButton.isHidden = !canAcceptCall
+        messageButton.isHidden = !canAcceptCall || incomingVideo
+        audioOnlyButton.isHidden = !incomingVideo
         // Variante D: mit 5 Knöpfen kompakt (iPhone 64 pt, iPad 76 pt), sonst 72/84 pt.
         // Ab 375 pt bleibt das so. Darunter schrumpft nur der Abstand, dann die Breite, bis die Reihe passt.
         let isPad = UIDevice.current.userInterfaceIdiom == .pad
@@ -228,15 +303,58 @@ final class CallActionsView: UIView {
         let narrow = UIScreen.main.bounds.width < 360 // iPhone SE/mini, schmaler Split-View (Grok HOCH 3)
         let preferredWidth: CGFloat = (visibleCount >= 5 || narrow) ? (isPad ? 76 : 64) : (isPad ? 84 : 72)
         let preferredSpacing: CGFloat = narrow ? 10 : 18
-        let fit = NovaCallButtonRow.resolved(
+        let screenWidth = bounds.width > 1 ? bounds.width : UIScreen.main.bounds.width
+        let cardWidth = min(max(0, screenWidth - 32), 560)
+        let inner: CGFloat = traitCollection.horizontalSizeClass == .regular ? 120 : Self.novaCardInnerInset * 2
+        let fit = NovaCallButtonRow.fitted(
             visibleCount: visibleCount,
             preferredWidth: preferredWidth,
             preferredSpacing: preferredSpacing,
-            containerWidth: UIScreen.main.bounds.width,
-            horizontalInset: 16
+            availableWidth: max(0, cardWidth - inner)
         )
         topStackView.spacing = fit.spacing
         allButtons.compactMap { $0 as? IconLabelButton }.forEach { $0.updateButtonWidth(width: fit.width) }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        novaCardMaterial.layer.cornerRadius = Self.novaCardRadius
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        novaCardShine.frame = CGRect(
+            x: 0,
+            y: 0,
+            width: novaCardMaterial.bounds.width,
+            height: novaCardMaterial.bounds.height * 0.35
+        )
+        novaCardView.layer.shadowPath = UIBezierPath(
+            roundedRect: novaCardView.bounds,
+            cornerRadius: Self.novaCardRadius
+        ).cgPath
+        CATransaction.commit()
+    }
+
+    @objc
+    private func novaAccessibilityChanged() {
+        novaRefreshCardChrome()
+    }
+
+    /// Glas ab iOS 26, darunter ultraThinMaterialDark. Ohne Transparenz eine deckende Fläche.
+    private func novaRefreshCardChrome() {
+        let contrast = UIAccessibility.isDarkerSystemColorsEnabled
+        let borderAlpha = contrast ? Self.novaCardContrastBorderAlpha : Self.novaCardBorderAlpha
+        novaCardMaterial.layer.borderColor = UIColor(white: 1, alpha: borderAlpha).cgColor
+        if UIAccessibility.isReduceTransparencyEnabled {
+            novaCardMaterial.effect = nil
+            novaCardView.backgroundColor = UIColor(red: 26 / 255, green: 29 / 255, blue: 34 / 255, alpha: 1)
+            novaCardShine.isHidden = true
+            novaCardView.layer.shadowOpacity = 0
+        } else {
+            novaCardView.backgroundColor = .clear
+            novaCardMaterial.effect = IconLabelButton.novaGlassMaterial(prefersBlur: true)
+            novaCardShine.isHidden = false
+            novaCardView.layer.shadowOpacity = Self.novaCardShadowOpacity
+        }
     }
 
     private var layoutSize: LayoutSize {
@@ -260,9 +378,14 @@ final class CallActionsView: UIView {
     // Single entry point for all state changes.
     // All side effects should be started from this method.
     func update(with input: CallActionsViewInputType) {
-        // Grok R3 HOCH 2: im Video steht E2E oben links unter Name/Zeit – in der Karte nicht doppelt (leerer Text
-        // statt isHidden, damit die Zeile keinen Platz belegt).
-        let showCardEncryption = !input.isVideoCall
+        // Laufendes Video: E2E oben links, in der Karte nicht doppelt.
+        // Vor dem Verbinden (Design D) steht die Zeile in der Karte, wie beim Audioanruf.
+        let showCardEncryption: Bool = {
+            if let full = input as? CallInfoViewControllerInput {
+                return !full.isVideoCall || NovaCirclePlacement.applies(to: full)
+            }
+            return !input.isVideoCall
+        }()
         if showCardEncryption != (novaEncryptionLabel.attributedText != nil) {
             novaEncryptionLabel.attributedText = showCardEncryption ? novaEncryptionText : nil
         }
@@ -278,11 +401,21 @@ final class CallActionsView: UIView {
         flipCameraButton.isEnabled = input.mediaState.isSendingVideo && input.permissions.canAcceptVideoCalls
         speakerButton.isSelected = input.mediaState.isSpeakerEnabled
         speakerButton.isEnabled = canToggleSpeakerButton(input)
-        [microphoneButton, cameraButton, flipCameraButton, speakerButton, endCallButton, messageButton, acceptCallButton]
+        [microphoneButton, cameraButton, flipCameraButton, speakerButton, endCallButton, messageButton, audioOnlyButton, acceptCallButton]
             .forEach { $0.appearance = input.appearance }
         endCallButton.subtitleTransformLabel.text = input.callState.canAccept
             ? L10n.Localizable.Voice.DeclineButton.title
             : L10n.Localizable.Voice.HangUpButton.title
+        let incomingVideo = input.callState.canAccept && input.isVideoCall && !input.allowPresentationModeUpdates
+        if incomingVideo {
+            acceptCallButton.subtitleTransformLabel.text = String(localized: "nova.call.with_video", defaultValue: "With video")
+            acceptCallButton.iconButton.setIcon(.camera, size: .small, for: .normal)
+            acceptCallButton.iconButton.setIcon(.camera, size: .small, for: .selected)
+        } else {
+            acceptCallButton.subtitleTransformLabel.text = L10n.Localizable.Voice.AcceptButton.title
+            acceptCallButton.iconButton.setIcon(.phone, size: .small, for: .normal)
+            acceptCallButton.iconButton.setIcon(.phone, size: .small, for: .selected)
+        }
         alpha = input.callState.isTerminating ? 0.4 : 1
         isUserInteractionEnabled = !input.callState.isTerminating
         updateToLayoutSize(layoutSize, animated: true)
@@ -318,6 +451,7 @@ final class CallActionsView: UIView {
         if sender === flipCameraButton { return .flipCamera }
         if sender === endCallButton { return .terminateCall }
         if sender === acceptCallButton { return .acceptCall }
+        if sender === audioOnlyButton { return .acceptCallAudioOnly }
         if sender === messageButton { return .declineWithMessage }
         fatalError("Unexpected Button: \(sender)")
     }
@@ -331,7 +465,11 @@ final class CallActionsView: UIView {
         flipCameraButton.accessibilityLabel = Label.flipCamera
         speakerButton.accessibilityLabel = input.mediaState.isSpeakerEnabled ? Label.toggleSpeakerOff : Label
             .toggleSpeakerOn
-        acceptCallButton.accessibilityLabel = Label.acceptCall
+        let incomingVideo = input.callState.canAccept && input.isVideoCall && !input.allowPresentationModeUpdates
+        acceptCallButton.accessibilityLabel = incomingVideo
+            ? (acceptCallButton.subtitleTransformLabel.text ?? Label.acceptCall)
+            : Label.acceptCall
+        audioOnlyButton.accessibilityLabel = audioOnlyButton.subtitleTransformLabel.text
         endCallButton.accessibilityLabel = input.callState.canAccept ? Label.rejectCall : Label.terminateCall
         messageButton.accessibilityLabel = messageButton.subtitleTransformLabel.text // Grok MITTEL 7
         cameraButtonDisabled.accessibilityLabel = Label.toggleVideoOn
