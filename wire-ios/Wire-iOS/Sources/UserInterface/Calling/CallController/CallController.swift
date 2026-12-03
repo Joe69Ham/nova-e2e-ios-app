@@ -42,6 +42,8 @@ final class CallController: NSObject {
     private var novaCallStart = [UUID: Date]()
     /// Beginn der Sprechzeit (erstes `.established`), für „Anruf beendet · mm:ss“.
     private var novaEstablished = [UUID: Date]()
+    /// Ob der Anruf lokal klingelte, die Anruf-UI ihn gezeigt hätte, und ob er angenommen oder abgelehnt wurde.
+    private var novaEndTracker = NovaCallEndTracker()
     private var novaPendingMissed: (ZMConversation, UserType, Date)?
     private var novaObservesBecomeActive = false
     private var alertDebounceInterval: TimeInterval { 15 * .oneMinute  }
@@ -114,9 +116,10 @@ final class CallController: NSObject {
         // Nova E2E (Joe 02.12.): nach Anrufende kein grüner Balken „Zum Anruf zurückkehren / Auflegen…“ –
         // sofort ausblenden statt erst nach dem Wegblenden des Anrufbildschirms.
         hideCallTopOverlay()
+        // Schon hier leeren: ein zweites dismiss während eines Übergangs ruft den Abschluss nicht auf.
+        minimizedCall = nil
         router?.dismissActiveCall(animated: true, completion: { [weak self] in
             self?.hideCallTopOverlay()
-            self?.minimizedCall = nil
         })
     }
 
@@ -192,6 +195,12 @@ extension CallController: WireCallCenterCallStateObserver {
     /// nicht angenommenen eingehenden Anruf „Verpasster Anruf“ (bleibt stehen). Nur bei aktiver App, nie in Gruppen.
     private func novaHandleCallEnd(callState: CallState, conversation: ZMConversation, previousCallState: CallState?) {
         guard let id = conversation.remoteIdentifier else { return }
+        novaEndTracker.note(
+            state: callState,
+            previous: previousCallState,
+            conversationID: id,
+            accountShowsInAppRing: novaAccountShowsInAppRing(for: conversation)
+        )
         switch callState {
         case .answered, .established, .establishedDataChannel:
             // Grok R3 HOCH 1: eigene Startzeit (Wires callStartDate behält den Start des vorigen Gesprächs).
@@ -203,12 +212,16 @@ extension CallController: WireCallCenterCallStateObserver {
         }
         // Nachtest 02.12. (Mitte: 3 s bis „Anruf beendet“): Bei einem angenommenen Anruf ist „Medien gestoppt“ schon das
         // Ende – nicht erst auf „terminating“ warten (kommt erst nach AVS' Aufräumen). Nur einmal (zweite Meldung leer).
+        // Ein nicht angenommener Anruf merkt sich das Klingeln und wartet auf `.terminating`
+        // (Folge `.incoming → .mediaStopped → .terminating`).
         var reason: CallClosedReason = .normal
         switch callState {
         case .mediaStopped where novaCallStart[id] != nil:
             break
         case let .terminating(closedReason):
             reason = closedReason
+        case .mediaStopped:
+            return
         default:
             return
         }
@@ -218,6 +231,7 @@ extension CallController: WireCallCenterCallStateObserver {
         if novaStaleEndSuppressed(conversation) {
             novaCallStart[id] = nil
             novaEstablished[id] = nil
+            novaEndTracker.clear(id)
             if novaPendingMissed?.0.remoteIdentifier == id {
                 novaPendingMissed = nil
             }
@@ -227,32 +241,44 @@ extension CallController: WireCallCenterCallStateObserver {
         let wasAnswered = novaCallStart.removeValue(forKey: id) != nil
         let talkStart = novaEstablished.removeValue(forKey: id)
         guard conversation.conversationType == .oneOnOne,
-              let user = conversation.connectedUser else { return }
+              let user = conversation.connectedUser else {
+            novaEndTracker.clear(id)
+            return
+        }
         guard UIApplication.shared.applicationState == .active else {
             // Grok R3 MITTEL 3: verpasster Anruf bei App im Hintergrund → beim Zurückkehren zeigen.
-            if !wasAnswered, case let .incoming(_, shouldRing, _)? = previousCallState, shouldRing,
-               [.canceled, .timeout, .normal].contains(reason) {
+            if !wasAnswered, novaEndTracker.isMissed(conversationID: id, reason: reason) {
                 novaPendingMissed = (conversation, user, Date())
                 novaObserveBecomeActive()
             }
+            novaEndTracker.clear(id)
             return
         }
         // Anruftest 02.12.: beim Ende kommt `previousCallState` nicht verlässlich als „verbunden“ an (kein Endbildschirm).
         // Wie Wires CallQualityController: verbunden gewesen = Startzeit gemerkt.
         let kind: NovaCallEndedViewController.Kind
         if wasAnswered {
+            novaEndTracker.clear(id)
             guard reason != .answeredElsewhere else { return }
             kind = .ended(duration: talkStart.map { Date().timeIntervalSince($0) })
-        } else if case let .incoming(_, shouldRing, _)? = previousCallState {
-            // Grok MITTEL 5: nur wirklich verpasst – es klingelte noch (nicht selbst abgelehnt/ignoriert),
-            // keine Antwort bzw. Anrufer hat aufgelegt; nicht anderswo angenommen/abgelehnt.
-            guard shouldRing, [.canceled, .timeout, .normal].contains(reason) else { return }
+        } else if novaEndTracker.isMissed(conversationID: id, reason: reason) {
+            // Nur wirklich verpasst: es klingelte, die Anruf-UI hätte es gezeigt (nicht stumm, nicht CallKit),
+            // nicht selbst abgelehnt, nicht anderswo angenommen. Gilt auch, wenn vorher `.mediaStopped` kam.
+            novaEndTracker.clear(id)
             kind = .missed(at: Date())
         } else {
+            novaEndTracker.clear(id)
             WireLogger.calling.info("nova end screen: no start, previous=\(String(describing: previousCallState))")
             return
         }
         novaPresentEndScreen(conversation: conversation, user: user, kind: kind, attempt: 0)
+    }
+
+    /// Dieselben Regeln wie beim Zeigen des Klingel-Blatts: nicht stumm, und dieser Account zeigt
+    /// die Anruf-UI (nicht CallKit).
+    private func novaAccountShowsInAppRing(for conversation: ZMConversation) -> Bool {
+        guard let style = SessionManager.shared?.callNotificationStyle, style != .callKit else { return false }
+        return conversation.mutedMessageTypesIncludingAvailability == .none
     }
 
     /// Automatisch beendeter Altanruf (Build 33). Die Menge bleibt gesetzt, bis ein neuer Anruf in derselben

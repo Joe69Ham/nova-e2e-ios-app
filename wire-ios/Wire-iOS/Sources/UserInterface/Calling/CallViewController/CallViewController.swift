@@ -645,16 +645,6 @@ final class CallViewController: UIViewController {
         }
     }
 
-    /// Nova E2E (Fehler 7): Anruf läuft noch (nicht beendet, nicht im Abbau).
-    private var isCallStillRunning: Bool {
-        switch voiceChannel.state {
-        case .none, .terminating, .mediaStopped, .unknown:
-            return false
-        case .outgoing, .incoming, .answered, .establishedDataChannel, .established:
-            return true
-        }
-    }
-
     private func applyVideoState(_ newState: VideoState) {
         preferedVideoPlaceholderState = newState == .stopped ? .statusTextHidden : .hidden
         voiceChannel.videoState = newState
@@ -782,6 +772,7 @@ extension CallViewController {
             fatalError("Trying to accept a call for a voice channel without conversation.")
         }
 
+        let capturedCreatedAt = novaIncomingCallCreatedAt()
         permissions.requestOrWarnAboutAudioPermission { audioGranted in
             guard audioGranted else {
                 guard let userSession = self.userSession as? ZMUserSession else { return }
@@ -789,8 +780,9 @@ extension CallViewController {
             }
 
             conversation.confirmJoiningCallIfNeeded(alertPresenter: self, forceAlertModal: true) {
+                // Nach dem Dialog nur beitreten, wenn genau dieser Anruf noch auf Annahme wartet.
+                guard self.novaIsStillWaitingToAccept(capturedCreatedAt: capturedCreatedAt) else { return }
                 if audioOnly {
-                    guard self.isCallStillRunning else { return }
                     // Grok HOCH 2: der eingehende Videoanruf hat videoState .started gespeichert – sonst schaltet
                     // handleEstablishedCall die Kamera nach dem Verbinden doch ein.
                     self.voiceChannel.videoState = .stopped
@@ -798,14 +790,29 @@ extension CallViewController {
                     return
                 }
                 self.checkVideoPermissions { videoGranted in
-                    // Nova E2E (Fehler 7): Hat die Gegenseite während der Kamera-Abfrage aufgelegt, nicht mehr beitreten.
-                    guard self.isCallStillRunning else { return }
+                    guard self.novaIsStillWaitingToAccept(capturedCreatedAt: capturedCreatedAt) else { return }
                     let video = videoGranted && self.voiceChannel.videoState.isSending
                     conversation.joinVoiceChannel(video: video)
                     self.disableVideoIfNeeded()
                 }
             }
         }
+    }
+
+    private func novaIncomingCallCreatedAt() -> Date? {
+        guard let id = conversation?.avsIdentifier,
+              let center = (userSession as? ZMUserSession)?.callCenter
+        else { return nil }
+        return center.novaCreatedAt(for: id)
+    }
+
+    /// Genau dieser Anruf wartet noch auf Annahme. Angenommen, verbunden oder ein neuer Anruf: nichts tun.
+    private func novaIsStillWaitingToAccept(capturedCreatedAt: Date?) -> Bool {
+        NovaAcceptGate.isStillWaitingToAccept(
+            state: voiceChannel.state,
+            capturedCreatedAt: capturedCreatedAt,
+            currentCreatedAt: novaIncomingCallCreatedAt()
+        )
     }
 
     private func checkVideoPermissions(resultHandler: @escaping (Bool) -> Void) {
