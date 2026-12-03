@@ -41,6 +41,21 @@ final class NovaCallEndedViewController: UIViewController {
     /// Nach dem Schließen, z. B. um den nächsten verpassten Anruf zu zeigen.
     var novaOnDismiss: (() -> Void)?
 
+    var novaRemoteConversationID: UUID? { conversation.remoteIdentifier }
+
+    /// Der Router blendet dieses Blatt aus, um einen Anruf zu zeigen. Timer und Folgeaktion entfallen.
+    func novaCancelFollowUp() {
+        closeTimer?.invalidate()
+        closeTimer = nil
+        novaOnDismiss = nil
+        isClosing = true
+    }
+
+    /// Anderswo angenommen: genau diesen schon sichtbaren Endbildschirm schließen.
+    func novaCloseAnsweredElsewhere() {
+        close(reason: "answeredElsewhere")
+    }
+
     init(conversation: ZMConversation, user: UserType, kind: Kind, userSession: UserSession?) {
         self.conversation = conversation
         self.user = user

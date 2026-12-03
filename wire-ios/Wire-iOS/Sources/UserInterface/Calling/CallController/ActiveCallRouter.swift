@@ -101,6 +101,8 @@ final class ActiveCallRouter<TopOverlayPresenter>
     private var novaDismissInFlight = false
     /// Animation des Ersetzens, das auf den laufenden Dismiss wartet. nil: keines.
     private var novaPendingReplaceAnimated: Bool?
+    /// Dismiss eines fremden Blatts (Endbildschirm). Mehrere Abschlüsse präsentieren nur einmal.
+    private var novaDismissPresent = NovaDismissPresentCoalescer()
 
     init(
         mainWindow: UIWindow,
@@ -191,6 +193,17 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         // NOTE: We resign first reponder for the input bar since it will attempt to restore
         // first responder when the call overlay is interactively dismissed but canceled.
         UIResponder.currentFirst?.resignFirstResponder()
+
+        // Den Controller erst bauen, wenn das Blatt wirklich präsentiert wird. Ein schon
+        // konstruierter Controller überlebte sonst das Auflegen während des Ausblendens.
+        if mainWindow.rootViewController?.presentedViewController != nil {
+            novaDismissPresentedThenPresentPriority(animated: animated)
+            return
+        }
+        novaPresentBuiltCall(for: voiceChannel, animated: animated)
+    }
+
+    private func novaPresentBuiltCall(for voiceChannel: VoiceChannel, animated: Bool) {
         // Audio 1:1 uses the overlay (CallStatusView + CallActionsView). Groups and video keep the bottom sheet.
         let activeCallViewController: UIViewController
         if voiceChannel.usesAudioOneOnOneCallScreen {
@@ -215,12 +228,7 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
             viewController: activeCallViewController,
             enableDismissOnPan: !CallingConfiguration.config.paginationEnabled
         )
-
-        if mainWindow.rootViewController?.presentedViewController != nil {
-            dismissPresentedAndPresentActiveCall(modalViewController: modalVC, animated: animated)
-        } else {
-            presentActiveCall(modalViewController: modalVC, animated: animated)
-        }
+        presentActiveCall(modalViewController: modalVC, animated: animated)
     }
 
     func dismissActiveCall(animated: Bool = true, completion: Completion? = nil) {
@@ -388,13 +396,54 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
 
     // MARK: - Private Navigation Helpers
 
-    private func dismissPresentedAndPresentActiveCall(
-        modalViewController: ModalPresentationViewController,
-        animated: Bool
-    ) {
-        mainWindow.rootViewController?.presentedViewController?.dismiss(animated: true) { [weak self] in
-            self?.presentActiveCall(modalViewController: modalViewController, animated: animated)
+    /// Fremdes Blatt (Endbildschirm) weg, danach aus dem aktuellen Prioritätsanruf neu entscheiden.
+    /// Liegt schon ein Übergang, kommt kein zweiter Abschluss dazu.
+    private func novaDismissPresentedThenPresentPriority(animated: Bool) {
+        guard novaDismissPresent.begin() else { return }
+        guard let presented = mainWindow.rootViewController?.presentedViewController else {
+            novaDismissPresent.end()
+            novaPresentPriorityCallIfNothingElseIsPresented(animated: animated)
+            return
         }
+        novaSilenceEndScreenIfNeeded(presented)
+        presented.dismiss(animated: true) { [weak self] in
+            guard let self else { return }
+            novaDismissPresent.end()
+            novaPresentPriorityCallIfNothingElseIsPresented(animated: animated)
+        }
+    }
+
+    /// Im Abschluss den Prioritätsanruf neu lesen. Nur zeigen, wenn er noch eingehend, ausgehend
+    /// oder laufend ist und kein anderes Blatt präsentiert wird.
+    private func novaPresentPriorityCallIfNothingElseIsPresented(animated: Bool) {
+        guard !isPresentingActiveCall, !isActiveCallShown else { return }
+        guard let conversation = (userSession as? CallConversationProvider)?.priorityCallConversation,
+              let channel = conversation.voiceChannel else {
+            callController.novaReconcileSurfacesAfterDismiss()
+            return
+        }
+        let anotherSheet = mainWindow.rootViewController?.presentedViewController != nil
+        guard NovaCallSurfaceGate.mayPresentCallSheet(
+            state: channel.state,
+            anotherSheetIsPresented: anotherSheet
+        ) else {
+            // Kein laufender Anruf mehr: der abgebrochene Endbildschirm zeigt sonst keinen Nachfolger.
+            if !anotherSheet {
+                callController.novaReconcileSurfacesAfterDismiss()
+            }
+            return
+        }
+        novaShowCallTopOverlay(for: conversation, animated: false)
+        mainWindow.layoutIfNeeded()
+        novaPresentBuiltCall(for: channel, animated: animated)
+    }
+
+    private func novaSilenceEndScreenIfNeeded(_ controller: UIViewController) {
+        if let ended = controller as? NovaCallEndedViewController {
+            ended.novaCancelFollowUp()
+            return
+        }
+        controller.children.forEach(novaSilenceEndScreenIfNeeded)
     }
 
     /// Sichtbares Blatt gehört zu einem Anruf, den Build 33 gerade als hängend beendet hat, und nicht zum
@@ -439,18 +488,13 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
     }
 
     /// Im Abschluss den Prioritätsanruf neu lesen. Legt er während des Übergangs auf oder ist ein anderer
-    /// Anruf vorgerückt, wird nur dieser gezeigt — und nur, solange er noch läuft.
+    /// Anruf vorgerückt, wird nur dieser gezeigt — und nur, solange er noch läuft und kein Blatt liegt.
     private func novaFinishReplace() {
         guard novaIsReplacingStaleCall || novaPendingReplaceAnimated != nil else { return }
         novaIsReplacingStaleCall = false
         let animated = novaPendingReplaceAnimated ?? true
         novaPendingReplaceAnimated = nil
-        guard let conversation = novaPriorityCallStillRunning(),
-              let channel = conversation.voiceChannel
-        else { return }
-        novaShowCallTopOverlay(for: conversation, animated: false)
-        mainWindow.layoutIfNeeded()
-        presentActiveCall(for: channel, animated: animated)
+        novaPresentPriorityCallIfNothingElseIsPresented(animated: animated)
     }
 
     private func novaRunPendingReplaceIfNeeded() {
@@ -462,18 +506,6 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
     private func novaReconcileAfterDismiss() {
         novaRunPendingReplaceIfNeeded()
         callController.novaReconcileSurfacesAfterDismiss()
-    }
-
-    private func novaPriorityCallStillRunning() -> ZMConversation? {
-        guard let conversation = (userSession as? CallConversationProvider)?.priorityCallConversation,
-              let state = conversation.voiceChannel?.state
-        else { return nil }
-        switch state {
-        case .incoming, .outgoing, .answered, .established, .establishedDataChannel:
-            return conversation
-        case .none, .terminating, .mediaStopped, .unknown:
-            return nil
-        }
     }
 
     private func presentActiveCall(modalViewController: ModalPresentationViewController, animated: Bool) {
@@ -500,25 +532,33 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
 extension ActiveCallRouter: NovaVisibleCallUISource {
 
     func novaIsCallUIVisible(forConversation remoteIdentifier: UUID) -> Bool {
+        let presented = presentedActiveCallViewController
         let transition = novaDismissInFlight
+            || novaDismissPresent.inFlight
             || isPresentingActiveCall
-            || presentedActiveCallViewController?.isBeingPresented == true
-            || presentedActiveCallViewController?.isBeingDismissed == true
+            || presented?.isBeingPresented == true
+            || presented?.isBeingDismissed == true
         return NovaCallUIVisibility.suppressesIncomingNotification(
-            ringSheetPresented: novaSheetIsOnScreen(for: remoteIdentifier),
+            matchesConversation: isCallUIActuallyPresented()
+                && novaPresentedCallConversation()?.remoteIdentifier == remoteIdentifier,
+            viewInWindow: presented?.viewIfLoaded?.window != nil,
+            isBeingDismissed: presented?.isBeingDismissed == true,
+            isIncomingRinging: novaPresentedCallIsIncomingRinging(),
+            coveredByModal: presented.map(novaControllerHasPresentedContent) ?? false,
             appIsForeground: UIApplication.shared.applicationState == .active,
             transitionInProgress: transition
         )
     }
 
-    private func novaSheetIsOnScreen(for remoteIdentifier: UUID) -> Bool {
-        guard let presented = presentedActiveCallViewController else { return false }
-        return NovaCallUIVisibility.isSheetOnScreen(
-            matchesConversation: isCallUIActuallyPresented()
-                && novaPresentedCallConversation()?.remoteIdentifier == remoteIdentifier,
-            viewInWindow: presented.viewIfLoaded?.window != nil,
-            isBeingDismissed: presented.isBeingDismissed
-        )
+    private func novaPresentedCallIsIncomingRinging() -> Bool {
+        guard let state = novaPresentedCallConversation()?.voiceChannel?.state else { return false }
+        if case .incoming(_, true, _) = state { return true }
+        return false
+    }
+
+    private func novaControllerHasPresentedContent(_ controller: UIViewController) -> Bool {
+        if controller.presentedViewController != nil { return true }
+        return controller.children.contains(where: novaControllerHasPresentedContent)
     }
 
 }

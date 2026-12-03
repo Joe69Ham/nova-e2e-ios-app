@@ -249,13 +249,9 @@ extension VoiceChannelV3: CallActions {
         return answerIncoming(video: video)
     }
 
-    public func rejectIfStillWaiting(userSession: ZMUserSession, capturedCreatedAt: Date?) {
-        guard
-            let conversation,
-            let conversationId = conversation.avsIdentifier
-        else {
-            return
-        }
+    @discardableResult
+    public func rejectIfStillWaiting(userSession: ZMUserSession, capturedCreatedAt: Date?) -> Bool {
+        guard let conversationId = conversation?.avsIdentifier else { return false }
 
         let currentCreatedAt = userSession.callCenter?.novaCreatedAt(for: conversationId)
         guard NovaAcceptGate.isStillWaitingToAccept(
@@ -263,17 +259,27 @@ extension VoiceChannelV3: CallActions {
             capturedCreatedAt: capturedCreatedAt,
             currentCreatedAt: currentCreatedAt
         ) else {
-            return
+            return false
         }
 
-        if userSession.callNotificationStyle == .callKit,
-           let manager = userSession.callKitManager as? CallKitManager,
-           manager.callRegister.lookupCall(by: conversation) != nil {
-            manager.requestEndCall(in: conversation, completion: nil)
-            return
-        }
-
+        // Kein `CXEndCallAction`: der Provider ruft `leave()` erst nach dem Laden ausstehender
+        // Ereignisse auf und trifft dann den aktuellen Anruf der Unterhaltung. Die Instanz lässt
+        // sich dort nicht binden, ohne `CallKitManager` zu ändern. Deshalb hier direkt ablehnen,
+        // wie ohne CallKit. CallKit erfährt das Ende über die Zustandsbeobachtung
+        // (`shouldRing == false` bzw. `.terminating` → `reportCallEnded`).
         leave()
+
+        let afterCreatedAt = userSession.callCenter?.novaCreatedAt(for: conversationId)
+        let stillWaiting = NovaAcceptGate.isStillWaitingToAccept(
+            state: state,
+            capturedCreatedAt: capturedCreatedAt,
+            currentCreatedAt: afterCreatedAt
+        )
+        return NovaQuickReplySend.didEndThisCall(
+            createdAtBefore: currentCreatedAt,
+            createdAtAfter: afterCreatedAt,
+            stillWaitingAfter: stillWaiting
+        )
     }
 
     public func leave(userSession: ZMUserSession, completion: (() -> Void)?) {

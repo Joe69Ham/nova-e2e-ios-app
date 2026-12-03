@@ -81,7 +81,8 @@ public protocol CallActions: NSObjectProtocol {
     func answerIncoming(video: Bool, userSession: ZMUserSession, capturedCreatedAt: Date?) -> Bool
 
     /// Legt nur auf, wenn genau dieser Anruf noch auf eine lokale Entscheidung wartet.
-    func rejectIfStillWaiting(userSession: ZMUserSession, capturedCreatedAt: Date?)
+    /// `true`, wenn die Ablehnung genau diese Instanz beendet hat.
+    func rejectIfStillWaiting(userSession: ZMUserSession, capturedCreatedAt: Date?) -> Bool
 
 }
 
@@ -91,7 +92,7 @@ public extension CallActions {
 
     func answerIncoming(video: Bool, userSession: ZMUserSession, capturedCreatedAt: Date?) -> Bool { false }
 
-    func rejectIfStillWaiting(userSession: ZMUserSession, capturedCreatedAt: Date?) {}
+    func rejectIfStillWaiting(userSession: ZMUserSession, capturedCreatedAt: Date?) -> Bool { false }
 
 }
 

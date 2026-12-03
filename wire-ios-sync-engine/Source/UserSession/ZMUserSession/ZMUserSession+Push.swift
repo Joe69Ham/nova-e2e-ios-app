@@ -173,9 +173,9 @@ extension ZMUserSession {
         // foreground notification responder exists on the UI context, so we
         // need to switch to that context
         managedObjectContext.perform {
-            // Banner und Ton nur unterdrücken, wenn das Klingel-Blatt genau dieser
-            // Unterhaltung präsentiert ist, die App im Vordergrund ist und kein Übergang läuft.
-            // Der Balken allein reicht nicht. Während eines Übergangs bleibt die Mitteilung.
+            // Banner und Ton nur unterdrücken, wenn das oberste sichtbare Element das Klingel-Blatt
+            // dieser Unterhaltung im Zustand `.incoming(shouldRing: true)` ist. Liegt etwas darüber
+            // (Schnellantwort) oder läuft ein Übergang, bleibt die Mitteilung. Der Balken allein reicht nicht.
             if Self.novaIsIncomingCallCategory(categoryIdentifier),
                let conversation = userInfo.conversation(in: self.managedObjectContext),
                let remoteID = conversation.remoteIdentifier,

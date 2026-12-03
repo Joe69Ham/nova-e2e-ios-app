@@ -933,22 +933,18 @@ extension CallViewController {
 
     private func novaDecline(sending text: String, userSession: ZMUserSession, capturedCreatedAt: Date?) {
         guard let conversation = voiceChannel.conversation else { return }
-        // Nur dieser Anruf, und nur solange er noch auf eine lokale Entscheidung wartet.
-        // `.incoming(shouldRing: false)` und ein Folgeanruf legen nicht auf und senden nicht.
-        guard NovaAcceptGate.isStillWaitingToAccept(
-            state: voiceChannel.state,
-            capturedCreatedAt: capturedCreatedAt,
-            currentCreatedAt: novaIncomingCallCreatedAt()
-        ) else {
-            ZClientViewController.shared?.showConversation(conversation, at: nil)
-            return
-        }
-        voiceChannel.rejectIfStillWaiting(userSession: userSession, capturedCreatedAt: capturedCreatedAt)
-        userSession.enqueue {
-            do {
-                try conversation.appendText(content: text)
-            } catch {
-                WireLogger.calling.warn("Schnellantwort konnte nicht gesendet werden")
+        // Erst ablehnen. Der Text geht nur raus, wenn genau dieser Anruf dabei beendet wurde.
+        let endedThisCall = voiceChannel.rejectIfStillWaiting(
+            userSession: userSession,
+            capturedCreatedAt: capturedCreatedAt
+        )
+        if endedThisCall {
+            userSession.enqueue {
+                do {
+                    try conversation.appendText(content: text)
+                } catch {
+                    WireLogger.calling.warn("Schnellantwort konnte nicht gesendet werden")
+                }
             }
         }
         ZClientViewController.shared?.showConversation(conversation, at: nil)

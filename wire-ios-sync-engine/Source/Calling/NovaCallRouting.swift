@@ -147,36 +147,83 @@ public enum NovaCallInstance {
 
 /// Zustandsende und AVS-`missed` derselben Anrufinstanz sind ein Anruf.
 /// Eine andere Startzeit ist ein eigener Anruf, auch wenn sie kurz danach liegt.
+/// Ein reines AVS-`missed` ohne lokale Startzeit zählt nur bei gleichem AVS-Zeitstempel als Echo.
 public struct NovaMissedDedup: Equatable {
 
-    private var coveredStartedAt: [UUID: Set<Date>] = [:]
-    /// Nach der Einordnung, bis eine neuere Instanz anfängt.
-    /// Ein AVS-`missed` ohne eigene Startzeit ist dann das Echo, kein zweiter Anruf.
-    private var echoOfLatestCover: Set<UUID> = []
+    /// Einordnungen älter als die Warteschlange werden vergessen.
+    public static let retention: TimeInterval = NovaMissedCallQueue.maxAge
+
+    /// AVS-Zeitstempel gilt nur dann als Echo eines eingeordneten Starts,
+    /// wenn er nicht davor liegt und höchstens so weit danach, wie ein Klingeln dauert.
+    public static let classifiedEchoWindow: TimeInterval = 60
+
+    /// Startzeit → Zeitpunkt der Einordnung.
+    private var coveredStartedAt: [UUID: [Date: Date]] = [:]
+    /// AVS-Zeitstempel eines reinen `missed` → Zeitpunkt der Einordnung.
+    private var coveredAVSMissed: [UUID: [Date: Date]] = [:]
 
     public init() {}
 
-    public mutating func noteInstance(conversationID: UUID, startedAt: Date) {
-        let alreadyCovered = coveredStartedAt[conversationID]?.contains(startedAt) == true
-        if !alreadyCovered {
-            echoOfLatestCover.remove(conversationID)
-        }
+    public mutating func noteInstance(conversationID _: UUID, startedAt _: Date, now: Date = Date()) {
+        prune(now: now)
     }
 
-    public mutating func cover(conversationID: UUID, startedAt: Date?) {
-        if let startedAt {
-            var dates = coveredStartedAt[conversationID] ?? []
-            dates.insert(startedAt)
-            coveredStartedAt[conversationID] = dates
-        }
-        echoOfLatestCover.insert(conversationID)
+    public mutating func cover(conversationID: UUID, startedAt: Date?, now: Date = Date()) {
+        prune(now: now)
+        guard let startedAt else { return }
+        var dates = coveredStartedAt[conversationID] ?? [:]
+        dates[startedAt] = now
+        coveredStartedAt[conversationID] = dates
     }
 
+    public mutating func coverAVSMissed(conversationID: UUID, avsTimestamp: Date, now: Date = Date()) {
+        prune(now: now)
+        var dates = coveredAVSMissed[conversationID] ?? [:]
+        dates[avsTimestamp] = now
+        coveredAVSMissed[conversationID] = dates
+    }
+
+    public mutating func prune(now: Date) {
+        coveredStartedAt = Self.pruned(coveredStartedAt, now: now)
+        coveredAVSMissed = Self.pruned(coveredAVSMissed, now: now)
+    }
+
+    /// Dieselbe lokale Startzeit ist doppelt. Ohne Startzeit kein pauschales Echo der Unterhaltung.
     public func isDuplicate(conversationID: UUID, startedAt: Date?) -> Bool {
+        guard let startedAt else { return false }
+        return coveredStartedAt[conversationID]?[startedAt] != nil
+    }
+
+    /// Reines oder nachgereichtes AVS-`missed`: Unterhaltung und AVS-Zeitstempel.
+    /// Ein schon eingeordnetes Zustandsende trifft nur dieselbe Instanz und nur im Klingelfenster.
+    public func isDuplicateAVSMissed(
+        conversationID: UUID,
+        avsTimestamp: Date,
+        startedAt: Date?
+    ) -> Bool {
+        if coveredAVSMissed[conversationID]?[avsTimestamp] != nil { return true }
         if let startedAt {
-            return coveredStartedAt[conversationID]?.contains(startedAt) == true
+            return coveredStartedAt[conversationID]?[startedAt] != nil
         }
-        return echoOfLatestCover.contains(conversationID)
+        // Ohne lokale Startzeit nur dasselbe Klingelfenster einer schon eingeordneten Instanz.
+        guard let starts = coveredStartedAt[conversationID] else { return false }
+        return starts.keys.contains { start in
+            let delta = avsTimestamp.timeIntervalSince(start)
+            return delta >= 0 && delta <= Self.classifiedEchoWindow
+        }
+    }
+
+    private static func pruned(_ map: [UUID: [Date: Date]], now: Date) -> [UUID: [Date: Date]] {
+        var copy = map
+        for id in map.keys {
+            let kept = map[id]?.filter { now.timeIntervalSince($0.value) <= retention }
+            if let kept, !kept.isEmpty {
+                copy[id] = kept
+            } else {
+                copy[id] = nil
+            }
+        }
+        return copy
     }
 }
 
@@ -217,8 +264,17 @@ public struct NovaMissedCallQueue: Equatable {
         items.append(Item(conversationID: conversationID, startedAt: startedAt, at: at))
     }
 
-    public mutating func prune(now: Date) {
-        items.removeAll { now.timeIntervalSince($0.at) > Self.maxAge }
+    /// Entfernt abgelaufene Einträge. Zurück kommen Unterhaltungen, die danach keinen Eintrag mehr haben.
+    @discardableResult
+    public mutating func prune(now: Date) -> Set<UUID> {
+        var dropped: Set<UUID> = []
+        items.removeAll { item in
+            let expired = now.timeIntervalSince(item.at) > Self.maxAge
+            if expired { dropped.insert(item.conversationID) }
+            return expired
+        }
+        let remaining = Set(items.map(\.conversationID))
+        return dropped.subtracting(remaining)
     }
 
     public func peekFresh(now: Date) -> Item? {
@@ -303,8 +359,65 @@ public enum NovaCallGridVisibility {
     }
 }
 
-/// Banner und Ton nur unterdrücken, wenn das Klingel-Blatt dieser Unterhaltung präsentiert ist,
-/// die App im Vordergrund ist und kein Übergang läuft. Der Balken allein reicht nicht.
+/// Nach einem Dismiss nur präsentieren, wenn der Prioritätsanruf noch eingehend, ausgehend oder
+/// laufend ist und kein anderes Blatt liegt.
+public enum NovaCallSurfaceGate {
+
+    public static func mayPresentCallSheet(state: CallState?, anotherSheetIsPresented: Bool) -> Bool {
+        guard !anotherSheetIsPresented else { return false }
+        switch state {
+        case .incoming, .outgoing, .answered, .established, .establishedDataChannel:
+            return true
+        case .none?, .terminating, .mediaStopped, .unknown, nil:
+            return false
+        }
+    }
+
+    /// Der schon sichtbare Endbildschirm dieser Unterhaltung, wenn der Anruf anderswo angenommen wurde.
+    public static func shouldCloseVisibleEndScreen(
+        visibleConversationID: UUID?,
+        eventConversationID: UUID,
+        reason: CallClosedReason
+    ) -> Bool {
+        reason == .answeredElsewhere && visibleConversationID == eventConversationID
+    }
+}
+
+/// Mehrere Dismiss-Abschlüsse ergeben höchstens eine Präsentation.
+public struct NovaDismissPresentCoalescer: Equatable {
+
+    public private(set) var inFlight = false
+
+    public init() {}
+
+    /// `true`, wenn dieser Aufruf den Übergang startet. Weitere Aufrufe, solange er läuft, tun nichts.
+    public mutating func begin() -> Bool {
+        if inFlight { return false }
+        inFlight = true
+        return true
+    }
+
+    public mutating func end() {
+        inFlight = false
+    }
+}
+
+/// Text der Schnellantwort nur, wenn die Ablehnung genau diese Anrufinstanz beendet hat.
+public enum NovaQuickReplySend {
+
+    public static func didEndThisCall(
+        createdAtBefore: Date?,
+        createdAtAfter: Date?,
+        stillWaitingAfter: Bool
+    ) -> Bool {
+        guard let createdAtBefore, createdAtBefore == createdAtAfter else { return false }
+        return !stillWaitingAfter
+    }
+}
+
+/// Banner und Ton nur unterdrücken, wenn das oberste sichtbare Element das Klingel-Blatt dieser
+/// Unterhaltung im Zustand `.incoming(shouldRing: true)` ist, die App im Vordergrund ist und kein
+/// Übergang läuft. Liegt etwas darüber, bleibt die Mitteilung. Der Balken allein reicht nicht.
 public enum NovaCallUIVisibility {
 
     public static func isSheetOnScreen(
@@ -316,10 +429,19 @@ public enum NovaCallUIVisibility {
     }
 
     public static func suppressesIncomingNotification(
-        ringSheetPresented: Bool,
+        matchesConversation: Bool,
+        viewInWindow: Bool,
+        isBeingDismissed: Bool,
+        isIncomingRinging: Bool,
+        coveredByModal: Bool,
         appIsForeground: Bool,
         transitionInProgress: Bool
     ) -> Bool {
-        ringSheetPresented && appIsForeground && !transitionInProgress
+        let sheetIsTopmost = isSheetOnScreen(
+            matchesConversation: matchesConversation,
+            viewInWindow: viewInWindow,
+            isBeingDismissed: isBeingDismissed
+        ) && isIncomingRinging && !coveredByModal
+        return sheetIsTopmost && appIsForeground && !transitionInProgress
     }
 }
