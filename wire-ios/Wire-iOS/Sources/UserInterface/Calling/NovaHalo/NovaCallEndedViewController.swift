@@ -38,6 +38,8 @@ final class NovaCallEndedViewController: UIViewController {
     private let avatar = UserImageView(size: .big)
     private var closeTimer: Timer?
     private var isClosing = false
+    /// Nach dem Schließen, z. B. um den nächsten verpassten Anruf zu zeigen.
+    var novaOnDismiss: (() -> Void)?
 
     init(conversation: ZMConversation, user: UserType, kind: Kind, userSession: UserSession?) {
         self.conversation = conversation
@@ -226,8 +228,17 @@ final class NovaCallEndedViewController: UIViewController {
         closeTimer?.invalidate()
         closeTimer = nil
         WireLogger.calling.info("nova end screen: dismissed \(kindName) by \(reason)")
-        guard presentingViewController != nil else { completion?(); return }
-        dismiss(animated: true, completion: completion)
+        let notify = novaOnDismiss
+        novaOnDismiss = nil
+        guard presentingViewController != nil else {
+            completion?()
+            notify?()
+            return
+        }
+        dismiss(animated: true) {
+            completion?()
+            notify?()
+        }
     }
 
     private func callBack() {
