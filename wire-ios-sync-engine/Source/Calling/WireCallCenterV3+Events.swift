@@ -188,8 +188,12 @@ extension WireCallCenterV3 {
             }?.conversationType == .oneOnOne
             let novaShouldRing = shouldRing || (closedStale && isFresh && isOneOnOne)
             Self.logger.info(
-                "nova call routing: incoming call in \(conversationId.safeForLoggingDescription), shouldRing=\(novaShouldRing), "
-                    + "closedStale=\(closedStale), other calls: \(self.novaDescribeOtherCalls(except: conversationId))"
+                Self.novaIncomingRoutingLog(
+                    conversationId: conversationId,
+                    shouldRing: novaShouldRing,
+                    closedStale: closedStale,
+                    otherCalls: self.novaDescribeOtherCalls(except: conversationId)
+                )
             )
             let isDegraded = self.isDegraded(conversationId: conversationId)
             let callState = CallState.incoming(isVideo: isVideoCall, shouldRing: novaShouldRing, degraded: isDegraded)
@@ -394,8 +398,11 @@ extension WireCallCenterV3 {
 
             // Nova E2E (Joe 02.12.2026): Zuordnung belegbar machen (in welche Unterhaltung AVS sendet).
             Self.logger.info(
-                "nova call routing: AVS sends \(data.count) bytes in \(conversationId.safeForLoggingDescription), "
-                    + "state=\(String(describing: self.callSnapshots[conversationId]?.callState))"
+                Self.novaAVSSendLog(
+                    byteCount: data.count,
+                    id: conversationId,
+                    stateDescription: String(describing: self.callSnapshots[conversationId]?.callState)
+                )
             )
             self.send(
                 token: token,
@@ -800,6 +807,34 @@ extension AVSIdentifier: @retroactive SafeForLoggingStringConvertible {
         "\(identifier) - \(String(describing: domain ?? "<nil>"))"
     }
 
+    /// Erste 8 Zeichen der UUID, ohne Domain. Nur für die Nova-Anruf-Logs.
+    var novaRedactedLogID: String {
+        String(identifier.uuidString.prefix(8))
+    }
+
+}
+
+extension WireCallCenterV3 {
+
+    static func novaIncomingRoutingLog(
+        conversationId: AVSIdentifier,
+        shouldRing: Bool,
+        closedStale: Bool,
+        otherCalls: String
+    ) -> String {
+        "nova call routing: incoming call in \(conversationId.novaRedactedLogID), shouldRing=\(shouldRing), "
+            + "closedStale=\(closedStale), other calls: \(otherCalls)"
+    }
+
+    static func novaAVSSendLog(byteCount: Int, id: AVSIdentifier, stateDescription: String) -> String {
+        "nova call routing: AVS sends \(byteCount) bytes in \(id.novaRedactedLogID), state=\(stateDescription)"
+    }
+
+    static func novaStaleUnconnectedLog(id: AVSIdentifier, state: CallState, ageSeconds: Int) -> String {
+        "nova call routing: ending stale unconnected call in \(id.novaRedactedLogID) "
+            + "(state=\(state), age=\(ageSeconds)s)"
+    }
+
 }
 
 // MARK: - Nova E2E: hängende, nie verbundene Anrufe (Joe 02.12.2026)
@@ -824,8 +859,11 @@ extension WireCallCenterV3 {
                   now.timeIntervalSince(createdAt) > Self.novaStaleUnconnectedCallAge
             else { continue }
             Self.logger.warn(
-                "nova call routing: ending stale unconnected call in \(otherID.safeForLoggingDescription) "
-                    + "(state=\(snapshot.callState), age=\(Int(now.timeIntervalSince(createdAt)))s)"
+                Self.novaStaleUnconnectedLog(
+                    id: otherID,
+                    state: snapshot.callState,
+                    ageSeconds: Int(now.timeIntervalSince(createdAt))
+                )
             )
             // Vor reject/close merken: die folgende End-Meldung (auch eine synchrone von AVS) darf
             // keinen Endbildschirm über den neuen Anruf legen.
@@ -856,6 +894,6 @@ extension WireCallCenterV3 {
     func novaDescribeOtherCalls(except conversationId: AVSIdentifier) -> String {
         let others = callSnapshots.filter { $0.key != conversationId }
         guard !others.isEmpty else { return "none" }
-        return others.map { "\($0.key.safeForLoggingDescription)=\($0.value.callState)" }.joined(separator: ", ")
+        return others.map { "\($0.key.novaRedactedLogID)=\($0.value.callState)" }.joined(separator: ", ")
     }
 }

@@ -3028,6 +3028,142 @@ extension WireCallCenterV3Tests {
         )
     }
 
+    // MARK: - Nova: verpasster Anruf und Log-Redaktion
+
+    func testNovaRedactedCallRoutingLogsKeepStateAndDropIdentifier() {
+        let uuid = UUID(uuidString: "E621E1F8-C36C-495A-93FC-0C247A3E6E5F")!
+        let id = AVSIdentifier(identifier: uuid, domain: "example.com", isFederationEnabled: true)
+        XCTAssertEqual(id.novaRedactedLogID, "E621E1F8")
+
+        let incoming = WireCallCenterV3.novaIncomingRoutingLog(
+            conversationId: id,
+            shouldRing: true,
+            closedStale: false,
+            otherCalls: "none"
+        )
+        let stale = WireCallCenterV3.novaStaleUnconnectedLog(
+            id: id,
+            state: .incoming(isVideo: false, shouldRing: true, degraded: false),
+            ageSeconds: 91
+        )
+        let send = WireCallCenterV3.novaAVSSendLog(byteCount: 12, id: id, stateDescription: "incoming")
+
+        for line in [incoming, stale, send] {
+            XCTAssertFalse(line.contains(uuid.uuidString))
+            XCTAssertFalse(line.contains("example.com"))
+            XCTAssertTrue(line.contains("E621E1F8"))
+            XCTAssertTrue(line.hasPrefix("nova call routing:"))
+        }
+        XCTAssertTrue(incoming.contains("shouldRing=true"))
+        XCTAssertTrue(stale.contains("age=91s"))
+        XCTAssertTrue(stale.contains("state="))
+        XCTAssertTrue(send.contains("state=incoming"))
+    }
+
+    func testNovaDescribeOtherCallsOmitsDomainAndFullIdentifier() {
+        sut.handleIncomingCall(
+            conversationId: oneOnOneConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: true,
+            conversationType: .oneToOne
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+
+        let text = sut.novaDescribeOtherCalls(except: groupConversationID)
+        XCTAssertFalse(text.contains(oneOnOneConversationID.identifier.uuidString))
+        if let domain = oneOnOneConversationID.domain {
+            XCTAssertFalse(text.contains(domain))
+        }
+        XCTAssertTrue(text.contains(oneOnOneConversationID.novaRedactedLogID))
+        XCTAssertTrue(text.contains("="))
+    }
+
+    func testMissedCallSurvivesMediaStoppedBeforeTerminating() {
+        var tracker = NovaCallEndTracker()
+        let id = UUID()
+        let incoming = CallState.incoming(isVideo: false, shouldRing: true, degraded: false)
+        tracker.note(state: incoming, previous: nil, conversationID: id, accountShowsInAppRing: true)
+        tracker.note(state: .mediaStopped, previous: incoming, conversationID: id, accountShowsInAppRing: true)
+        tracker.note(
+            state: .terminating(reason: .canceled),
+            previous: .mediaStopped,
+            conversationID: id,
+            accountShowsInAppRing: true
+        )
+        XCTAssertTrue(tracker.isMissed(conversationID: id, reason: .canceled))
+    }
+
+    func testMissedCallIsNotShownWhenDeclinedBeforeMediaStopped() {
+        var tracker = NovaCallEndTracker()
+        let id = UUID()
+        let ringing = CallState.incoming(isVideo: false, shouldRing: true, degraded: false)
+        let silent = CallState.incoming(isVideo: false, shouldRing: false, degraded: false)
+        tracker.note(state: ringing, previous: nil, conversationID: id, accountShowsInAppRing: true)
+        tracker.note(state: .mediaStopped, previous: silent, conversationID: id, accountShowsInAppRing: true)
+        XCTAssertFalse(tracker.isMissed(conversationID: id, reason: .canceled))
+    }
+
+    func testMissedCallIsNotShownWhenMutedOrAccountDidNotRing() {
+        var tracker = NovaCallEndTracker()
+        let id = UUID()
+        let incoming = CallState.incoming(isVideo: false, shouldRing: true, degraded: false)
+        tracker.note(state: incoming, previous: nil, conversationID: id, accountShowsInAppRing: false)
+        tracker.note(
+            state: .terminating(reason: .timeout),
+            previous: .mediaStopped,
+            conversationID: id,
+            accountShowsInAppRing: false
+        )
+        XCTAssertFalse(tracker.isMissed(conversationID: id, reason: .timeout))
+    }
+
+    func testMissedCallIsNotShownAfterAnswerOrAnsweredElsewhere() {
+        var tracker = NovaCallEndTracker()
+        let id = UUID()
+        tracker.note(
+            state: .incoming(isVideo: false, shouldRing: true, degraded: false),
+            previous: nil,
+            conversationID: id,
+            accountShowsInAppRing: true
+        )
+        tracker.note(state: .answered(degraded: false), previous: nil, conversationID: id, accountShowsInAppRing: true)
+        XCTAssertFalse(tracker.isMissed(conversationID: id, reason: .normal))
+        XCTAssertFalse(tracker.isMissed(conversationID: id, reason: .answeredElsewhere))
+    }
+
+    func testAudioOnlyAcceptStopsWhenTheCallIsNoLongerWaiting() {
+        let started = Date(timeIntervalSince1970: 10)
+        let waiting = CallState.incoming(isVideo: true, shouldRing: true, degraded: false)
+        XCTAssertTrue(NovaAcceptGate.isStillWaitingToAccept(
+            state: waiting,
+            capturedCreatedAt: started,
+            currentCreatedAt: started
+        ))
+        XCTAssertFalse(NovaAcceptGate.isStillWaitingToAccept(
+            state: .answered(degraded: false),
+            capturedCreatedAt: started,
+            currentCreatedAt: started
+        ))
+        XCTAssertFalse(NovaAcceptGate.isStillWaitingToAccept(
+            state: .established,
+            capturedCreatedAt: started,
+            currentCreatedAt: started
+        ))
+        XCTAssertFalse(NovaAcceptGate.isStillWaitingToAccept(
+            state: waiting,
+            capturedCreatedAt: started,
+            currentCreatedAt: Date(timeIntervalSince1970: 99)
+        ))
+        XCTAssertFalse(NovaAcceptGate.isStillWaitingToAccept(
+            state: .incoming(isVideo: true, shouldRing: false, degraded: false),
+            capturedCreatedAt: started,
+            currentCreatedAt: started
+        ))
+    }
+
 }
 
 // MARK: - Helpers

@@ -250,6 +250,11 @@ public extension WireCallCenterV3 {
         novaStaleEndedCallIDs.contains(conversationId)
     }
 
+    /// Zeitpunkt, zu dem der aktuelle Anruf in dieser Unterhaltung angelegt wurde.
+    public func novaCreatedAt(for conversationId: AVSIdentifier) -> Date? {
+        novaCallCreatedAt[conversationId]
+    }
+
     /// All non idle conversations and their corresponding call state.
     var nonIdleCalls: [AVSIdentifier: CallState] {
         callSnapshots.mapValues { $0.callState }
