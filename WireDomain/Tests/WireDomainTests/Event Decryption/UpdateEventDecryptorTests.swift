@@ -225,6 +225,32 @@ final class UpdateEventDecryptorTests: XCTestCase {
         XCTAssertEqual(decryptEvents.brokenMLSGroupIDs.first, Scaffolding.mlsGroupID.description)
     }
 
+    // Nova E2E (02.12.2026, Epochen-Fix): Nachricht aus zukünftiger Epoche → Gruppe zur Prüfung melden, nicht als kaputt.
+    func testWhenBufferedFutureEpochErrorIsThrown() async throws {
+        // Given some events.
+        let envelope = UpdateEventEnvelope(
+            id: UUID(),
+            events: [
+                .conversation(.mlsMessageAdd(Scaffolding.mlsMessage)),
+                .user(.pushRemove)
+            ],
+            isTransient: false
+        )
+
+        // Mock
+        mlsMessageDecryptor.decryptedMessageAddEventDataFromContext_MockMethod = { _, _ in
+            throw MLSMessageDecryptorError.bufferedFutureEpoch(mlsGroupID: Scaffolding.mlsGroupID)
+        }
+
+        // When
+        let decryptEvents = await sut.decryptEvents(in: envelope, context: nil)
+
+        // Then the mls message is skipped and the group is reported for an epoch check.
+        XCTAssertEqual(decryptEvents.events, [.user(.pushRemove)])
+        XCTAssertTrue(decryptEvents.brokenMLSGroupIDs.isEmpty)
+        XCTAssertEqual(decryptEvents.bufferedFutureMLSGroupIDs, [Scaffolding.mlsGroupID.description])
+    }
+
 }
 
 private enum Scaffolding {

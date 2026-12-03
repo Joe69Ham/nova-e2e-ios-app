@@ -80,6 +80,7 @@ struct UpdateEventDecryptor: UpdateEventDecryptorProtocol {
 
         var decryptedEvents = [UpdateEvent]()
         var brokenMLSGroupIDs = Set<String>()
+        var bufferedFutureMLSGroupIDs = Set<String>()
 
         if DeveloperFlag.ignoreIncomingEvents.isOn {
             WireLogger.updateEvent.warn("debugging out of sync - ignore decrypting events")
@@ -140,6 +141,13 @@ struct UpdateEventDecryptor: UpdateEventDecryptorProtocol {
                             attributes: logAttributes
                         )
                         brokenMLSGroupIDs.insert(mlsGroupID.description)
+                    case let .bufferedFutureEpoch(mlsGroupID):
+                        // Epochen-Fix: kein Inhalt (gepuffert); Gruppe nach kurzer Wartezeit gegen den Server prüfen.
+                        WireLogger.updateEvent.info(
+                            "MLS message buffered for a future epoch in group \(mlsGroupID)",
+                            attributes: logAttributes
+                        )
+                        bufferedFutureMLSGroupIDs.insert(mlsGroupID.description)
                     default:
                         WireLogger.updateEvent.error(
                             "failed to decrypt MLS add message event, dropping: \(String(describing: error))",
@@ -174,7 +182,11 @@ struct UpdateEventDecryptor: UpdateEventDecryptorProtocol {
             }
         }
 
-        return EventDecryptorResult(events: decryptedEvents, brokenMLSGroupIDs: brokenMLSGroupIDs)
+        return EventDecryptorResult(
+            events: decryptedEvents,
+            brokenMLSGroupIDs: brokenMLSGroupIDs,
+            bufferedFutureMLSGroupIDs: bufferedFutureMLSGroupIDs
+        )
     }
 
     private func appendFailedToDecryptProteusMessage(

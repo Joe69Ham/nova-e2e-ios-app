@@ -166,6 +166,12 @@ public struct IncrementalSync: IncrementalSyncProtocol {
             }
 
             await mlsGroupRepairAgent.repairConversations()
+            await mlsGroupRepairAgent.repairOutOfSyncConversations()
+            // Grok B33 MITTEL: Zukunfts-Epochen aus Rückstand/Erweiterung erst verzögert prüfen (Live-Strom zuerst).
+            let novaDeferred = journal[.novaFutureEpochGroupIDs]
+            // Grok B33 Runde 2: nur die gelesenen Einträge entfernen (Erweiterung kann parallel neue schreiben).
+            for groupID in novaDeferred { journal.removeValue(groupID, for: .novaFutureEpochGroupIDs) }
+            novaScheduleFutureEpochCheck(novaDeferred)
 
             let liveEventTask = Task { @Sendable [self] in
                 logger.info("handling live event stream", attributes: .incrementalSyncV2, .safePublic)
@@ -246,6 +252,7 @@ public struct IncrementalSync: IncrementalSyncProtocol {
                     journal.addValues(brokenMLSGroupIDs, for: .brokenMLSGroupIDs)
                     liveBrokenGroupSubject.send(brokenMLSGroupIDs)
                 }
+                novaScheduleFutureEpochCheck(decryptionEventsResult.bufferedFutureMLSGroupIDs)
 
                 let index: Int64
                 do {
@@ -492,5 +499,24 @@ extension IncrementalSyncV1: SyncMigratorProtocol {
             privateKeys: privateKeys,
             backgroundAccessibleOnly: false
         )
+    }
+}
+
+extension IncrementalSync {
+
+    /// Nova E2E (02.12.2026, Epochen-Fix): Nachricht aus zukünftiger Epoche gepuffert → Gruppe als zu prüfen merken und nach
+    /// 5 s reparieren lassen. `fetchAndRepairGroup` gleicht die Epoche mit dem Server ab und tritt nur neu bei, wenn das Gerät
+    /// wirklich zurückliegt (kam der fehlende Commit inzwischen, passiert nichts).
+    private func novaScheduleFutureEpochCheck(_ groupIDs: Set<String>) {
+        // Grok HOCH 3 / Mitte: erst nach der Wartezeit ins Journal (sonst verbraucht ein anderer Reparaturlauf den Eintrag
+        // zu früh); je Gruppe nur eine ausstehende Prüfung.
+        let fresh = NovaFutureEpochCheckDebounce.shared.claim(groupIDs)
+        guard !fresh.isEmpty else { return }
+        Task { @Sendable [self] in
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            NovaFutureEpochCheckDebounce.shared.release(fresh)
+            journal.addValues(fresh, for: .brokenMLSGroupIDs)
+            liveBrokenGroupSubject.send(fresh)
+        }
     }
 }

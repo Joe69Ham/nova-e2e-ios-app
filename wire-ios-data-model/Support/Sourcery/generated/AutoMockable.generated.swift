@@ -4246,6 +4246,39 @@ public class MockMLSServiceInterface: MLSServiceInterface {
         await mock(groupID)
     }
 
+    // MARK: - novaFetchAndRepairGroup
+
+    public var novaFetchAndRepairGroupWith_Invocations: [MLSGroupID] = []
+    public var novaFetchAndRepairGroupWith_MockMethod: ((MLSGroupID) async -> Bool)?
+    public var novaFetchAndRepairGroupWith_MockValue: Bool?
+
+    public func novaFetchAndRepairGroup(with groupID: MLSGroupID) async -> Bool {
+        novaFetchAndRepairGroupWith_Invocations.append(groupID)
+
+        if let mock = novaFetchAndRepairGroupWith_MockMethod {
+            return await mock(groupID)
+        } else if let mock = novaFetchAndRepairGroupWith_MockValue {
+            return mock
+        } else {
+            fatalError("no mock for `novaFetchAndRepairGroupWith`")
+        }
+    }
+
+    // MARK: - novaReloadConversationCache
+
+    public var novaReloadConversationCache_Invocations: [Void] = []
+    public var novaReloadConversationCache_MockMethod: (() async -> Void)?
+
+    public func novaReloadConversationCache() async {
+        novaReloadConversationCache_Invocations.append(())
+
+        guard let mock = novaReloadConversationCache_MockMethod else {
+            fatalError("no mock for `novaReloadConversationCache`")
+        }
+
+        await mock()
+    }
+
     // MARK: - epochChanges
 
     public var epochChanges_Invocations: [Void] = []

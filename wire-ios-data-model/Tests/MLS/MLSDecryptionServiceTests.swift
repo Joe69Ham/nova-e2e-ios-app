@@ -186,6 +186,51 @@ final class MLSDecryptionServiceTests: ZMConversationTestsBase {
         XCTAssertTrue(results.isEmpty)
     }
 
+    // Nova E2E (02.12.2026, Epochen-Fix)
+    func test_Decrypt_ThrowsBufferedFutureEpoch_WhenExecutorBufferedAFutureEpochMessage() async throws {
+        // Given
+        let groupID = MLSGroupID.random()
+        let messageBytes = [UInt8](Data.random())
+        mockMLSActionExecutor.mockDecryptMessage = { _, groupID in
+            NovaMLSFutureEpochSignal.shared.record(groupID)
+            return nil
+        }
+
+        // When / Then
+        do {
+            _ = try await sut.decrypt(
+                message: Data(messageBytes).base64EncodedString(),
+                for: groupID,
+                subconversationType: nil,
+                context: nil
+            )
+            XCTFail("expected bufferedFutureEpoch")
+        } catch let error as MLSDecryptionService.MLSMessageDecryptionError {
+            XCTAssertEqual(error, .bufferedFutureEpoch(groupID: groupID))
+        }
+        XCTAssertFalse(NovaMLSFutureEpochSignal.shared.take(groupID))
+    }
+
+    // Nova E2E (02.12.2026, Epochen-Fix): ohne (bzw. mit liegengebliebenem altem) Signal bleibt „nil“ ein leeres Ergebnis.
+    func test_Decrypt_ReturnsEmptyResult_WhenExecutorReturnsNilWithoutFutureEpoch() async throws {
+        // Given
+        let groupID = MLSGroupID.random()
+        let messageBytes = [UInt8](Data.random())
+        NovaMLSFutureEpochSignal.shared.record(groupID) // veraltet, aus einem früheren Aufruf
+        mockMLSActionExecutor.mockDecryptMessage = { _, _ in nil }
+
+        // When
+        let results = try await sut.decrypt(
+            message: Data(messageBytes).base64EncodedString(),
+            for: groupID,
+            subconversationType: nil,
+            context: nil
+        )
+
+        // Then
+        XCTAssertTrue(results.isEmpty)
+    }
+
     func test_Decrypt_IsSuccessful() async throws {
         // Given
         let groupID = MLSGroupID.random()

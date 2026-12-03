@@ -75,6 +75,10 @@ public class WireCallCenterV3: NSObject {
     /// The snaphot of the call state for each non-idle conversation.
     var callSnapshots: [AVSIdentifier: CallSnapshot] = [:]
 
+    /// Nova E2E (Joe 02.12.2026): Zeitpunkt, zu dem ein Anruf (Snapshot) angelegt wurde – für das Erkennen hängender,
+    /// nie verbundener Anrufe.
+    var novaCallCreatedAt: [AVSIdentifier: Date] = [:]
+
     /// Used to collect incoming events (e.g. from fetching the notification stream) until AVS is ready to process them.
     var bufferedEvents: [CallEvent] = []
 
@@ -205,6 +209,10 @@ extension WireCallCenterV3 {
         let token = ConversationChangeInfo.add(observer: self, for: conversation)
         let group = conversation.conversationType == .group
 
+        // Grok B33 NIEDRIG: Alter nur beim ersten Anlegen setzen (weitere Ereignisse verjüngen den Anruf nicht).
+        if callSnapshots[conversationId] == nil {
+            novaCallCreatedAt[conversationId] = Date()
+        }
         callSnapshots[conversationId] = CallSnapshot(
             messageProtocol: conversation.messageProtocol,
             callParticipants: callParticipants,

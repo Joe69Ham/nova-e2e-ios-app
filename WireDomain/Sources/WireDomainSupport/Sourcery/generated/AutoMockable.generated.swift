@@ -2914,6 +2914,21 @@ public class MockMLSGroupRepairAgentProtocol: MLSGroupRepairAgentProtocol {
         await mock()
     }
 
+    // MARK: - repairOutOfSyncConversations
+
+    public var repairOutOfSyncConversations_Invocations: [Void] = []
+    public var repairOutOfSyncConversations_MockMethod: (() async -> Void)?
+
+    public func repairOutOfSyncConversations() async {
+        repairOutOfSyncConversations_Invocations.append(())
+
+        guard let mock = repairOutOfSyncConversations_MockMethod else {
+            fatalError("no mock for `repairOutOfSyncConversations`")
+        }
+
+        await mock()
+    }
+
 }
 
 class MockMLSMessageDecryptorProtocol: MLSMessageDecryptorProtocol {

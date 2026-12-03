@@ -552,6 +552,94 @@ final class WireCallCenterV3Tests: MessagingTest {
         XCTAssertTrue(mockAVSWrapper.didCallEndCall)
     }
 
+    // MARK: - Nova E2E (Joe 02.12.2026): hängende, nie verbundene Anrufe
+
+    func testThatAStaleUnconnectedOneOnOneCallIsEndedWhenANewCallComesIn() throws {
+        // given: eigener 1:1-Anrufversuch, seit 2 Minuten nie verbunden
+        try sut.startCall(in: oneOnOneConversation, isVideo: false)
+        sut.novaCallCreatedAt[oneOnOneConversationID] = Date().addingTimeInterval(-120)
+
+        // when: neuer (Gruppen-)Anruf
+        sut.handleIncomingCall(
+            conversationId: groupConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: false,
+            conversationType: .group
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+
+        // then: alter 1:1-Versuch beendet; Klingeln in Gruppen wird NICHT erzwungen
+        XCTAssertTrue(mockAVSWrapper.didCallEndCall)
+        XCTAssertEqual(
+            sut.callState(conversationId: groupConversationID),
+            .incoming(isVideo: false, shouldRing: false, degraded: false)
+        )
+    }
+
+    func testThatAJoinableGroupCallIsNotRejectedWhenANewCallComesIn() {
+        // given: beitretbarer Gruppenanruf (klingelt nicht), seit 2 Minuten
+        sut.handleIncomingCall(
+            conversationId: groupConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: false,
+            conversationType: .group
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+        sut.novaCallCreatedAt[groupConversationID] = Date().addingTimeInterval(-120)
+
+        // when: neuer 1:1-Anruf
+        sut.handleIncomingCall(
+            conversationId: oneOnOneConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: true,
+            conversationType: .oneToOne
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+
+        // then
+        XCTAssertFalse(mockAVSWrapper.didCallRejectCall)
+        XCTAssertFalse(mockAVSWrapper.didCallEndCall)
+    }
+
+    func testThatAFreshOutgoingCallIsKeptWhenANewCallComesIn() throws {
+        // given: eigener Anrufversuch vor wenigen Sekunden (Anklopfen unverändert)
+        try sut.startCall(in: oneOnOneConversation, isVideo: false)
+
+        // when
+        sut.handleIncomingCall(
+            conversationId: groupConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: false,
+            conversationType: .group
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+
+        // then
+        XCTAssertFalse(mockAVSWrapper.didCallEndCall)
+    }
+
+    func testThatOnlyRingingOrDialingStatesCountAsStale() {
+        XCTAssertTrue(WireCallCenterV3.novaIsNeverConnected(.outgoing(isVideo: false, degraded: false)))
+        XCTAssertTrue(WireCallCenterV3.novaIsNeverConnected(.incoming(isVideo: false, shouldRing: true, degraded: false)))
+        XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.incoming(isVideo: false, shouldRing: false, degraded: false)))
+        XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.answered(degraded: false)))
+        XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.established))
+        XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.establishedDataChannel))
+        XCTAssertFalse(WireCallCenterV3.novaIsNeverConnected(.terminating(reason: .normal)))
+    }
+
     func testThatOtherIncomingCallsAreRejectedWhenWeStartCall() throws {
         // given
         sut.handleIncomingCall(
