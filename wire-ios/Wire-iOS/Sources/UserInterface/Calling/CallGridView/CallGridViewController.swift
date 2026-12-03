@@ -102,6 +102,16 @@ final class CallGridViewController: UIViewController {
         }
     }
 
+    /// Namensschilder bleiben bei `isCovered` verborgen. Die Verbindungsqualität nicht,
+    /// wenn die Bedienelemente dauerhaft über dem Video liegen.
+    var showsNetworkQualityWhenCovered = false {
+        didSet {
+            guard showsNetworkQualityWhenCovered != oldValue else { return }
+            displayNetworkConditionViewIfNeeded(for: networkQuality)
+            animateNetworkConditionView()
+        }
+    }
+
     private var activityIndicator: BlockingActivityIndicator!
 
     weak var delegate: CallGridViewControllerDelegate?
@@ -289,11 +299,17 @@ final class CallGridViewController: UIViewController {
 
     // MARK: - UI Update
 
-    private func displayNetworkConditionViewIfNeeded(for networkQuality: NetworkQuality) {
-        let shouldHideNetworkCondition = isCovered || networkQuality.isNormal
+    private func hidesNetworkQuality(for networkQuality: NetworkQuality) -> Bool {
+        NovaCallGridVisibility.hidesNetworkQuality(
+            isCovered: isCovered,
+            showsNetworkQualityWhenCovered: showsNetworkQualityWhenCovered,
+            qualityIsNormal: networkQuality.isNormal
+        )
+    }
 
+    private func displayNetworkConditionViewIfNeeded(for networkQuality: NetworkQuality) {
         networkConditionView.networkQuality = networkQuality
-        networkConditionView.isHidden = shouldHideNetworkCondition
+        networkConditionView.isHidden = hidesNetworkQuality(for: networkQuality)
     }
 
     private func notifyVisibilityChanged() {
@@ -309,7 +325,10 @@ final class CallGridViewController: UIViewController {
             withDuration: 0.2,
             delay: 0,
             options: [.curveEaseInOut, .beginFromCurrentState],
-            animations: { self.networkConditionView.alpha = self.isCovered ? 0.0 : 1.0 }
+            animations: {
+                let hiddenByCover = self.isCovered && !self.showsNetworkQualityWhenCovered
+                self.networkConditionView.alpha = hiddenByCover ? 0.0 : 1.0
+            }
         )
     }
 
