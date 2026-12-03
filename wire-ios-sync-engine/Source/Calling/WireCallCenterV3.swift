@@ -79,10 +79,9 @@ public class WireCallCenterV3: NSObject {
     /// nie verbundener Anrufe.
     var novaCallCreatedAt: [AVSIdentifier: Date] = [:]
 
-    /// Unterhaltungen, deren Anruf `novaEndStaleUnconnectedCalls` beendet hat.
-    /// Dafür darf kein „Anruf beendet“ / „Verpasst“ erscheinen. Bleibt gesetzt, bis in derselben
-    /// Unterhaltung ein neuer Anruf angelegt wird (dann ist der Altanruf vorbei).
-    var novaStaleEndedCallIDs: Set<AVSIdentifier> = []
+    /// Startzeit der Instanz, die `novaEndStaleUnconnectedCalls` beendet hat.
+    /// Nur diese Instanz unterdrückt den Endbildschirm. Ein späteres reines `missed` bleibt.
+    var novaStaleEndedInstanceStart: [AVSIdentifier: Date] = [:]
 
     /// Used to collect incoming events (e.g. from fetching the notification stream) until AVS is ready to process them.
     var bufferedEvents: [CallEvent] = []
@@ -222,8 +221,11 @@ extension WireCallCenterV3 {
         if NovaCallInstance.resetsStartDate(previous: previousState) {
             novaCallCreatedAt[conversationId] = Date()
         }
-        // Ein neuer Anruf in dieser Unterhaltung ist nicht mehr der automatisch beendete Altanruf.
-        novaStaleEndedCallIDs.remove(conversationId)
+        // Nur die beendete Instanz austragen. Ein anderer Start bleibt stehen.
+        novaStaleEndedInstanceStart[conversationId] = NovaStaleEndSuppression.remainingMark(
+            stored: novaStaleEndedInstanceStart[conversationId],
+            cleanup: novaStaleEndedInstanceStart[conversationId]
+        )
         callSnapshots[conversationId] = CallSnapshot(
             messageProtocol: conversation.messageProtocol,
             callParticipants: callParticipants,
@@ -248,10 +250,23 @@ extension WireCallCenterV3 {
 
 public extension WireCallCenterV3 {
 
-    /// Ob „Anruf beendet“ / „Verpasst“ für diese Unterhaltung ausbleiben soll.
-    /// Wahr nur, wenn Build 33 den Anruf als hängend und nie verbunden beendet hat.
-    public func novaShouldSuppressCallEndScreen(for conversationId: AVSIdentifier) -> Bool {
-        novaStaleEndedCallIDs.contains(conversationId)
+    /// Ob „Anruf beendet“ / „Verpasst“ für genau diese Instanz ausbleiben soll.
+    /// Ohne Startzeit nur das AVS-Echo im Klingelfenster, nicht ein späteres reines `missed`.
+    public func novaShouldSuppressCallEndScreen(
+        for conversationId: AVSIdentifier,
+        instanceStartedAt: Date?,
+        missedAVSTimestamp: Date? = nil
+    ) -> Bool {
+        NovaStaleEndSuppression.suppresses(
+            markedStartedAt: novaStaleEndedInstanceStart[conversationId],
+            instanceStartedAt: instanceStartedAt,
+            missedAVSTimestamp: missedAVSTimestamp
+        )
+    }
+
+    /// Sichtbares Blatt eines gerade automatisch beendeten Altanrufs. Nur für den Austausch dieses Blatts.
+    public func novaHasStaleEndedCall(_ conversationId: AVSIdentifier) -> Bool {
+        novaStaleEndedInstanceStart[conversationId] != nil
     }
 
     /// Zeitpunkt, zu dem der aktuelle Anruf in dieser Unterhaltung angelegt wurde.

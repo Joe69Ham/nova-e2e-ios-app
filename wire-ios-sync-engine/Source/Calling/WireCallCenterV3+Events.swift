@@ -865,9 +865,11 @@ extension WireCallCenterV3 {
                     ageSeconds: Int(now.timeIntervalSince(createdAt))
                 )
             )
-            // Vor reject/close merken: die folgende End-Meldung (auch eine synchrone von AVS) darf
-            // keinen Endbildschirm über den neuen Anruf legen.
-            novaStaleEndedCallIDs.insert(otherID)
+            // Vor reject/close die Instanz merken: die folgende End-Meldung (auch eine synchrone von AVS)
+            // darf keinen Endbildschirm über den neuen Anruf legen. Ein späteres `missed` hat eine andere Zeit.
+            if let startedAt = novaCallCreatedAt[otherID] {
+                novaStaleEndedInstanceStart[otherID] = startedAt
+            }
             if case .incoming = snapshot.callState {
                 rejectCall(conversationId: otherID)
             } else {

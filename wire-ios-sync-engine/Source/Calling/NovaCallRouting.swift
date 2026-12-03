@@ -235,12 +235,23 @@ public struct NovaMissedCallQueue: Equatable {
     public struct Item: Equatable {
         public var conversationID: UUID
         public var startedAt: Date?
+        /// AVS-Zeitstempel eines reinen `missed`. Zwei solche Ereignisse derselben Unterhaltung bleiben zwei Einträge.
+        public var avsTimestamp: Date?
         public var at: Date
 
-        public init(conversationID: UUID, startedAt: Date?, at: Date) {
+        public init(conversationID: UUID, startedAt: Date?, avsTimestamp: Date? = nil, at: Date) {
             self.conversationID = conversationID
             self.startedAt = startedAt
+            self.avsTimestamp = avsTimestamp
             self.at = at
+        }
+
+        public var identity: NovaMissedIdentity {
+            NovaMissedIdentity(
+                conversationID: conversationID,
+                startedAt: startedAt,
+                avsTimestamp: avsTimestamp
+            )
         }
     }
 
@@ -255,13 +266,29 @@ public struct NovaMissedCallQueue: Equatable {
 
     public init() {}
 
-    public mutating func enqueue(conversationID: UUID, startedAt: Date?, at: Date, now: Date) {
+    public mutating func enqueue(
+        conversationID: UUID,
+        startedAt: Date?,
+        avsTimestamp: Date? = nil,
+        at: Date,
+        now: Date
+    ) {
         prune(now: now)
         guard now.timeIntervalSince(at) <= Self.maxAge else { return }
-        guard !items.contains(where: {
-            $0.conversationID == conversationID && $0.startedAt == startedAt
-        }) else { return }
-        items.append(Item(conversationID: conversationID, startedAt: startedAt, at: at))
+        let identity = NovaMissedIdentity(
+            conversationID: conversationID,
+            startedAt: startedAt,
+            avsTimestamp: avsTimestamp
+        )
+        guard !items.contains(where: { $0.identity == identity }) else { return }
+        items.append(
+            Item(
+                conversationID: conversationID,
+                startedAt: startedAt,
+                avsTimestamp: avsTimestamp,
+                at: at
+            )
+        )
     }
 
     /// Entfernt abgelaufene Einträge. Zurück kommen Unterhaltungen, die danach keinen Eintrag mehr haben.
@@ -295,8 +322,27 @@ public struct NovaMissedCallQueue: Equatable {
         items.removeAll { $0.conversationID == conversationID }
     }
 
-    public mutating func remove(conversationID: UUID, startedAt: Date?) {
-        items.removeAll { $0.conversationID == conversationID && $0.startedAt == startedAt }
+    public mutating func remove(conversationID: UUID, startedAt: Date?, avsTimestamp: Date? = nil) {
+        let identity = NovaMissedIdentity(
+            conversationID: conversationID,
+            startedAt: startedAt,
+            avsTimestamp: avsTimestamp
+        )
+        items.removeAll { $0.identity == identity }
+    }
+}
+
+/// Identität eines verpassten Anrufs: Unterhaltung, lokale Startzeit und AVS-Zeitstempel.
+/// Zwei reine AVS-`missed` ohne Startzeit bleiben getrennt, wenn der Zeitstempel verschieden ist.
+public struct NovaMissedIdentity: Hashable, Equatable {
+    public var conversationID: UUID
+    public var startedAt: Date?
+    public var avsTimestamp: Date?
+
+    public init(conversationID: UUID, startedAt: Date?, avsTimestamp: Date?) {
+        self.conversationID = conversationID
+        self.startedAt = startedAt
+        self.avsTimestamp = avsTimestamp
     }
 }
 
@@ -443,5 +489,185 @@ public enum NovaCallUIVisibility {
             isBeingDismissed: isBeingDismissed
         ) && isIncomingRinging && !coveredByModal
         return sheetIsTopmost && appIsForeground && !transitionInProgress
+    }
+}
+
+/// Neuauswahl wartet, bis die Sicherheitsabfrage beantwortet ist.
+/// Ein Sicherheitsdialog wird nie von einem automatischen Dismiss geschlossen.
+public enum NovaSecurityPresentation {
+
+    public static func mayReselect(securityDecisionPending: Bool) -> Bool {
+        !securityDecisionPending
+    }
+
+    public static func mayAutoDismiss(isSecurityDialog: Bool) -> Bool {
+        !isSecurityDialog
+    }
+}
+
+/// „Verpasst“ nur, wenn dieser Account den Anruf wirklich gemeldet hat.
+/// CallKit meldet ihn nicht, wenn die Unterhaltung noch vom Backend aktualisiert werden muss,
+/// stumm ist oder der Anrufer kein Nutzerobjekt ist. Dieselben Kriterien, ohne CallKit anzufassen.
+/// In der App klingelt es, wenn nicht stumm und CallKit aus ist.
+public enum NovaCallRingEvidence {
+
+    public static func didRing(
+        shouldRing: Bool,
+        callerIsUser: Bool,
+        isMuted: Bool,
+        needsBackendUpdate: Bool,
+        usesCallKit: Bool
+    ) -> Bool {
+        guard shouldRing, !isMuted else { return false }
+        if usesCallKit {
+            return callerIsUser && !needsBackendUpdate
+        }
+        return true
+    }
+}
+
+/// Ein klingelnder Anruf, auch über CallKit, verdrängt den Endbildschirm.
+public extension NovaCallSurfaceGate {
+
+    public static func endScreenYieldsToIncomingRing(hasIncomingRing: Bool) -> Bool {
+        hasIncomingRing
+    }
+}
+
+/// Präsentation des Endbildschirms: Ticket auf Abbruchpfaden loslassen,
+/// den Warteschlangen-Eintrag erst nach bestätigter Anzeige entfernen,
+/// ohne Presenter nur begrenzt erneut versuchen.
+public enum NovaEndScreenPresentation {
+
+    public static let presenterRetryLimit = 8
+
+    public enum Decision: Equatable {
+        case retry
+        case giveUpKeepEntry
+    }
+
+    public static func whenPresenterMissing(attempt: Int) -> Decision {
+        if attempt + 1 < presenterRetryLimit {
+            return .retry
+        }
+        return .giveUpKeepEntry
+    }
+
+    public static func shouldDropQueueEntry(displayConfirmed: Bool) -> Bool {
+        displayConfirmed
+    }
+}
+
+/// Router-Status erst zurücksetzen, wenn das Blatt wirklich nicht mehr hängt.
+public enum NovaModalStackDismiss {
+
+    public static func didRemove(presentedStillAttached: Bool) -> Bool {
+        !presentedStillAttached
+    }
+}
+
+/// Der Rückkehrbalken zeigt den angeforderten Kanal, nicht den Prioritätsanruf.
+/// Nach dem Dismiss muss es noch derselbe laufende Anruf sein.
+public enum NovaRequestedCallRestore {
+
+    public static func stillValid(capturedConversationID: UUID?, currentConversationID: UUID?, state: CallState?) -> Bool {
+        guard let capturedConversationID, capturedConversationID == currentConversationID else { return false }
+        switch state {
+        case .incoming, .outgoing, .answered, .established, .establishedDataChannel:
+            return true
+        case .none?, .terminating, .mediaStopped, .unknown, nil:
+            return false
+        }
+    }
+}
+
+/// Altanruf-Markierung gilt für die beendete Instanz.
+/// Ein späteres reines `missed` ohne diese Startzeit bleibt. Aufräumen löscht nur den passenden Eintrag.
+public enum NovaStaleEndSuppression {
+
+    public static func suppresses(
+        markedStartedAt: Date?,
+        instanceStartedAt: Date?,
+        missedAVSTimestamp: Date? = nil,
+        echoWindow: TimeInterval = NovaMissedDedup.classifiedEchoWindow
+    ) -> Bool {
+        guard let markedStartedAt else { return false }
+        if let instanceStartedAt {
+            return instanceStartedAt == markedStartedAt
+        }
+        guard let missedAVSTimestamp else { return false }
+        let delta = missedAVSTimestamp.timeIntervalSince(markedStartedAt)
+        return delta >= 0 && delta <= echoWindow
+    }
+
+    /// `nil`, wenn der aufgeräumte Start genau der gespeicherte ist. Sonst bleibt der Eintrag.
+    public static func remainingMark(stored: Date?, cleanup: Date?) -> Date? {
+        guard let stored else { return nil }
+        guard let cleanup, stored == cleanup else { return stored }
+        return nil
+    }
+}
+
+/// Fünf Knöpfe auf schmalen Breiten: bevorzugte Größe bleibt, solange die Fläche mindestens 375 pt hat.
+/// Darunter wird der Abstand und dann die Breite verkleinert, bis die Reihe hineinpasst.
+public enum NovaCallButtonRow {
+
+    public static let normalPhoneWidth: CGFloat = 375
+    public static let minimumButtonWidth: CGFloat = 48
+    public static let minimumSpacing: CGFloat = 4
+
+    public struct Fit: Equatable {
+        public var width: CGFloat
+        public var spacing: CGFloat
+
+        public init(width: CGFloat, spacing: CGFloat) {
+            self.width = width
+            self.spacing = spacing
+        }
+    }
+
+    public static func resolved(
+        visibleCount: Int,
+        preferredWidth: CGFloat,
+        preferredSpacing: CGFloat,
+        containerWidth: CGFloat,
+        horizontalInset: CGFloat
+    ) -> Fit {
+        let preferred = Fit(width: preferredWidth, spacing: preferredSpacing)
+        guard containerWidth > 0, containerWidth < normalPhoneWidth, visibleCount > 0 else {
+            return preferred
+        }
+        let available = max(0, containerWidth - horizontalInset)
+        let gaps = CGFloat(max(visibleCount - 1, 0))
+        let needed = CGFloat(visibleCount) * preferredWidth + gaps * preferredSpacing
+        guard needed > available else { return preferred }
+
+        let spacingRoom = available - CGFloat(visibleCount) * preferredWidth
+        if gaps > 0, spacingRoom / gaps >= minimumSpacing {
+            return Fit(width: preferredWidth, spacing: spacingRoom / gaps)
+        }
+        let spacing = gaps > 0 ? minimumSpacing : 0
+        let rawWidth = gaps > 0
+            ? (available - gaps * spacing) / CGFloat(visibleCount)
+            : available
+        let width = min(preferredWidth, max(minimumButtonWidth, floor(rawWidth)))
+        return Fit(width: width, spacing: spacing)
+    }
+}
+
+/// Eingehende Video- und Gruppenknöpfe: Kreis plus Abstand plus Beschriftung.
+/// Die Leiste darf nicht flacher sein als dieser Inhalt.
+public enum NovaCallingBarLayout {
+
+    public static let designedBarHeight: CGFloat = 85
+    public static let labelGap: CGFloat = 8
+    public static let labelHeight: CGFloat = 16
+
+    public static func contentHeight(buttonWidth: CGFloat) -> CGFloat {
+        buttonWidth + labelGap + labelHeight
+    }
+
+    public static func incomingBarIsTallerThanDesign(buttonWidth: CGFloat) -> Bool {
+        contentHeight(buttonWidth: buttonWidth) > designedBarHeight
     }
 }

@@ -557,7 +557,8 @@ final class WireCallCenterV3Tests: MessagingTest {
     func testThatAStaleUnconnectedOneOnOneCallIsEndedWhenANewCallComesIn() throws {
         // given: eigener 1:1-Anrufversuch, seit 2 Minuten nie verbunden
         try sut.startCall(in: oneOnOneConversation, isVideo: false)
-        sut.novaCallCreatedAt[oneOnOneConversationID] = Date().addingTimeInterval(-120)
+        let staleStart = Date().addingTimeInterval(-120)
+        sut.novaCallCreatedAt[oneOnOneConversationID] = staleStart
 
         // when: neuer (Gruppen-)Anruf
         sut.handleIncomingCall(
@@ -577,9 +578,24 @@ final class WireCallCenterV3Tests: MessagingTest {
             sut.callState(conversationId: groupConversationID),
             .incoming(isVideo: false, shouldRing: false, degraded: false)
         )
-        // Endbildschirm nur für den automatisch beendeten Altanruf unterdrücken, nicht für den neuen Anruf.
-        XCTAssertTrue(sut.novaShouldSuppressCallEndScreen(for: oneOnOneConversationID))
-        XCTAssertFalse(sut.novaShouldSuppressCallEndScreen(for: groupConversationID))
+        // Endbildschirm nur für genau diese beendete Instanz, nicht für den neuen Anruf und nicht für ein späteres missed.
+        XCTAssertTrue(sut.novaShouldSuppressCallEndScreen(
+            for: oneOnOneConversationID,
+            instanceStartedAt: staleStart
+        ))
+        XCTAssertFalse(sut.novaShouldSuppressCallEndScreen(
+            for: oneOnOneConversationID,
+            instanceStartedAt: nil
+        ))
+        XCTAssertFalse(sut.novaShouldSuppressCallEndScreen(
+            for: oneOnOneConversationID,
+            instanceStartedAt: nil,
+            missedAVSTimestamp: staleStart.addingTimeInterval(NovaMissedDedup.classifiedEchoWindow + 5)
+        ))
+        XCTAssertFalse(sut.novaShouldSuppressCallEndScreen(
+            for: groupConversationID,
+            instanceStartedAt: staleStart
+        ))
     }
 
     func testThatAStaleIncomingOneOnOneCallSuppressesTheEndScreen() {
@@ -594,7 +610,8 @@ final class WireCallCenterV3Tests: MessagingTest {
             conversationType: .oneToOne
         )
         XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
-        sut.novaCallCreatedAt[oneOnOneConversationID] = Date().addingTimeInterval(-120)
+        let staleStart = Date().addingTimeInterval(-120)
+        sut.novaCallCreatedAt[oneOnOneConversationID] = staleStart
 
         // when: neuer Anruf
         sut.handleIncomingCall(
@@ -610,8 +627,19 @@ final class WireCallCenterV3Tests: MessagingTest {
 
         // then: alter Anruf abgelehnt und für den Endbildschirm markiert
         XCTAssertTrue(mockAVSWrapper.didCallRejectCall)
-        XCTAssertTrue(sut.novaShouldSuppressCallEndScreen(for: oneOnOneConversationID))
-        XCTAssertFalse(sut.novaShouldSuppressCallEndScreen(for: groupConversationID))
+        XCTAssertTrue(sut.novaShouldSuppressCallEndScreen(
+            for: oneOnOneConversationID,
+            instanceStartedAt: staleStart
+        ))
+        XCTAssertTrue(sut.novaShouldSuppressCallEndScreen(
+            for: oneOnOneConversationID,
+            instanceStartedAt: nil,
+            missedAVSTimestamp: staleStart.addingTimeInterval(20)
+        ))
+        XCTAssertFalse(sut.novaShouldSuppressCallEndScreen(
+            for: groupConversationID,
+            instanceStartedAt: staleStart
+        ))
     }
 
     func testThatAJoinableGroupCallIsNotRejectedWhenANewCallComesIn() {
@@ -3632,6 +3660,185 @@ extension WireCallCenterV3Tests {
             appIsForeground: true,
             transitionInProgress: true
         ))
+    }
+
+    func testSecurityDecisionBlocksReselectionAndIsNotAutoDismissed() {
+        XCTAssertFalse(NovaSecurityPresentation.mayReselect(securityDecisionPending: true))
+        XCTAssertTrue(NovaSecurityPresentation.mayReselect(securityDecisionPending: false))
+        XCTAssertFalse(NovaSecurityPresentation.mayAutoDismiss(isSecurityDialog: true))
+        XCTAssertTrue(NovaSecurityPresentation.mayAutoDismiss(isSecurityDialog: false))
+    }
+
+    func testMissedRequiresAnActualRingIncludingTheCallKitSkip() {
+        XCTAssertTrue(NovaCallRingEvidence.didRing(
+            shouldRing: true,
+            callerIsUser: true,
+            isMuted: false,
+            needsBackendUpdate: false,
+            usesCallKit: true
+        ))
+        XCTAssertFalse(NovaCallRingEvidence.didRing(
+            shouldRing: true,
+            callerIsUser: true,
+            isMuted: false,
+            needsBackendUpdate: true,
+            usesCallKit: true
+        ))
+        XCTAssertFalse(NovaCallRingEvidence.didRing(
+            shouldRing: true,
+            callerIsUser: false,
+            isMuted: false,
+            needsBackendUpdate: false,
+            usesCallKit: true
+        ))
+        XCTAssertFalse(NovaCallRingEvidence.didRing(
+            shouldRing: true,
+            callerIsUser: true,
+            isMuted: true,
+            needsBackendUpdate: false,
+            usesCallKit: false
+        ))
+        XCTAssertTrue(NovaCallRingEvidence.didRing(
+            shouldRing: true,
+            callerIsUser: true,
+            isMuted: false,
+            needsBackendUpdate: true,
+            usesCallKit: false
+        ))
+        XCTAssertFalse(NovaCallRingEvidence.didRing(
+            shouldRing: false,
+            callerIsUser: true,
+            isMuted: false,
+            needsBackendUpdate: false,
+            usesCallKit: false
+        ))
+    }
+
+    func testEndScreenYieldsWhenAnyIncomingCallRings() {
+        XCTAssertTrue(NovaCallSurfaceGate.endScreenYieldsToIncomingRing(hasIncomingRing: true))
+        XCTAssertFalse(NovaCallSurfaceGate.endScreenYieldsToIncomingRing(hasIncomingRing: false))
+    }
+
+    func testEndScreenDropsTheQueueEntryOnlyAfterTheDisplayIsConfirmed() {
+        XCTAssertEqual(NovaEndScreenPresentation.whenPresenterMissing(attempt: 0), .retry)
+        XCTAssertEqual(
+            NovaEndScreenPresentation.whenPresenterMissing(attempt: NovaEndScreenPresentation.presenterRetryLimit - 2),
+            .retry
+        )
+        XCTAssertEqual(
+            NovaEndScreenPresentation.whenPresenterMissing(attempt: NovaEndScreenPresentation.presenterRetryLimit - 1),
+            .giveUpKeepEntry
+        )
+        XCTAssertFalse(NovaEndScreenPresentation.shouldDropQueueEntry(displayConfirmed: false))
+        XCTAssertTrue(NovaEndScreenPresentation.shouldDropQueueEntry(displayConfirmed: true))
+    }
+
+    func testRouterStateResetsOnlyAfterTheModalStackIsGone() {
+        XCTAssertFalse(NovaModalStackDismiss.didRemove(presentedStillAttached: true))
+        XCTAssertTrue(NovaModalStackDismiss.didRemove(presentedStillAttached: false))
+    }
+
+    func testReturnBarRestoresTheRequestedChannelAfterDismiss() {
+        let id = UUID()
+        let ringing = CallState.incoming(isVideo: false, shouldRing: true, degraded: false)
+        XCTAssertTrue(NovaRequestedCallRestore.stillValid(
+            capturedConversationID: id,
+            currentConversationID: id,
+            state: ringing
+        ))
+        XCTAssertFalse(NovaRequestedCallRestore.stillValid(
+            capturedConversationID: id,
+            currentConversationID: UUID(),
+            state: ringing
+        ))
+        XCTAssertFalse(NovaRequestedCallRestore.stillValid(
+            capturedConversationID: id,
+            currentConversationID: id,
+            state: .terminating(reason: .normal)
+        ))
+        XCTAssertFalse(NovaRequestedCallRestore.stillValid(
+            capturedConversationID: id,
+            currentConversationID: id,
+            state: nil
+        ))
+    }
+
+    func testTwoPureAVSMissedCallsStaySeparateInTheQueue() {
+        var queue = NovaMissedCallQueue()
+        let conversation = UUID()
+        let now = Date(timeIntervalSince1970: 2_000_000)
+        let first = now.addingTimeInterval(-30)
+        let second = now.addingTimeInterval(-10)
+        queue.enqueue(conversationID: conversation, startedAt: nil, avsTimestamp: first, at: first, now: now)
+        queue.enqueue(conversationID: conversation, startedAt: nil, avsTimestamp: second, at: second, now: now)
+        XCTAssertEqual(queue.items.count, 2)
+
+        queue.remove(conversationID: conversation, startedAt: nil, avsTimestamp: first)
+        XCTAssertEqual(queue.items.map(\.avsTimestamp), [second])
+        XCTAssertEqual(
+            queue.items.first?.identity,
+            NovaMissedIdentity(conversationID: conversation, startedAt: nil, avsTimestamp: second)
+        )
+    }
+
+    func testStaleMarkSuppressesOnlyTheEndedInstance() {
+        let start = Date(timeIntervalSince1970: 8_000)
+        XCTAssertTrue(NovaStaleEndSuppression.suppresses(
+            markedStartedAt: start,
+            instanceStartedAt: start
+        ))
+        XCTAssertFalse(NovaStaleEndSuppression.suppresses(
+            markedStartedAt: start,
+            instanceStartedAt: start.addingTimeInterval(1)
+        ))
+        XCTAssertFalse(NovaStaleEndSuppression.suppresses(
+            markedStartedAt: start,
+            instanceStartedAt: nil
+        ))
+        XCTAssertTrue(NovaStaleEndSuppression.suppresses(
+            markedStartedAt: start,
+            instanceStartedAt: nil,
+            missedAVSTimestamp: start.addingTimeInterval(15)
+        ))
+        XCTAssertFalse(NovaStaleEndSuppression.suppresses(
+            markedStartedAt: start,
+            instanceStartedAt: nil,
+            missedAVSTimestamp: start.addingTimeInterval(NovaMissedDedup.classifiedEchoWindow + 1)
+        ))
+        XCTAssertEqual(NovaStaleEndSuppression.remainingMark(stored: start, cleanup: start), nil)
+        let later = start.addingTimeInterval(90)
+        XCTAssertEqual(NovaStaleEndSuppression.remainingMark(stored: later, cleanup: start), later)
+    }
+
+    func testFiveButtonsShrinkOnlyBelowANormalPhoneWidth() {
+        let wide = NovaCallButtonRow.resolved(
+            visibleCount: 5,
+            preferredWidth: 64,
+            preferredSpacing: 18,
+            containerWidth: 390,
+            horizontalInset: 16
+        )
+        XCTAssertEqual(wide, NovaCallButtonRow.Fit(width: 64, spacing: 18))
+
+        let narrow = NovaCallButtonRow.resolved(
+            visibleCount: 5,
+            preferredWidth: 64,
+            preferredSpacing: 10,
+            containerWidth: 320,
+            horizontalInset: 16
+        )
+        let gaps = CGFloat(4)
+        XCTAssertLessThanOrEqual(
+            CGFloat(5) * narrow.width + gaps * narrow.spacing,
+            320 - 16
+        )
+        XCTAssertGreaterThanOrEqual(narrow.width, NovaCallButtonRow.minimumButtonWidth)
+        XCTAssertEqual(
+            NovaCallingBarLayout.contentHeight(buttonWidth: 72),
+            96
+        )
+        XCTAssertTrue(NovaCallingBarLayout.incomingBarIsTallerThanDesign(buttonWidth: 72))
+        XCTAssertFalse(NovaCallingBarLayout.incomingBarIsTallerThanDesign(buttonWidth: 61))
     }
 
 }
