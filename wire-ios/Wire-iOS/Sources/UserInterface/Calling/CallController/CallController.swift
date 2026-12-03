@@ -44,9 +44,9 @@ final class CallController: NSObject {
     private var novaEstablished = [UUID: Date]()
     /// Ob der Anruf lokal klingelte, die Anruf-UI ihn gezeigt hätte, und ob er angenommen oder abgelehnt wurde.
     private var novaEndTracker = NovaCallEndTracker()
-    /// Verpasste Anrufe, die noch nicht gezeigt wurden. Pro Unterhaltung ein Eintrag.
+    /// Verpasste Anrufe, die noch nicht gezeigt wurden. Pro Instanz ein Eintrag.
     private var novaMissedQueue = NovaMissedCallQueue()
-    private var novaMissedContext: [UUID: (ZMConversation, UserType)] = [:]
+    private var novaMissedContext: [NovaMissedIdentity: (ZMConversation, UserType)] = [:]
     /// Zustandsende und AVS-`missed` derselben Anrufinstanz.
     private var novaMissedDedup = NovaMissedDedup()
     /// Bei `.mediaStopped` eingeplanter Endbildschirm. `.answeredElsewhere` widerruft ihn.
@@ -55,6 +55,8 @@ final class CallController: NSObject {
     private weak var novaVisibleEndedScreen: NovaCallEndedViewController?
     /// Ein Präsentationsversuch für „Verpasst“ läuft (einschließlich der Wiederholungen).
     private var novaMissedShowInFlight = false
+    /// Verwirft eine verspätete Present-Completion, wenn der Versuch schon als gescheitert gilt.
+    private var novaEndPresentToken = 0
     private var novaObservesBecomeActive = false
     private var alertDebounceInterval: TimeInterval { 15 * .oneMinute  }
 
@@ -225,7 +227,16 @@ extension CallController: WireCallCenterCallStateObserver {
     ) {
 
         presentUnsupportedVersionAlertIfNecessary(callState: callState)
-        novaHandleCallEnd(callState: callState, conversation: conversation, previousCallState: previousCallState)
+        if case .incoming(_, true, _) = callState {
+            // Auch CallKit-Klingeln, das im Prioritätsanruf fehlt, schließt den sichtbaren Endbildschirm.
+            novaVisibleEndedScreen?.novaCloseForIncomingRing()
+        }
+        novaHandleCallEnd(
+            callState: callState,
+            conversation: conversation,
+            caller: caller,
+            previousCallState: previousCallState
+        )
         presentSecurityDegradedAlertIfNecessary(for: conversation, callState: callState) { continueCall in
             if continueCall {
                 self.updateActiveCallPresentationState()
@@ -235,13 +246,18 @@ extension CallController: WireCallCenterCallStateObserver {
 
     /// Nova E2E (Variante D · Halo+Orbit, Joe 01.12.2026): nach einem 1:1-Anruf „Anruf beendet“ (2,5 s) bzw. nach einem
     /// nicht angenommenen eingehenden Anruf „Verpasster Anruf“ (bleibt stehen). Nur bei aktiver App, nie in Gruppen.
-    private func novaHandleCallEnd(callState: CallState, conversation: ZMConversation, previousCallState: CallState?) {
+    private func novaHandleCallEnd(
+        callState: CallState,
+        conversation: ZMConversation,
+        caller: UserType,
+        previousCallState: CallState?
+    ) {
         guard let id = conversation.remoteIdentifier else { return }
         novaEndTracker.note(
             state: callState,
             previous: previousCallState,
             conversationID: id,
-            accountShowsInAppRing: novaAccountShowsInAppRing(for: conversation),
+            accountShowsInAppRing: novaAccountDidRing(for: conversation, caller: caller),
             startedAt: novaCurrentCallStartedAt(for: conversation)
         )
         if let startedAt = novaEndTracker.startedAt(for: id) {
@@ -285,12 +301,16 @@ extension CallController: WireCallCenterCallStateObserver {
         // („Verpasst“ / „Anruf beendet“) darf nicht über dem neuen Klingel-Blatt erscheinen. Normale Anrufe
         // stehen nicht in dieser Menge und laufen unverändert weiter.
         if novaStaleEndSuppressed(conversation) {
+            let startedAt = novaEndTracker.startedAt(for: id)
             novaNoteCallEndClassified(id)
             novaCallStart[id] = nil
             novaEstablished[id] = nil
             novaEndTracker.clear(id)
-            novaMissedQueue.remove(conversationID: id)
-            novaMissedContext[id] = nil
+            // Nur den Eintrag dieser Instanz. Ein späteres missed derselben Unterhaltung bleibt.
+            novaMissedQueue.remove(conversationID: id, startedAt: startedAt, avsTimestamp: nil)
+            novaMissedContext = novaMissedContext.filter {
+                !($0.key.conversationID == id && $0.key.startedAt == startedAt && $0.key.avsTimestamp == nil)
+            }
             WireLogger.calling.info("nova end screen: skipped, stale unconnected call")
             return
         }
@@ -307,7 +327,7 @@ extension CallController: WireCallCenterCallStateObserver {
             if !wasAnswered, novaEndTracker.isMissed(conversationID: id, reason: reason) {
                 let startedAt = novaEndTracker.startedAt(for: id)
                 novaEndTracker.clear(id)
-                novaEnqueueMissed(conversation: conversation, user: user, at: Date(), startedAt: startedAt)
+                novaEnqueueMissed(conversation: conversation, user: user, at: Date(), startedAt: startedAt, avsTimestamp: nil)
             } else {
                 novaNoteCallEndClassified(id)
                 novaEndTracker.clear(id)
@@ -328,7 +348,7 @@ extension CallController: WireCallCenterCallStateObserver {
             // nicht selbst abgelehnt, nicht anderswo angenommen. Gilt auch, wenn vorher `.mediaStopped` kam.
             let startedAt = novaEndTracker.startedAt(for: id)
             novaEndTracker.clear(id)
-            novaEnqueueMissed(conversation: conversation, user: user, at: Date(), startedAt: startedAt)
+            novaEnqueueMissed(conversation: conversation, user: user, at: Date(), startedAt: startedAt, avsTimestamp: nil)
             return
         } else {
             novaNoteCallEndClassified(id)
@@ -347,20 +367,45 @@ extension CallController: WireCallCenterCallStateObserver {
         return callCenter.novaCreatedAt(for: avsId)
     }
 
-    /// Hat dieser Account für den Anruf geklingelt? Nicht stumm (wie beim Klingel-Blatt).
-    /// CallKit zählt ausdrücklich als Klingeln (echte iPhones klingeln über CallKit), sonst gäbe es
-    /// auf Geräten nie „Verpasst“ (links 03.12., Regel 7: keine unbeauftragte Verhaltensänderung).
-    private func novaAccountShowsInAppRing(for conversation: ZMConversation) -> Bool {
-        conversation.mutedMessageTypesIncludingAvailability == .none
+    /// Hat dieser Account den Anruf wirklich gemeldet? Nicht stumm. CallKit zählt, außer es überspringt
+    /// die Meldung (Unterhaltung muss noch vom Backend, oder der Anrufer ist kein Nutzer). Dieselben
+    /// Kriterien wie `CallKitManager`, ohne die Datei zu ändern.
+    private func novaAccountDidRing(for conversation: ZMConversation, caller: UserType) -> Bool {
+        NovaCallRingEvidence.didRing(
+            shouldRing: true,
+            callerIsUser: caller is ZMUser,
+            isMuted: conversation.mutedMessageTypesIncludingAvailability != .none,
+            needsBackendUpdate: conversation.needsToBeUpdatedFromBackend,
+            usesCallKit: SessionManager.shared?.callNotificationStyle == .callKit
+        )
     }
 
-    /// Automatisch beendeter Altanruf (Build 33). Die Menge bleibt gesetzt, bis ein neuer Anruf in derselben
-    /// Unterhaltung beginnt – mehrere End-Meldungen (Medien gestoppt, dann terminating) bleiben so stumm.
-    private func novaStaleEndSuppressed(_ conversation: ZMConversation) -> Bool {
+    /// Automatisch beendete Instanz (Build 33). Mehrere End-Meldungen derselben Startzeit bleiben stumm.
+    /// Ein späteres reines `missed` trägt diese Startzeit nicht und wird nicht verschluckt.
+    private func novaStaleEndSuppressed(
+        _ conversation: ZMConversation,
+        missedAVSTimestamp: Date? = nil
+    ) -> Bool {
         guard let avsId = conversation.avsIdentifier,
+              let id = conversation.remoteIdentifier,
               let callCenter = (userSession as? ZMUserSession)?.callCenter
         else { return false }
-        return callCenter.novaShouldSuppressCallEndScreen(for: avsId)
+        return callCenter.novaShouldSuppressCallEndScreen(
+            for: avsId,
+            instanceStartedAt: novaEndTracker.startedAt(for: id),
+            missedAVSTimestamp: missedAVSTimestamp
+        )
+    }
+
+    /// Klingelt irgendwo ein Anruf, auch über CallKit (der im Prioritätsanruf fehlt)?
+    private func novaHasIncomingRing() -> Bool {
+        guard let session = userSession as? ZMUserSession,
+              let callCenter = session.callCenter else { return false }
+        let ringing = callCenter.nonIdleCallConversations(in: session).contains { conversation in
+            if case .incoming(_, true, _) = conversation.voiceChannel?.state { return true }
+            return false
+        }
+        return NovaCallSurfaceGate.endScreenYieldsToIncomingRing(hasIncomingRing: ringing)
     }
 
     /// Verpasster Anruf, während die App nicht aktiv war → beim nächsten Aktivwerden zeigen.
@@ -390,8 +435,8 @@ extension CallController: WireCallCenterCallStateObserver {
     /// Abgelaufene Warteschlangen-Einträge und ihr Kontext, dazu alte Dedup-Daten.
     private func novaForgetExpiredMissed(now: Date = Date()) {
         let dropped = novaMissedQueue.prune(now: now)
-        for id in dropped {
-            novaMissedContext[id] = nil
+        if !dropped.isEmpty {
+            novaMissedContext = novaMissedContext.filter { !dropped.contains($0.key.conversationID) }
         }
         novaMissedDedup.prune(now: now)
     }
@@ -400,29 +445,37 @@ extension CallController: WireCallCenterCallStateObserver {
         conversation: ZMConversation,
         user: UserType,
         at: Date,
-        startedAt: Date?
+        startedAt: Date?,
+        avsTimestamp: Date?
     ) {
         novaForgetExpiredMissed()
         guard let id = conversation.remoteIdentifier else { return }
+        let identity = NovaMissedIdentity(
+            conversationID: id,
+            startedAt: startedAt,
+            avsTimestamp: avsTimestamp
+        )
         guard !novaMissedDedup.isDuplicateAVSMissed(
             conversationID: id,
-            avsTimestamp: at,
+            avsTimestamp: avsTimestamp ?? at,
             startedAt: startedAt
         ) else { return }
-        let alreadyQueued = novaMissedQueue.items.contains {
-            $0.conversationID == id && $0.startedAt == startedAt
-        }
-        novaMissedQueue.enqueue(conversationID: id, startedAt: startedAt, at: at, now: Date())
-        let queued = novaMissedQueue.items.contains {
-            $0.conversationID == id && $0.startedAt == startedAt
-        }
+        let alreadyQueued = novaMissedQueue.items.contains { $0.identity == identity }
+        novaMissedQueue.enqueue(
+            conversationID: id,
+            startedAt: startedAt,
+            avsTimestamp: avsTimestamp,
+            at: at,
+            now: Date()
+        )
+        let queued = novaMissedQueue.items.contains { $0.identity == identity }
         guard queued, !alreadyQueued else { return }
         if startedAt != nil {
             novaMissedDedup.cover(conversationID: id, startedAt: startedAt)
-        } else {
-            novaMissedDedup.coverAVSMissed(conversationID: id, avsTimestamp: at)
+        } else if let avsTimestamp {
+            novaMissedDedup.coverAVSMissed(conversationID: id, avsTimestamp: avsTimestamp)
         }
-        novaMissedContext[id] = (conversation, user)
+        novaMissedContext[identity] = (conversation, user)
         if UIApplication.shared.applicationState == .active {
             novaPresentOldestMissed()
         } else {
@@ -439,8 +492,12 @@ extension CallController: WireCallCenterCallStateObserver {
         }
         let now = Date()
         guard let item = novaMissedQueue.peekFresh(now: now) else { return }
-        guard let context = novaMissedContext[item.conversationID] else {
-            novaMissedQueue.remove(conversationID: item.conversationID)
+        guard let context = novaMissedContext[item.identity] else {
+            novaMissedQueue.remove(
+                conversationID: item.conversationID,
+                startedAt: item.startedAt,
+                avsTimestamp: item.avsTimestamp
+            )
             novaPresentOldestMissed()
             return
         }
@@ -450,24 +507,44 @@ extension CallController: WireCallCenterCallStateObserver {
             user: context.1,
             kind: .missed(at: item.at),
             attempt: 0,
-            missedStartedAt: item.startedAt
+            missedStartedAt: item.startedAt,
+            missedAVSTimestamp: item.avsTimestamp
         )
     }
 
+    /// Eintrag erst entfernen, wenn die Anzeige bestätigt ist. Sonst nur das Ticket freigeben.
     private func novaFinishMissedAttempt(
         showing conversationID: UUID?,
         startedAt: Date?,
+        avsTimestamp: Date?,
         continueQueue: Bool
     ) {
         novaMissedShowInFlight = false
         if let conversationID {
-            novaMissedQueue.remove(conversationID: conversationID, startedAt: startedAt)
-            if !novaMissedQueue.items.contains(where: { $0.conversationID == conversationID }) {
-                novaMissedContext[conversationID] = nil
-            }
+            let identity = NovaMissedIdentity(
+                conversationID: conversationID,
+                startedAt: startedAt,
+                avsTimestamp: avsTimestamp
+            )
+            novaMissedQueue.remove(
+                conversationID: conversationID,
+                startedAt: startedAt,
+                avsTimestamp: avsTimestamp
+            )
+            novaMissedContext[identity] = nil
         }
         if continueQueue {
             novaPresentOldestMissed()
+        }
+    }
+
+    /// Abbruch: Ticket loslassen, „Verpasst“-Eintrag behalten, Versuch freigeben.
+    private func novaYieldEndScreen(endTicket: NovaProvisionalEndScreen.Ticket?, missedID: UUID?) {
+        if let endTicket {
+            novaEndScreens.abandon(endTicket)
+        }
+        if missedID != nil {
+            novaMissedShowInFlight = false
         }
     }
 
@@ -479,7 +556,8 @@ extension CallController: WireCallCenterCallStateObserver {
         kind: NovaCallEndedViewController.Kind,
         attempt: Int,
         endTicket: NovaProvisionalEndScreen.Ticket? = nil,
-        missedStartedAt: Date? = nil
+        missedStartedAt: Date? = nil,
+        missedAVSTimestamp: Date? = nil
     ) {
         // Nachtest 02.12.: kürzerer Takt (erster Versuch nach 0,1 s, dann alle 0,15 s) – Endbildschirm direkt nach dem
         // Wegblenden des Anrufbildschirms; Wartegrenzen unverändert (~10 s bzw. ~60 s bei Dialog).
@@ -490,8 +568,13 @@ extension CallController: WireCallCenterCallStateObserver {
         DispatchQueue.main.asyncAfter(deadline: .now() + (attempt == 0 ? 0.1 : 0.15)) { [weak self] in
             guard let self else { return }
             if let endTicket, !novaEndScreens.isStillScheduled(endTicket) {
-                novaEndScreens.abandon(endTicket)
+                novaYieldEndScreen(endTicket: endTicket, missedID: missedID)
                 WireLogger.calling.info("nova end screen: revoked, answered elsewhere")
+                return
+            }
+            if novaHasIncomingRing() {
+                WireLogger.calling.info("nova end screen: skipped, incoming ring")
+                novaYieldEndScreen(endTicket: endTicket, missedID: missedID)
                 return
             }
             // Gerätetest 02.12.: nach eigenem Auflegen bleibt dieselbe Unterhaltung noch eine Weile „Prioritätsanruf“
@@ -511,50 +594,45 @@ extension CallController: WireCallCenterCallStateObserver {
                 }
                 if !sameCall || stillActive {
                     WireLogger.calling.info("nova end screen: skipped, another/active call")
-                    if let endTicket {
-                        novaEndScreens.abandon(endTicket)
-                    }
-                    if missedID != nil, NovaMissedCallQueue.keepsEntryWhenBlockedByRunningCall() {
-                        // Bis zum nächsten freien Zeitpunkt oder bis zum Ablauf liegen lassen.
-                        novaMissedShowInFlight = false
-                    } else if missedID != nil {
-                        novaFinishMissedAttempt(
-                            showing: missedID,
-                            startedAt: missedStartedAt,
-                            continueQueue: true
-                        )
-                    }
+                    novaYieldEndScreen(endTicket: endTicket, missedID: missedID)
                     return
                 }
             }
             guard UIApplication.shared.applicationState == .active else {
                 // Zwischen Einordnung und Anzeige in den Hintergrund: „Verpasst“ behalten, nicht verwerfen.
+                novaYieldEndScreen(endTicket: endTicket, missedID: missedID)
                 if missedID != nil {
-                    novaMissedShowInFlight = false
                     novaObserveBecomeActive()
                     WireLogger.calling.info("nova end screen: deferred, app not active")
                 } else {
-                    if let endTicket {
-                        novaEndScreens.abandon(endTicket)
-                    }
                     WireLogger.calling.info("nova end screen: skipped, app not active")
                 }
                 return
             }
             guard let top = UIApplication.shared.topmostViewController(onlyFullScreen: false) else {
-                if missedID != nil {
-                    novaMissedShowInFlight = false
-                    novaObserveBecomeActive()
+                switch NovaEndScreenPresentation.whenPresenterMissing(attempt: attempt) {
+                case .retry:
+                    novaPresentEndScreen(
+                        conversation: conversation,
+                        user: user,
+                        kind: kind,
+                        attempt: attempt + 1,
+                        endTicket: endTicket,
+                        missedStartedAt: missedStartedAt,
+                        missedAVSTimestamp: missedAVSTimestamp
+                    )
+                case .giveUpKeepEntry:
+                    WireLogger.calling.info("nova end screen: no presenter")
+                    novaYieldEndScreen(endTicket: endTicket, missedID: missedID)
+                    if missedID != nil {
+                        novaObserveBecomeActive()
+                    }
                 }
                 return
             }
             if top is NovaCallEndedViewController {
-                // Der sichtbare Endbildschirm zeigt beim Schließen den nächsten Eintrag.
-                if missedID != nil {
-                    novaMissedShowInFlight = false
-                } else if let endTicket {
-                    novaEndScreens.abandon(endTicket)
-                }
+                // Der sichtbare Endbildschirm zeigt beim Schließen den nächsten Eintrag. Eintrag bleibt.
+                novaYieldEndScreen(endTicket: endTicket, missedID: missedID)
                 return
             }
             guard !top.containsCallScreen, !top.isBeingDismissed, !top.isBeingPresented,
@@ -567,19 +645,14 @@ extension CallController: WireCallCenterCallStateObserver {
                         kind: kind,
                         attempt: attempt + 1,
                         endTicket: endTicket,
-                        missedStartedAt: missedStartedAt
+                        missedStartedAt: missedStartedAt,
+                        missedAVSTimestamp: missedAVSTimestamp
                     )
                 } else {
                     WireLogger.calling.info("nova end screen: gave up, top=\(type(of: top))")
-                    if let endTicket {
-                        novaEndScreens.abandon(endTicket)
-                    }
+                    novaYieldEndScreen(endTicket: endTicket, missedID: missedID)
                     if missedID != nil {
-                        novaFinishMissedAttempt(
-                            showing: missedID,
-                            startedAt: missedStartedAt,
-                            continueQueue: true
-                        )
+                        novaObserveBecomeActive()
                     }
                 }
                 return
@@ -591,22 +664,111 @@ extension CallController: WireCallCenterCallStateObserver {
                 kind: kind,
                 userSession: userSession
             )
-            let tracksAnsweredElsewhere = endTicket != nil
-            if tracksAnsweredElsewhere {
-                novaVisibleEndedScreen = screen
-            }
-            screen.novaOnDismiss = { [weak self] in
-                if tracksAnsweredElsewhere {
-                    self?.novaVisibleEndedScreen = nil
+            novaVisibleEndedScreen = screen
+            screen.novaOnDismiss = { [weak self, weak screen] in
+                guard let self else { return }
+                if let screen, novaVisibleEndedScreen === screen {
+                    novaVisibleEndedScreen = nil
                 }
-                self?.novaPresentOldestMissed()
+                novaPresentOldestMissed()
             }
-            top.present(screen, animated: true)
-            if let endTicket {
-                novaEndScreens.abandon(endTicket)
+            novaEndPresentToken += 1
+            let token = novaEndPresentToken
+            top.present(screen, animated: true) { [weak self, weak screen] in
+                guard let self, novaEndPresentToken == token else { return }
+                let confirmed = screen?.presentingViewController != nil
+                guard NovaEndScreenPresentation.shouldDropQueueEntry(displayConfirmed: confirmed) else {
+                    self.novaRetryUnconfirmedEndScreen(
+                        conversation: conversation,
+                        user: user,
+                        kind: kind,
+                        attempt: attempt,
+                        endTicket: endTicket,
+                        missedID: missedID,
+                        missedStartedAt: missedStartedAt,
+                        missedAVSTimestamp: missedAVSTimestamp,
+                        screen: screen
+                    )
+                    return
+                }
+                novaEndPresentToken += 1
+                novaCommitEndScreen(
+                    endTicket: endTicket,
+                    missedID: missedID,
+                    missedStartedAt: missedStartedAt,
+                    missedAVSTimestamp: missedAVSTimestamp
+                )
             }
+            DispatchQueue.main.async { [weak self, weak top, weak screen] in
+                guard let self, novaEndPresentToken == token else { return }
+                let attached = top?.presentedViewController === screen || screen?.presentingViewController != nil
+                guard !attached else { return }
+                novaRetryUnconfirmedEndScreen(
+                    conversation: conversation,
+                    user: user,
+                    kind: kind,
+                    attempt: attempt,
+                    endTicket: endTicket,
+                    missedID: missedID,
+                    missedStartedAt: missedStartedAt,
+                    missedAVSTimestamp: missedAVSTimestamp,
+                    screen: screen
+                )
+            }
+        }
+    }
+
+    /// Eintrag weg, erst wenn die Anzeige bestätigt ist. Das Ticket ist dann nicht mehr vorgemerkt.
+    private func novaCommitEndScreen(
+        endTicket: NovaProvisionalEndScreen.Ticket?,
+        missedID: UUID?,
+        missedStartedAt: Date?,
+        missedAVSTimestamp: Date?
+    ) {
+        if let endTicket {
+            novaEndScreens.abandon(endTicket)
+        }
+        if missedID != nil {
+            novaFinishMissedAttempt(
+                showing: missedID,
+                startedAt: missedStartedAt,
+                avsTimestamp: missedAVSTimestamp,
+                continueQueue: false
+            )
+        }
+    }
+
+    private func novaRetryUnconfirmedEndScreen(
+        conversation: ZMConversation,
+        user: UserType,
+        kind: NovaCallEndedViewController.Kind,
+        attempt: Int,
+        endTicket: NovaProvisionalEndScreen.Ticket?,
+        missedID: UUID?,
+        missedStartedAt: Date?,
+        missedAVSTimestamp: Date?,
+        screen: NovaCallEndedViewController?
+    ) {
+        if let screen, novaVisibleEndedScreen === screen {
+            novaVisibleEndedScreen = nil
+        }
+        novaEndPresentToken += 1
+        switch NovaEndScreenPresentation.whenPresenterMissing(attempt: attempt) {
+        case .retry:
+            novaPresentEndScreen(
+                conversation: conversation,
+                user: user,
+                kind: kind,
+                attempt: attempt + 1,
+                endTicket: endTicket,
+                missedStartedAt: missedStartedAt,
+                missedAVSTimestamp: missedAVSTimestamp
+            )
+        case .giveUpKeepEntry:
+            WireLogger.calling.info("nova end screen: present not confirmed")
+            novaYieldEndScreen(endTicket: endTicket, missedID: missedID)
             if missedID != nil {
-                novaFinishMissedAttempt(showing: missedID, startedAt: missedStartedAt, continueQueue: false)
+                novaObserveBecomeActive()
             }
         }
     }
@@ -669,10 +831,9 @@ extension CallController: WireCallCenterCallStateObserver {
             }
 
         default:
-            // no alert to show, continue
+            // Kein neuer Sicherheitsdialog. Einen schon offenen nicht schließen:
+            // die Antwort gilt, bevor eine andere Fläche ihn verdrängt.
             continueCallBlock(true)
-            // dismiss alert that would be there
-            router?.dismissSecurityDegradedAlertIfNeeded()
         }
     }
 }
@@ -699,9 +860,15 @@ extension CallController: WireCallCenterMissedCallObserver {
         // Klingelte er schon, übernimmt die Zustandsmaschine die Einordnung.
         guard novaEndTracker.allowsMissedEvent(conversationID: id) else { return }
         guard conversation.conversationType == .oneOnOne else { return }
-        guard novaAccountShowsInAppRing(for: conversation) else { return }
-        guard !novaStaleEndSuppressed(conversation) else { return }
-        novaEnqueueMissed(conversation: conversation, user: caller, at: timestamp, startedAt: startedAt)
+        guard novaAccountDidRing(for: conversation, caller: caller) else { return }
+        guard !novaStaleEndSuppressed(conversation, missedAVSTimestamp: timestamp) else { return }
+        novaEnqueueMissed(
+            conversation: conversation,
+            user: caller,
+            at: timestamp,
+            startedAt: startedAt,
+            avsTimestamp: timestamp
+        )
     }
 }
 

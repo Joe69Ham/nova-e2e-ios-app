@@ -103,6 +103,8 @@ final class ActiveCallRouter<TopOverlayPresenter>
     private var novaPendingReplaceAnimated: Bool?
     /// Dismiss eines fremden Blatts (Endbildschirm). Mehrere Abschlüsse präsentieren nur einmal.
     private var novaDismissPresent = NovaDismissPresentCoalescer()
+    /// Herabgestufter Anruf wartet auf die Sicherheitsabfrage. Bis dahin keine Neuauswahl.
+    private var novaSecurityDecisionPending = false
 
     init(
         mainWindow: UIWindow,
@@ -167,6 +169,10 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
     }
 
     func presentActiveCall(for voiceChannel: VoiceChannel, animated: Bool) {
+        // Die Sicherheitsabfrage bleibt, bis sie beantwortet ist. Eine Neuauswahl verdrängt sie nicht.
+        if novaSecurityDecisionPending || presentedDegradedAlert != nil {
+            return
+        }
         // During account/rootViewController switches, the call screen can be dismissed by UIKit
         // while these flags still say it's shown/presenting. Reconcile with UIKit truth and reset
         // stale state so this presentation attempt is not blocked by outdated bookkeeping.
@@ -240,23 +246,56 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
             novaReconcileAfterDismiss()
             return
         }
+        // Der Sicherheitsdialog bleibt. Ihn mit dem Blatt zu schließen würde die Abfrage verwerfen.
+        if novaModalStackContainsSecurityDialog(presented) {
+            completion?()
+            return
+        }
 
         novaDismissInFlight = true
-        presented.dismiss(animated: animated) { [weak self] in
-            guard let self else { completion?(); return }
+        novaDismissModalStack(of: presented, animated: animated, retriesLeft: 3, completion: completion)
+    }
 
-            novaDismissInFlight = false
-            presentedActiveCallViewController = nil
-            isActiveCallShown = false
-            isPresentingActiveCall = false
-
-            if let action = scheduledPostCallAction {
+    /// Der Presenter nimmt den ganzen Stapel mit (Blatt und Schnellantwort). Der Status wechselt erst,
+    /// wenn dieses Blatt nicht mehr hängt. Sonst bleibt der Dialog weg und das Klingel-Blatt liegt tot.
+    private func novaDismissModalStack(
+        of presented: UIViewController,
+        animated: Bool,
+        retriesLeft: Int,
+        completion: Completion?
+    ) {
+        let host = presented.presentingViewController ?? presented
+        host.dismiss(animated: animated) { [weak self, weak presented] in
+            guard let self else {
+                completion?()
+                return
+            }
+            let attached = presented?.presentingViewController != nil
+            if !NovaModalStackDismiss.didRemove(presentedStillAttached: attached) {
+                if retriesLeft > 0, let presented {
+                    self.novaDismissModalStack(
+                        of: presented,
+                        animated: false,
+                        retriesLeft: retriesLeft - 1,
+                        completion: completion
+                    )
+                    return
+                }
+                self.novaDismissInFlight = false
+                completion?()
+                return
+            }
+            self.novaDismissInFlight = false
+            self.presentedActiveCallViewController = nil
+            self.isActiveCallShown = false
+            self.isPresentingActiveCall = false
+            if let action = self.scheduledPostCallAction {
                 action { completion?() }
             } else {
                 completion?()
             }
-            scheduledPostCallAction = nil
-            novaReconcileAfterDismiss()
+            self.scheduledPostCallAction = nil
+            self.novaReconcileAfterDismiss()
         }
     }
 
@@ -316,10 +355,7 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         for reason: CallDegradationReason,
         completion: @escaping (AlertChoice) -> Void
     ) {
-        guard presentedDegradedAlert == nil else {
-            completion(.alreadyPresented)
-            return
-        }
+        guard novaBeginSecurityAlert(completion: completion) else { return }
 
         executeOrSchedulePostCallAction { [weak self] postCallActionCompletion in
             let alert = switch reason {
@@ -328,12 +364,14 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
                     degradedUser: user?.value,
                     callEnded: true,
                     confirmationBlock: { continueDegradedCall in
+                        self?.novaFinishSecurityDecision()
                         completion(continueDegradedCall ? .confirm : .cancel)
                         postCallActionCompletion()
                     }
                 )
             case .invalidCertificate:
                 UIAlertController.makeEndingDegradedMLSCall(cancelBlock: {
+                    self?.novaFinishSecurityDecision()
                     completion(.ok)
                     postCallActionCompletion()
                 })
@@ -349,10 +387,7 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         for reason: CallDegradationReason,
         completion: @escaping (AlertChoice) -> Void
     ) {
-        guard presentedDegradedAlert == nil else {
-            completion(.alreadyPresented)
-            return
-        }
+        guard novaBeginSecurityAlert(completion: completion) else { return }
 
         executeOrSchedulePostCallAction { [weak self] postCallActionCompletion in
             let alert = switch reason {
@@ -361,12 +396,14 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
                     degradedUser: user?.value,
                     callEnded: false,
                     confirmationBlock: { continueDegradedCall in
+                        self?.novaFinishSecurityDecision()
                         completion(continueDegradedCall ? .confirm : .cancel)
                         postCallActionCompletion()
                     }
                 )
             case .invalidCertificate:
                 UIAlertController.makeIncomingDegradedMLSCall(confirmationBlock: { answerDegradedCall in
+                    self?.novaFinishSecurityDecision()
                     completion(answerDegradedCall ? .confirm : .cancel)
                     postCallActionCompletion()
                 })
@@ -379,10 +416,31 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
     }
 
     func dismissSecurityDegradedAlertIfNeeded() {
-        guard let alert = presentedDegradedAlert else { return }
+        // Sicherheitsdialoge schließt nur die Antwort, nie ein Zustandswechsel.
+    }
 
-        alert.dismissIfNeeded()
+    /// true, wenn diese Abfrage vorgemerkt ist. Sonst ist schon eine offen oder es gibt kein Fenster.
+    private func novaBeginSecurityAlert(completion: @escaping (AlertChoice) -> Void) -> Bool {
+        guard presentedDegradedAlert == nil, !novaSecurityDecisionPending else {
+            completion(.alreadyPresented)
+            return false
+        }
+        guard mainWindow.rootViewController != nil else {
+            novaSecurityDecisionPending = false
+            completion(.cancel)
+            return false
+        }
+        novaSecurityDecisionPending = true
+        return true
+    }
+
+    /// Die Antwort steht. Erst danach darf eine andere Fläche gewählt werden.
+    private func novaFinishSecurityDecision() {
+        novaSecurityDecisionPending = false
         presentedDegradedAlert = nil
+        DispatchQueue.main.async { [weak self] in
+            self?.novaReconcileAfterDismiss()
+        }
     }
 
     func presentUnsupportedVersionAlert() {
@@ -405,12 +463,26 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
             novaPresentPriorityCallIfNothingElseIsPresented(animated: animated)
             return
         }
-        novaSilenceEndScreenIfNeeded(presented)
-        presented.dismiss(animated: true) { [weak self] in
-            guard let self else { return }
+        if !NovaSecurityPresentation.mayAutoDismiss(
+            isSecurityDialog: novaModalStackContainsSecurityDialog(presented)
+        ) {
             novaDismissPresent.end()
-            novaPresentPriorityCallIfNothingElseIsPresented(animated: animated)
+            return
         }
+        let followUp = { [weak self] in
+            guard let self else { return }
+            self.novaDismissPresent.end()
+            self.novaPresentPriorityCallIfNothingElseIsPresented(animated: animated)
+        }
+        // Der Endbildschirm schließt sich selbst. Timer und dieser Übergang teilen sich den einen Dismiss.
+        if let ended = novaFindEndScreen(in: presented) {
+            ended.novaCancelFollowUp()
+            ended.novaAttachDismiss(followUp)
+            ended.novaRequestDismissFromOwner(animated: animated)
+            return
+        }
+        let host = presented.presentingViewController ?? presented
+        host.dismiss(animated: animated, completion: followUp)
     }
 
     /// Im Abschluss den Prioritätsanruf neu lesen. Nur zeigen, wenn er noch eingehend, ausgehend
@@ -438,24 +510,40 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         novaPresentBuiltCall(for: channel, animated: animated)
     }
 
-    private func novaSilenceEndScreenIfNeeded(_ controller: UIViewController) {
-        if let ended = controller as? NovaCallEndedViewController {
-            ended.novaCancelFollowUp()
-            return
-        }
-        controller.children.forEach(novaSilenceEndScreenIfNeeded)
-    }
-
     /// Sichtbares Blatt gehört zu einem Anruf, den Build 33 gerade als hängend beendet hat, und nicht zum
-    /// Anruf, der jetzt gezeigt werden soll.
+    /// Anruf, der jetzt gezeigt werden soll. Die Markierung hängt an der beendeten Instanz, nicht an der
+    /// Unterhaltung: das Blatt hat nach dem Aufräumen keine Startzeit mehr, die Menge allein reicht.
     private func novaPresentedCallIsStaleEnded(comparedTo voiceChannel: VoiceChannel) -> Bool {
         guard isActiveCallShown || isPresentingActiveCall else { return false }
         guard let shownId = novaPresentedCallConversation()?.avsIdentifier,
               shownId != voiceChannel.conversation?.avsIdentifier,
               let callCenter = (userSession as? ZMUserSession)?.callCenter,
-              callCenter.novaShouldSuppressCallEndScreen(for: shownId)
+              callCenter.novaHasStaleEndedCall(shownId)
         else { return false }
         return true
+    }
+
+    private func novaFindEndScreen(in controller: UIViewController) -> NovaCallEndedViewController? {
+        if let ended = controller as? NovaCallEndedViewController {
+            return ended
+        }
+        for child in controller.children {
+            if let found = novaFindEndScreen(in: child) {
+                return found
+            }
+        }
+        return nil
+    }
+
+    private func novaModalStackContainsSecurityDialog(_ controller: UIViewController) -> Bool {
+        guard let alert = presentedDegradedAlert else { return false }
+        if controller === alert { return true }
+        var current: UIViewController? = controller
+        while let presented = current?.presentedViewController {
+            if presented === alert { return true }
+            current = presented
+        }
+        return false
     }
 
     private func novaPresentedCallConversation() -> ZMConversation? {
@@ -503,7 +591,9 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
     }
 
     /// Nach jedem Dismiss den Prioritätsanruf neu lesen. Blatt und Balken folgen ihm.
+    /// Solange die Sicherheitsabfrage offen ist, bleibt diese Wahl aus.
     private func novaReconcileAfterDismiss() {
+        guard NovaSecurityPresentation.mayReselect(securityDecisionPending: novaSecurityDecisionPending) else { return }
         novaRunPendingReplaceIfNeeded()
         callController.novaReconcileSurfacesAfterDismiss()
     }
@@ -650,7 +740,39 @@ extension ActiveCallRouter: CallQualityRouterProtocol {
 extension ActiveCallRouter: CallTopOverlayControllerDelegate {
     func voiceChannelTopOverlayWantsToRestoreCall(voiceChannel: VoiceChannel?) {
         guard let voiceChannel else { return }
-        isActiveCallShown = false
-        presentActiveCall(for: voiceChannel, animated: true)
+        // Die Sicherheitsabfrage bleibt. Der angeforderte Kanal wartet auf ihre Antwort.
+        if novaSecurityDecisionPending || presentedDegradedAlert != nil {
+            return
+        }
+        let capturedID = voiceChannel.conversation?.remoteIdentifier
+        let presentIfStillValid = { [weak self] in
+            guard let self else { return }
+            guard NovaRequestedCallRestore.stillValid(
+                capturedConversationID: capturedID,
+                currentConversationID: voiceChannel.conversation?.remoteIdentifier,
+                state: voiceChannel.state
+            ) else { return }
+            self.isActiveCallShown = false
+            self.presentActiveCall(for: voiceChannel, animated: true)
+        }
+        guard let presented = mainWindow.rootViewController?.presentedViewController else {
+            presentIfStillValid()
+            return
+        }
+        if !NovaSecurityPresentation.mayAutoDismiss(
+            isSecurityDialog: novaModalStackContainsSecurityDialog(presented)
+        ) {
+            return
+        }
+        // Nicht den Prioritätsanruf nehmen: auf CallKit fehlt das Klingeln dort, und der Balken
+        // hat genau diesen Kanal verlangt. Nach dem Dismiss muss er noch derselbe laufende Anruf sein.
+        if let ended = novaFindEndScreen(in: presented) {
+            ended.novaCancelFollowUp()
+            ended.novaAttachDismiss(presentIfStillValid)
+            ended.novaRequestDismissFromOwner(animated: true)
+            return
+        }
+        let host = presented.presentingViewController ?? presented
+        host.dismiss(animated: true, completion: presentIfStillValid)
     }
 }

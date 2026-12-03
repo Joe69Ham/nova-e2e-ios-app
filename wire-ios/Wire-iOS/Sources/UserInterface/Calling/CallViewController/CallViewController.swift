@@ -694,10 +694,8 @@ extension CallViewController: WireCallCenterCallStateObserver {
         previousCallState: CallState?
     ) {
         updateConfiguration()
-        // Nova E2E (Grok MITTEL 6): Anruf endet, während „Mit Nachricht ablehnen“ offen ist → Blatt schließen.
-        if case .terminating = callState, presentedViewController is UIAlertController {
-            dismiss(animated: false)
-        }
+        // „Mit Nachricht ablehnen“ liegt auf diesem Blatt. Schließt man es hier, nimmt UIKit nur den Dialog
+        // mit und der Router hält das Klingel-Blatt für schon entfernt. Der Router schließt den ganzen Stapel.
         hideOverlayAfterCallEstablishedIfNeeded()
         hapticsController.updateCallState(callState)
         offerMicrophoneSettingsHintAfterAcceptIfNeeded()
