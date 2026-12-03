@@ -35,15 +35,17 @@ class IconLabelButton: ButtonWithLargerHitArea {
     static let novaTurquoise = UIColor(red: 63 / 255, green: 208 / 255, blue: 201 / 255, alpha: 1)
     static let novaBlue = UIColor(red: 58 / 255, green: 123 / 255, blue: 1, alpha: 1)
     static let novaRed = UIColor(red: 240 / 255, green: 84 / 255, blue: 95 / 255, alpha: 1)
-    /// Joe 03.12.: Farbtönung auf dem Glas, nicht die volle Fläche.
+    /// Joe 03.12.: Neutrale Knöpfe. Farbtönung auf dem Glas, nicht die volle Fläche.
     static let novaGlassTintAlpha: CGFloat = 0.40
+    /// Joe 03.12.: Ablehnen, Auflegen, Annehmen, „Mit Video“ und „Nur Audio“. Kräftiger, weiter glasig.
+    static let novaAccentTintAlpha: CGFloat = 0.70
     /// Rand weiß, wenig Deckkraft. Bei „Kontrast erhöhen“ kräftiger.
     static let novaGlassBorderAlpha: CGFloat = 0.20
     static let novaContrastBorderAlpha: CGFloat = 0.55
     /// Glanz über das obere Drittel des Kreises.
     static let novaShineAlpha: CGFloat = 0.12
-    /// Dieselbe dunkle Fläche wie der Vorschau-Schleier. Liegt unter der 40-%-Tönung, damit das weiße
-    /// Symbol über einer hellen Kamera mindestens 3:1 hält.
+    /// Dieselbe dunkle Fläche wie der Vorschau-Schleier. Liegt unter der Tönung, damit das weiße
+    /// Symbol über einer hellen Kamera mindestens 3:1 hält. Eng wird es bei neutral 40 %.
     static let novaButtonScrimAlpha: CGFloat = 0.40
 
     enum GlassTone: Equatable {
@@ -343,7 +345,8 @@ class IconLabelButton: ButtonWithLargerHitArea {
     }
 
     private func glassFill(highlighted: Bool) -> UIColor {
-        let alpha = highlighted ? min(1, Self.novaGlassTintAlpha + 0.12) : Self.novaGlassTintAlpha
+        let base = glassTone == .neutral ? Self.novaGlassTintAlpha : Self.novaAccentTintAlpha
+        let alpha = highlighted ? min(1, base + 0.12) : base
         switch glassTone {
         case .neutral:
             return UIColor(white: 1, alpha: alpha)
