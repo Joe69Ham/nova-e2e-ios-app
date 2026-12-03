@@ -258,16 +258,24 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
     // MARK: - CallTopOverlay
 
     func showCallTopOverlay(for conversation: ZMConversation) {
+        novaShowCallTopOverlay(for: conversation, animated: true)
+    }
+
+    private func novaShowCallTopOverlay(for conversation: ZMConversation, animated: Bool) {
         guard !isCallTopOverlayShown else { return }
         let callTopOverlayController = CallTopOverlayController(conversation: conversation, userSession: userSession)
         callTopOverlayController.delegate = self
-        topOverlayPresenter.presentTopOverlay(callTopOverlayController, animated: true)
+        topOverlayPresenter.presentTopOverlay(callTopOverlayController, animated: animated)
         isCallTopOverlayShown = true
         novaTopOverlayConversationID = conversation.remoteIdentifier
     }
 
     func hideCallTopOverlay() {
-        topOverlayPresenter.dismissTopOverlay(animated: true)
+        novaHideCallTopOverlay(animated: true)
+    }
+
+    private func novaHideCallTopOverlay(animated: Bool) {
+        topOverlayPresenter.dismissTopOverlay(animated: animated)
         isCallTopOverlayShown = false
         novaTopOverlayConversationID = nil
     }
@@ -396,13 +404,13 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
     }
 
     /// Altes Blatt weg, danach den Anruf, der dann noch Priorität hat und läuft.
-    /// Das Schließen ist nicht animiert, damit es das neue Blatt nicht noch einmal mitnimmt.
-    /// Der grüne Balken gehört zum alten Anruf und würde sonst stehen bleiben (`show` bricht ab, wenn er schon da ist).
+    /// Blatt und Balken ohne Animation, damit das Ausblenden des alten Balkens den neuen nicht wieder entfernt
+    /// und die Banner-Unterdrückung nicht auf einen noch fehlenden Balken zeigt.
     private func novaReplaceStaleCall(animated: Bool) {
         guard novaPendingReplaceAnimated == nil, !novaIsReplacingStaleCall else { return }
         novaIsReplacingStaleCall = true
         novaPendingReplaceAnimated = animated
-        hideCallTopOverlay()
+        novaHideCallTopOverlay(animated: false)
         dismissActiveCall(animated: false) { [weak self] in
             self?.novaFinishReplace()
         }
@@ -418,7 +426,8 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         guard let conversation = novaPriorityCallStillRunning(),
               let channel = conversation.voiceChannel
         else { return }
-        showCallTopOverlay(for: conversation)
+        novaShowCallTopOverlay(for: conversation, animated: false)
+        mainWindow.layoutIfNeeded()
         presentActiveCall(for: channel, animated: animated)
     }
 
@@ -463,11 +472,32 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
 extension ActiveCallRouter: NovaVisibleCallUISource {
 
     func novaIsCallUIVisible(forConversation remoteIdentifier: UUID) -> Bool {
-        if isCallUIActuallyPresented(),
-           novaPresentedCallConversation()?.remoteIdentifier == remoteIdentifier {
+        if novaSheetIsOnScreen(for: remoteIdentifier) {
             return true
         }
-        return isCallTopOverlayShown && novaTopOverlayConversationID == remoteIdentifier
+        return novaBarIsOnScreen(for: remoteIdentifier)
+    }
+
+    private func novaSheetIsOnScreen(for remoteIdentifier: UUID) -> Bool {
+        guard let presented = presentedActiveCallViewController else { return false }
+        return NovaCallUIVisibility.isSheetOnScreen(
+            matchesConversation: isCallUIActuallyPresented()
+                && novaPresentedCallConversation()?.remoteIdentifier == remoteIdentifier,
+            viewInWindow: presented.viewIfLoaded?.window != nil,
+            isBeingDismissed: presented.isBeingDismissed
+        )
+    }
+
+    private func novaBarIsOnScreen(for remoteIdentifier: UUID) -> Bool {
+        guard novaTopOverlayConversationID == remoteIdentifier,
+              let client = mainWindow.rootViewController as? ZClientViewController
+        else { return false }
+        return NovaCallUIVisibility.isBarOnScreen(
+            matchesConversation: true,
+            viewInWindow: client.novaTopOverlayViewInWindow,
+            height: client.novaTopOverlayHeight,
+            isBeingDismissed: client.novaTopOverlayIsBeingDismissed
+        )
     }
 }
 
