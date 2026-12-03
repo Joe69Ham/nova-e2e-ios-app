@@ -1,0 +1,2 @@
+# Nova Design-D-Referenzen: normale Dateien, kein LFS (Joe 04.12., LFS-Kontingent voll)
+*.png -filter -diff -merge binary
