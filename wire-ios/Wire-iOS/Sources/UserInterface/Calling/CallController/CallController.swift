@@ -262,7 +262,7 @@ extension CallController: WireCallCenterCallStateObserver {
             guard reason != .answeredElsewhere else { return }
             kind = .ended(duration: talkStart.map { Date().timeIntervalSince($0) })
         } else if novaEndTracker.isMissed(conversationID: id, reason: reason) {
-            // Nur wirklich verpasst: es klingelte, die Anruf-UI hätte es gezeigt (nicht stumm, nicht CallKit),
+            // Nur wirklich verpasst: es klingelte, die Anruf-UI hätte es gezeigt (nicht stumm; CallKit zählt als Klingeln),
             // nicht selbst abgelehnt, nicht anderswo angenommen. Gilt auch, wenn vorher `.mediaStopped` kam.
             novaEndTracker.clear(id)
             kind = .missed(at: Date())
@@ -274,11 +274,11 @@ extension CallController: WireCallCenterCallStateObserver {
         novaPresentEndScreen(conversation: conversation, user: user, kind: kind, attempt: 0)
     }
 
-    /// Dieselben Regeln wie beim Zeigen des Klingel-Blatts: nicht stumm, und dieser Account zeigt
-    /// die Anruf-UI (nicht CallKit).
+    /// Hat dieser Account für den Anruf geklingelt? Nicht stumm (wie beim Klingel-Blatt).
+    /// CallKit zählt ausdrücklich als Klingeln (echte iPhones klingeln über CallKit), sonst gäbe es
+    /// auf Geräten nie „Verpasst“ (links 03.12., Regel 7: keine unbeauftragte Verhaltensänderung).
     private func novaAccountShowsInAppRing(for conversation: ZMConversation) -> Bool {
-        guard let style = SessionManager.shared?.callNotificationStyle, style != .callKit else { return false }
-        return conversation.mutedMessageTypesIncludingAvailability == .none
+        conversation.mutedMessageTypesIncludingAvailability == .none
     }
 
     /// Automatisch beendeter Altanruf (Build 33). Die Menge bleibt gesetzt, bis ein neuer Anruf in derselben
