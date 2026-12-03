@@ -16,5 +16,5 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
-WIRE_SHORT_VERSION = 4.29.1 // Nova E2E: muss die Wire-Basisversion bleiben – Daten-Migrationen sind an Wire-Versionen gebunden (siehe AppVersionMigrationService)
+WIRE_SHORT_VERSION = 4.29.2 // Nova E2E: nie unter 4.26.0 (höchste Wire-Migration), sonst Absturz; 4.29.2 = nur TestFlight Build 35 (Joe 04.12.). Muss ≥ Wire-Basisversion bleiben – Daten-Migrationen sind an Wire-Versionen gebunden (siehe AppVersionMigrationService)
 MAJOR_VERSION = 4
