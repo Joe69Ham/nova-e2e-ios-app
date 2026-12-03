@@ -827,6 +827,9 @@ extension WireCallCenterV3 {
                 "nova call routing: ending stale unconnected call in \(otherID.safeForLoggingDescription) "
                     + "(state=\(snapshot.callState), age=\(Int(now.timeIntervalSince(createdAt)))s)"
             )
+            // Vor reject/close merken: die folgende End-Meldung (auch eine synchrone von AVS) darf
+            // keinen Endbildschirm über den neuen Anruf legen.
+            novaStaleEndedCallIDs.insert(otherID)
             if case .incoming = snapshot.callState {
                 rejectCall(conversationId: otherID)
             } else {

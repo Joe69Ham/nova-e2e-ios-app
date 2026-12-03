@@ -577,6 +577,41 @@ final class WireCallCenterV3Tests: MessagingTest {
             sut.callState(conversationId: groupConversationID),
             .incoming(isVideo: false, shouldRing: false, degraded: false)
         )
+        // Endbildschirm nur für den automatisch beendeten Altanruf unterdrücken, nicht für den neuen Anruf.
+        XCTAssertTrue(sut.novaShouldSuppressCallEndScreen(for: oneOnOneConversationID))
+        XCTAssertFalse(sut.novaShouldSuppressCallEndScreen(for: groupConversationID))
+    }
+
+    func testThatAStaleIncomingOneOnOneCallSuppressesTheEndScreen() {
+        // given: eingehender 1:1-Anruf, seit 2 Minuten nie verbunden
+        sut.handleIncomingCall(
+            conversationId: oneOnOneConversationID.serialized,
+            messageTime: Date().addingTimeInterval(-120),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: true,
+            conversationType: .oneToOne
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+        sut.novaCallCreatedAt[oneOnOneConversationID] = Date().addingTimeInterval(-120)
+
+        // when: neuer Anruf
+        sut.handleIncomingCall(
+            conversationId: groupConversationID.serialized,
+            messageTime: Date(),
+            userId: otherUserID.serialized,
+            clientId: otherUserClientID,
+            isVideoCall: false,
+            shouldRing: true,
+            conversationType: .group
+        )
+        XCTAssert(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+
+        // then: alter Anruf abgelehnt und für den Endbildschirm markiert
+        XCTAssertTrue(mockAVSWrapper.didCallRejectCall)
+        XCTAssertTrue(sut.novaShouldSuppressCallEndScreen(for: oneOnOneConversationID))
+        XCTAssertFalse(sut.novaShouldSuppressCallEndScreen(for: groupConversationID))
     }
 
     func testThatAJoinableGroupCallIsNotRejectedWhenANewCallComesIn() {
