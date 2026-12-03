@@ -722,19 +722,6 @@ final class ZClientViewController: UIViewController {
         await mainCoordinator.showConversationList(conversationFilter: currentFilter)
     }
 
-    /// Für die Banner-Unterdrückung: der Balken liegt wirklich im Fenster und ist nicht zusammengeklappt.
-    var novaTopOverlayViewInWindow: Bool {
-        topOverlayViewController?.viewIfLoaded?.window != nil
-    }
-
-    var novaTopOverlayHeight: Double {
-        Double(topOverlayViewController?.viewIfLoaded?.bounds.height ?? 0)
-    }
-
-    var novaTopOverlayIsBeingDismissed: Bool {
-        topOverlayViewController?.isBeingDismissed ?? false
-    }
-
     func setTopOverlay(to viewController: UIViewController?, animated: Bool = true) {
         topOverlayViewController?.willMove(toParent: nil)
 

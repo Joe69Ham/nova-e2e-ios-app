@@ -45,6 +45,9 @@ protocol ActiveCallRouterProtocol: AnyObject {
     )
     func dismissSecurityDegradedAlertIfNeeded()
     func presentUnsupportedVersionAlert()
+    /// Identität des sichtbaren Rückkehrbalkens. Ein Dismiss-Abschluss entfernt nur diesen.
+    var novaTopOverlayIdentity: ObjectIdentifier? { get }
+    func novaHideTopOverlay(ifIdentity token: ObjectIdentifier?)
 }
 
 // MARK: - CallQualityRouterProtocol
@@ -88,6 +91,7 @@ final class ActiveCallRouter<TopOverlayPresenter>
     private var isCallQualityShown = false
     private var isCallTopOverlayShown = false
     private var novaTopOverlayConversationID: UUID?
+    private weak var novaTopOverlayController: UIViewController?
     private(set) var scheduledPostCallAction: PostCallAction?
     private(set) weak var presentedDegradedAlert: UIAlertController?
     private weak var presentedActiveCallViewController: UIViewController?
@@ -142,6 +146,7 @@ final class ActiveCallRouter<TopOverlayPresenter>
         presentedActiveCallViewController = nil
         isCallTopOverlayShown = false
         novaTopOverlayConversationID = nil
+        novaTopOverlayController = nil
     }
 }
 
@@ -224,7 +229,7 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         guard !novaDismissInFlight else { return }
         guard let presented = presentedActiveCallViewController else {
             completion?()
-            novaRunPendingReplaceIfNeeded()
+            novaReconcileAfterDismiss()
             return
         }
 
@@ -243,7 +248,7 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
                 completion?()
             }
             scheduledPostCallAction = nil
-            novaRunPendingReplaceIfNeeded()
+            novaReconcileAfterDismiss()
         }
     }
 
@@ -262,12 +267,18 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
     }
 
     private func novaShowCallTopOverlay(for conversation: ZMConversation, animated: Bool) {
-        guard !isCallTopOverlayShown else { return }
+        if isCallTopOverlayShown {
+            if novaTopOverlayConversationID == conversation.remoteIdentifier {
+                return
+            }
+            novaHideCallTopOverlay(animated: false)
+        }
         let callTopOverlayController = CallTopOverlayController(conversation: conversation, userSession: userSession)
         callTopOverlayController.delegate = self
         topOverlayPresenter.presentTopOverlay(callTopOverlayController, animated: animated)
         isCallTopOverlayShown = true
         novaTopOverlayConversationID = conversation.remoteIdentifier
+        novaTopOverlayController = callTopOverlayController
     }
 
     func hideCallTopOverlay() {
@@ -278,6 +289,17 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         topOverlayPresenter.dismissTopOverlay(animated: animated)
         isCallTopOverlayShown = false
         novaTopOverlayConversationID = nil
+        novaTopOverlayController = nil
+    }
+
+    var novaTopOverlayIdentity: ObjectIdentifier? {
+        novaTopOverlayController.map(ObjectIdentifier.init)
+    }
+
+    func novaHideTopOverlay(ifIdentity token: ObjectIdentifier?) {
+        guard let token, let current = novaTopOverlayController else { return }
+        guard ObjectIdentifier(current) == token else { return }
+        novaHideCallTopOverlay(animated: true)
     }
 
     // MARK: - Alerts
@@ -436,6 +458,12 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         novaFinishReplace()
     }
 
+    /// Nach jedem Dismiss den Prioritätsanruf neu lesen. Blatt und Balken folgen ihm.
+    private func novaReconcileAfterDismiss() {
+        novaRunPendingReplaceIfNeeded()
+        callController.novaReconcileSurfacesAfterDismiss()
+    }
+
     private func novaPriorityCallStillRunning() -> ZMConversation? {
         guard let conversation = (userSession as? CallConversationProvider)?.priorityCallConversation,
               let state = conversation.voiceChannel?.state
@@ -472,10 +500,15 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
 extension ActiveCallRouter: NovaVisibleCallUISource {
 
     func novaIsCallUIVisible(forConversation remoteIdentifier: UUID) -> Bool {
-        if novaSheetIsOnScreen(for: remoteIdentifier) {
-            return true
-        }
-        return novaBarIsOnScreen(for: remoteIdentifier)
+        let transition = novaDismissInFlight
+            || isPresentingActiveCall
+            || presentedActiveCallViewController?.isBeingPresented == true
+            || presentedActiveCallViewController?.isBeingDismissed == true
+        return NovaCallUIVisibility.suppressesIncomingNotification(
+            ringSheetPresented: novaSheetIsOnScreen(for: remoteIdentifier),
+            appIsForeground: UIApplication.shared.applicationState == .active,
+            transitionInProgress: transition
+        )
     }
 
     private func novaSheetIsOnScreen(for remoteIdentifier: UUID) -> Bool {
@@ -488,17 +521,6 @@ extension ActiveCallRouter: NovaVisibleCallUISource {
         )
     }
 
-    private func novaBarIsOnScreen(for remoteIdentifier: UUID) -> Bool {
-        guard novaTopOverlayConversationID == remoteIdentifier,
-              let client = mainWindow.rootViewController as? ZClientViewController
-        else { return false }
-        return NovaCallUIVisibility.isBarOnScreen(
-            matchesConversation: true,
-            viewInWindow: client.novaTopOverlayViewInWindow,
-            height: client.novaTopOverlayHeight,
-            isBeingDismissed: client.novaTopOverlayIsBeingDismissed
-        )
-    }
 }
 
 // MARK: - CallQualityRouterProtocol

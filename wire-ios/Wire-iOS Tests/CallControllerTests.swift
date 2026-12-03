@@ -223,6 +223,10 @@ final class ActiveCallRouterProtocolMock: ActiveCallRouterProtocol {
         hideCallTopOverlayIsCalled = true
     }
 
+    var novaTopOverlayIdentity: ObjectIdentifier? { nil }
+
+    func novaHideTopOverlay(ifIdentity token: ObjectIdentifier?) {}
+
     var expectedEndedAlertChoice: AlertChoice?
     var presentEndingSecurityDegradedAlertIsCalled = false
     func presentEndingSecurityDegradedAlert(

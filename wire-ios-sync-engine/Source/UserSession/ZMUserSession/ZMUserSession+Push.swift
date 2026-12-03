@@ -23,8 +23,8 @@ import WireLogging
 import WireRequestStrategy
 import WireTransport
 
-/// Beantwortet, ob die Anruf-UI (Blatt oder Balken) genau dieser Unterhaltung
-/// in diesem Account gerade sichtbar ist.
+/// Beantwortet, ob das Klingel-Blatt genau dieser Unterhaltung präsentiert ist.
+/// Der Balken allein zählt nicht. Während eines Übergangs ist die Antwort falsch.
 public protocol NovaVisibleCallUISource: AnyObject {
     func novaIsCallUIVisible(forConversation remoteIdentifier: UUID) -> Bool
 }
@@ -173,9 +173,9 @@ extension ZMUserSession {
         // foreground notification responder exists on the UI context, so we
         // need to switch to that context
         managedObjectContext.perform {
-            // Nova E2E (Joe 02.12.): Banner nur unterdrücken, wenn die Anruf-UI genau dieser
-            // Unterhaltung in diesem Account sichtbar ist. Ein anderer Anruf im Zustand
-            // `.incoming`, dessen Blatt der Router nicht zeigt, behält Banner und Ton.
+            // Banner und Ton nur unterdrücken, wenn das Klingel-Blatt genau dieser
+            // Unterhaltung präsentiert ist, die App im Vordergrund ist und kein Übergang läuft.
+            // Der Balken allein reicht nicht. Während eines Übergangs bleibt die Mitteilung.
             if Self.novaIsIncomingCallCategory(categoryIdentifier),
                let conversation = userInfo.conversation(in: self.managedObjectContext),
                let remoteID = conversation.remoteIdentifier,

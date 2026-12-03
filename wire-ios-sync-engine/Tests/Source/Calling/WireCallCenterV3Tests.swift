@@ -3305,9 +3305,9 @@ extension WireCallCenterV3Tests {
         let now = Date(timeIntervalSince1970: 1_000_000)
         let first = UUID()
         let second = UUID()
-        queue.enqueue(conversationID: first, at: now.addingTimeInterval(-10), now: now)
-        queue.enqueue(conversationID: second, at: now.addingTimeInterval(-4), now: now)
-        queue.enqueue(conversationID: first, at: now, now: now)
+        queue.enqueue(conversationID: first, startedAt: nil, at: now.addingTimeInterval(-10), now: now)
+        queue.enqueue(conversationID: second, startedAt: nil, at: now.addingTimeInterval(-4), now: now)
+        queue.enqueue(conversationID: first, startedAt: nil, at: now, now: now)
 
         XCTAssertEqual(queue.items.count, 2)
         XCTAssertEqual(queue.popFresh(now: now)?.conversationID, first)
@@ -3316,29 +3316,69 @@ extension WireCallCenterV3Tests {
 
         queue.enqueue(
             conversationID: first,
+            startedAt: nil,
             at: now.addingTimeInterval(-(NovaMissedCallQueue.maxAge + 1)),
             now: now
         )
         XCTAssertTrue(queue.items.isEmpty)
 
         let fresh = now.addingTimeInterval(-30)
-        queue.enqueue(conversationID: first, at: fresh, now: now)
+        queue.enqueue(conversationID: first, startedAt: nil, at: fresh, now: now)
         XCTAssertNil(queue.popFresh(now: fresh.addingTimeInterval(NovaMissedCallQueue.maxAge + 1)))
+    }
 
-        let covered = now
-        XCTAssertTrue(NovaMissedCallQueue.belongsToCoveredCall(
-            timestamp: covered.addingTimeInterval(-30),
-            coveredUntil: covered
-        ))
-        XCTAssertTrue(NovaMissedCallQueue.belongsToCoveredCall(
-            timestamp: covered.addingTimeInterval(NovaMissedCallQueue.sameCallSlack),
-            coveredUntil: covered
-        ))
-        XCTAssertFalse(NovaMissedCallQueue.belongsToCoveredCall(
-            timestamp: covered.addingTimeInterval(NovaMissedCallQueue.sameCallSlack + 1),
-            coveredUntil: covered
-        ))
-        XCTAssertFalse(NovaMissedCallQueue.belongsToCoveredCall(timestamp: covered, coveredUntil: nil))
+    func testMissedDedupIsPerCallInstanceNotATimeWindow() {
+        var dedup = NovaMissedDedup()
+        let conversation = UUID()
+        let first = Date(timeIntervalSince1970: 10)
+        let second = first.addingTimeInterval(2)
+        dedup.noteInstance(conversationID: conversation, startedAt: first)
+        dedup.cover(conversationID: conversation, startedAt: first)
+
+        XCTAssertTrue(dedup.isDuplicate(conversationID: conversation, startedAt: first))
+        XCTAssertTrue(dedup.isDuplicate(conversationID: conversation, startedAt: nil))
+
+        dedup.noteInstance(conversationID: conversation, startedAt: second)
+        XCTAssertFalse(dedup.isDuplicate(conversationID: conversation, startedAt: second))
+        XCTAssertFalse(dedup.isDuplicate(conversationID: conversation, startedAt: nil))
+    }
+
+    func testBlockedMissedEntryStaysUntilItExpires() {
+        XCTAssertTrue(NovaMissedCallQueue.keepsEntryWhenBlockedByRunningCall())
+
+        var queue = NovaMissedCallQueue()
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        let conversation = UUID()
+        let started = now.addingTimeInterval(-20)
+        let other = started.addingTimeInterval(3)
+        queue.enqueue(conversationID: conversation, startedAt: started, at: started, now: now)
+        queue.enqueue(conversationID: conversation, startedAt: other, at: other, now: now)
+        // Blockierter Versuch entfernt nichts: beide Instanzen bleiben, die ältere zuerst.
+        XCTAssertEqual(queue.peekFresh(now: now)?.startedAt, started)
+        XCTAssertEqual(queue.items.count, 2)
+
+        let afterExpiry = started.addingTimeInterval(NovaMissedCallQueue.maxAge + 1)
+        XCTAssertEqual(queue.peekFresh(now: afterExpiry)?.startedAt, other)
+        XCTAssertNil(queue.peekFresh(now: other.addingTimeInterval(NovaMissedCallQueue.maxAge + 1)))
+    }
+
+    func testProvisionalEndScreenIsRevokedWhenAnsweredElsewhereArrives() {
+        var screen = NovaProvisionalEndScreen()
+        let conversation = UUID()
+        let ticket = screen.schedule(conversationID: conversation)
+        XCTAssertTrue(screen.isStillScheduled(ticket))
+        XCTAssertTrue(screen.hasPending)
+
+        screen.revoke(conversationID: conversation)
+        XCTAssertFalse(screen.isStillScheduled(ticket))
+        XCTAssertFalse(screen.hasPending)
+
+        let later = screen.schedule(conversationID: conversation)
+        XCTAssertTrue(screen.isStillScheduled(later))
+        XCTAssertFalse(screen.isStillScheduled(ticket))
+        screen.abandon(later)
+        XCTAssertFalse(screen.hasPending)
+        XCTAssertTrue(screen.isStillScheduled(later))
     }
 
     func testNetworkQualityStaysVisibleWhenNameLabelsAreCovered() {
@@ -3365,24 +3405,6 @@ extension WireCallCenterV3Tests {
     }
 
     func testCallUIVisibilityRequiresTheSurfaceOnScreen() {
-        XCTAssertFalse(NovaCallUIVisibility.isBarOnScreen(
-            matchesConversation: true,
-            viewInWindow: true,
-            height: 0,
-            isBeingDismissed: false
-        ))
-        XCTAssertTrue(NovaCallUIVisibility.isBarOnScreen(
-            matchesConversation: true,
-            viewInWindow: true,
-            height: 44,
-            isBeingDismissed: false
-        ))
-        XCTAssertFalse(NovaCallUIVisibility.isBarOnScreen(
-            matchesConversation: true,
-            viewInWindow: true,
-            height: 44,
-            isBeingDismissed: true
-        ))
         XCTAssertFalse(NovaCallUIVisibility.isSheetOnScreen(
             matchesConversation: false,
             viewInWindow: true,
@@ -3392,6 +3414,34 @@ extension WireCallCenterV3Tests {
             matchesConversation: true,
             viewInWindow: true,
             isBeingDismissed: false
+        ))
+        XCTAssertFalse(NovaCallUIVisibility.isSheetOnScreen(
+            matchesConversation: true,
+            viewInWindow: true,
+            isBeingDismissed: true
+        ))
+    }
+
+    func testIncomingNotificationIsSuppressedOnlyForThePresentedRingSheet() {
+        XCTAssertTrue(NovaCallUIVisibility.suppressesIncomingNotification(
+            ringSheetPresented: true,
+            appIsForeground: true,
+            transitionInProgress: false
+        ))
+        XCTAssertFalse(NovaCallUIVisibility.suppressesIncomingNotification(
+            ringSheetPresented: false,
+            appIsForeground: true,
+            transitionInProgress: false
+        ))
+        XCTAssertFalse(NovaCallUIVisibility.suppressesIncomingNotification(
+            ringSheetPresented: true,
+            appIsForeground: false,
+            transitionInProgress: false
+        ))
+        XCTAssertFalse(NovaCallUIVisibility.suppressesIncomingNotification(
+            ringSheetPresented: true,
+            appIsForeground: true,
+            transitionInProgress: true
         ))
     }
 

@@ -28,6 +28,8 @@ public struct NovaCallEndTracker: Equatable {
         public var accountShowedRing = false
         public var answered = false
         public var declined = false
+        /// Startzeit dieser Anrufinstanz. Ein späteres Ereignis ohne Zeit löscht sie nicht.
+        public var startedAt: Date?
 
         public init() {}
     }
@@ -42,9 +44,13 @@ public struct NovaCallEndTracker: Equatable {
         state: CallState,
         previous: CallState?,
         conversationID: UUID,
-        accountShowsInAppRing: Bool
+        accountShowsInAppRing: Bool,
+        startedAt: Date? = nil
     ) {
         var facts = factsByConversation[conversationID] ?? Facts()
+        if let startedAt {
+            facts.startedAt = startedAt
+        }
         if case .incoming(_, true, _) = state {
             facts.rang = true
             if accountShowsInAppRing {
@@ -84,6 +90,10 @@ public struct NovaCallEndTracker: Equatable {
 
     public mutating func clear(_ conversationID: UUID) {
         factsByConversation[conversationID] = nil
+    }
+
+    public func startedAt(for conversationID: UUID) -> Date? {
+        factsByConversation[conversationID]?.startedAt
     }
 
     /// AVS-`missed` ohne vorherige Zustände darf „Verpasst“ auslösen.
@@ -135,16 +145,54 @@ public enum NovaCallInstance {
     }
 }
 
-/// Verpasste Anrufe, die erst beim nächsten Aktivwerden gezeigt werden. Pro Unterhaltung ein Eintrag,
-/// damit ein zweiter Anruf den ersten nicht überschreibt. Zu alte Einträge fallen weg.
+/// Zustandsende und AVS-`missed` derselben Anrufinstanz sind ein Anruf.
+/// Eine andere Startzeit ist ein eigener Anruf, auch wenn sie kurz danach liegt.
+public struct NovaMissedDedup: Equatable {
+
+    private var coveredStartedAt: [UUID: Set<Date>] = [:]
+    /// Nach der Einordnung, bis eine neuere Instanz anfängt.
+    /// Ein AVS-`missed` ohne eigene Startzeit ist dann das Echo, kein zweiter Anruf.
+    private var echoOfLatestCover: Set<UUID> = []
+
+    public init() {}
+
+    public mutating func noteInstance(conversationID: UUID, startedAt: Date) {
+        let alreadyCovered = coveredStartedAt[conversationID]?.contains(startedAt) == true
+        if !alreadyCovered {
+            echoOfLatestCover.remove(conversationID)
+        }
+    }
+
+    public mutating func cover(conversationID: UUID, startedAt: Date?) {
+        if let startedAt {
+            var dates = coveredStartedAt[conversationID] ?? []
+            dates.insert(startedAt)
+            coveredStartedAt[conversationID] = dates
+        }
+        echoOfLatestCover.insert(conversationID)
+    }
+
+    public func isDuplicate(conversationID: UUID, startedAt: Date?) -> Bool {
+        if let startedAt {
+            return coveredStartedAt[conversationID]?.contains(startedAt) == true
+        }
+        return echoOfLatestCover.contains(conversationID)
+    }
+}
+
+/// Verpasste Anrufe, die erst beim nächsten freien Zeitpunkt gezeigt werden.
+/// Pro Anrufinstanz ein Eintrag. Eine zweite Instanz überschreibt die erste nicht.
+/// Zu alte Einträge fallen weg. Ein blockierter Versuch entfernt nichts.
 public struct NovaMissedCallQueue: Equatable {
 
     public struct Item: Equatable {
         public var conversationID: UUID
+        public var startedAt: Date?
         public var at: Date
 
-        public init(conversationID: UUID, at: Date) {
+        public init(conversationID: UUID, startedAt: Date?, at: Date) {
             self.conversationID = conversationID
+            self.startedAt = startedAt
             self.at = at
         }
     }
@@ -152,26 +200,21 @@ public struct NovaMissedCallQueue: Equatable {
     /// Volle „Verpasst“-Anzeige nur, solange der Anruf noch frisch ist.
     public static let maxAge: TimeInterval = 15 * 60
 
-    /// Zustands-Ende und AVS-`missed` desselben Anrufs. Ein späteres Ereignis liegt dahinter.
-    public static let sameCallSlack: TimeInterval = 5
-
-    /// `coveredUntil` ist der Zeitpunkt, zu dem diese Unterhaltung zuletzt eingeordnet wurde.
-    /// Ein Ereignis davor oder knapp danach ist derselbe Anruf, kein zweiter Bildschirm.
-    public static func belongsToCoveredCall(timestamp: Date, coveredUntil: Date?) -> Bool {
-        guard let coveredUntil else { return false }
-        return timestamp.timeIntervalSince(coveredUntil) <= sameCallSlack
-    }
+    /// Ein laufender Anruf blockiert die Anzeige. Der Eintrag bleibt bis zum nächsten
+    /// freien Zeitpunkt oder bis zum Ablauf.
+    public static func keepsEntryWhenBlockedByRunningCall() -> Bool { true }
 
     public private(set) var items: [Item] = []
 
     public init() {}
 
-    public mutating func enqueue(conversationID: UUID, at: Date, now: Date) {
+    public mutating func enqueue(conversationID: UUID, startedAt: Date?, at: Date, now: Date) {
         prune(now: now)
         guard now.timeIntervalSince(at) <= Self.maxAge else { return }
-        // Dieselbe Unterhaltung wartet schon: der erste Eintrag bleibt (nicht überschreiben).
-        guard !items.contains(where: { $0.conversationID == conversationID }) else { return }
-        items.append(Item(conversationID: conversationID, at: at))
+        guard !items.contains(where: {
+            $0.conversationID == conversationID && $0.startedAt == startedAt
+        }) else { return }
+        items.append(Item(conversationID: conversationID, startedAt: startedAt, at: at))
     }
 
     public mutating func prune(now: Date) {
@@ -195,6 +238,54 @@ public struct NovaMissedCallQueue: Equatable {
     public mutating func remove(conversationID: UUID) {
         items.removeAll { $0.conversationID == conversationID }
     }
+
+    public mutating func remove(conversationID: UUID, startedAt: Date?) {
+        items.removeAll { $0.conversationID == conversationID && $0.startedAt == startedAt }
+    }
+}
+
+/// Endbildschirm, der bei `.mediaStopped` eingeplant wurde.
+/// `.terminating(.answeredElsewhere)` widerruft ihn, bevor oder während er erscheint.
+public struct NovaProvisionalEndScreen: Equatable {
+
+    public struct Ticket: Equatable {
+        public var conversationID: UUID
+        public var generation: Int
+
+        public init(conversationID: UUID, generation: Int) {
+            self.conversationID = conversationID
+            self.generation = generation
+        }
+    }
+
+    private var generation: [UUID: Int] = [:]
+    private var pending: [UUID: Int] = [:]
+
+    public init() {}
+
+    public var hasPending: Bool { !pending.isEmpty }
+
+    public mutating func schedule(conversationID: UUID) -> Ticket {
+        let next = (generation[conversationID] ?? 0) + 1
+        generation[conversationID] = next
+        pending[conversationID] = next
+        return Ticket(conversationID: conversationID, generation: next)
+    }
+
+    public mutating func revoke(conversationID: UUID) {
+        generation[conversationID] = (generation[conversationID] ?? 0) + 1
+        pending.removeValue(forKey: conversationID)
+    }
+
+    public mutating func abandon(_ ticket: Ticket) {
+        if pending[ticket.conversationID] == ticket.generation {
+            pending.removeValue(forKey: ticket.conversationID)
+        }
+    }
+
+    public func isStillScheduled(_ ticket: Ticket) -> Bool {
+        generation[ticket.conversationID] == ticket.generation
+    }
 }
 
 /// Namensschilder folgen `isCovered`. Die Warnung vor schlechter Verbindung nicht, wenn die Bedienelemente
@@ -212,7 +303,8 @@ public enum NovaCallGridVisibility {
     }
 }
 
-/// Banner und Ton erst unterdrücken, wenn Blatt oder Balken dieses Anrufs wirklich im Fenster liegen.
+/// Banner und Ton nur unterdrücken, wenn das Klingel-Blatt dieser Unterhaltung präsentiert ist,
+/// die App im Vordergrund ist und kein Übergang läuft. Der Balken allein reicht nicht.
 public enum NovaCallUIVisibility {
 
     public static func isSheetOnScreen(
@@ -223,12 +315,11 @@ public enum NovaCallUIVisibility {
         matchesConversation && viewInWindow && !isBeingDismissed
     }
 
-    public static func isBarOnScreen(
-        matchesConversation: Bool,
-        viewInWindow: Bool,
-        height: Double,
-        isBeingDismissed: Bool
+    public static func suppressesIncomingNotification(
+        ringSheetPresented: Bool,
+        appIsForeground: Bool,
+        transitionInProgress: Bool
     ) -> Bool {
-        matchesConversation && viewInWindow && height > 1 && !isBeingDismissed
+        ringSheetPresented && appIsForeground && !transitionInProgress
     }
 }
