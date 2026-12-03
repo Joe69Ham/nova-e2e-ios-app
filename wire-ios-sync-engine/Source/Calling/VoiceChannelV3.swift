@@ -235,14 +235,11 @@ extension VoiceChannelV3: CallActions {
             return false
         }
 
-        // CallKit-Annehmen läuft wieder über den Upstream-Weg. Die Bindung
-        // „CallKit-UUID → Anrufinstanz“ ist Upstream-Verhalten und wird hier nicht geändert.
-        // Die App hat vorher geprüft, dass noch genau dieser Anruf wartet.
-        // Kennt CallKit den Anruf nicht, direkt annehmen: das startet keinen neuen Anruf.
-        if userSession.callNotificationStyle == .callKit,
-           let manager = userSession.callKitManager as? CallKitManager,
-           manager.callRegister.lookupCall(by: conversation) != nil {
-            manager.requestAnswerCall(in: conversation, video: video)
+        // CallKit-Geräte: nach der Instanzprüfung genau der Upstream-Weg (`requestJoinCall`, wie
+        // `join(video:userSession:)`). Er prüft selbst, ob CallKit den eingehenden Systemanruf schon kennt
+        // (links 03.12., Codex R5 HOCH). Die Bindung „CallKit-UUID → Anrufinstanz“ bleibt Upstream-Verhalten.
+        if userSession.callNotificationStyle == .callKit {
+            userSession.callKitManager?.requestJoinCall(in: conversation, video: video)
             return true
         }
 
