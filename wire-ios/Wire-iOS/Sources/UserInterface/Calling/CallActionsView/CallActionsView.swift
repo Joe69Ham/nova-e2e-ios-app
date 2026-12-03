@@ -222,12 +222,21 @@ final class CallActionsView: UIView {
         acceptCallButton.isHidden = !canAcceptCall
         messageButton.isHidden = !canAcceptCall
         // Variante D: mit 5 Knöpfen kompakt (iPhone 64 pt, iPad 76 pt), sonst 72/84 pt.
+        // Ab 375 pt bleibt das so. Darunter schrumpft nur der Abstand, dann die Breite, bis die Reihe passt.
         let isPad = UIDevice.current.userInterfaceIdiom == .pad
         let visibleCount = topStackView.arrangedSubviews.filter { !$0.isHidden }.count
         let narrow = UIScreen.main.bounds.width < 360 // iPhone SE/mini, schmaler Split-View (Grok HOCH 3)
-        let buttonWidth: CGFloat = (visibleCount >= 5 || narrow) ? (isPad ? 76 : 64) : (isPad ? 84 : 72)
-        topStackView.spacing = narrow ? 10 : 18
-        allButtons.compactMap { $0 as? IconLabelButton }.forEach { $0.updateButtonWidth(width: buttonWidth) }
+        let preferredWidth: CGFloat = (visibleCount >= 5 || narrow) ? (isPad ? 76 : 64) : (isPad ? 84 : 72)
+        let preferredSpacing: CGFloat = narrow ? 10 : 18
+        let fit = NovaCallButtonRow.resolved(
+            visibleCount: visibleCount,
+            preferredWidth: preferredWidth,
+            preferredSpacing: preferredSpacing,
+            containerWidth: UIScreen.main.bounds.width,
+            horizontalInset: 16
+        )
+        topStackView.spacing = fit.spacing
+        allButtons.compactMap { $0 as? IconLabelButton }.forEach { $0.updateButtonWidth(width: fit.width) }
     }
 
     private var layoutSize: LayoutSize {

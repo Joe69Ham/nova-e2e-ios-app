@@ -98,6 +98,7 @@ final class CallingActionsView: UIView {
 
     private var largeButtonsPortraitConstraints: [NSLayoutConstraint] = []
     private var largeButtonsLandscapeConstraints: [NSLayoutConstraint] = []
+    private var topStackHeightConstraint: NSLayoutConstraint?
 
     var isIncomingCall: Bool = false {
         didSet {
@@ -118,6 +119,9 @@ final class CallingActionsView: UIView {
                 removeIncomingCallControllButtons()
                 verticalStackView.layoutMargins = UIEdgeInsets(top: 7, left: 0, bottom: 0, right: 0)
             }
+            // Eingehend: Kreis 72 + Abstand 8 + Beschriftung 16 = 96. Die Leiste wächst mit, statt 85 zu erzwingen.
+            // Verbunden bleibt bei 85, damit sich auf normalen iPhones nichts verschiebt.
+            novaApplyTopStackHeight(incoming: isIncomingCall)
             setNeedsDisplay()
         }
     }
@@ -187,9 +191,27 @@ final class CallingActionsView: UIView {
             handleView.heightAnchor.constraint(equalToConstant: 5),
             handleView.widthAnchor.constraint(equalToConstant: 130),
             topStackView.leadingAnchor.constraint(equalTo: verticalStackView.leadingAnchor, constant: 14),
-            topStackView.trailingAnchor.constraint(equalTo: verticalStackView.trailingAnchor, constant: -14),
-            topStackView.heightAnchor.constraint(equalToConstant: 85).withPriority(.required)
+            topStackView.trailingAnchor.constraint(equalTo: verticalStackView.trailingAnchor, constant: -14)
         ])
+        novaApplyTopStackHeight(incoming: false)
+    }
+
+    /// Verbunden: feste 85 pt, wie bisher. Eingehend mindestens 85, damit 96 pt Inhalt nicht bricht.
+    private func novaApplyTopStackHeight(incoming: Bool) {
+        topStackHeightConstraint?.isActive = false
+        let constraint: NSLayoutConstraint
+        if incoming {
+            constraint = topStackView.heightAnchor.constraint(
+                greaterThanOrEqualToConstant: NovaCallingBarLayout.designedBarHeight
+            )
+        } else {
+            constraint = topStackView.heightAnchor.constraint(
+                equalToConstant: NovaCallingBarLayout.designedBarHeight
+            )
+        }
+        constraint.priority = .required
+        constraint.isActive = true
+        topStackHeightConstraint = constraint
     }
 
     private func setupContentViewer() {
