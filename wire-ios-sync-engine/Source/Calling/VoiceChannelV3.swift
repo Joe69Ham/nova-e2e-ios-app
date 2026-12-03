@@ -266,6 +266,17 @@ extension VoiceChannelV3: CallActions {
         // (`shouldRing == false` bzw. `.terminating` → `reportCallEnded`).
         leave()
 
+        // Codex R6 HOCH (links 03.12.): `rejectCall` veröffentlicht die Änderung auf `shouldRing: false` nicht
+        // selbst. Damit die Systemoberfläche nicht weiterklingelt, beenden wir sie hier sofort und gezielt,
+        // wie Upstream es bei `shouldRing == false` tut. Durch die Instanzprüfung oben gehört der
+        // registrierte CallKit-Anruf dieser Unterhaltung zu genau diesem Anruf. `reportCallEnded` ist
+        // idempotent: Ist er schon abgemeldet, passiert nichts.
+        if userSession.callNotificationStyle == .callKit,
+           let conversation,
+           let manager = userSession.callKitManager as? CallKitManager {
+            manager.reportCallEnded(in: conversation, atTime: Date(), reason: .unanswered)
+        }
+
         let afterCreatedAt = userSession.callCenter?.novaCreatedAt(for: conversationId)
         let stillWaiting = NovaAcceptGate.isStillWaitingToAccept(
             state: state,
