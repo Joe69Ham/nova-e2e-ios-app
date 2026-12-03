@@ -38,17 +38,37 @@ final class NovaCallEndedViewController: UIViewController {
     private let avatar = UserImageView(size: .big)
     private var closeTimer: Timer?
     private var isClosing = false
+    private var novaDismissFinished = false
+    private var novaDismissHandlers: [() -> Void] = []
     /// Nach dem Schließen, z. B. um den nächsten verpassten Anruf zu zeigen.
     var novaOnDismiss: (() -> Void)?
 
     var novaRemoteConversationID: UUID? { conversation.remoteIdentifier }
 
-    /// Der Router blendet dieses Blatt aus, um einen Anruf zu zeigen. Timer und Folgeaktion entfallen.
+    /// Der Router übernimmt das Schließen. Timer und Folgeaktion entfallen, das Blatt bleibt schließbar.
     func novaCancelFollowUp() {
         closeTimer?.invalidate()
         closeTimer = nil
         novaOnDismiss = nil
-        isClosing = true
+    }
+
+    /// Läuft, sobald dieses Blatt wirklich weg ist. Ist es das schon, sofort.
+    func novaAttachDismiss(_ handler: @escaping () -> Void) {
+        if novaDismissFinished {
+            handler()
+            return
+        }
+        novaDismissHandlers.append(handler)
+    }
+
+    /// Einziger Dismiss. Timer und Router hängen sich daran, statt selbst zu schließen.
+    func novaRequestDismissFromOwner(animated: Bool = true) {
+        close(reason: "router", animated: animated)
+    }
+
+    /// Ein neuer Anruf klingelt, auch über CallKit. Dieses Blatt geht sofort zu.
+    func novaCloseForIncomingRing() {
+        close(reason: "incomingRing")
     }
 
     /// Anderswo angenommen: genau diesen schon sichtbaren Endbildschirm schließen.
@@ -236,24 +256,37 @@ final class NovaCallEndedViewController: UIViewController {
         return String(format: "%02d:%02d", seconds / 60, seconds % 60)
     }
 
-    private func close(reason: String = "button", completion: (() -> Void)? = nil) {
-        // Grok MITTEL 8: Timer und Knopf schließen nur einmal; die Aktion (z. B. Zurückrufen) läuft sicher danach.
-        guard !isClosing else { return }
+    private func close(reason: String = "button", animated: Bool = true, completion: (() -> Void)? = nil) {
+        // Timer, Knopf und Router schließen nur einmal. Ein zweiter Aufruf hängt sich an denselben Abschluss.
+        if isClosing {
+            if let completion {
+                novaAttachDismiss(completion)
+            }
+            return
+        }
         isClosing = true
         closeTimer?.invalidate()
         closeTimer = nil
         WireLogger.calling.info("nova end screen: dismissed \(kindName) by \(reason)")
         let notify = novaOnDismiss
         novaOnDismiss = nil
-        guard presentingViewController != nil else {
+        let finish = { [weak self] in
             completion?()
             notify?()
+            self?.novaFinishDismissHandlers()
+        }
+        guard presentingViewController != nil else {
+            finish()
             return
         }
-        dismiss(animated: true) {
-            completion?()
-            notify?()
-        }
+        dismiss(animated: animated, completion: finish)
+    }
+
+    private func novaFinishDismissHandlers() {
+        novaDismissFinished = true
+        let handlers = novaDismissHandlers
+        novaDismissHandlers.removeAll()
+        handlers.forEach { $0() }
     }
 
     private func callBack() {
