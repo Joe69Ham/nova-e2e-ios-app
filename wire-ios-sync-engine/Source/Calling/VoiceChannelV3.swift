@@ -235,13 +235,14 @@ extension VoiceChannelV3: CallActions {
             return false
         }
 
+        // CallKit-Annehmen läuft wieder über den Upstream-Weg. Die Bindung
+        // „CallKit-UUID → Anrufinstanz“ ist Upstream-Verhalten und wird hier nicht geändert.
+        // Die App hat vorher geprüft, dass noch genau dieser Anruf wartet.
+        // Kennt CallKit den Anruf nicht, direkt annehmen: das startet keinen neuen Anruf.
         if userSession.callNotificationStyle == .callKit,
            let manager = userSession.callKitManager as? CallKitManager,
-           manager.requestAnswerIncomingOnly(
-               in: conversation,
-               video: video,
-               capturedCreatedAt: capturedCreatedAt ?? currentCreatedAt
-           ) {
+           manager.callRegister.lookupCall(by: conversation) != nil {
+            manager.requestAnswerCall(in: conversation, video: video)
             return true
         }
 
@@ -267,11 +268,8 @@ extension VoiceChannelV3: CallActions {
 
         if userSession.callNotificationStyle == .callKit,
            let manager = userSession.callKitManager as? CallKitManager,
-           manager.requestEndIfSameInstance(
-               in: conversation,
-               capturedCreatedAt: capturedCreatedAt ?? currentCreatedAt,
-               completion: nil
-           ) {
+           manager.callRegister.lookupCall(by: conversation) != nil {
+            manager.requestEndCall(in: conversation, completion: nil)
             return
         }
 
