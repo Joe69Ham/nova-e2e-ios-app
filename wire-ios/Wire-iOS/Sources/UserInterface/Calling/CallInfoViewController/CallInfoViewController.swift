@@ -67,6 +67,54 @@ extension CallInfoViewControllerInput {
     }
 }
 
+/// Joe 03.12.: Kreismitte bei 36 % der View-Höhe. Der Abstand zur Knopf-Karte hat Vorrang.
+enum NovaCirclePlacement {
+    static let centerFraction: CGFloat = 0.36
+    static let minimumGap: CGFloat = 16
+
+    /// 1:1-Audio, und 1:1-Video bis zum Verbinden. Gruppen und laufendes Video bleiben beim alten Stapel.
+    static func applies(to configuration: CallInfoViewControllerInput) -> Bool {
+        guard !configuration.allowPresentationModeUpdates else { return false }
+        if !configuration.isVideoCall { return true }
+        switch configuration.state {
+        case .ringingIncoming, .ringingOutgoing, .connecting:
+            return true
+        case .established, .reconnecting, .terminating, .none:
+            return false
+        }
+    }
+
+    /// Höhe des Abstandhalters über dem Kreis.
+    /// `accessoryHeight` schließt das obere und untere Polster um den Kreis ein, die Kreismitte liegt darin.
+    /// Passt 36 % nicht, ohne den Status in die Karte zu schieben, gewinnt `minimumBottomSpacer`.
+    static func topSpacerHeight(
+        viewHeight: CGFloat,
+        stackTop: CGFloat,
+        spacing: CGFloat,
+        accessoryHeight: CGFloat,
+        statusHeight: CGFloat,
+        cardHeight: CGFloat,
+        stackHeight: CGFloat,
+        minimumBottomSpacer: CGFloat = 0
+    ) -> CGFloat {
+        let wantedCenter = viewHeight * centerFraction
+        let wanted = wantedCenter - stackTop - spacing - accessoryHeight / 2
+        let gaps = spacing * 4
+        let maxSpacer = stackHeight - accessoryHeight - statusHeight - cardHeight - gaps - minimumBottomSpacer
+        return min(max(0, wanted), max(0, maxSpacer))
+    }
+}
+
+/// Erste Buchstaben des ersten und letzten Wortes, wenn vor dem Verbinden noch kein Benutzerobjekt da ist.
+enum NovaCallInitials {
+    static func from(name: String) -> String {
+        let words = name.split(whereSeparator: { $0.isWhitespace })
+        guard let first = words.first?.first else { return "" }
+        guard words.count > 1, let last = words.last?.first else { return String(first) }
+        return String([first, last])
+    }
+}
+
 final class CallInfoViewController: UIViewController, CallActionsViewDelegate, CallAccessoryViewControllerDelegate {
 
     static let stackSpacing: CGFloat = 16
@@ -89,10 +137,15 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
     private let statusViewController: CallStatusViewController
     private let accessoryViewController: CallAccessoryViewController
     private let actionsView = CallActionsView()
-    /// (Audio-Kreis, iPad-Block mittig) – zuletzt angeordnet.
-    private var arrangedForAudioHero: (hero: Bool, centered: Bool)?
+    /// (Audio-Kreis, iPad-Block mittig, Kreis fest bei 36 %) – zuletzt angeordnet.
+    private var arrangedForAudioHero: (hero: Bool, centered: Bool, pinned: Bool)?
     private var spacerBalance: NSLayoutConstraint?
     private var novaCenterBalance: NSLayoutConstraint?
+    /// Feste Höhe des oberen Abstandhalters, damit die Kreismitte bei 36 % der View liegt.
+    private lazy var novaTopHeight = topSpacer.heightAnchor.constraint(equalToConstant: 0)
+        .withPriority(UILayoutPriority(999))
+    private lazy var novaCardGap = bottomSpacer.heightAnchor
+        .constraint(greaterThanOrEqualToConstant: NovaCirclePlacement.minimumGap)
     private let novaVideoSpacer: UIView = {
         let spacer = UIView()
         spacer.isUserInteractionEnabled = false
@@ -159,6 +212,11 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
         updateArrangement()
     }
 
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        updatePinnedCircleSpacer()
+    }
+
     private func setupViews() {
         view.backgroundColor = .clear
         stackView.translatesAutoresizingMaskIntoConstraints = false
@@ -215,12 +273,15 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
     }
 
     private func updateAccessoryView() {
+        let designD = NovaCirclePlacement.applies(to: configuration)
         var isHidden = traitCollection.verticalSizeClass == .compact && !configuration.callState.isConnected
-        // Variante D · 1:1-Video: keine Zeile „Teilnehmer (2)“, Vollbild mit Name/Zeit/E2E oben links.
-        if configuration.isVideoCall, case let .participantsList(list) = configuration.accessoryType, list.count <= 2 {
+        // Laufendes 1:1-Video: keine Zeile „Teilnehmer (2)“, Name und Zeit oben links.
+        // Vor dem Verbinden gilt der Audio-Aufbau, der Kreis bleibt.
+        if !designD, configuration.isVideoCall,
+           case let .participantsList(list) = configuration.accessoryType, list.count <= 2 {
             isHidden = true
         }
-        statusViewController.applyNovaVideoStyle(configuration.isVideoCall)
+        statusViewController.applyNovaVideoStyle(configuration.isVideoCall && !designD)
 
         accessoryViewController.view.isHidden = isHidden
     }
@@ -237,14 +298,17 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
 
     private func updateArrangement() {
         let audioHero = !configuration.isVideoCall
-        // Variante D: auf dem iPad bilden Kreis, Name und Knöpfe einen Block in der senkrechten Mitte
-        // (Knöpfe direkt unter dem Namen, Ausgleich oben und unten gleich groß). iPhone unverändert.
-        let centered = audioHero && Self.novaCentersBlock(traitCollection)
-        if let arranged = arrangedForAudioHero, arranged.hero == audioHero, arranged.centered == centered { return }
-        arrangedForAudioHero = (audioHero, centered)
+        // Joe 03.12.: 1:1 nicht mehr zwischen Logo und Karte zentrieren. Kreis fest, Karte unten.
+        // Dasselbe vor dem Verbinden eines 1:1-Videoanrufs. Gruppen behalten den bisherigen Block.
+        let pinned = NovaCirclePlacement.applies(to: configuration)
+        let usesHeroStack = pinned || audioHero
+        let centered = audioHero && !pinned && Self.novaCentersBlock(traitCollection)
+        if let arranged = arrangedForAudioHero,
+           arranged.hero == audioHero, arranged.centered == centered, arranged.pinned == pinned { return }
+        arrangedForAudioHero = (audioHero, centered, pinned)
 
         stackView.arrangedSubviews.forEach { stackView.removeArrangedSubview($0) }
-        if audioHero {
+        if usesHeroStack {
             [topSpacer, bottomSpacer].forEach {
                 if $0.superview == nil { stackView.addSubview($0) }
             }
@@ -252,13 +316,13 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
             [topSpacer, bottomSpacer].forEach { $0.removeFromSuperview() }
         }
 
-        // Anruftest 02.12.: im 1:1-Video ohne Teilnehmerzeile nimmt dieser Abstandhalter den Platz,
+        // Anruftest 02.12.: im laufenden 1:1-Video ohne Teilnehmerzeile nimmt dieser Abstandhalter den Platz,
         // sonst dehnt sich der Status und „Ende-zu-Ende-verschlüsselt“ rutscht in die Bildmitte.
-        if audioHero { novaVideoSpacer.removeFromSuperview() }
-        let arranged: [UIView] = if centered {
-            [topSpacer, accessoryViewController.view, statusViewController.view, actionsView, bottomSpacer]
-        } else if audioHero {
+        if usesHeroStack { novaVideoSpacer.removeFromSuperview() }
+        let arranged: [UIView] = if pinned || (audioHero && !centered) {
             [topSpacer, accessoryViewController.view, statusViewController.view, bottomSpacer, actionsView]
+        } else if centered {
+            [topSpacer, accessoryViewController.view, statusViewController.view, actionsView, bottomSpacer]
         } else {
             [statusViewController.view, accessoryViewController.view, novaVideoSpacer, actionsView]
         }
@@ -267,7 +331,7 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
             centered ? Self.novaCenteredActionsSpacing : Self.stackSpacing, after: statusViewController.view
         )
         novaLogoClearanceConstraint.isActive = centered
-        spacerBalance?.isActive = audioHero
+        spacerBalance?.isActive = audioHero && !pinned
         // iPad-Mitte: Diagnose 02.12. – `spacerBalance` wirkt im Lauf nicht (unten 0, oben der Rest; so ist auch die
         // freigegebene iPhone-Lage). Für den mittigen Block eine eigene Gleichheitsregel frisch anlegen.
         novaCenterBalance?.isActive = false
@@ -278,11 +342,59 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
             balance.isActive = true
             novaCenterBalance = balance
         }
-        topSpacer.isHidden = !audioHero
-        bottomSpacer.isHidden = !audioHero
-        accessoryViewController.view.setContentHuggingPriority(audioHero ? .required : .defaultLow, for: .vertical)
+        novaTopHeight.isActive = pinned
+        novaCardGap.isActive = pinned
+        // Oben nimmt den Rest, unten bleibt klein, die 999-Regel zieht den Kreis auf 36 %.
+        topSpacer.setContentHuggingPriority(pinned ? .fittingSizeLevel : .defaultLow, for: .vertical)
+        bottomSpacer.setContentHuggingPriority(pinned ? .defaultHigh : .defaultLow, for: .vertical)
+        topSpacer.isHidden = !usesHeroStack
+        bottomSpacer.isHidden = !usesHeroStack
+        accessoryViewController.view.setContentHuggingPriority(usesHeroStack ? .required : .defaultLow, for: .vertical)
         accessoryViewController.view.setContentCompressionResistancePriority(.required, for: .vertical)
         statusViewController.view.setContentHuggingPriority(.required, for: .vertical)
+        statusViewController.view.setContentCompressionResistancePriority(
+            pinned ? .required : .defaultHigh, for: .vertical
+        )
+        // Die Karte darf den freien Raum nicht schlucken, sonst sitzt der Kreis wieder zu tief.
+        actionsView.setContentHuggingPriority(pinned ? .required : .defaultLow, for: .vertical)
+        actionsView.setContentCompressionResistancePriority(pinned ? .required : .defaultHigh, for: .vertical)
+    }
+
+    /// Setzt den oberen Abstandhalter so, dass die Kreismitte bei 36 % der View-Höhe liegt.
+    /// Reicht der Platz nicht, gewinnt der Mindestabstand des Status zur Karte.
+    private func updatePinnedCircleSpacer() {
+        guard NovaCirclePlacement.applies(to: configuration), view.bounds.height > 1, novaTopHeight.isActive else { return }
+        let width = view.bounds.width
+        let large = NovaCallLayout.prefersLarge(traitCollection)
+        let diameter = large
+            ? min(width * UserImageViewContainer.novaPadHeroFraction, UserImageViewContainer.novaPadMaxSize)
+            : UserImageViewContainer.novaPhoneHeroSize
+        // Polster im Kreis-Container: 8 pt oben und unten (`UserImageViewContainer` wrap).
+        let accessoryHeight = diameter + 16
+        let fit = { (candidate: UIView) -> CGFloat in
+            candidate.systemLayoutSizeFitting(
+                CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+                withHorizontalFittingPriority: .required,
+                verticalFittingPriority: .fittingSizeLevel
+            ).height
+        }
+        let stackTop = view.safeAreaInsets.top
+        let stackBottom = view.bounds.height - view.safeAreaInsets.bottom - Self.stackBottomInset
+        let statusHeight = max(fit(statusViewController.view), 44)
+        let cardHeight = max(fit(actionsView), 120)
+        let height = NovaCirclePlacement.topSpacerHeight(
+            viewHeight: view.bounds.height,
+            stackTop: stackTop,
+            spacing: Self.stackSpacing,
+            accessoryHeight: accessoryHeight,
+            statusHeight: statusHeight,
+            cardHeight: cardHeight,
+            stackHeight: max(0, stackBottom - stackTop),
+            minimumBottomSpacer: NovaCirclePlacement.minimumGap
+        )
+        if abs(novaTopHeight.constant - height) > 0.5 {
+            novaTopHeight.constant = height
+        }
     }
 
     private func updateCallChrome() {
