@@ -271,12 +271,11 @@ final class NovaCallEndedViewController: UIViewController {
         }
     }
 
-    /// Wahr, wenn irgendein anderer Anruf als der dieser Unterhaltung nicht im Ruhezustand ist.
+    /// Wahr, wenn irgendein Anruf läuft oder klingelt, auch ein neuer in derselben Unterhaltung
+    /// (Codex R8: sonst nähme „Zurückrufen“ über CallKit einen neuen eingehenden Anruf an).
     static func novaAnotherCallIsActive(besides conversation: ZMConversation) -> Bool {
         guard let callCenter = ZMUserSession.shared()?.callCenter else { return false }
-        let own = conversation.avsIdentifier
-        return callCenter.nonIdleCalls.contains { id, state in
-            guard id != own else { return false }
+        return callCenter.nonIdleCalls.contains { _, state in
             switch state {
             case .none, .unknown, .terminating, .mediaStopped: return false
             default: return true
