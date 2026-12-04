@@ -2378,3 +2378,22 @@ to reset this device and log in again";
 "nova.call.close" = "Close";
 "nova.call.audio_only" = "Audio only";
 "nova.call.with_video" = "With video";
+
+/* Nova E2E: Settings → Options → Chat Appearance */
+"nova.settings.chat_appearance.title" = "Chat Appearance";
+"nova.settings.chat_appearance.section" = "Appearance";
+"nova.settings.chat_appearance.messages" = "Messages";
+"nova.settings.chat_appearance.bubble_color" = "Your bubble color";
+"nova.settings.chat_appearance.background" = "Background";
+"nova.settings.chat_appearance.bubbles" = "Bubbles";
+"nova.settings.chat_appearance.jellies" = "Jellyfish in chat list";
+"nova.settings.chat_appearance.footer.bubbles" = "Off: messages without bubbles, like on the web, yours on the right, others on the left. On: messages as light glass bubbles.";
+"nova.settings.chat_appearance.footer.bubble_color" = "Your messages appear as light glass in this color. Applies only to this device.";
+"nova.settings.chat_appearance.footer.background" = "In Low Power Mode and when “Reduce Motion” is on, the jellyfish stay off automatically.";
+"nova.settings.chat_appearance.color.silver" = "Silver";
+"nova.settings.chat_appearance.color.blue" = "Blue";
+"nova.settings.chat_appearance.color.turquoise" = "Turquoise";
+"nova.settings.chat_appearance.color.violet" = "Violet";
+"nova.settings.chat_appearance.color.green" = "Green";
+"nova.settings.chat_appearance.color.rose" = "Rosé";
+"nova.settings.chat_appearance.color.gold" = "Gold";

@@ -2376,3 +2376,22 @@
 "nova.call.close" = "Schließen";
 "nova.call.audio_only" = "Nur Audio";
 "nova.call.with_video" = "Mit Video";
+
+/* Nova E2E: Einstellungen → Optionen → Chat-Darstellung */
+"nova.settings.chat_appearance.title" = "Chat-Darstellung";
+"nova.settings.chat_appearance.section" = "Darstellung";
+"nova.settings.chat_appearance.messages" = "Nachrichten";
+"nova.settings.chat_appearance.bubble_color" = "Farbe deiner Blasen";
+"nova.settings.chat_appearance.background" = "Hintergrund";
+"nova.settings.chat_appearance.bubbles" = "Blasen";
+"nova.settings.chat_appearance.jellies" = "Quallen in der Chatliste";
+"nova.settings.chat_appearance.footer.bubbles" = "Aus: Nachrichten ohne Blasen wie im Web, deine rechts, andere links. An: Nachrichten als leichte Glas-Blasen.";
+"nova.settings.chat_appearance.footer.bubble_color" = "Deine Nachrichten erscheinen als leichtes Glas in dieser Farbe. Gilt nur auf diesem Gerät.";
+"nova.settings.chat_appearance.footer.background" = "Im Stromsparmodus und bei „Bewegung reduzieren“ bleiben die Quallen automatisch aus.";
+"nova.settings.chat_appearance.color.silver" = "Silber";
+"nova.settings.chat_appearance.color.blue" = "Blau";
+"nova.settings.chat_appearance.color.turquoise" = "Türkis";
+"nova.settings.chat_appearance.color.violet" = "Violett";
+"nova.settings.chat_appearance.color.green" = "Grün";
+"nova.settings.chat_appearance.color.rose" = "Rosé";
+"nova.settings.chat_appearance.color.gold" = "Gold";

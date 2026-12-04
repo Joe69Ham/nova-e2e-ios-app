@@ -57,7 +57,7 @@ final class NovaChatAppearanceViewController: UITableViewController {
 
     init() {
         super.init(style: .insetGrouped)
-        title = "Chat-Darstellung"
+        title = String(localized: "nova.settings.chat_appearance.title", defaultValue: "Chat Appearance")
     }
 
     @available(*, unavailable)
@@ -87,18 +87,32 @@ final class NovaChatAppearanceViewController: UITableViewController {
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch sections[section] {
-        case .bubbleSwitch: "Nachrichten"
-        case .bubbles: "Farbe deiner Blasen"
-        case .background: "Hintergrund"
+        case .bubbleSwitch:
+            String(localized: "nova.settings.chat_appearance.messages", defaultValue: "Messages")
+        case .bubbles:
+            String(localized: "nova.settings.chat_appearance.bubble_color", defaultValue: "Your bubble color")
+        case .background:
+            String(localized: "nova.settings.chat_appearance.background", defaultValue: "Background")
         }
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         switch sections[section] {
         case .bubbleSwitch:
-            "Aus: Nachrichten ohne Blasen wie im Web, deine rechts, andere links. An: Nachrichten als leichte Glas-Blasen."
-        case .bubbles: "Deine Nachrichten erscheinen als leichtes Glas in dieser Farbe. Gilt nur auf diesem Gerät."
-        case .background: "Im Stromsparmodus und bei „Bewegung reduzieren“ bleiben die Quallen automatisch aus."
+            String(
+                localized: "nova.settings.chat_appearance.footer.bubbles",
+                defaultValue: "Off: messages without bubbles, like on the web, yours on the right, others on the left. On: messages as light glass bubbles."
+            )
+        case .bubbles:
+            String(
+                localized: "nova.settings.chat_appearance.footer.bubble_color",
+                defaultValue: "Your messages appear as light glass in this color. Applies only to this device."
+            )
+        case .background:
+            String(
+                localized: "nova.settings.chat_appearance.footer.background",
+                defaultValue: "In Low Power Mode and when “Reduce Motion” is on, the jellyfish stay off automatically."
+            )
         }
     }
 
@@ -112,7 +126,7 @@ final class NovaChatAppearanceViewController: UITableViewController {
 
         switch sections[indexPath.section] {
         case .bubbleSwitch:
-            content.text = "Blasen"
+            content.text = String(localized: "nova.settings.chat_appearance.bubbles", defaultValue: "Bubbles")
             let schalter = UISwitch()
             schalter.isOn = NovaBubbleColor.bubblesOn
             schalter.addAction(UIAction { [weak self] action in
@@ -123,12 +137,12 @@ final class NovaChatAppearanceViewController: UITableViewController {
             cell.selectionStyle = .none
         case .bubbles:
             let farbe = NovaBubbleColor.allCases[indexPath.row]
-            content.text = farbe.title
+            content.text = Self.colorTitle(farbe)
             content.image = Self.swatch(farbe, traits: tableView.traitCollection)
             cell.accessoryType = farbe == NovaBubbleColor.current ? .checkmark : .none
             cell.accessibilityTraits = farbe == NovaBubbleColor.current ? [.button, .selected] : .button
         case .background:
-            content.text = "Quallen in der Chatliste"
+            content.text = String(localized: "nova.settings.chat_appearance.jellies", defaultValue: "Jellyfish in chat list")
             let schalter = UISwitch()
             schalter.isOn = NovaChatListJellies.isOn
             schalter.addAction(UIAction { action in
@@ -148,6 +162,25 @@ final class NovaChatAppearanceViewController: UITableViewController {
         guard sections[indexPath.section] == .bubbles else { return }
         NovaBubbleColor.current = NovaBubbleColor.allCases[indexPath.row]
         tableView.reloadSections(IndexSet(integer: indexPath.section), with: .none)
+    }
+
+    private static func colorTitle(_ farbe: NovaBubbleColor) -> String {
+        switch farbe {
+        case .silber:
+            String(localized: "nova.settings.chat_appearance.color.silver", defaultValue: "Silver")
+        case .blau:
+            String(localized: "nova.settings.chat_appearance.color.blue", defaultValue: "Blue")
+        case .tuerkis:
+            String(localized: "nova.settings.chat_appearance.color.turquoise", defaultValue: "Turquoise")
+        case .violett:
+            String(localized: "nova.settings.chat_appearance.color.violet", defaultValue: "Violet")
+        case .gruen:
+            String(localized: "nova.settings.chat_appearance.color.green", defaultValue: "Green")
+        case .rose:
+            String(localized: "nova.settings.chat_appearance.color.rose", defaultValue: "Rosé")
+        case .gold:
+            String(localized: "nova.settings.chat_appearance.color.gold", defaultValue: "Gold")
+        }
     }
 
     /// kleine Glas-Blase in der Farbe als Vorschau

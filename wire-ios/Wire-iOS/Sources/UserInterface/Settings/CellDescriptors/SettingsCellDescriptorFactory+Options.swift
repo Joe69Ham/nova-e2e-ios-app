@@ -65,10 +65,16 @@ extension SettingsCellDescriptorFactory {
 
     /// Nova E2E: Blasenfarbe und Quallen-Hintergrund (Joe, Build-10-Feedback)
     private var novaChatAppearanceSection: SettingsSectionDescriptorType {
-        let cell = SettingsExternalScreenCellDescriptor(title: "Chat-Darstellung") {
+        let cell = SettingsExternalScreenCellDescriptor(
+            title: String(localized: "nova.settings.chat_appearance.title", defaultValue: "Chat Appearance")
+        ) {
             NovaChatAppearanceViewController()
         }
-        return SettingsSectionDescriptor(cellDescriptors: [cell], header: "Darstellung", footer: nil)
+        return SettingsSectionDescriptor(
+            cellDescriptors: [cell],
+            header: String(localized: "nova.settings.chat_appearance.section", defaultValue: "Appearance"),
+            footer: nil
+        )
     }
 
     /// Nova E2E: Datenschutz-Schalter, die nur auf diesem Gerät gelten (Standort in Karten öffnen)
