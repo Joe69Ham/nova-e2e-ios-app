@@ -67,6 +67,9 @@ final class CallActionsView: UIView {
     private let novaCardShine = CAGradientLayer()
     private let novaEncryptionLabel = UILabel()
     private var novaEncryptionText: NSAttributedString?
+    /// Breite, für die die Reihe zuletzt eingepasst wurde. Dieselbe Breite nicht noch einmal,
+    /// sonst legt die geänderte Knopfgröße das Layout im Kreis neu an.
+    private var novaFittedWidth: CGFloat = -1
 
     static let novaCardRadius: CGFloat = 28
     /// Rand weiß, ca. 18 % (Vorgabe 15–20 %). Bei „Kontrast erhöhen“ kräftiger.
@@ -317,6 +320,13 @@ final class CallActionsView: UIView {
     }
 
     override func layoutSubviews() {
+        // `update` passt die Reihe ein, oft noch bevor die endgültige Breite steht.
+        // Danach nur neu einpassen, wenn sich die Breite wirklich ändert.
+        let width = bounds.width
+        if width > 1, abs(width - novaFittedWidth) > 0.5 {
+            novaFittedWidth = width
+            updateToLayoutSize(layoutSize)
+        }
         super.layoutSubviews()
         novaCardMaterial.layer.cornerRadius = Self.novaCardRadius
         CATransaction.begin()
