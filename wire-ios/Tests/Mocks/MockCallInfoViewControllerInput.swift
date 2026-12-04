@@ -41,6 +41,7 @@ struct MockCallInfoViewControllerInput: CallInfoViewControllerInput {
     var userEnabledCBR: Bool
     var isForcedCBR: Bool
     var classification: SecurityClassification?
+    var isOneOnOneConversation: Bool = false
 }
 
 extension MockCallInfoViewControllerInput: CustomDebugStringConvertible {}

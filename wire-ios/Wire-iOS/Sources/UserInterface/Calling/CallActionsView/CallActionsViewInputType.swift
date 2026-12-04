@@ -29,9 +29,24 @@ protocol CallActionsViewInputType: CallTypeProvider {
     var callState: CallStateExtending { get }
     var videoGridPresentationMode: VideoGridPresentationMode { get }
     var allowPresentationModeUpdates: Bool { get }
+    /// Konversationstyp `.oneOnOne`. Eine Gruppe bleibt falsch, auch mit nur zwei Teilnehmern.
+    var isOneOnOneConversation: Bool { get }
 }
 
 extension CallActionsViewInputType {
+    /// Ohne eigene Angabe keine 1:1-Unterhaltung. Die Video-Reihenfolge hängt nicht an der Teilnehmerzahl.
+    var isOneOnOneConversation: Bool { false }
+
+    /// Stumm · Kamera · Wechseln · Lautsprecher · Auflegen.
+    /// Nur 1:1-Unterhaltung, Video und Oberfläche `.established`.
+    /// `.establishedDataChannel` ist `callState.isConnected`, die Oberfläche zeigt dann aber „verbindet“ (`.connecting`).
+    var novaUsesOngoingOneToOneVideoOrder: Bool {
+        guard isVideoCall, isOneOnOneConversation else { return false }
+        guard let configuration = self as? CallInfoViewControllerInput else { return false }
+        if case .established = configuration.state { return true }
+        return false
+    }
+
     var appearance: CallActionAppearance {
         guard CallingConfiguration.config.isAudioCallColorSchemable else {
             return .dark(blurred: true)

@@ -87,7 +87,7 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         }
     }
 
-    /// Laufendes 1:1-Video mit Kamera: Stumm · Kamera · Wechseln · Lautsprecher · Auflegen.
+    /// Laufendes 1:1-Video mit Kamera, über den Design-D-Bildschirm: Video-Reihenfolge.
     @MainActor
     func testReihenfolgeLaufendesEinsZuEinsVideo() throws {
         let selfUser = MockUserType.createSelfUser(name: "Du")
@@ -105,33 +105,141 @@ final class NovaAnrufVorgabenTests: XCTestCase {
             XCTFail("Knopfleiste fehlt")
             return
         }
-        leiste.layoutIfNeeded()
-        let knoepfe = sichtbareKnopfleiste(in: leiste)
-        let kennungen = knoepfe.compactMap(\.accessibilityIdentifier)
-        XCTAssertEqual(kennungen, [
-            "CallMuteButton",
-            "CallVideoButton",
-            "CallFlipCameraButton",
-            "CallSpeakerButton",
-            "EndCallButton"
-        ])
-        let xWerte = knoepfe.map { $0.convert($0.bounds, to: leiste).minX }
-        for index in xWerte.indices.dropFirst() {
-            XCTAssertGreaterThan(
-                xWerte[index],
-                xWerte[index - 1],
-                "Knopf \(kennungen[index]) steht nicht rechts vom vorigen"
-            )
+        pruefeKnopfstellen(leiste, name: "laufend-video", erwartet: videoReihe)
+    }
+
+    /// Beide Leisten, dieselbe Eingabe.
+    /// `.establishedDataChannel` ist verbunden im Rohzustand, die Oberfläche zeigt „verbindet“.
+    /// Eine Gruppe mit zwei Teilnehmern hat `allowPresentationModeUpdates == false` und bleibt Gruppe.
+    @MainActor
+    func testVideoReihenfolgeInBeidenLeisten() {
+        XCTAssertTrue(CallState.establishedDataChannel.isConnected)
+        XCTAssertTrue(CallState.established.isConnected)
+
+        let verbindet = videoEingabe(
+            roh: .establishedDataChannel,
+            oberflaeche: .connecting,
+            einsZuEins: true
+        )
+        let verbunden = videoEingabe(
+            roh: .established,
+            oberflaeche: .established(duration: 10),
+            einsZuEins: true
+        )
+        // Produktion: `allowPresentationModeUpdates` ist `participants.count > 2`. Zwei Teilnehmer → falsch.
+        let gruppeZwei = videoEingabe(
+            roh: .established,
+            oberflaeche: .established(duration: 10),
+            einsZuEins: false,
+            praesentation: false
+        )
+
+        let faelle: [(String, CallActionsViewInputType, [String])] = [
+            ("verbindet", verbindet, grundreihe),
+            ("verbunden", verbunden, videoReihe),
+            ("gruppe-zwei", gruppeZwei, grundreihe)
+        ]
+        for fall in faelle {
+            pruefeLeiste(CallActionsView(), name: "overlay-\(fall.0)", eingabe: fall.1, erwartet: fall.2)
+            pruefeLeiste(CallingActionsView(), name: "blatt-\(fall.0)", eingabe: fall.1, erwartet: fall.2)
         }
     }
 
-    /// Sichtbare Knöpfe der waagerechten Reihe, von links nach rechts im Stapel.
-    private func sichtbareKnopfleiste(in leiste: CallActionsView) -> [UIView] {
+    private let grundreihe = [
+        "CallMuteButton",
+        "CallSpeakerButton",
+        "CallVideoButton",
+        "CallFlipCameraButton",
+        "EndCallButton"
+    ]
+
+    private let videoReihe = [
+        "CallMuteButton",
+        "CallVideoButton",
+        "CallFlipCameraButton",
+        "CallSpeakerButton",
+        "EndCallButton"
+    ]
+
+    private func videoEingabe(
+        roh: CallState,
+        oberflaeche: CallStatusViewState,
+        einsZuEins: Bool,
+        praesentation: Bool = false
+    ) -> MockCallInfoViewControllerInput {
+        MockCallInfoViewControllerInput(
+            allowPresentationModeUpdates: praesentation,
+            videoGridPresentationMode: .allVideoStreams,
+            videoPlaceholderState: .hidden,
+            permissions: MockCallPermissions.videoAllowedForever,
+            degradationState: .none,
+            accessoryType: .none,
+            canToggleMediaType: true,
+            isMuted: false,
+            callState: roh,
+            mediaState: .sendingVideo(speakerState: .deselectedCanBeToggled),
+            state: oberflaeche,
+            isConstantBitRate: false,
+            title: "Sarah Miller",
+            isVideoCall: true,
+            disableIdleTimer: true,
+            cameraType: .front,
+            networkQuality: .normal,
+            userEnabledCBR: false,
+            isForcedCBR: false,
+            classification: .none,
+            isOneOnOneConversation: einsZuEins
+        )
+    }
+
+    /// Anzahl, Kennung und X-Lage stammen vom selben sichtbaren Eintrag. Kein `compactMap` vor dem Index.
+    @MainActor
+    private func pruefeLeiste(
+        _ leiste: UIView,
+        name: String,
+        eingabe: CallActionsViewInputType,
+        erwartet: [String]
+    ) {
+        let fenster = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 240))
+        fenster.overrideUserInterfaceStyle = .dark
+        fenster.isHidden = false
+        fenster.addSubview(leiste)
+        leiste.frame = fenster.bounds
+        defer {
+            fenster.isHidden = true
+            leiste.removeFromSuperview()
+        }
+        if let overlay = leiste as? CallActionsView {
+            overlay.update(with: eingabe)
+        } else if let blatt = leiste as? CallingActionsView {
+            blatt.update(with: eingabe)
+        } else {
+            XCTFail("\(name): unbekannte Leiste")
+            return
+        }
+        pruefeKnopfstellen(leiste, name: name, erwartet: erwartet)
+    }
+
+    @MainActor
+    private func pruefeKnopfstellen(_ leiste: UIView, name: String, erwartet: [String]) {
+        leiste.layoutIfNeeded()
         let stapel = alle(UIStackView.self, in: leiste).first { stack in
             stack.axis == .horizontal
                 && stack.arrangedSubviews.contains { $0.accessibilityIdentifier == "CallMuteButton" }
         }
-        return (stapel?.arrangedSubviews ?? []).filter(istSichtbar)
+        let sichtbar = (stapel?.arrangedSubviews ?? []).filter(istSichtbar)
+        XCTAssertEqual(sichtbar.count, erwartet.count, "\(name): Anzahl sichtbarer Knöpfe")
+        let stellen = sichtbar.map { knopf in
+            (kennung: knopf.accessibilityIdentifier ?? "", minX: knopf.convert(knopf.bounds, to: leiste).minX)
+        }
+        XCTAssertEqual(stellen.map(\.kennung), erwartet, "\(name): Kennungen")
+        for index in stellen.indices.dropFirst() {
+            XCTAssertGreaterThan(
+                stellen[index].minX,
+                stellen[index - 1].minX,
+                "\(name): \(stellen[index].kennung) steht nicht rechts von \(stellen[index - 1].kennung)"
+            )
+        }
     }
 
     // MARK: - Aufbau

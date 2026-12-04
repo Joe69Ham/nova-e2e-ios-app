@@ -546,7 +546,8 @@ struct CallInfoTestFixture {
             networkQuality: .normal,
             userEnabledCBR: false,
             isForcedCBR: false,
-            classification: .none
+            classification: .none,
+            isOneOnOneConversation: true
         )
     }
 

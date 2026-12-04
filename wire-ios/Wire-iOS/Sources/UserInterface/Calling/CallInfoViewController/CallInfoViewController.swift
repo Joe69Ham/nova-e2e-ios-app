@@ -62,6 +62,7 @@ extension CallInfoViewControllerInput {
             callState.isEqual(toCallState: other.callState) &&
             videoGridPresentationMode == other.videoGridPresentationMode &&
             allowPresentationModeUpdates == other.allowPresentationModeUpdates &&
+            isOneOnOneConversation == other.isOneOnOneConversation &&
             isForcedCBR == other.isForcedCBR &&
             classification == other.classification
     }

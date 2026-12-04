@@ -122,6 +122,7 @@ struct CallInfoConfiguration: CallInfoViewControllerInput {
     let callState: CallStateExtending
     let videoGridPresentationMode: VideoGridPresentationMode
     let allowPresentationModeUpdates: Bool
+    let isOneOnOneConversation: Bool
     let classification: SecurityClassification?
     let oneOnOneAudioCounterpart: UserType?
 
@@ -158,6 +159,7 @@ struct CallInfoConfiguration: CallInfoViewControllerInput {
         self.callState = voiceChannel.state
         self.videoGridPresentationMode = voiceChannel.videoGridPresentationMode
         self.allowPresentationModeUpdates = voiceChannel.allowPresentationModeUpdates
+        self.isOneOnOneConversation = voiceChannel.conversation?.conversationType == .oneOnOne
         self.oneOnOneAudioCounterpart = voiceChannel.oneOnOneCounterpart
     }
 

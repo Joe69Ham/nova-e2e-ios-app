@@ -71,16 +71,12 @@ final class CallingActionsView: UIView {
         return button
     }()
 
-    /// Variante D: laufendes 1:1-Video „Stumm · Kamera · Wechseln · Lautsprecher · Auflegen“;
-    /// Klingeln und Gruppe „Mikrofon · Lautsprecher · Kamera · Verlassen“ (Wechseln nur bei eigener Kamera).
-    /// Grok R2 MITTEL 3: Gruppe = mehr als 2 Teilnehmer (allowPresentationModeUpdates), Video-Reihe erst verbunden.
+    /// Grundreihe: Mikrofon · Lautsprecher · Kamera · Wechseln · Auflegen.
+    /// Video-Reihe nur über dieselbe Regel wie `CallActionsView` (`novaUsesOngoingOneToOneVideoOrder`).
     private var establishedCallButtons: [IconLabelButton] {
-        guard let input else { return [microphoneButton, speakerButton, cameraButton, flipCameraButton, endCallButton] }
-        let oneToOneVideo = input.isVideoCall && input.callState.isConnected && !input.allowPresentationModeUpdates
-        if oneToOneVideo {
-            return [microphoneButton, cameraButton, flipCameraButton, speakerButton, endCallButton]
-        }
-        return [microphoneButton, speakerButton, cameraButton, flipCameraButton, endCallButton]
+        let base = [microphoneButton, speakerButton, cameraButton, flipCameraButton, endCallButton]
+        guard input?.novaUsesOngoingOneToOneVideoOrder == true else { return base }
+        return [microphoneButton, cameraButton, flipCameraButton, speakerButton, endCallButton]
     }
 
     /// Grok R2 NIEDRIG 6: nur sichtbare Knöpfe (für Large Content Viewer).

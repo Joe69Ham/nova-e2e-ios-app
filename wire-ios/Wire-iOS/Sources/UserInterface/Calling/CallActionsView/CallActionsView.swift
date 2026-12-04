@@ -270,31 +270,17 @@ final class CallActionsView: UIView {
 
     // MARK: - Orientation
 
-    /// Audio, Klingeln, ausgehend und Gruppe: Mikrofon · Lautsprecher · Kamera · Wechseln · Auflegen.
+    /// Audio, Klingeln, ausgehend, „verbindet“ und Gruppe: Mikrofon · Lautsprecher · Kamera · Wechseln · Auflegen.
     private var novaDefaultButtonOrder: [UIView] {
         [microphoneButton, speakerButton, cameraButton, flipCameraButton, endCallButton, messageButton, audioOnlyButton, acceptCallButton]
     }
 
-    /// Laufendes 1:1-Video (Vorgabe): Stumm · Kamera · Wechseln · Lautsprecher · Auflegen.
-    /// Nur nach dem Verbinden. Ausgehend und „verbindet …“ behalten die Grundreihe.
-    /// Gruppe (`allowPresentationModeUpdates`) bleibt unverändert.
-    private var novaUsesOngoingOneToOneVideoOrder: Bool {
-        guard let input else { return false }
-        guard input.isVideoCall, input.callState.isConnected, !input.callState.isTerminating else { return false }
-        guard !input.allowPresentationModeUpdates else { return false }
-        guard let full = input as? CallInfoViewControllerInput else { return true }
-        switch full.state {
-        case .established, .reconnecting:
-            return true
-        case .none, .connecting, .ringingIncoming, .ringingOutgoing, .terminating:
-            return false
-        }
-    }
-
     /// Tauscht nur die Reihenfolge. Die Knöpfe bleiben in der Hierarchie, damit die
     /// Abhängigkeiten der gesperrten Kamera erhalten bleiben.
+    /// Dieselbe Regel wie im unteren Blatt: `novaUsesOngoingOneToOneVideoOrder`.
     private func novaArrangeCallButtons() {
-        let order = novaUsesOngoingOneToOneVideoOrder
+        let videoOrder = input?.novaUsesOngoingOneToOneVideoOrder == true
+        let order = videoOrder
             ? [microphoneButton, cameraButton, flipCameraButton, speakerButton, endCallButton, messageButton, audioOnlyButton, acceptCallButton]
             : novaDefaultButtonOrder
         guard !topStackView.arrangedSubviews.elementsEqual(order, by: { $0 === $1 }) else { return }
