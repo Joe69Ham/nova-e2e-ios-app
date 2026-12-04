@@ -551,6 +551,7 @@
 				Calling/CallActionsViewSnapshotTests.swift,
 				Calling/NovaAnrufGalerieTests.swift,
 				Calling/NovaAnrufVorgabenTests.swift,
+				Nova/NovaChatAppearanceGalerieTests.swift,
 				NovaSprachabbruchTests.swift,
 				Calling/CallGridViewControllerSnapshotTests.swift,
 				Calling/CallHapticsControllerTests.swift,
