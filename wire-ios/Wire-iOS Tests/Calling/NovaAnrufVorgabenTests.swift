@@ -87,6 +87,53 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         }
     }
 
+    /// Laufendes 1:1-Video mit Kamera: Stumm · Kamera · Wechseln · Lautsprecher · Auflegen.
+    @MainActor
+    func testReihenfolgeLaufendesEinsZuEinsVideo() throws {
+        let selfUser = MockUserType.createSelfUser(name: "Du")
+        let sarah = MockUserType.createUser(name: "Sarah Miller")
+        let fixture = CallInfoTestFixture(otherUser: sarah, selfUser: selfUser, mockUsers: SwiftMockLoader.mockUsers())
+        let zustand = Zustand(name: "laufend-video", input: fixture.oneToOneVideoEstablished, kameraAn: true)
+        let fenster = try aufbauen(zustand, geraet: gastgeber())
+        defer {
+            fenster.isHidden = true
+            fenster.rootViewController = nil
+        }
+        guard let controller = fenster.rootViewController,
+              let info = kind(CallInfoViewController.self, in: controller),
+              let leiste = erstes(CallActionsView.self, in: info.view) else {
+            XCTFail("Knopfleiste fehlt")
+            return
+        }
+        leiste.layoutIfNeeded()
+        let knoepfe = sichtbareKnopfleiste(in: leiste)
+        let kennungen = knoepfe.compactMap(\.accessibilityIdentifier)
+        XCTAssertEqual(kennungen, [
+            "CallMuteButton",
+            "CallVideoButton",
+            "CallFlipCameraButton",
+            "CallSpeakerButton",
+            "EndCallButton"
+        ])
+        let xWerte = knoepfe.map { $0.convert($0.bounds, to: leiste).minX }
+        for index in xWerte.indices.dropFirst() {
+            XCTAssertGreaterThan(
+                xWerte[index],
+                xWerte[index - 1],
+                "Knopf \(kennungen[index]) steht nicht rechts vom vorigen"
+            )
+        }
+    }
+
+    /// Sichtbare Knöpfe der waagerechten Reihe, von links nach rechts im Stapel.
+    private func sichtbareKnopfleiste(in leiste: CallActionsView) -> [UIView] {
+        let stapel = alle(UIStackView.self, in: leiste).first { stack in
+            stack.axis == .horizontal
+                && stack.arrangedSubviews.contains { $0.accessibilityIdentifier == "CallMuteButton" }
+        }
+        return (stapel?.arrangedSubviews ?? []).filter(istSichtbar)
+    }
+
     // MARK: - Aufbau
 
     @MainActor

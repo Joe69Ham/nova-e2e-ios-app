@@ -172,10 +172,9 @@ final class CallActionsView: UIView {
         addSubview(novaCardView)
         addSubview(novaEncryptionLabel)
         addSubview(verticalStackView)
-        // Nova E2E (Variante D · Halo+Orbit, Joe 01.12.2026): alle Knöpfe in EINER Linie –
-        // Klingeln/laufend: Mikrofon · Lautsprecher · Kamera · (Wechseln) · Auflegen; eingehend: Ablehnen · Annehmen.
-        [microphoneButton, speakerButton, cameraButton, flipCameraButton, endCallButton, messageButton, audioOnlyButton, acceptCallButton]
-            .forEach(topStackView.addArrangedSubview)
+        // Grundreihe: Mikrofon · Lautsprecher · Kamera · Wechseln · Auflegen.
+        // Laufendes 1:1-Video stellt `novaArrangeCallButtons` um.
+        novaDefaultButtonOrder.forEach(topStackView.addArrangedSubview)
         [firstBottomRowSpacer, secondBottomRowSpacer].forEach(bottomStackView.addArrangedSubview)
         bottomStackView.isHidden = true
         [speakersAllSegmentedView, topStackView].forEach(verticalStackView.addArrangedSubview)
@@ -271,7 +270,40 @@ final class CallActionsView: UIView {
 
     // MARK: - Orientation
 
+    /// Audio, Klingeln, ausgehend und Gruppe: Mikrofon · Lautsprecher · Kamera · Wechseln · Auflegen.
+    private var novaDefaultButtonOrder: [UIView] {
+        [microphoneButton, speakerButton, cameraButton, flipCameraButton, endCallButton, messageButton, audioOnlyButton, acceptCallButton]
+    }
+
+    /// Laufendes 1:1-Video (Vorgabe): Stumm · Kamera · Wechseln · Lautsprecher · Auflegen.
+    /// Nur nach dem Verbinden. Ausgehend und „verbindet …“ behalten die Grundreihe.
+    /// Gruppe (`allowPresentationModeUpdates`) bleibt unverändert.
+    private var novaUsesOngoingOneToOneVideoOrder: Bool {
+        guard let input else { return false }
+        guard input.isVideoCall, input.callState.isConnected, !input.callState.isTerminating else { return false }
+        guard !input.allowPresentationModeUpdates else { return false }
+        guard let full = input as? CallInfoViewControllerInput else { return true }
+        switch full.state {
+        case .established, .reconnecting:
+            return true
+        case .none, .connecting, .ringingIncoming, .ringingOutgoing, .terminating:
+            return false
+        }
+    }
+
+    /// Tauscht nur die Reihenfolge. Die Knöpfe bleiben in der Hierarchie, damit die
+    /// Abhängigkeiten der gesperrten Kamera erhalten bleiben.
+    private func novaArrangeCallButtons() {
+        let order = novaUsesOngoingOneToOneVideoOrder
+            ? [microphoneButton, cameraButton, flipCameraButton, speakerButton, endCallButton, messageButton, audioOnlyButton, acceptCallButton]
+            : novaDefaultButtonOrder
+        guard !topStackView.arrangedSubviews.elementsEqual(order, by: { $0 === $1 }) else { return }
+        topStackView.arrangedSubviews.forEach { topStackView.removeArrangedSubview($0) }
+        order.forEach { topStackView.addArrangedSubview($0) }
+    }
+
     func updateToLayoutSize(_ layoutSize: LayoutSize, animated: Bool = false) {
+        novaArrangeCallButtons()
         let canAcceptCall = input?.callState.canAccept ?? false
         let isCompact = layoutSize == .compact
 
@@ -288,6 +320,7 @@ final class CallActionsView: UIView {
 
         // Eingehend Audio: Ablehnen · Nachricht · Annehmen.
         // Eingehend 1:1-Video: Ablehnen · Nur Audio · Mit Video.
+        // Laufendes 1:1-Video: Stumm · Kamera · Wechseln · Lautsprecher · Auflegen.
         // Sonst: Mikrofon · Lautsprecher · Kamera · (Wechseln) · Auflegen.
         let sendingVideo = input?.mediaState.isSendingVideo ?? false
         let incomingVideo = canAcceptCall
