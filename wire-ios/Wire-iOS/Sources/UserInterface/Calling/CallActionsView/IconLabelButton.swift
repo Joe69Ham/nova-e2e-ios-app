@@ -232,6 +232,10 @@ class IconLabelButton: ButtonWithLargerHitArea {
         didSet {
             iconButton.isEnabled = isEnabled
             updateState()
+            // VoiceOver liest deaktivierte Knöpfe als „nicht verfügbar“ (englisch „dimmed“).
+            accessibilityTraits = isEnabled
+                ? UIAccessibilityTraits.button
+                : [.button, .notEnabled]
         }
     }
 

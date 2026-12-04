@@ -39,7 +39,6 @@ extension CallInfoViewControllerInput {
         callState: \(callState)
         videoGridPresentationMode: \(videoGridPresentationMode)
         allowPresentationModeUpdates: \(allowPresentationModeUpdates)
-        isOneOnOneConversation: \(isOneOnOneConversation)
         """
     }
 }

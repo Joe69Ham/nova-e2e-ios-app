@@ -307,14 +307,16 @@ final class CallActionsView: UIView {
         // Eingehend Audio: Ablehnen · Nachricht · Annehmen.
         // Eingehend 1:1-Video: Ablehnen · Nur Audio · Mit Video.
         // Laufendes 1:1-Video: Stumm · Kamera · Wechseln · Lautsprecher · Auflegen.
-        // Sonst: Mikrofon · Lautsprecher · Kamera · (Wechseln) · Auflegen.
+        // Sonst: Mikrofon · Lautsprecher · Kamera · (Wechseln nur bei eigener Kamera) · Auflegen.
         let sendingVideo = input?.mediaState.isSendingVideo ?? false
         let incomingVideo = canAcceptCall
             && (input?.isVideoCall ?? false)
             && !(input?.allowPresentationModeUpdates ?? true)
         [microphoneButton, speakerButton, cameraButton].forEach { $0.isHidden = canAcceptCall }
         cameraButtonDisabled.isHidden = canAcceptCall
-        flipCameraButton.isHidden = canAcceptCall || !sendingVideo
+        // Fünf Plätze bleiben. Bei Kamera aus oder gesperrt ist Wechseln deaktiviert, nicht weg.
+        let ongoingOneToOneVideo = input?.novaUsesOngoingOneToOneVideoOrder == true
+        flipCameraButton.isHidden = !ongoingOneToOneVideo && (canAcceptCall || !sendingVideo)
         acceptCallButton.isHidden = !canAcceptCall
         messageButton.isHidden = !canAcceptCall || incomingVideo
         audioOnlyButton.isHidden = !incomingVideo

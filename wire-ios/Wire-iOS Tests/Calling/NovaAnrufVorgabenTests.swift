@@ -145,6 +145,118 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         }
     }
 
+    /// Laufendes 1:1-Video: dieselbe Leiste, Kamera an → aus → an.
+    /// Aus und gesperrt: fünf Knöpfe, Wechseln deaktiviert. Audio, Verbindet und Gruppe wie bisher.
+    @MainActor
+    func testWechselnBleibtSichtbarWennKameraAus() {
+        let an = videoEingabe(
+            roh: .established,
+            oberflaeche: .established(duration: 10),
+            einsZuEins: true
+        )
+        let aus = videoEingabe(
+            roh: .established,
+            oberflaeche: .established(duration: 10),
+            einsZuEins: true,
+            sendetVideo: false
+        )
+        let gesperrt = videoEingabe(
+            roh: .established,
+            oberflaeche: .established(duration: 10),
+            einsZuEins: true,
+            sendetVideo: false,
+            darfVideo: false
+        )
+        let audio = videoEingabe(
+            roh: .established,
+            oberflaeche: .established(duration: 10),
+            einsZuEins: true,
+            sendetVideo: false,
+            istVideo: false
+        )
+        let gruppeAus = videoEingabe(
+            roh: .established,
+            oberflaeche: .established(duration: 10),
+            einsZuEins: false,
+            praesentation: false,
+            sendetVideo: false
+        )
+        let verbindetAus = videoEingabe(
+            roh: .establishedDataChannel,
+            oberflaeche: .connecting,
+            einsZuEins: true,
+            sendetVideo: false
+        )
+        let verbindetAn = videoEingabe(
+            roh: .establishedDataChannel,
+            oberflaeche: .connecting,
+            einsZuEins: true
+        )
+        let leisten: [(String, UIView)] = [
+            ("overlay", CallActionsView()),
+            ("blatt", CallingActionsView())
+        ]
+        for (name, leiste) in leisten {
+            let fenster = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 240))
+            fenster.overrideUserInterfaceStyle = .dark
+            fenster.isHidden = false
+            fenster.addSubview(leiste)
+            leiste.frame = fenster.bounds
+            defer {
+                fenster.isHidden = true
+                leiste.removeFromSuperview()
+            }
+
+            aktualisiere(leiste, mit: an)
+            pruefeKnopfstellen(leiste, name: "\(name)-an", erwartet: videoReihe)
+            XCTAssertTrue(wechselknopf(in: leiste)?.isEnabled == true, "\(name): Wechseln bei Kamera an")
+            let plaetze = sichtbareStellen(leiste)
+
+            aktualisiere(leiste, mit: aus)
+            pruefeDeaktiviertesWechseln(leiste, name: "\(name)-aus", kameraBedienbar: true)
+            let ausStellen = sichtbareStellen(leiste)
+            XCTAssertEqual(ausStellen.map(\.kennung), plaetze.map(\.kennung), "\(name): Reihenfolge bleibt")
+            if ausStellen.count == plaetze.count {
+                for index in plaetze.indices {
+                    XCTAssertEqual(
+                        ausStellen[index].minX,
+                        plaetze[index].minX,
+                        accuracy: 1,
+                        "\(name): Platz \(plaetze[index].kennung)"
+                    )
+                }
+            }
+
+            aktualisiere(leiste, mit: an)
+            pruefeKnopfstellen(leiste, name: "\(name)-wieder-an", erwartet: videoReihe)
+            XCTAssertTrue(wechselknopf(in: leiste)?.isEnabled == true, "\(name): Wechseln wieder bedienbar")
+            let wieder = sichtbareStellen(leiste)
+            if wieder.count == plaetze.count {
+                for index in plaetze.indices {
+                    XCTAssertEqual(
+                        wieder[index].minX,
+                        plaetze[index].minX,
+                        accuracy: 1,
+                        "\(name): Platz nach Wiedereinschalten \(plaetze[index].kennung)"
+                    )
+                }
+            }
+
+            aktualisiere(leiste, mit: gesperrt)
+            pruefeDeaktiviertesWechseln(leiste, name: "\(name)-gesperrt", kameraBedienbar: false)
+
+            aktualisiere(leiste, mit: audio)
+            pruefeKnopfstellen(leiste, name: "\(name)-audio", erwartet: grundreiheOhneWechseln)
+            aktualisiere(leiste, mit: gruppeAus)
+            pruefeKnopfstellen(leiste, name: "\(name)-gruppe", erwartet: grundreiheOhneWechseln)
+            aktualisiere(leiste, mit: verbindetAus)
+            pruefeKnopfstellen(leiste, name: "\(name)-verbindet-aus", erwartet: grundreiheOhneWechseln)
+            aktualisiere(leiste, mit: verbindetAn)
+            pruefeKnopfstellen(leiste, name: "\(name)-verbindet-an", erwartet: grundreihe)
+            XCTAssertTrue(wechselknopf(in: leiste)?.isEnabled == true, "\(name): Wechseln beim verbindenden Video")
+        }
+    }
+
     private let grundreihe = [
         "CallMuteButton",
         "CallSpeakerButton",
@@ -161,27 +273,40 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         "EndCallButton"
     ]
 
+    /// Grundreihe ohne eigene Kamera: Wechseln ist ausgeblendet.
+    private let grundreiheOhneWechseln = [
+        "CallMuteButton",
+        "CallSpeakerButton",
+        "CallVideoButton",
+        "EndCallButton"
+    ]
+
     private func videoEingabe(
         roh: CallState,
         oberflaeche: CallStatusViewState,
         einsZuEins: Bool,
-        praesentation: Bool = false
+        praesentation: Bool = false,
+        sendetVideo: Bool = true,
+        darfVideo: Bool = true,
+        istVideo: Bool = true
     ) -> MockCallInfoViewControllerInput {
         MockCallInfoViewControllerInput(
             allowPresentationModeUpdates: praesentation,
             videoGridPresentationMode: .allVideoStreams,
             videoPlaceholderState: .hidden,
-            permissions: MockCallPermissions.videoAllowedForever,
+            permissions: darfVideo ? MockCallPermissions.videoAllowedForever : MockCallPermissions.videoDeniedForever,
             degradationState: .none,
             accessoryType: .none,
-            canToggleMediaType: true,
+            canToggleMediaType: darfVideo,
             isMuted: false,
             callState: roh,
-            mediaState: .sendingVideo(speakerState: .deselectedCanBeToggled),
+            mediaState: sendetVideo
+                ? .sendingVideo(speakerState: .deselectedCanBeToggled)
+                : .notSendingVideo(speakerState: .deselectedCanBeToggled),
             state: oberflaeche,
             isConstantBitRate: false,
             title: "Sarah Miller",
-            isVideoCall: true,
+            isVideoCall: istVideo,
             disableIdleTimer: true,
             cameraType: .front,
             networkQuality: .normal,
@@ -221,17 +346,52 @@ final class NovaAnrufVorgabenTests: XCTestCase {
     }
 
     @MainActor
+    private func aktualisiere(_ leiste: UIView, mit eingabe: CallActionsViewInputType) {
+        if let overlay = leiste as? CallActionsView {
+            overlay.update(with: eingabe)
+        } else if let blatt = leiste as? CallingActionsView {
+            blatt.update(with: eingabe)
+        } else {
+            XCTFail("unbekannte Leiste")
+        }
+    }
+
+    /// Fünf sichtbare Knöpfe, Wechseln deaktiviert und für VoiceOver „nicht verfügbar“.
+    @MainActor
+    private func pruefeDeaktiviertesWechseln(_ leiste: UIView, name: String, kameraBedienbar: Bool) {
+        pruefeKnopfstellen(leiste, name: name, erwartet: videoReihe)
+        guard let wechseln = wechselknopf(in: leiste), let kamera = kameraknopf(in: leiste) else {
+            XCTFail("\(name): Wechseln oder Kamera fehlt")
+            return
+        }
+        XCTAssertFalse(wechseln.isHidden, "\(name): Wechseln sichtbar")
+        XCTAssertFalse(wechseln.isEnabled, "\(name): Wechseln deaktiviert")
+        XCTAssertEqual(wechseln.alpha, 1, accuracy: 0.01, "\(name): Wechseln nicht ausgeblendet")
+        XCTAssertFalse(
+            wechseln.point(inside: CGPoint(x: wechseln.bounds.midX, y: wechseln.bounds.midY), with: nil),
+            "\(name): Wechseln nimmt keinen Tipp an"
+        )
+        XCTAssertTrue(wechseln.accessibilityTraits.contains(.notEnabled), "\(name): Bedienungshilfe nicht verfügbar")
+        XCTAssertEqual(kamera.isEnabled, kameraBedienbar, "\(name): Kamera bedienbar")
+        if !kameraBedienbar {
+            XCTAssertTrue(kamera.accessibilityTraits.contains(.notEnabled), "\(name): Kamera ebenfalls nicht verfügbar")
+        }
+    }
+
+    @MainActor
+    private func wechselknopf(in leiste: UIView) -> UIButton? {
+        alle(UIButton.self, in: leiste).first { $0.accessibilityIdentifier == "CallFlipCameraButton" }
+    }
+
+    @MainActor
+    private func kameraknopf(in leiste: UIView) -> UIButton? {
+        alle(UIButton.self, in: leiste).first { $0.accessibilityIdentifier == "CallVideoButton" }
+    }
+
+    @MainActor
     private func pruefeKnopfstellen(_ leiste: UIView, name: String, erwartet: [String]) {
-        leiste.layoutIfNeeded()
-        let stapel = alle(UIStackView.self, in: leiste).first { stack in
-            stack.axis == .horizontal
-                && stack.arrangedSubviews.contains { $0.accessibilityIdentifier == "CallMuteButton" }
-        }
-        let sichtbar = (stapel?.arrangedSubviews ?? []).filter(istSichtbar)
-        XCTAssertEqual(sichtbar.count, erwartet.count, "\(name): Anzahl sichtbarer Knöpfe")
-        let stellen = sichtbar.map { knopf in
-            (kennung: knopf.accessibilityIdentifier ?? "", minX: knopf.convert(knopf.bounds, to: leiste).minX)
-        }
+        let stellen = sichtbareStellen(leiste)
+        XCTAssertEqual(stellen.count, erwartet.count, "\(name): Anzahl sichtbarer Knöpfe")
         XCTAssertEqual(stellen.map(\.kennung), erwartet, "\(name): Kennungen")
         for index in stellen.indices.dropFirst() {
             XCTAssertGreaterThan(
@@ -239,6 +399,19 @@ final class NovaAnrufVorgabenTests: XCTestCase {
                 stellen[index - 1].minX,
                 "\(name): \(stellen[index].kennung) steht nicht rechts von \(stellen[index - 1].kennung)"
             )
+        }
+    }
+
+    @MainActor
+    private func sichtbareStellen(_ leiste: UIView) -> [(kennung: String, minX: CGFloat)] {
+        leiste.layoutIfNeeded()
+        let stapel = alle(UIStackView.self, in: leiste).first { stack in
+            stack.axis == .horizontal
+                && stack.arrangedSubviews.contains { $0.accessibilityIdentifier == "CallMuteButton" }
+        }
+        let sichtbar = (stapel?.arrangedSubviews ?? []).filter(istSichtbar)
+        return sichtbar.map { knopf in
+            (kennung: knopf.accessibilityIdentifier ?? "", minX: knopf.convert(knopf.bounds, to: leiste).minX)
         }
     }
 

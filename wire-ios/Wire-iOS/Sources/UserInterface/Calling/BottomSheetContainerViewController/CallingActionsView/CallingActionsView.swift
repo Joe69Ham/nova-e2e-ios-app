@@ -288,7 +288,8 @@ final class CallingActionsView: UIView {
         speakerButton.isSelected = input.mediaState.isSpeakerEnabled
         speakerButton.isEnabled = canToggleSpeakerButton(input)
         novaArrangeEstablishedButtons()
-        flipCameraButton.isHidden = !input.mediaState.isSendingVideo // Grok R2 MITTEL 3
+        // Dieselbe Regel wie oben: im laufenden 1:1-Video bleibt Wechseln sichtbar.
+        flipCameraButton.isHidden = !input.novaUsesOngoingOneToOneVideoOrder && !input.mediaState.isSendingVideo
         if isIncomingCall {
             // Variante D: Videoanruf → „Ablehnen · Nur Audio · Mit Video“; Gruppen-Audioanruf → „Ablehnen · Annehmen“.
             audioOnlyButton.isHidden = !input.isVideoCall
