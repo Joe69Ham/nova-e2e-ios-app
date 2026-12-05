@@ -281,28 +281,95 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         ("EndCallButton", 312, 19, 64, 85, 64)
     ]
 
-    /// Schmale Leiste: alle Knopfrechtecke liegen vollständig darin und überlappen sich nicht.
+    /// Schmale Leiste: Knopfrechtecke innerhalb des 14-pt-Innenrands, Trefferflächen ohne Überlappung.
+    /// Dieselbe Instanz danach 340 pt: die Prüfung läuft neu (55 pt werden nicht beibehalten, 64 pt sprengen den Innenrand).
+    /// Innenbreite 292 bzw. 312. Fünf Kreise, Abstand mindestens 4: (292 − 16) / 5 = 55,2 → 55; (312 − 16) / 5 = 59,2 → 59.
     @MainActor
     func testUnteresBlattPasstBei320() {
         let blatt = legeBlatt(breite: 320, eingabe: laufendesVideo())
         defer { raeumeBlatt(blatt) }
-        let stellen = knopfRechtecke(blatt.leiste)
-        XCTAssertEqual(stellen.map(\.kennung), videoReihe, "fünf Knöpfe in der Video-Reihe")
-        for stelle in stellen {
-            let rahmen = stelle.rechteck
-            XCTAssertGreaterThanOrEqual(rahmen.minX, -0.5, "\(stelle.kennung) links außerhalb")
-            XCTAssertLessThanOrEqual(rahmen.maxX, blatt.leiste.bounds.width + 0.5, "\(stelle.kennung) rechts außerhalb")
-            XCTAssertGreaterThanOrEqual(rahmen.minY, -0.5, "\(stelle.kennung) oben außerhalb")
-            XCTAssertLessThanOrEqual(rahmen.maxY, blatt.leiste.bounds.height + 0.5, "\(stelle.kennung) unten außerhalb")
-            XCTAssertGreaterThan(rahmen.width, 0, "\(stelle.kennung) ohne Breite")
-        }
-        for index in stellen.indices.dropFirst() {
-            XCTAssertGreaterThanOrEqual(
-                stellen[index].rechteck.minX,
-                stellen[index - 1].rechteck.maxX - 0.5,
-                "\(stellen[index].kennung) überlappt \(stellen[index - 1].kennung)"
-            )
-        }
+        pruefeInnenrand(blatt.leiste, breite: 320, reihe: videoReihe, symbolBreite: 55)
+
+        setzeBreite(blatt, breite: 340)
+        pruefeInnenrand(blatt.leiste, breite: 340, reihe: videoReihe, symbolBreite: 59)
+    }
+
+    /// Gruppe, dieselbe Leiste: Kamera an (fünf Knöpfe, verkleinert), aus (vier Knöpfe, wieder 64 pt), an.
+    /// Der Breiten-Cache darf die zweite Prüfung nicht überspringen.
+    @MainActor
+    func testUnteresBlattPrueftGruppeNachKameraNeu() {
+        let an = videoEingabe(
+            roh: .established,
+            oberflaeche: .established(duration: 10),
+            einsZuEins: false,
+            sendetVideo: true
+        )
+        let aus = videoEingabe(
+            roh: .established,
+            oberflaeche: .established(duration: 10),
+            einsZuEins: false,
+            sendetVideo: false
+        )
+        let blatt = legeBlatt(breite: 320, eingabe: an)
+        defer { raeumeBlatt(blatt) }
+        pruefeInnenrand(blatt.leiste, breite: 320, reihe: grundreihe, symbolBreite: 55)
+        aktualisiere(blatt.leiste, mit: aus)
+        pruefeInnenrand(blatt.leiste, breite: 320, reihe: grundreiheOhneWechseln, symbolBreite: 64)
+        aktualisiere(blatt.leiste, mit: an)
+        pruefeInnenrand(blatt.leiste, breite: 320, reihe: grundreihe, symbolBreite: 55)
+    }
+
+    /// Bildschirmfreigabe ist kein Kamera-Senden. Ein programmatisches `.flipCamera` bleibt ohne Wirkung,
+    /// auch wenn die zuletzt gezeichnete Konfiguration noch „sendet“ sagt. Gestartet und pausiert wechseln.
+    /// Der Bildschirm legt beim Aufbau einen eigenen Strom an. Dafür braucht `ZMUser.selfUser()` einen Client,
+    /// sonst bricht das Raster ab. Der bisherige Schein-Nutzer wird danach wieder eingesetzt.
+    @MainActor
+    func testBildschirmfreigabeWechseltKameraNicht() {
+        let vorher = MockUser.mockSelf()
+        let klient = MockUserClient()
+        klient.remoteIdentifier = UUID().transportString()
+        let selbst = MockUser.createSelfUser(name: "Du", inTeam: nil)
+        selbst.clients = Set([klient])
+        selbst.isSelfUser = true
+        MockUser.setMockSelf(selbst)
+        defer { MockUser.setMockSelf(vorher) }
+
+        let kanal = MockVoiceChannel(conversation: nil)
+        kanal.mockVideoState = .screenSharing
+        kanal.mockIsVideoCall = true
+        kanal.mockCallState = .established
+        let rechte = MockCallPermissions.videoAllowedForever
+        let controller = CallViewController(
+            voiceChannel: kanal,
+            selfUser: MockUserType.createSelfUser(name: "Du"),
+            proximityMonitorManager: nil,
+            mediaManager: ZMMockAVSMediaManager(),
+            permissionsConfiguration: rechte,
+            isOverlayEnabled: false,
+            userSession: UserSessionMock()
+        )
+
+        controller.callingActionsViewPerformAction(.flipCamera)
+        XCTAssertTrue(kanal.capturedVideoDevices.isEmpty, "Bildschirmfreigabe wechselt die Kamera")
+
+        kanal.mockVideoState = .started
+        controller.callingActionsViewPerformAction(.flipCamera)
+        XCTAssertEqual(kanal.capturedVideoDevices.count, 1, "gestartete Kamera wechselt")
+
+        kanal.capturedVideoDevices.removeAll()
+        kanal.mockVideoState = .paused
+        controller.callingActionsViewPerformAction(.flipCamera)
+        XCTAssertEqual(kanal.capturedVideoDevices.count, 1, "pausierte Kamera wechselt")
+
+        kanal.capturedVideoDevices.removeAll()
+        kanal.mockVideoState = .stopped
+        controller.callingActionsViewPerformAction(.flipCamera)
+        XCTAssertTrue(kanal.capturedVideoDevices.isEmpty, "gestoppte Kamera wechselt trotz alter Konfiguration")
+
+        kanal.mockVideoState = .started
+        rechte.canAcceptVideoCalls = false
+        controller.callingActionsViewPerformAction(.flipCamera)
+        XCTAssertTrue(kanal.capturedVideoDevices.isEmpty, "ohne Berechtigung wechselt die Kamera")
     }
 
     /// 390 pt: dieselbe Lage wie vor dem Einpassen. Darunter wird nur verkleinert.
@@ -517,6 +584,69 @@ final class NovaAnrufVorgabenTests: XCTestCase {
             einsZuEins: true,
             sendetVideo: sendetVideo
         )
+    }
+
+    /// 14 pt je Seite. Die Knopfrechtecke und die erweiterten Trefferflächen bleiben in diesem Streifen und überlappen sich nicht.
+    @MainActor
+    private func pruefeInnenrand(
+        _ leiste: CallingActionsView,
+        breite: CGFloat,
+        reihe: [String],
+        symbolBreite: CGFloat
+    ) {
+        let stellen = knopfRechtecke(leiste)
+        XCTAssertEqual(stellen.map(\.kennung), reihe)
+        let links: CGFloat = 14
+        let rechts = breite - 14
+        for stelle in stellen {
+            let rahmen = stelle.rechteck
+            XCTAssertGreaterThanOrEqual(rahmen.minX, links - 0.5, "\(stelle.kennung) links vom Innenrand")
+            XCTAssertLessThanOrEqual(rahmen.maxX, rechts + 0.5, "\(stelle.kennung) rechts vom Innenrand")
+            XCTAssertGreaterThanOrEqual(rahmen.minY, -0.5, "\(stelle.kennung) oben außerhalb")
+            XCTAssertLessThanOrEqual(rahmen.maxY, leiste.bounds.height + 0.5, "\(stelle.kennung) unten außerhalb")
+            XCTAssertEqual(stelle.symbol, symbolBreite, accuracy: 0.5, "\(stelle.kennung) Symbol")
+        }
+        for index in stellen.indices.dropFirst() {
+            XCTAssertGreaterThanOrEqual(
+                stellen[index].rechteck.minX,
+                stellen[index - 1].rechteck.maxX - 0.5,
+                "\(stellen[index].kennung) überlappt \(stellen[index - 1].kennung)"
+            )
+        }
+        let treffer = trefferflaechen(leiste)
+        XCTAssertEqual(treffer.count, stellen.count)
+        for index in treffer.indices.dropFirst() {
+            XCTAssertGreaterThanOrEqual(
+                treffer[index].minX,
+                treffer[index - 1].maxX - 0.5,
+                "Trefferfläche \(index) überlappt die vorherige"
+            )
+        }
+    }
+
+    @MainActor
+    private func setzeBreite(
+        _ blatt: (fenster: UIWindow, leiste: CallingActionsView),
+        breite: CGFloat
+    ) {
+        blatt.fenster.frame.size.width = breite
+        blatt.leiste.frame.size.width = breite
+        blatt.leiste.setNeedsLayout()
+        blatt.leiste.layoutIfNeeded()
+    }
+
+    @MainActor
+    private func trefferflaechen(_ leiste: UIView) -> [CGRect] {
+        leiste.layoutIfNeeded()
+        let stapel = alle(UIStackView.self, in: leiste).first { stack in
+            stack.axis == .horizontal
+                && stack.arrangedSubviews.contains { $0.accessibilityIdentifier == "CallMuteButton" }
+        }
+        return (stapel?.arrangedSubviews ?? []).filter(istSichtbar).map { knopf in
+            let polster = (knopf as? IconLabelButton)?.hitAreaPadding ?? .zero
+            let erweitert = knopf.bounds.insetBy(dx: -polster.width, dy: -polster.height)
+            return knopf.convert(erweitert, to: leiste)
+        }
     }
 
     @MainActor

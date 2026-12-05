@@ -143,7 +143,10 @@ final class MockVoiceChannel: NSObject, VoiceChannel {
         }
     }
 
-    func setVideoCaptureDevice(_ device: CaptureDevice) throws {}
+    var capturedVideoDevices: [CaptureDevice] = []
+    func setVideoCaptureDevice(_ device: CaptureDevice) throws {
+        capturedVideoDevices.append(device)
+    }
 
     func mute(_ muted: Bool, userSession: ZMUserSession) {}
 

@@ -691,6 +691,16 @@ final class CallViewController: UIViewController {
         }
     }
 
+    /// Aktueller Kanal, nicht die zuletzt gezeichnete Konfiguration.
+    /// Bildschirmfreigabe und eine schon gestoppte Kamera wechseln nicht.
+    private func novaFlipCamera() {
+        guard voiceChannel.videoState.novaSendsCamera,
+              permissions.canAcceptVideoCalls else { return }
+        toggleCameraAnimated()
+        updateConfiguration()
+        restartOverlayTimerIfNeeded()
+    }
+
 }
 
 extension CallViewController: ZMConversationObserver {
@@ -991,6 +1001,11 @@ extension CallViewController: CallInfoRootViewControllerDelegate {
 
     func callingActionsViewPerformAction(_ action: CallAction) {
         WireLogger.calling.debug("request to perform call action: \(action)")
+        // Wechseln braucht die Sitzung nicht. Der Kanalzustand gilt sofort, auch direkt nach dem Einschalten.
+        if case .flipCamera = action {
+            novaFlipCamera()
+            return
+        }
         guard let userSession = userSession as? ZMUserSession else { return }
 
         switch action {
@@ -1010,11 +1025,7 @@ extension CallViewController: CallInfoRootViewControllerDelegate {
         case .minimizeOverlay: minimizeOverlay()
         case .toggleVideoState: toggleVideoState()
         case .alertVideoUnavailable: alertVideoUnavailable()
-        case .flipCamera:
-            // Auch ein programmatischer Aufruf wechselt nur, wenn die eigene Kamera sendet und die Erlaubnis besteht.
-            guard callInfoConfiguration.mediaState.isSendingVideo,
-                  permissions.canAcceptVideoCalls else { return }
-            toggleCameraAnimated()
+        case .flipCamera: break // Liegt vor dem Wechsel der Sitzung, siehe `novaFlipCamera`.
         case .showParticipantsList: return // Handled in `CallInfoRootViewController`, we don't want to update.
         case let .updateVideoGridPresentationMode(mode): voiceChannel.videoGridPresentationMode = mode
         }

@@ -31,6 +31,15 @@ extension VideoState {
         }
     }
 
+    /// Eigene Kamera, nicht die Bildschirmfreigabe.
+    /// Gestartet, pausiert und schlechte Verbindung sind die Kamera. `.screenSharing` sendet den Bildschirm.
+    var novaSendsCamera: Bool {
+        switch self {
+        case .started, .paused, .badConnection: true
+        case .stopped, .screenSharing: false
+        }
+    }
+
     var isPaused: Bool {
         switch self {
         case .paused: true

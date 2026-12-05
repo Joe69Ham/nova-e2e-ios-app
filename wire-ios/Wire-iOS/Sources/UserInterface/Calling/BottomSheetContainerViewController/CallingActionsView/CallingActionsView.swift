@@ -103,6 +103,7 @@ final class CallingActionsView: UIView {
     private var novaFittedWidth: CGFloat = -1
     private var novaFittedCount: Int = -1
     private var novaFittedWidthLocks: [NSLayoutConstraint] = []
+    private var novaRowFitInProgress = false
 
     var isIncomingCall: Bool = false {
         didSet {
@@ -220,11 +221,25 @@ final class CallingActionsView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        guard !novaRowFitInProgress else { return }
         novaFitEstablishedRow()
     }
 
-    /// Die Reihe passt heute ab etwa 323 pt (Mikrofon 67 pt, die anderen 64). Darunter verkleinert
-    /// `fitted` nur. Ab 375 pt bleibt die Lage unangetastet, auch nach einer schmaleren Breite.
+    /// Innenbreite des Stapels: Leiste, höchstens 392 pt, minus die beiden 14-pt-Ränder.
+    private var novaInnerRowWidth: CGFloat {
+        let stackWidth = min(bounds.width, Self.novaStackMaxWidth)
+        return max(0, stackWidth - 2 * Self.novaRowSideInset)
+    }
+
+    /// Breite ohne Verkleinerung: Kreis 64 pt, oder die Beschriftung, wenn sie breiter ist.
+    private func novaNaturalButtonWidth(_ button: IconLabelButton) -> CGFloat {
+        let label = button.subtitleTransformLabel.intrinsicContentSize.width
+        return max(Self.novaSheetButtonWidth, label)
+    }
+
+    /// Ab 375 pt bleibt die Lage. Darunter wird nur verkleinert, und nur wenn die natürliche
+    /// Reihe über den inneren Rand ragt. Der Cache gilt für dieselbe Breite und Knopfzahl;
+    /// ein Größenwechsel oder Kamera aus/an rechnet neu, auch wenn die Knöpfe schon klein sind.
     private func novaFitEstablishedRow() {
         guard !isIncomingCall, bounds.width > 1 else {
             if isIncomingCall {
@@ -237,6 +252,9 @@ final class CallingActionsView: UIView {
         let visible = visibleEstablishedCallButtons
         guard !visible.isEmpty else { return }
         if abs(bounds.width - novaFittedWidth) <= 0.5, visible.count == novaFittedCount { return }
+
+        novaRowFitInProgress = true
+        defer { novaRowFitInProgress = false }
         novaFittedWidth = bounds.width
         novaFittedCount = visible.count
 
@@ -245,21 +263,28 @@ final class CallingActionsView: UIView {
             return
         }
 
-        let overflows = visible.contains { button in
-            let frame = button.convert(button.bounds, to: self)
-            return frame.minX < -0.5 || frame.maxX > bounds.width + 0.5
-        }
-        guard overflows else {
+        let innerWidth = novaInnerRowWidth
+        let natural = visible.reduce(CGFloat(0)) { $0 + novaNaturalButtonWidth($1) }
+        guard natural > innerWidth + 0.5 else {
             novaReleaseFittedWidths()
             return
         }
+        novaApplyFittedWidths(novaRowFit(visibleCount: visible.count, innerWidth: innerWidth), visible: visible)
+    }
+
+    /// `fitted` gegen die Innenbreite. Die erforderlichen Breiten dürfen diese Breite nicht überschreiten.
+    private func novaRowFit(visibleCount: Int, innerWidth: CGFloat) -> NovaCallButtonRow.Fit {
         let fit = NovaCallButtonRow.fitted(
-            visibleCount: visible.count,
+            visibleCount: visibleCount,
             preferredWidth: Self.novaSheetButtonWidth,
             preferredSpacing: 0,
-            availableWidth: bounds.width
+            availableWidth: innerWidth
         )
-        novaApplyFittedWidths(fit, visible: visible)
+        let gaps = CGFloat(max(visibleCount - 1, 0))
+        let used = CGFloat(visibleCount) * fit.width + gaps * fit.spacing
+        guard used > innerWidth + 0.5, visibleCount > 0 else { return fit }
+        let width = min(fit.width, floor(innerWidth / CGFloat(visibleCount)))
+        return NovaCallButtonRow.Fit(width: max(1, width), spacing: 0)
     }
 
     /// Hebt eine frühere Verkleinerung auf. Ohne sie bleibt die Reihe unangetastet.
@@ -378,6 +403,10 @@ final class CallingActionsView: UIView {
             largePickUpButton.iconButton.setIcon(pickUpIcon, size: .small, for: .selected)
         }
         updateAccessibilityElements(with: input)
+        // Anzahl oder Beschriftung kann sich geändert haben. Die gemerkte Breite würde sonst
+        // die neue Prüfung überspringen (Kamera aus/an in der Gruppe).
+        novaFittedWidth = -1
+        novaFittedCount = -1
         setNeedsLayout()
         layoutIfNeeded()
     }

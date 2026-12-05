@@ -205,8 +205,18 @@ class IconLabelButton: ButtonWithLargerHitArea {
             height: shineView.bounds.height * 0.35
         )
         CATransaction.commit()
-        let overflow = max(0, subtitleTransformLabel.intrinsicContentSize.width - bounds.width) / 2
-        hitAreaPadding.width = overflow
+        hitAreaPadding.width = novaLabelHitPadding()
+    }
+
+    /// Schrumpft die Beschriftung in den Knopf, bleibt die Trefferfläche im Knopf.
+    /// Die ungekürzte Textbreite würde bei schmaler Reihe den Nachbarn überdecken.
+    private func novaLabelHitPadding() -> CGFloat {
+        let label = subtitleTransformLabel
+        let full = label.intrinsicContentSize.width
+        let limit = label.bounds.width > 0 ? label.bounds.width : bounds.width
+        guard limit > 0, full > limit + 0.5 else { return 0 }
+        guard !label.adjustsFontSizeToFitWidth else { return 0 }
+        return (full - limit) / 2
     }
 
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
