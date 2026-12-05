@@ -321,11 +321,13 @@ final class CallActionsView: UIView {
         messageButton.isHidden = !canAcceptCall || incomingVideo
         audioOnlyButton.isHidden = !incomingVideo
         // Variante D: mit 5 Knöpfen kompakt (iPhone 64 pt, iPad 76 pt), sonst 72/84 pt.
+        // Joe 05.12.: iPad im kompakten Fenster wie iPhone. Volles iPad (regular) bleibt 76/84.
         // Ab 375 pt bleibt das so. Darunter schrumpft nur der Abstand, dann die Breite, bis die Reihe passt.
-        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        let padChrome = UIDevice.current.userInterfaceIdiom == .pad
+            && traitCollection.horizontalSizeClass != .compact
         let visibleCount = topStackView.arrangedSubviews.filter { !$0.isHidden }.count
         let narrow = UIScreen.main.bounds.width < 360 // iPhone SE/mini, schmaler Split-View (Grok HOCH 3)
-        let preferredWidth: CGFloat = (visibleCount >= 5 || narrow) ? (isPad ? 76 : 64) : (isPad ? 84 : 72)
+        let preferredWidth: CGFloat = (visibleCount >= 5 || narrow) ? (padChrome ? 76 : 64) : (padChrome ? 84 : 72)
         let preferredSpacing: CGFloat = narrow ? 10 : 18
         let screenWidth = bounds.width > 1 ? bounds.width : UIScreen.main.bounds.width
         let cardWidth = min(max(0, screenWidth - 32), 560)

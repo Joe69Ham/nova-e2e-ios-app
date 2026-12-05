@@ -70,7 +70,8 @@ final class EstablishingCallStatusView: UIView {
     private let profileImageView = UIImageView()
     /// Variante D · Halo+Orbit (Joe 01.12.2026): wie im Audioanruf – Verlaufsring, Lichthof, ASCII-Punktringe beim Klingeln.
     private let halo = NovaHaloView()
-    /// Nova E2E (01.12.): Kreis wie im Audioanruf (`UserImageViewContainer`): Telefon 208 pt, groß 40 % der Breite, max. 420 pt.
+    /// Nova E2E (01.12.): Kreis wie im Audioanruf. Telefon und schmales iPad-Fenster: 40 % der kürzeren Seite.
+    /// Groß: 40 % der Breite, höchstens 420 pt.
     private lazy var profileImageWidthConstraint = profileImageView.widthAnchor
         .constraint(equalToConstant: UserImageViewContainer.novaPhoneHeroSize).withPriority(.defaultHigh - 1.0)
     /// Gemessen am Audio-Anrufbildschirm (Simulator iPhone 17 Pro: Kreismitte 353 pt, Mitte des sicheren Bereichs 451 pt).
@@ -114,6 +115,12 @@ final class EstablishingCallStatusView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        if referenceHeroCenter == nil {
+            let size = novaHeroSize
+            if abs(profileImageWidthConstraint.constant - size) > 0.5 {
+                applyHeroSize()
+            }
+        }
         profileImageView.layer.cornerRadius = profileImageView.bounds.width / 2.0
         halo.circleDiameter = profileImageView.bounds.width
     }
@@ -125,7 +132,9 @@ final class EstablishingCallStatusView: UIView {
     }
 
     private var novaHeroSize: CGFloat {
-        guard NovaCallLayout.prefersLarge(traitCollection) else { return UserImageViewContainer.novaPhoneHeroSize }
+        guard NovaCallLayout.prefersLarge(traitCollection) else {
+            return UserImageViewContainer.phoneHeroDiameter(fitting: self)
+        }
         let width = bounds.width > 0 ? bounds.width : UIScreen.main.bounds.width
         return min(width * UserImageViewContainer.novaPadHeroFraction, UserImageViewContainer.novaPadMaxSize)
     }

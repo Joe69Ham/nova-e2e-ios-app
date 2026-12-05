@@ -137,6 +137,11 @@ final class CallAccessoryViewController: UIViewController, CallParticipantsListV
         avatarView.applyLargeLayout(large)
     }
 
+    /// Split View: die Kreisgröße folgt der Fensterbreite, auch ohne Wechsel der Size-Class.
+    func refreshHeroDiameter() {
+        avatarView.refreshCompactDiameter()
+    }
+
     private func updateState() {
         let designD = NovaCirclePlacement.applies(to: configuration)
         let heroUser = configuration.audioHeroUser

@@ -337,29 +337,33 @@ final class CallViewController: UIViewController {
     private var phoneHeroReference: (
         stack: UIStackView, status: CallStatusViewController, actions: CallActionsView, large: Bool
     )?
+    private var phoneHeroReferenceSize: CGFloat?
 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         let large = NovaCallLayout.prefersLarge(traitCollection)
         // Nicht `isVideoCall`: vor dem Verbinden meldet die Konfiguration „kein Video“ (Kamera bleibt aus, Datenschutz-Fix),
         // der Nachbau wurde dadurch nie gebaut (Messung 01.12.). Maßgeblich ist der Video-Bildschirm (kein Audio-Overlay).
-        if traitCollection.verticalSizeClass == .compact || isOverlayEnabled
-            || phoneHeroReference?.large != large && phoneHeroReference != nil {
+        if traitCollection.verticalSizeClass == .compact || isOverlayEnabled {
             removePhoneHeroReference()
         }
-        guard phoneHeroReference == nil,
-              establishingCallStatusView.superview != nil,
+        guard establishingCallStatusView.superview != nil,
               voiceChannel.conversation?.conversationType == .oneOnOne,
               !isOverlayEnabled,
               traitCollection.verticalSizeClass != .compact,
               let container = parent as? CallingBottomSheetViewController else { return }
 
-        // Größe wie der Audio-Kreis (UserImageViewContainer.applyLargeLayout): Telefon 40 % der Bildschirmbreite,
+        // Größe wie der Audio-Kreis: Telefon und schmales iPad-Fenster 40 % der kürzeren Seite,
         // groß (iPad, aufgeklapptes Faltgerät) 40 % der Breite, höchstens 420 pt.
         let width = container.view.bounds.width > 0 ? container.view.bounds.width : UIScreen.main.bounds.width
         let heroSize = large
             ? min(width * UserImageViewContainer.novaPadHeroFraction, UserImageViewContainer.novaPadMaxSize)
-            : UserImageViewContainer.novaPhoneHeroSize
+            : UserImageViewContainer.phoneHeroDiameter(fitting: container.view)
+        if let reference = phoneHeroReference,
+           reference.large != large || abs((phoneHeroReferenceSize ?? -1) - heroSize) > 0.5 {
+            removePhoneHeroReference()
+        }
+        guard phoneHeroReference == nil else { return }
 
         // Wie Audio aussähe: ohne Video und ohne „Sprecher/Alle“-Umschalter (den gibt es nur im Video, eine Zeile mehr).
         let audioConfiguration = NovaAudioReferenceConfiguration(base: callInfoConfiguration)
@@ -396,6 +400,7 @@ final class CallViewController: UIViewController {
         status.view.setContentCompressionResistancePriority(.required, for: .vertical)
         status.applyLargeLayout(large)
         // Referenz zuerst merken: `actions.update` löst ein Layout aus, das sonst einen zweiten Stapel bauen würde.
+        phoneHeroReferenceSize = heroSize
         phoneHeroReference = (stack, status, actions, large)
         let safeArea = container.view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
@@ -454,6 +459,7 @@ final class CallViewController: UIViewController {
     private func removePhoneHeroReference() {
         guard let reference = phoneHeroReference else { return }
         phoneHeroReferenceHeights = nil
+        phoneHeroReferenceSize = nil
         establishingCallStatusView.restoreHeroPlacement()
         reference.status.willMove(toParent: nil)
         reference.stack.removeFromSuperview()

@@ -23,7 +23,8 @@ import XCTest
 @testable import Wire
 
 /// Design D (Joe 03.12.): Kreismitte, Abstand zur Karte, Knopfgrößen, Glas.
-/// Bildvergleich nur gegen vorhandene Referenzen. Aufnahme nur mit NOVA_SNAPSHOT_RECORD=1.
+/// Bestehende Referenzen werden nie neu geschrieben. NOVA_SNAPSHOT_RECORD=1 nimmt nur
+/// die zusätzlichen Bilder `<zustand>-ipad-schmal` auf (Joe 05.12.).
 final class NovaAnrufVorgabenTests: XCTestCase {
 
     private struct Geraet {
@@ -73,13 +74,26 @@ final class NovaAnrufVorgabenTests: XCTestCase {
     @MainActor
     func testSchnappschussDesGastgebers() throws {
         let host = gastgeber()
-        let aufnahme = ProcessInfo.processInfo.environment["NOVA_SNAPSHOT_RECORD"] == "1"
         let helfer = SnapshotHelper()
         for zustand in try zustaende() {
             let fenster = try aufbauen(zustand, geraet: host)
+            // Bestehende Referenzen nie neu schreiben, auch mit NOVA_SNAPSHOT_RECORD.
             helfer.verify(
                 matching: fenster,
                 named: "\(zustand.name)-\(host.token)",
+                record: false
+            )
+            fenster.isHidden = true
+            fenster.rootViewController = nil
+        }
+        guard host.token == "ipad" else { return }
+        let schmal = Geraet(token: "ipad-schmal", size: CGSize(width: 375, height: 1194), regular: false)
+        let aufnahme = ProcessInfo.processInfo.environment["NOVA_SNAPSHOT_RECORD"] == "1"
+        for zustand in try zustaende() {
+            let fenster = try aufbauen(zustand, geraet: schmal)
+            helfer.verify(
+                matching: fenster,
+                named: "\(zustand.name)-ipad-schmal",
                 record: aufnahme
             )
             fenster.isHidden = true
@@ -574,9 +588,11 @@ final class NovaAnrufVorgabenTests: XCTestCase {
     /// Dieselbe Rechnung wie `CallActionsView.updateToLayoutSize`. Die Vorgabe ist 72/84 bzw. kompakt 64/76.
     /// `fitted` verkleinert nur, wenn die Reihe sonst aus der Karte ragt.
     private func erwarteteBreite(_ anzahl: Int, in leiste: CallActionsView) -> (vorgabe: CGFloat, gelegt: CGFloat) {
-        let istPad = UIDevice.current.userInterfaceIdiom == .pad
+        // Wie `CallActionsView.updateToLayoutSize`: iPad nur bei nicht-kompakter Breite 76/84, sonst iPhone.
+        let padChrome = UIDevice.current.userInterfaceIdiom == .pad
+            && leiste.traitCollection.horizontalSizeClass != .compact
         let schmal = UIScreen.main.bounds.width < 360
-        let vorgabe: CGFloat = (anzahl >= 5 || schmal) ? (istPad ? 76 : 64) : (istPad ? 84 : 72)
+        let vorgabe: CGFloat = (anzahl >= 5 || schmal) ? (padChrome ? 76 : 64) : (padChrome ? 84 : 72)
         let abstand: CGFloat = schmal ? 10 : 18
         let breite = leiste.bounds.width > 1 ? leiste.bounds.width : UIScreen.main.bounds.width
         let kartenBreite = min(max(0, breite - 32), 560)

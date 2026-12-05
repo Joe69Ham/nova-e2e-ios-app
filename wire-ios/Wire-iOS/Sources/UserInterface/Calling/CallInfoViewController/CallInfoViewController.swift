@@ -215,6 +215,7 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
 
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
+        accessoryViewController.refreshHeroDiameter()
         updatePinnedCircleSpacer()
     }
 
@@ -369,7 +370,7 @@ final class CallInfoViewController: UIViewController, CallActionsViewDelegate, C
         let large = NovaCallLayout.prefersLarge(traitCollection)
         let diameter = large
             ? min(width * UserImageViewContainer.novaPadHeroFraction, UserImageViewContainer.novaPadMaxSize)
-            : UserImageViewContainer.novaPhoneHeroSize
+            : UserImageViewContainer.phoneHeroDiameter(fitting: view)
         // Polster im Kreis-Container: 8 pt oben und unten (`UserImageViewContainer` wrap).
         let accessoryHeight = diameter + 16
         let fit = { (candidate: UIView) -> CGFloat in

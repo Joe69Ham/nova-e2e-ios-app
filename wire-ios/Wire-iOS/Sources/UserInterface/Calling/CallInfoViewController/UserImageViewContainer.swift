@@ -50,17 +50,35 @@ final class UserImageViewContainer: UIView {
     private var preferredWidthConstraint: NSLayoutConstraint!
     private var pulseWanted = false
     private var wrapsImage = false
+    private var usesLargeLayout = false
 
     static let novaPadMaxSize: CGFloat = 420
     /// Joe 01.12.2026: Profilkreis überall 40 % der Breite (iPad höchstens 420 pt), wie auf dem iPhone.
     static let novaPadHeroFraction: CGFloat = 0.40
-    /// Nova E2E (01.12., Joe): ein Maß für alle vier Anrufzustände (Audio/Video, ein-/ausgehend) nach WhatsApp-Vorbild:
-    /// 40 % der Bildschirmbreite (Hochformat). Vorher fest 208 pt (Audio) bzw. 128 pt (Video).
+    /// Nova E2E (01.12., Joe): ein Maß für alle vier Anrufzustände (Audio/Video, ein-/ausgehend):
+    /// 40 % der kürzeren Bildschirmseite. Auf dem iPad bleibt dieser Festwert 208 pt nur für Aufrufer
+    /// ohne Fenster (Endbildschirm). Das schmale Fenster nimmt `phoneHeroDiameter(fitting:)`.
     static var novaPhoneHeroSize: CGFloat {
-        // iPad mit schmaler Spalte (geteilter Bildschirm) läuft hier auch durch: dort bisherige 208 pt statt 40 % des Geräts.
         guard UIDevice.current.userInterfaceIdiom == .phone else { return 208 }
         let bounds = UIScreen.main.bounds
         return (min(bounds.width, bounds.height) * 0.40).rounded()
+    }
+
+    /// Joe 05.12.: iPhone bleibt bei der Bildschirmseite. iPad im kompakten Fenster: 40 % der kürzeren
+    /// Fensterseite, keine 208-pt-Sonderform. Das volle iPad nutzt den großen Zweig, nicht diese Funktion.
+    static func phoneHeroDiameter(fitting view: UIView) -> CGFloat {
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            return novaPhoneHeroSize
+        }
+        let windowBounds = view.window?.bounds ?? .zero
+        let shorter: CGFloat
+        if windowBounds.width > 1, windowBounds.height > 1 {
+            shorter = min(windowBounds.width, windowBounds.height)
+        } else {
+            let screen = UIScreen.main.bounds
+            shorter = min(screen.width, screen.height)
+        }
+        return (shorter * 0.40).rounded()
     }
 
     var user: UserType? {
@@ -168,12 +186,26 @@ final class UserImageViewContainer: UIView {
     /// Regular width (iPad, unfolded foldable): 40 % of the width, at most 420 pt. Phone stays the hero size.
     func applyLargeLayout(_ large: Bool) {
         guard wrapsImage else { return }
+        usesLargeLayout = large
         largeWidthConstraint.isActive = large
         squareConstraint.isActive = true
         preferredWidthConstraint.isActive = !large
-        maxWidthConstraint.constant = large ? Self.novaPadMaxSize : max(compactMaxSize, Self.novaPhoneHeroSize)
-        maxHeightConstraint.constant = large ? Self.novaPadMaxSize : max(compactMaxSize, Self.novaPhoneHeroSize)
+        let phone = Self.phoneHeroDiameter(fitting: self)
+        preferredWidthConstraint.constant = phone
+        maxWidthConstraint.constant = large ? Self.novaPadMaxSize : max(compactMaxSize, phone)
+        maxHeightConstraint.constant = large ? Self.novaPadMaxSize : max(compactMaxSize, phone)
         userImageView.initialsFont = .systemFont(ofSize: large ? 72 : 44, weight: .semibold)
+    }
+
+    /// Kompaktes Fenster: Kreis aus der aktuellen Fenstergröße. Der große iPad-Zweig hängt an der Breite.
+    func refreshCompactDiameter() {
+        guard wrapsImage, !usesLargeLayout else { return }
+        let phone = Self.phoneHeroDiameter(fitting: self)
+        guard abs(preferredWidthConstraint.constant - phone) > 0.5 else { return }
+        preferredWidthConstraint.constant = phone
+        let cap = max(compactMaxSize, phone)
+        maxWidthConstraint.constant = cap
+        maxHeightConstraint.constant = cap
     }
 
     /// The container hugs the photo so the name can sit directly underneath.
@@ -191,6 +223,7 @@ final class UserImageViewContainer: UIView {
     }
 
     override func layoutSubviews() {
+        refreshCompactDiameter()
         super.layoutSubviews()
         halo.circleDiameter = userImageView.bounds.width
         updatePulse()
