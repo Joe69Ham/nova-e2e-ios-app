@@ -271,6 +271,100 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         }
     }
 
+    /// Fünf Knöpfe im unteren Blatt, gemessen vor dem Einpassen bei 390 pt.
+    /// Reihenfolge: Kennung, minX, minY, Breite, Höhe, Symbolbreite. Mikrofon ist 67 pt, die anderen 64.
+    private let lageBei390: [(String, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)] = [
+        ("CallMuteButton", 14, 19, 67, 85, 64),
+        ("CallVideoButton", 91, 19, 64, 85, 64),
+        ("CallFlipCameraButton", 164.5, 19, 64, 85, 64),
+        ("CallSpeakerButton", 238.5, 19, 64, 85, 64),
+        ("EndCallButton", 312, 19, 64, 85, 64)
+    ]
+
+    /// Schmale Leiste: alle Knopfrechtecke liegen vollständig darin und überlappen sich nicht.
+    @MainActor
+    func testUnteresBlattPasstBei320() {
+        let blatt = legeBlatt(breite: 320, eingabe: laufendesVideo())
+        defer { raeumeBlatt(blatt) }
+        let stellen = knopfRechtecke(blatt.leiste)
+        XCTAssertEqual(stellen.map(\.kennung), videoReihe, "fünf Knöpfe in der Video-Reihe")
+        for stelle in stellen {
+            let rahmen = stelle.rechteck
+            XCTAssertGreaterThanOrEqual(rahmen.minX, -0.5, "\(stelle.kennung) links außerhalb")
+            XCTAssertLessThanOrEqual(rahmen.maxX, blatt.leiste.bounds.width + 0.5, "\(stelle.kennung) rechts außerhalb")
+            XCTAssertGreaterThanOrEqual(rahmen.minY, -0.5, "\(stelle.kennung) oben außerhalb")
+            XCTAssertLessThanOrEqual(rahmen.maxY, blatt.leiste.bounds.height + 0.5, "\(stelle.kennung) unten außerhalb")
+            XCTAssertGreaterThan(rahmen.width, 0, "\(stelle.kennung) ohne Breite")
+        }
+        for index in stellen.indices.dropFirst() {
+            XCTAssertGreaterThanOrEqual(
+                stellen[index].rechteck.minX,
+                stellen[index - 1].rechteck.maxX - 0.5,
+                "\(stellen[index].kennung) überlappt \(stellen[index - 1].kennung)"
+            )
+        }
+    }
+
+    /// 390 pt: dieselbe Lage wie vor dem Einpassen. Darunter wird nur verkleinert.
+    @MainActor
+    func testUnteresBlattBei390Bleibt() {
+        let blatt = legeBlatt(breite: 390, eingabe: laufendesVideo())
+        defer { raeumeBlatt(blatt) }
+        let stellen = knopfRechtecke(blatt.leiste)
+        XCTAssertEqual(stellen.count, lageBei390.count)
+        for (stelle, erwartet) in zip(stellen, lageBei390) {
+            XCTAssertEqual(stelle.kennung, erwartet.0)
+            XCTAssertEqual(stelle.rechteck.minX, erwartet.1, accuracy: 0.5, "\(stelle.kennung) minX")
+            XCTAssertEqual(stelle.rechteck.minY, erwartet.2, accuracy: 0.5, "\(stelle.kennung) minY")
+            XCTAssertEqual(stelle.rechteck.width, erwartet.3, accuracy: 0.5, "\(stelle.kennung) Breite")
+            XCTAssertEqual(stelle.rechteck.height, erwartet.4, accuracy: 0.5, "\(stelle.kennung) Höhe")
+            XCTAssertEqual(stelle.symbol, erwartet.5, accuracy: 0.5, "\(stelle.kennung) Symbol")
+        }
+    }
+
+    /// Tipp auf die Beschriftung eines deaktivierten „Wechseln“ erreicht den Delegate nicht.
+    @MainActor
+    func testDeaktiviertesWechselnLoestUeberBeschriftungNichtsAus() {
+        final class Spion: CallingActionsViewDelegate {
+            var aktionen: [CallAction] = []
+            func callingActionsViewPerformAction(_ action: CallAction) {
+                aktionen.append(action)
+            }
+        }
+        let spion = Spion()
+        let blatt = legeBlatt(breite: 390, eingabe: laufendesVideo())
+        defer { raeumeBlatt(blatt) }
+        blatt.leiste.delegate = spion
+
+        guard let wechseln = wechselknopf(in: blatt.leiste) as? IconLabelButton else {
+            XCTFail("Wechseln fehlt")
+            return
+        }
+        let anPunkt = punktAufBeschriftung(von: wechseln, in: blatt.leiste)
+        XCTAssertTrue(wechseln.point(inside: anPunkt.imKnopf, with: nil), "bedienbare Beschriftung")
+        tippe(anPunkt.inLeiste, in: blatt.leiste)
+        XCTAssertEqual(spion.aktionen.count, 1)
+        if case .flipCamera = spion.aktionen.first {} else {
+            XCTFail("bedienbares Wechseln löst keine Aktion aus")
+        }
+
+        spion.aktionen.removeAll()
+        aktualisiere(blatt.leiste, mit: laufendesVideo(sendetVideo: false))
+        guard let gesperrt = wechselknopf(in: blatt.leiste) as? IconLabelButton else {
+            XCTFail("Wechseln fehlt")
+            return
+        }
+        XCTAssertFalse(gesperrt.isEnabled)
+        let ausPunkt = punktAufBeschriftung(von: gesperrt, in: blatt.leiste)
+        XCTAssertGreaterThan(ausPunkt.imKnopf.y, gesperrt.iconButton.frame.maxY, "Punkt liegt nicht auf der Beschriftung")
+        XCTAssertTrue(gesperrt.subtitleTransformLabel.frame.contains(ausPunkt.imKnopf))
+        XCTAssertFalse(gesperrt.point(inside: ausPunkt.imKnopf, with: nil), "deaktivierte Beschriftung nimmt den Tipp an")
+        let treffer = blatt.leiste.hitTest(ausPunkt.inLeiste, with: nil)
+        XCTAssertFalse(gehoertZu(gesperrt, treffer: treffer), "deaktiviertes Wechseln ist der Treffer")
+        tippe(ausPunkt.inLeiste, in: blatt.leiste)
+        XCTAssertTrue(spion.aktionen.isEmpty, "deaktiviertes Wechseln löst eine Aktion aus")
+    }
+
     private let grundreihe = [
         "CallMuteButton",
         "CallSpeakerButton",
@@ -412,6 +506,88 @@ final class NovaAnrufVorgabenTests: XCTestCase {
                 stellen[index].minX,
                 stellen[index - 1].minX,
                 "\(name): \(stellen[index].kennung) steht nicht rechts von \(stellen[index - 1].kennung)"
+            )
+        }
+    }
+
+    private func laufendesVideo(sendetVideo: Bool = true) -> MockCallInfoViewControllerInput {
+        videoEingabe(
+            roh: .established,
+            oberflaeche: .established(duration: 10),
+            einsZuEins: true,
+            sendetVideo: sendetVideo
+        )
+    }
+
+    @MainActor
+    private func legeBlatt(
+        breite: CGFloat,
+        eingabe: CallActionsViewInputType
+    ) -> (fenster: UIWindow, leiste: CallingActionsView) {
+        let fenster = UIWindow(frame: CGRect(x: 0, y: 0, width: breite, height: 240))
+        fenster.overrideUserInterfaceStyle = .dark
+        fenster.isHidden = false
+        let leiste = CallingActionsView()
+        fenster.addSubview(leiste)
+        leiste.frame = fenster.bounds
+        leiste.update(with: eingabe)
+        leiste.layoutIfNeeded()
+        return (fenster, leiste)
+    }
+
+    @MainActor
+    private func raeumeBlatt(_ blatt: (fenster: UIWindow, leiste: CallingActionsView)) {
+        blatt.fenster.isHidden = true
+        blatt.leiste.removeFromSuperview()
+    }
+
+    @MainActor
+    private func punktAufBeschriftung(
+        von knopf: IconLabelButton,
+        in leiste: UIView
+    ) -> (imKnopf: CGPoint, inLeiste: CGPoint) {
+        let label = knopf.subtitleTransformLabel
+        let imLabel = CGPoint(x: label.bounds.midX, y: label.bounds.midY)
+        let imKnopf = knopf.convert(imLabel, from: label)
+        return (imKnopf, knopf.convert(imKnopf, to: leiste))
+    }
+
+    @MainActor
+    private func gehoertZu(_ knopf: UIView, treffer: UIView?) -> Bool {
+        guard let treffer else { return false }
+        return treffer === knopf || treffer.isDescendant(of: knopf)
+    }
+
+    /// Wie UIKit: nur ein bedienbarer Knopf, der den Punkt annimmt, löst die Aktion aus.
+    @MainActor
+    private func tippe(_ punkt: CGPoint, in leiste: UIView) {
+        guard let treffer = leiste.hitTest(punkt, with: nil) else { return }
+        var kandidat: UIView? = treffer
+        while let sicht = kandidat {
+            if let knopf = sicht as? UIControl {
+                if knopf.isEnabled {
+                    knopf.sendActions(for: .touchUpInside)
+                }
+                return
+            }
+            kandidat = sicht.superview
+        }
+    }
+
+    @MainActor
+    private func knopfRechtecke(_ leiste: UIView) -> [(kennung: String, rechteck: CGRect, symbol: CGFloat)] {
+        leiste.layoutIfNeeded()
+        let stapel = alle(UIStackView.self, in: leiste).first { stack in
+            stack.axis == .horizontal
+                && stack.arrangedSubviews.contains { $0.accessibilityIdentifier == "CallMuteButton" }
+        }
+        let sichtbar = (stapel?.arrangedSubviews ?? []).filter(istSichtbar)
+        return sichtbar.map { knopf in
+            let symbol = (knopf as? IconLabelButton)?.iconButton.bounds.width ?? 0
+            return (
+                kennung: knopf.accessibilityIdentifier ?? "",
+                rechteck: knopf.convert(knopf.bounds, to: leiste),
+                symbol: symbol
             )
         }
     }

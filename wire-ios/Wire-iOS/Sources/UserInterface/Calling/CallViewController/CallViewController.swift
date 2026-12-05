@@ -1010,7 +1010,11 @@ extension CallViewController: CallInfoRootViewControllerDelegate {
         case .minimizeOverlay: minimizeOverlay()
         case .toggleVideoState: toggleVideoState()
         case .alertVideoUnavailable: alertVideoUnavailable()
-        case .flipCamera: toggleCameraAnimated()
+        case .flipCamera:
+            // Auch ein programmatischer Aufruf wechselt nur, wenn die eigene Kamera sendet und die Erlaubnis besteht.
+            guard callInfoConfiguration.mediaState.isSendingVideo,
+                  permissions.canAcceptVideoCalls else { return }
+            toggleCameraAnimated()
         case .showParticipantsList: return // Handled in `CallInfoRootViewController`, we don't want to update.
         case let .updateVideoGridPresentationMode(mode): voiceChannel.videoGridPresentationMode = mode
         }

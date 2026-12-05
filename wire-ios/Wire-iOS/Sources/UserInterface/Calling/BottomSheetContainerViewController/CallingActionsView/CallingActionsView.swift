@@ -95,6 +95,14 @@ final class CallingActionsView: UIView {
     private var largeButtonsPortraitConstraints: [NSLayoutConstraint] = []
     private var largeButtonsLandscapeConstraints: [NSLayoutConstraint] = []
     private var topStackHeightConstraint: NSLayoutConstraint?
+    /// Grundgröße der Leiste. Dieselbe Konstante wie in `IconLabelButton` (64).
+    private static let novaSheetButtonWidth: CGFloat = 64
+    /// `topStackView` sitzt 14 pt vom Rand des Stapels, der höchstens 392 pt breit ist.
+    private static let novaRowSideInset: CGFloat = 14
+    private static let novaStackMaxWidth: CGFloat = 392
+    private var novaFittedWidth: CGFloat = -1
+    private var novaFittedCount: Int = -1
+    private var novaFittedWidthLocks: [NSLayoutConstraint] = []
 
     var isIncomingCall: Bool = false {
         didSet {
@@ -180,14 +188,14 @@ final class CallingActionsView: UIView {
             verticalStackView.topAnchor.constraint(equalTo: topAnchor),
             verticalStackView.centerXAnchor.constraint(equalTo: centerXAnchor),
             verticalStackView.widthAnchor.constraint(equalTo: widthAnchor).withPriority(.defaultLow),
-            verticalStackView.widthAnchor.constraint(lessThanOrEqualToConstant: 392).withPriority(.required),
+            verticalStackView.widthAnchor.constraint(lessThanOrEqualToConstant: Self.novaStackMaxWidth).withPriority(.required),
             handleView.centerXAnchor.constraint(equalTo: handleContainerView.centerXAnchor),
             handleView.topAnchor.constraint(equalTo: handleContainerView.topAnchor),
             handleView.bottomAnchor.constraint(equalTo: handleContainerView.bottomAnchor),
             handleView.heightAnchor.constraint(equalToConstant: 5),
             handleView.widthAnchor.constraint(equalToConstant: 130),
-            topStackView.leadingAnchor.constraint(equalTo: verticalStackView.leadingAnchor, constant: 14),
-            topStackView.trailingAnchor.constraint(equalTo: verticalStackView.trailingAnchor, constant: -14)
+            topStackView.leadingAnchor.constraint(equalTo: verticalStackView.leadingAnchor, constant: Self.novaRowSideInset),
+            topStackView.trailingAnchor.constraint(equalTo: verticalStackView.trailingAnchor, constant: -Self.novaRowSideInset)
         ])
         novaApplyTopStackHeight(incoming: false)
     }
@@ -208,6 +216,74 @@ final class CallingActionsView: UIView {
         constraint.priority = .required
         constraint.isActive = true
         topStackHeightConstraint = constraint
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        novaFitEstablishedRow()
+    }
+
+    /// Die Reihe passt heute ab etwa 323 pt (Mikrofon 67 pt, die anderen 64). Darunter verkleinert
+    /// `fitted` nur. Ab 375 pt bleibt die Lage unangetastet, auch nach einer schmaleren Breite.
+    private func novaFitEstablishedRow() {
+        guard !isIncomingCall, bounds.width > 1 else {
+            if isIncomingCall {
+                novaFittedWidth = -1
+                novaFittedCount = -1
+                novaReleaseFittedWidths()
+            }
+            return
+        }
+        let visible = visibleEstablishedCallButtons
+        guard !visible.isEmpty else { return }
+        if abs(bounds.width - novaFittedWidth) <= 0.5, visible.count == novaFittedCount { return }
+        novaFittedWidth = bounds.width
+        novaFittedCount = visible.count
+
+        if bounds.width >= NovaCallButtonRow.normalPhoneWidth {
+            novaReleaseFittedWidths()
+            return
+        }
+
+        let overflows = visible.contains { button in
+            let frame = button.convert(button.bounds, to: self)
+            return frame.minX < -0.5 || frame.maxX > bounds.width + 0.5
+        }
+        guard overflows else {
+            novaReleaseFittedWidths()
+            return
+        }
+        let fit = NovaCallButtonRow.fitted(
+            visibleCount: visible.count,
+            preferredWidth: Self.novaSheetButtonWidth,
+            preferredSpacing: 0,
+            availableWidth: bounds.width
+        )
+        novaApplyFittedWidths(fit, visible: visible)
+    }
+
+    /// Hebt eine frühere Verkleinerung auf. Ohne sie bleibt die Reihe unangetastet.
+    private func novaReleaseFittedWidths() {
+        let hadLocks = !novaFittedWidthLocks.isEmpty
+        novaFittedWidthLocks.forEach { $0.isActive = false }
+        novaFittedWidthLocks.removeAll()
+        let shrunk = topStackView.spacing > 0.5
+        guard hadLocks || shrunk else { return }
+        topStackView.spacing = 0
+        establishedCallButtons.forEach { $0.updateButtonWidth(width: Self.novaSheetButtonWidth) }
+    }
+
+    private func novaApplyFittedWidths(_ fit: NovaCallButtonRow.Fit, visible: [IconLabelButton]) {
+        novaFittedWidthLocks.forEach { $0.isActive = false }
+        novaFittedWidthLocks.removeAll()
+        topStackView.spacing = fit.spacing
+        for button in visible {
+            button.updateButtonWidth(width: fit.width)
+            let lock = button.widthAnchor.constraint(equalToConstant: fit.width)
+            lock.priority = .required
+            lock.isActive = true
+            novaFittedWidthLocks.append(lock)
+        }
     }
 
     private func setupContentViewer() {

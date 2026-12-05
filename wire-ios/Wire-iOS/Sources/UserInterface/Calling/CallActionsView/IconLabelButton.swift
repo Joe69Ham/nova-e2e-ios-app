@@ -210,6 +210,8 @@ class IconLabelButton: ButtonWithLargerHitArea {
     }
 
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        // Deaktiviert: die Oberklasse lehnt den Kreis ab. Die Beschriftung darf den Tipp nicht doch annehmen.
+        guard isEnabled else { return false }
         if super.point(inside: point, with: event) { return true }
         return subtitleTransformLabel.frame.contains(point)
     }
