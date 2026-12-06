@@ -23,7 +23,7 @@ import WireDesign
 /// `nova-…`. CoreSVG auf dem Simulator behält Kontur, runde Enden und die Aussparung
 /// am Schrägstrich. Die Pfadzeichnung springt nur ein, wenn das Asset fehlt.
 enum NovaCallGlyph {
-    /// Joe 06.12.: Nova-Icons in den Anrufleisten. Große Einzelknöpfe bleiben `.medium` (24 pt).
+    /// Joe 06.12.: Nova-Icons in den Anrufleisten und an den eingehenden Blatt-Knöpfen, 22 pt.
     static let leistenGroesse = StyleKitIcon.Size.custom(22)
 
     case mikrofon
@@ -58,7 +58,7 @@ enum NovaCallGlyph {
         button.setImage(selected.image(pointSize: pointSize), for: .selected)
     }
 
-    /// Ein Symbol für beide Zustände. Leisten 22 pt, große Einzelknöpfe 24 pt.
+    /// Ein Symbol für beide Zustände, in der übergebenen Punktgröße.
     static func set(_ glyph: NovaCallGlyph, on button: IconButton, size: StyleKitIcon.Size) {
         let image = glyph.image(pointSize: size.rawValue)
         button.setImage(image, for: .normal)

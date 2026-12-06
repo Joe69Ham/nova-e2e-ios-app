@@ -92,12 +92,12 @@ extension EndCallButton {
     }
 
     static func bigEndCallButton() -> EndCallButton {
-        .init(callActionIcon: .endCall, iconSize: .medium)
+        .init(callActionIcon: .endCall, iconSize: NovaCallGlyph.leistenGroesse)
     }
 }
 
 extension PickUpButton {
     static func bigPickUpButton() -> PickUpButton {
-        .init(callActionIcon: .pickUp, iconSize: .medium)
+        .init(callActionIcon: .pickUp, iconSize: NovaCallGlyph.leistenGroesse)
     }
 }

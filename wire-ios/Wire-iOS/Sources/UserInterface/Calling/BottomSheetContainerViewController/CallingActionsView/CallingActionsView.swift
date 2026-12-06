@@ -398,7 +398,7 @@ final class CallingActionsView: UIView {
                 ? String(localized: "nova.call.with_video", defaultValue: "With video")
                 : L10n.Localizable.Voice.AcceptButton.title
             let pickUpGlyph: NovaCallGlyph = input.isVideoCall ? .kamera : .annehmen
-            NovaCallGlyph.set(pickUpGlyph, on: largePickUpButton.iconButton, size: .medium)
+            NovaCallGlyph.set(pickUpGlyph, on: largePickUpButton.iconButton, size: NovaCallGlyph.leistenGroesse)
         }
         updateAccessibilityElements(with: input)
         // Anzahl oder Beschriftung kann sich geändert haben. Die gemerkte Breite würde sonst

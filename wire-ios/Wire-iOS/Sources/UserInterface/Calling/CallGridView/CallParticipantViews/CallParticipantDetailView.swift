@@ -58,6 +58,11 @@ final class CallParticipantDetailsView: RoundedBlurView {
                 nameLabel.textColor = SemanticColors.Label.textWhite
                 connectingLabel.isHidden = true
             }
+            // updateUserDetails setzt callState nach dem Mikrofon. Ohne diese Zeile
+            // läge textWhite (immer weiß) über der Sprechfarbe.
+            if microphoneIconStyle == .unmutedPulsing {
+                nameLabel.textColor = ColorTheme.Base.onPrimary
+            }
         }
     }
 
@@ -143,7 +148,7 @@ final class CallParticipantDetailsView: RoundedBlurView {
         switch microphoneIconStyle {
         case .unmutedPulsing:
             labelsContainerView.backgroundColor = UIColor.accent()
-            nameLabel.textColor = SemanticColors.Label.textDefaultWhite
+            nameLabel.textColor = ColorTheme.Base.onPrimary
         case .muted:
             makeMicrophone(hidden: false)
         case .unmuted, .hidden:
