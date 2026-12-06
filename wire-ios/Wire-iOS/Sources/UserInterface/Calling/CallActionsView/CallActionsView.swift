@@ -52,8 +52,7 @@ final class CallActionsView: UIView {
     /// Eingehendes 1:1-Video: „Nur Audio“ zwischen Ablehnen und „Mit Video“.
     private let audioOnlyButton: IconLabelButton = {
         let button = IconLabelButton(callActionIcon: .pickUp, iconSize: .small)
-        button.iconButton.setIcon(.phone, size: .small, for: .normal)
-        button.iconButton.setIcon(.phone, size: .small, for: .selected)
+        NovaCallGlyph.set(.annehmen, on: button.iconButton, size: .small)
         button.subtitleTransformLabel.text = String(localized: "nova.call.audio_only", defaultValue: "Audio only")
         button.glassTone = .accept
         button.accessibilityIdentifier = "AcceptAudioOnlyButton"
@@ -442,12 +441,10 @@ final class CallActionsView: UIView {
         let incomingVideo = input.callState.canAccept && input.isVideoCall && !input.allowPresentationModeUpdates
         if incomingVideo {
             acceptCallButton.subtitleTransformLabel.text = String(localized: "nova.call.with_video", defaultValue: "With video")
-            acceptCallButton.iconButton.setIcon(.camera, size: .small, for: .normal)
-            acceptCallButton.iconButton.setIcon(.camera, size: .small, for: .selected)
+            NovaCallGlyph.set(.kamera, on: acceptCallButton.iconButton, size: .small)
         } else {
             acceptCallButton.subtitleTransformLabel.text = L10n.Localizable.Voice.AcceptButton.title
-            acceptCallButton.iconButton.setIcon(.phone, size: .small, for: .normal)
-            acceptCallButton.iconButton.setIcon(.phone, size: .small, for: .selected)
+            NovaCallGlyph.set(.annehmen, on: acceptCallButton.iconButton, size: .small)
         }
         alpha = input.callState.isTerminating ? 0.4 : 1
         isUserInteractionEnabled = !input.callState.isTerminating

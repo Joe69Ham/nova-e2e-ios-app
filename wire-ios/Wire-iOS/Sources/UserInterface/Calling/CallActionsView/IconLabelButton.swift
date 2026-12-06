@@ -86,6 +86,9 @@ class IconLabelButton: ButtonWithLargerHitArea {
         createConstraints()
         iconButton.setIcon(input.icon(forState: .normal), size: iconSize, for: .normal)
         iconButton.setIcon(input.icon(forState: .selected), size: iconSize, for: .selected)
+        if let type = input as? CallActionIconType {
+            NovaCallGlyph.apply(type, to: iconButton, pointSize: iconSize.rawValue)
+        }
         subtitleTransformLabel.text = input.label
         accessibilityIdentifier = input.accessibilityIdentifier
         NotificationCenter.default.addObserver(

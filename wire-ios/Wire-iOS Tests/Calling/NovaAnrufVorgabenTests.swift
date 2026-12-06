@@ -23,8 +23,7 @@ import XCTest
 @testable import Wire
 
 /// Design D (Joe 03.12.): Kreismitte, Abstand zur Karte, Knopfgrößen, Glas.
-/// Bestehende Referenzen werden nie neu geschrieben. NOVA_SNAPSHOT_RECORD=1 nimmt nur
-/// die zusätzlichen Bilder `<zustand>-ipad-schmal` auf (Joe 05.12.).
+/// NOVA_SNAPSHOT_RECORD=1 schreibt die Referenzen des laufenden Geräts neu (Joe 06.12.).
 final class NovaAnrufVorgabenTests: XCTestCase {
 
     private struct Geraet {
@@ -77,11 +76,11 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         let helfer = SnapshotHelper()
         for zustand in try zustaende() {
             let fenster = try aufbauen(zustand, geraet: host)
-            // Bestehende Referenzen nie neu schreiben, auch mit NOVA_SNAPSHOT_RECORD.
+            let aufnahme = ProcessInfo.processInfo.environment["NOVA_SNAPSHOT_RECORD"] == "1"
             helfer.verify(
                 matching: fenster,
                 named: "\(zustand.name)-\(host.token)",
-                record: false
+                record: aufnahme
             )
             fenster.isHidden = true
             fenster.rootViewController = nil

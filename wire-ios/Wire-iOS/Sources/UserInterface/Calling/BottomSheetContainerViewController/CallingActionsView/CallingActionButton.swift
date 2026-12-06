@@ -31,6 +31,9 @@ class CallingActionButton: IconLabelButton {
         subtitleTransformLabel.font = titleLabel?.font
         iconButton.setIcon(input.icon(forState: .normal), size: iconSize, for: .normal)
         iconButton.setIcon(input.icon(forState: .selected), size: iconSize, for: .selected)
+        if let type = input as? CallActionIconType {
+            NovaCallGlyph.apply(type, to: iconButton, pointSize: iconSize.rawValue)
+        }
     }
 
     override func apply(_ configuration: CallActionAppearance) {

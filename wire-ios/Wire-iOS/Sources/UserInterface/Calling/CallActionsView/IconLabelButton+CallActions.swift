@@ -59,8 +59,7 @@ extension IconLabelButton {
 
     static func acceptCall() -> IconLabelButton {
         let button = IconLabelButton(callActionIcon: .pickUp, iconSize: .small)
-        button.iconButton.setIcon(.phone, size: .small, for: .normal)
-        button.iconButton.setIcon(.phone, size: .small, for: .selected)
+        NovaCallGlyph.set(.annehmen, on: button.iconButton, size: .small)
         button.glassTone = .accept
         return button
     }
