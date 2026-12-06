@@ -745,7 +745,7 @@ final class ZClientViewController: UIViewController {
                     to: viewController,
                     duration: 0.5,
                     options: .transitionCrossDissolve,
-                    animations: { setupConstraints(for: viewController.view, in: self.view) },
+                    animations: { setupConstraints(for: viewController.view, in: self.topOverlayContainer) },
                     completion: { _ in
                         viewController.didMove(toParent: self)
                         previousViewController.view.removeFromSuperview()

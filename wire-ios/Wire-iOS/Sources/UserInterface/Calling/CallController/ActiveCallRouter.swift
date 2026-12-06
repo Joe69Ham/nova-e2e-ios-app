@@ -148,9 +148,8 @@ final class ActiveCallRouter<TopOverlayPresenter>
         isPresentingActiveCall = false
         isActiveCallShown = false
         presentedActiveCallViewController = nil
-        isCallTopOverlayShown = false
-        novaTopOverlayConversationID = nil
-        novaTopOverlayController = nil
+        // Synchron abnehmen, damit Markierung und View-Controller zusammenpassen.
+        novaHideCallTopOverlay(animated: false)
     }
 }
 

@@ -550,6 +550,7 @@
 				Calling/Analytics/CallEndedAnalyticsControllerTests.swift,
 				Calling/CallActionsViewSnapshotTests.swift,
 				Calling/NovaAnrufGalerieTests.swift,
+				Calling/NovaAnrufBalkenTests.swift,
 				Calling/NovaAnrufVorgabenTests.swift,
 				Nova/NovaChatAppearanceGalerieTests.swift,
 				NovaSprachabbruchTests.swift,
