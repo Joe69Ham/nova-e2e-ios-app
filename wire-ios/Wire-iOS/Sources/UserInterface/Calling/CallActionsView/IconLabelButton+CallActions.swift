@@ -22,7 +22,7 @@ import WireDesign
 
 extension IconLabelButton {
 
-    convenience init(callActionIcon: CallActionIconType, iconSize: StyleKitIcon.Size = .tiny) {
+    convenience init(callActionIcon: CallActionIconType, iconSize: StyleKitIcon.Size = NovaCallGlyph.leistenGroesse) {
         self.init(input: callActionIcon, iconSize: iconSize)
     }
 
@@ -43,23 +43,19 @@ extension IconLabelButton {
     }
 
     static func endCall() -> IconLabelButton {
-        let button = IconLabelButton(callActionIcon: .endCall, iconSize: .small)
+        let button = IconLabelButton(callActionIcon: .endCall, iconSize: NovaCallGlyph.leistenGroesse)
         button.glassTone = .decline
         return button
     }
 
-    /// Variante D: „Nachricht“ – Sprechblase (SF Symbol), Glas wie die übrigen Knöpfe.
+    /// Variante D: „Nachricht“ – Nova-Sprechblase, 22 pt, weiß wie die übrigen Leisten-Icons.
     static func declineWithMessage() -> IconLabelButton {
-        let button = IconLabelButton(callActionIcon: .declineWithMessage, iconSize: .small)
-        let bubble = UIImage(systemName: "message", withConfiguration: UIImage.SymbolConfiguration(pointSize: 20, weight: .medium))
-        button.iconButton.setImage(bubble?.withTintColor(.white, renderingMode: .alwaysOriginal), for: .normal)
-        button.iconButton.setImage(bubble?.withTintColor(.white, renderingMode: .alwaysOriginal), for: .highlighted)
-        return button
+        IconLabelButton(callActionIcon: .declineWithMessage, iconSize: NovaCallGlyph.leistenGroesse)
     }
 
     static func acceptCall() -> IconLabelButton {
-        let button = IconLabelButton(callActionIcon: .pickUp, iconSize: .small)
-        NovaCallGlyph.set(.annehmen, on: button.iconButton, size: .small)
+        let button = IconLabelButton(callActionIcon: .pickUp, iconSize: NovaCallGlyph.leistenGroesse)
+        NovaCallGlyph.set(.annehmen, on: button.iconButton, size: NovaCallGlyph.leistenGroesse)
         button.glassTone = .accept
         return button
     }

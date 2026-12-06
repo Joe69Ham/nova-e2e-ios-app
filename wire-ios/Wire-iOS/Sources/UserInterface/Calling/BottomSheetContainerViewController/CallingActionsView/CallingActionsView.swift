@@ -62,8 +62,8 @@ final class CallingActionsView: UIView {
     private let largeHangUpButton = EndCallButton.bigEndCallButton()
     /// Nova E2E (Variante D, Joe 01.12.2026): eingehender Videoanruf „Ablehnen · Nur Audio · Mit Video“ in einer Linie.
     private let audioOnlyButton: IconLabelButton = {
-        let button = IconLabelButton(callActionIcon: .pickUp, iconSize: .small)
-        NovaCallGlyph.set(.annehmen, on: button.iconButton, size: .small)
+        let button = IconLabelButton(callActionIcon: .pickUp, iconSize: NovaCallGlyph.leistenGroesse)
+        NovaCallGlyph.set(.annehmen, on: button.iconButton, size: NovaCallGlyph.leistenGroesse)
         button.subtitleTransformLabel.text = String(localized: "nova.call.audio_only", defaultValue: "Audio only")
         button.accessibilityLabel = button.subtitleTransformLabel.text
         button.accessibilityIdentifier = "AcceptAudioOnlyButton"
@@ -398,7 +398,7 @@ final class CallingActionsView: UIView {
                 ? String(localized: "nova.call.with_video", defaultValue: "With video")
                 : L10n.Localizable.Voice.AcceptButton.title
             let pickUpGlyph: NovaCallGlyph = input.isVideoCall ? .kamera : .annehmen
-            NovaCallGlyph.set(pickUpGlyph, on: largePickUpButton.iconButton, size: .small)
+            NovaCallGlyph.set(pickUpGlyph, on: largePickUpButton.iconButton, size: .medium)
         }
         updateAccessibilityElements(with: input)
         // Anzahl oder Beschriftung kann sich geändert haben. Die gemerkte Breite würde sonst

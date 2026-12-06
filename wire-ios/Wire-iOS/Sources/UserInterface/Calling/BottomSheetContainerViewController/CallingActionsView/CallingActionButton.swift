@@ -22,7 +22,7 @@ import WireDesign
 
 class CallingActionButton: IconLabelButton {
 
-    override init(input: IconLabelButtonInput, iconSize: StyleKitIcon.Size = .tiny) {
+    override init(input: IconLabelButtonInput, iconSize: StyleKitIcon.Size = NovaCallGlyph.leistenGroesse) {
         super.init(input: input)
 
         subtitleTransformLabel.text = input.label
@@ -45,7 +45,7 @@ class CallingActionButton: IconLabelButton {
 
 final class EndCallButton: CallingActionButton {
 
-    override init(input: IconLabelButtonInput, iconSize: StyleKitIcon.Size = .tiny) {
+    override init(input: IconLabelButtonInput, iconSize: StyleKitIcon.Size = NovaCallGlyph.leistenGroesse) {
         super.init(input: input, iconSize: iconSize)
         // Joe 03.12.: dasselbe Glas wie die übrigen Knöpfe, nur rot getönt.
         glassTone = .decline
@@ -54,7 +54,7 @@ final class EndCallButton: CallingActionButton {
 
 final class PickUpButton: CallingActionButton {
 
-    override init(input: IconLabelButtonInput, iconSize: StyleKitIcon.Size = .tiny) {
+    override init(input: IconLabelButtonInput, iconSize: StyleKitIcon.Size = NovaCallGlyph.leistenGroesse) {
         super.init(input: input, iconSize: iconSize)
         glassTone = .accept
     }

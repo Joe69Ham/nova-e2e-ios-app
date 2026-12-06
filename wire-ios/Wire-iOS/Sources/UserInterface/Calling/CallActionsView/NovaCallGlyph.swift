@@ -23,6 +23,9 @@ import WireDesign
 /// `nova-…`. CoreSVG auf dem Simulator behält Kontur, runde Enden und die Aussparung
 /// am Schrägstrich. Die Pfadzeichnung springt nur ein, wenn das Asset fehlt.
 enum NovaCallGlyph {
+    /// Joe 06.12.: Nova-Icons in den Anrufleisten. Große Einzelknöpfe bleiben `.medium` (24 pt).
+    static let leistenGroesse = StyleKitIcon.Size.custom(22)
+
     case mikrofon
     case mikrofonAus
     case kamera
@@ -32,9 +35,10 @@ enum NovaCallGlyph {
     case kameraWechseln
     case auflegen
     case annehmen
+    case nachricht
 
     /// Dieselbe Zuordnung wie `CallActionIconType`: normal = aus, selected = an.
-    /// Annehmen ist in beiden Zuständen der Hörer. Die Sprechblase bleibt SF Symbol.
+    /// Annehmen und Nachricht sind in beiden Zuständen dasselbe Bild.
     static func glyph(for type: CallActionIconType, selected: Bool) -> NovaCallGlyph? {
         switch type {
         case .microphone: selected ? .mikrofon : .mikrofonAus
@@ -43,7 +47,7 @@ enum NovaCallGlyph {
         case .flipCamera: .kameraWechseln
         case .endCall: .auflegen
         case .pickUp: .annehmen
-        case .declineWithMessage: nil
+        case .declineWithMessage: .nachricht
         }
     }
 
@@ -54,7 +58,7 @@ enum NovaCallGlyph {
         button.setImage(selected.image(pointSize: pointSize), for: .selected)
     }
 
-    /// Ein Symbol für beide Zustände, in der bisherigen Punktgröße (`.small` bei Annehmen und „Mit Video“).
+    /// Ein Symbol für beide Zustände. Leisten 22 pt, große Einzelknöpfe 24 pt.
     static func set(_ glyph: NovaCallGlyph, on button: IconButton, size: StyleKitIcon.Size) {
         let image = glyph.image(pointSize: size.rawValue)
         button.setImage(image, for: .normal)
@@ -80,6 +84,7 @@ enum NovaCallGlyph {
         case .kameraWechseln: "nova-kamera-wechseln"
         case .auflegen: "nova-auflegen"
         case .annehmen: "nova-annehmen"
+        case .nachricht: "nova-nachricht"
         }
     }
 
@@ -108,8 +113,9 @@ enum NovaCallGlyph {
         let bild = renderer.image { context in
             let ctx = context.cgContext
             ctx.scaleBy(x: pointSize / 24, y: pointSize / 24)
+            let linie: CGFloat = 2.2
             ctx.setStrokeColor(UIColor.black.cgColor)
-            ctx.setLineWidth(1.8)
+            ctx.setLineWidth(linie)
             ctx.setLineCap(.round)
             ctx.setLineJoin(.round)
             ctx.saveGState()
@@ -127,7 +133,7 @@ enum NovaCallGlyph {
             ctx.restoreGState()
             guard let slash = figur.slash else { return }
             ctx.setStrokeColor(UIColor.black.cgColor)
-            ctx.setLineWidth(1.8)
+            ctx.setLineWidth(linie)
             ctx.setLineCap(.round)
             ctx.setLineJoin(.round)
             ctx.addPath(NovaCallPath.path(from: slash))
@@ -147,6 +153,7 @@ enum NovaCallGlyph {
         case .kameraWechseln: .wechseln
         case .auflegen: .auflegen
         case .annehmen: .annehmen
+        case .nachricht: .nachricht
         }
     }
 }
@@ -165,7 +172,7 @@ private struct NovaCallFigur {
     var clip: String?
     var slash: String?
 
-    static let clipAus = "M0 0H24V24H0Z M4.36 1.24 L1.24 4.36 L19.64 22.76 L22.76 19.64 Z"
+    static let clipAus = "M0 0H24V24H0Z M4.64 0.96 L0.96 4.64 L19.36 23.04 L23.04 19.36 Z"
     static let slashAus = "M3.5 3.5L20.5 20.5"
 
     static let mikrofon = NovaCallFigur(
@@ -228,6 +235,12 @@ private struct NovaCallFigur {
     )
     static let annehmen = NovaCallFigur(
         paths: ["M6.4 3.6l2.2-.4a1.4 1.4 0 0 1 1.5.9l1 2.6a1.4 1.4 0 0 1-.4 1.6L9.3 9.5a11.5 11.5 0 0 0 5.2 5.2l1.2-1.4a1.4 1.4 0 0 1 1.6-.4l2.6 1a1.4 1.4 0 0 1 .9 1.5l-.4 2.2a2 2 0 0 1-2.1 1.7C10.2 18.9 5.1 13.8 4.7 5.7a2 2 0 0 1 1.7-2.1z"],
+        rects: [],
+        clip: nil,
+        slash: nil
+    )
+    static let nachricht = NovaCallFigur(
+        paths: ["M12 4c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.1-2.9-.4L5 19.5l1.2-3.6C4.6 14.6 3.5 12.9 3.5 11c0-3.9 3.8-7 8.5-7z"],
         rects: [],
         clip: nil,
         slash: nil

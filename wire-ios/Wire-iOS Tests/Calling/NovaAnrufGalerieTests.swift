@@ -128,14 +128,16 @@ final class NovaAnrufGalerieTests: XCTestCase {
             throw XCTSkip("Nur mit NOVA_ICON_FOTOS=1")
         }
         let breite = min(UIScreen.main.bounds.width, UIScreen.main.bounds.height)
-        try XCTSkipUnless(abs(breite - 402) < 1, "Fotos nur auf iPhone 17 (402 pt), ist \(breite)")
+        let iphone17 = abs(breite - 402) < 1
+        let se = abs(breite - 375) < 1
+        try XCTSkipUnless(iphone17 || se, "Fotos nur auf iPhone 17 (402 pt) oder SE (375 pt), ist \(breite)")
         UIView.setAnimationsEnabled(false)
         defer { UIView.setAnimationsEnabled(true) }
         let prefix = ProcessInfo.processInfo.environment["NOVA_ICON_FOTO_PREFIX"] ?? "icon"
         let selfUser = MockUserType.createSelfUser(name: "Du")
         let sarah = MockUserType.createUser(name: "Sarah Miller")
         let fixture = CallInfoTestFixture(otherUser: sarah, selfUser: selfUser, mockUsers: SwiftMockLoader.mockUsers())
-        let nah = prefix == "nachher"
+        let nah = true
 
         func eingabe(_ basis: CallInfoViewControllerInput) -> MockCallInfoViewControllerInput {
             guard let wert = basis as? MockCallInfoViewControllerInput else {
@@ -175,17 +177,22 @@ final class NovaAnrufGalerieTests: XCTestCase {
         kameraAus.isOneOnOneConversation = true
         kameraAus.isVideoCall = true
 
-        let bildschirme: [(String, CallInfoViewControllerInput)] = [
-            ("ausgehend-audio", fixture.oneToOneOutgoingAudioRinging),
-            ("ausgehend-video", fixture.oneToOneOutgoingVideoRinging),
-            ("verbunden-audio", fixture.oneToOneAudioEstablished),
-            ("verbunden-video", fixture.oneToOneVideoEstablished),
-            ("eingehend-audio", fixture.oneToOneIncomingAudioRinging),
-            ("eingehend-video", fixture.oneToOneIncomingVideoRinging),
-            ("mikrofon-stumm", stumm),
-            ("lautsprecher-an", lautsprecher),
-            ("kamera-aus", kameraAus)
-        ]
+        let bildschirme: [(String, CallInfoViewControllerInput)] = se
+            ? [
+                ("se-eingehend-audio", fixture.oneToOneIncomingAudioRinging),
+                ("se-verbunden-video", fixture.oneToOneVideoEstablished)
+            ]
+            : [
+                ("ausgehend-audio", fixture.oneToOneOutgoingAudioRinging),
+                ("ausgehend-video", fixture.oneToOneOutgoingVideoRinging),
+                ("verbunden-audio", fixture.oneToOneAudioEstablished),
+                ("verbunden-video", fixture.oneToOneVideoEstablished),
+                ("eingehend-audio", fixture.oneToOneIncomingAudioRinging),
+                ("eingehend-video", fixture.oneToOneIncomingVideoRinging),
+                ("mikrofon-stumm", stumm),
+                ("lautsprecher-an", lautsprecher),
+                ("kamera-aus", kameraAus)
+            ]
         for (name, konfiguration) in bildschirme {
             let controller = CallInfoRootViewController(
                 configuration: konfiguration,
@@ -200,14 +207,16 @@ final class NovaAnrufGalerieTests: XCTestCase {
             fenster.rootViewController = nil
         }
 
-        try speichereBlatt(
-            eingabe(fixture.oneToOneVideoEstablished),
-            name: "\(prefix)-blatt-offen",
-            nah: nah,
-            nahName: "\(prefix)-leiste-nah-blatt-offen"
-        )
-        if nah {
-            for name in ["nova-mikrofon", "nova-mikrofon-aus", "nova-kamera-aus", "nova-lautsprecher-aus"] {
+        if iphone17 {
+            try speichereBlatt(
+                eingabe(fixture.oneToOneVideoEstablished),
+                name: "\(prefix)-blatt-offen",
+                nah: nah,
+                nahName: "\(prefix)-leiste-nah-blatt-offen"
+            )
+        }
+        if prefix == "nachher" {
+            for name in ["nova-mikrofon", "nova-mikrofon-aus", "nova-kamera-aus", "nova-lautsprecher-aus", "nova-nachricht"] {
                 try speichereCoreSVG(name)
             }
         }
