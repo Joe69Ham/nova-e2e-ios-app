@@ -740,6 +740,9 @@ final class ZClientViewController: UIViewController {
             viewController.view.translatesAutoresizingMaskIntoConstraints = false
 
             if animated {
+                // Die neue Leiste gilt ab dem Einbau. Der Abschluss trägt sie nicht noch einmal ein,
+                // sonst überschreibt er nach einem Wechsel in der Überblendung die aktuelle.
+                topOverlayViewController = viewController
                 transition(
                     from: previousViewController,
                     to: viewController,
@@ -747,10 +750,15 @@ final class ZClientViewController: UIViewController {
                     options: .transitionCrossDissolve,
                     animations: { setupConstraints(for: viewController.view, in: self.topOverlayContainer) },
                     completion: { _ in
-                        viewController.didMove(toParent: self)
-                        previousViewController.view.removeFromSuperview()
-                        previousViewController.removeFromParent()
-                        self.topOverlayViewController = viewController
+                        if viewController.parent === self {
+                            viewController.didMove(toParent: self)
+                        }
+                        if previousViewController.view.superview != nil {
+                            previousViewController.view.removeFromSuperview()
+                        }
+                        if previousViewController.parent != nil {
+                            previousViewController.removeFromParent()
+                        }
                     }
                 )
             } else {

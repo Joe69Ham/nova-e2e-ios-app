@@ -27,6 +27,7 @@ import XCTest
 /// Regression (Joe 05.12.): der animierte Ersatz eines Anruf-Balkens bleibt 32 pt
 /// in `topOverlayContainer` (Safe Area + 32). `prepareForRootReplacement` nimmt
 /// den liegenden Balken wirklich ab.
+/// Regression (Codex HOCH): eine laufende Überblendung trägt danach keine veraltete Leiste ein.
 ///
 /// `viewDidLoad` der Hülle legt nur `topOverlayContainer` an (dieselben Kanten wie
 /// `createTopViewConstraints`), weil der volle Start einen Client-Session-Baum braucht.
@@ -140,6 +141,52 @@ final class NovaAnrufBalkenTests: XCTestCase {
         XCTAssertFalse(host.children.contains { $0 is NovaAnrufBalken })
         XCTAssertEqual(Set(host.children.map { ObjectIdentifier($0) }), kinderVorher)
         XCTAssertFalse(novaAnrufBalkenEnthaelt(fenster, sicht: balken.view))
+    }
+
+    /// A → B startet animiert. Noch in der Überblendung folgt ein synchrones Ausblenden,
+    /// danach C. Nach den Animationen hängt genau C: ein Child, eine Subview, Zeiger auf C, Höhe 32.
+    @MainActor
+    func testLaufendeUeberblendungBehaeltNurDieLetzteLeiste() throws {
+        let gebaut = try makeHost()
+        let host = gebaut.host
+        let fenster = gebaut.fenster
+        defer {
+            fenster.isHidden = true
+            fenster.rootViewController = nil
+        }
+
+        let a = NovaAnrufBalken(text: "Elsbeth anrufen…")
+        let b = NovaAnrufBalken(text: "Elsbeth ruft an…")
+        let c = NovaAnrufBalken(text: "Elsbeth verbunden…")
+        host.setTopOverlay(to: a, animated: false)
+        host.view.layoutIfNeeded()
+        host.setTopOverlay(to: b, animated: true)
+        print("NOVA-BALKEN race nach-start \(novaAnrufBalkenZustand(host))")
+        host.setTopOverlay(to: nil, animated: false)
+        print("NOVA-BALKEN race nach-aus \(novaAnrufBalkenZustand(host))")
+        host.setTopOverlay(to: c, animated: false)
+        print("NOVA-BALKEN race nach-c \(novaAnrufBalkenZustand(host))")
+        novaAnrufBalkenWartenBisRuhe(host.view)
+        host.view.layoutIfNeeded()
+
+        let container = try XCTUnwrap(novaAnrufBalkenOverlayContainer(host), "topOverlayContainer fehlt")
+        let leisten = host.children.compactMap { $0 as? NovaAnrufBalken }
+        let sichten = container.subviews.filter { $0.accessibilityIdentifier == "nova-banner-balken" }
+        let top = novaAnrufBalkenTopOverlay(host)
+        let innen = c.view.subviews.first?.bounds.height ?? -1
+        print("NOVA-BALKEN race ende \(novaAnrufBalkenZustand(host)) balkenH=\(novaAnrufBalkenPt(c.view.bounds.height)) innenH=\(novaAnrufBalkenPt(innen))")
+
+        XCTAssertEqual(leisten.count, 1, "Kinder \(novaAnrufBalkenZustand(host))")
+        XCTAssertTrue(leisten.first === c, "die übrige Leiste ist nicht C")
+        XCTAssertEqual(sichten.count, 1, "Subviews \(sichten.count)")
+        XCTAssertTrue(sichten.first === c.view, "die Subview im Container ist nicht C")
+        XCTAssertTrue(top === c, "topOverlayViewController ist nicht C (\(novaAnrufBalkenKennung(top)))")
+        XCTAssertNil(a.parent)
+        XCTAssertNil(a.view.superview)
+        XCTAssertNil(b.parent)
+        XCTAssertNil(b.view.superview)
+        XCTAssertEqual(c.view.bounds.height, 32, accuracy: 0.5, "Höhe")
+        XCTAssertEqual(innen, 32, accuracy: 0.5, "Innenhöhe")
     }
 
     @MainActor
@@ -372,6 +419,33 @@ private func novaAnrufBalkenInstallOverlayChrome(_ vc: ZClientViewController) {
 
 private func novaAnrufBalkenOverlayContainer(_ vc: ZClientViewController) -> UIView? {
     Mirror(reflecting: vc).children.first { $0.label == "topOverlayContainer" }?.value as? UIView
+}
+
+private func novaAnrufBalkenTopOverlay(_ vc: ZClientViewController) -> UIViewController? {
+    guard let value = Mirror(reflecting: vc).children.first(where: { $0.label == "topOverlayViewController" })?.value else {
+        return nil
+    }
+    if let controller = value as? UIViewController {
+        return controller
+    }
+    let optional = Mirror(reflecting: value)
+    guard optional.displayStyle == .optional, let wrapped = optional.children.first?.value else {
+        return nil
+    }
+    return wrapped as? UIViewController
+}
+
+private func novaAnrufBalkenKennung(_ vc: UIViewController?) -> String {
+    guard let vc else { return "nil" }
+    let text = (vc as? NovaAnrufBalken)?.view.novaAnrufBalkenErstesLabel()?.text
+    return text ?? String(describing: type(of: vc))
+}
+
+private func novaAnrufBalkenZustand(_ host: ZClientViewController) -> String {
+    let kinder = host.children.compactMap { $0 as? NovaAnrufBalken }.map { novaAnrufBalkenKennung($0) }
+    let container = novaAnrufBalkenOverlayContainer(host)
+    let sichten = container?.subviews.filter { $0.accessibilityIdentifier == "nova-banner-balken" }.count ?? -1
+    return "top=\(novaAnrufBalkenKennung(novaAnrufBalkenTopOverlay(host))) kinder=\(kinder.joined(separator: "|")) subviews=\(sichten)"
 }
 
 private func novaAnrufBalkenAusgabeOrdner() -> URL? {
