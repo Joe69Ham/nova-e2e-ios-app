@@ -108,6 +108,8 @@ struct CallInfoConfiguration: CallInfoViewControllerInput {
     let isConstantBitRate: Bool
     let title: String
     let isVideoCall: Bool
+    /// Nur die 1:1-Knopfreihe. Die Hauptansicht liest weiter `isVideoCall`.
+    let novaKeepsOneToOneVideoButtonRow: Bool
     let canToggleMediaType: Bool
     let isMuted: Bool
     let mediaState: MediaState
@@ -150,6 +152,9 @@ struct CallInfoConfiguration: CallInfoViewControllerInput {
         self.isMuted = mediaManager.isMicrophoneMuted
         self.canToggleMediaType = voiceChannel.canToggleMediaType(with: permissions, selfUser: selfUser)
         self.isVideoCall = voiceChannel.internalIsVideoCall
+        self.novaKeepsOneToOneVideoButtonRow = NovaOneToOneVideoButtonMemory.shared.keepsRow(
+            voiceChannel.novaOneToOneVideoFacts()
+        )
         self.isConstantBitRate = voiceChannel.isConstantBitRateAudioActive
         self.isForcedCBR = SecurityFlags.forceConstantBitRateCalls.isEnabled
         self.title = voiceChannel.conversation?.displayName ?? ""

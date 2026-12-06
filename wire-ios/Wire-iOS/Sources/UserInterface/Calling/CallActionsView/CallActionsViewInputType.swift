@@ -31,17 +31,25 @@ protocol CallActionsViewInputType: CallTypeProvider {
     var allowPresentationModeUpdates: Bool { get }
     /// Konversationstyp `.oneOnOne`. Eine Gruppe bleibt falsch, auch mit nur zwei Teilnehmern.
     var isOneOnOneConversation: Bool { get }
+    /// Video-Knopfreihe nach dem Verbinden, auch wenn gerade niemand sendet.
+    /// Standard ist `isVideoCall`. Die Anrufkonfiguration setzt den Merker der Instanz.
+    var novaKeepsOneToOneVideoButtonRow: Bool { get }
 }
 
 extension CallActionsViewInputType {
     /// Ohne eigene Angabe keine 1:1-Unterhaltung. Die Video-Reihenfolge hängt nicht an der Teilnehmerzahl.
     var isOneOnOneConversation: Bool { false }
 
+    /// Ohne eigene Angabe gilt weiter `isVideoCall`.
+    var novaKeepsOneToOneVideoButtonRow: Bool { isVideoCall }
+
     /// Stumm · Kamera · Wechseln · Lautsprecher · Auflegen.
-    /// Nur 1:1-Unterhaltung, Video und Oberfläche `.established`.
+    /// Nur 1:1-Unterhaltung und Oberfläche `.established`.
+    /// Video: jemand sendet gerade, der Anruf hat als Video begonnen, oder in dieser Instanz lief schon Video.
     /// `.establishedDataChannel` ist `callState.isConnected`, die Oberfläche zeigt dann aber „verbindet“ (`.connecting`).
     var novaUsesOngoingOneToOneVideoOrder: Bool {
-        guard isVideoCall, isOneOnOneConversation else { return false }
+        guard isOneOnOneConversation else { return false }
+        guard isVideoCall || novaKeepsOneToOneVideoButtonRow else { return false }
         guard let configuration = self as? CallInfoViewControllerInput else { return false }
         if case .established = configuration.state { return true }
         return false

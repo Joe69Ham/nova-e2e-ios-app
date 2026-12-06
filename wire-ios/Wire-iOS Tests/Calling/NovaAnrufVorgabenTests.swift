@@ -271,6 +271,161 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         }
     }
 
+    /// Verbundenes 1:1-Video, beide Kameras aus: fünf Knöpfe, Wechseln grau, Plätze bleiben.
+    /// Kamera wieder an: Wechseln bedienbar. Reiner Audioanruf: vier Knöpfe.
+    /// Ein neuer Anruf liest den Merker der vorigen Instanz nicht. `isVideoCall` bleibt aus,
+    /// solange niemand sendet (Hauptansicht unverändert).
+    @MainActor
+    func testEinsZuEinsVideoBehaeltFuenfKnoepfeWennBeideKamerasAus() {
+        NovaOneToOneVideoButtonMemory.shared.reset()
+        defer { NovaOneToOneVideoButtonMemory.shared.reset() }
+
+        let gespraech = UUID()
+        let ersteInstanz = Date(timeIntervalSince1970: 1_700_000_000)
+        let zweiteInstanz = Date(timeIntervalSince1970: 1_700_000_100)
+        let dritteInstanz = Date(timeIntervalSince1970: 1_700_000_200)
+
+        let videoAus = NovaOneToOneVideoFacts(
+            conversationID: gespraech,
+            instanceStartedAt: ersteInstanz,
+            isOneOnOne: true,
+            isEstablished: true,
+            startedAsVideo: true,
+            cameraSending: false
+        )
+        XCTAssertTrue(NovaOneToOneVideoButtonMemory.shared.keepsRow(videoAus))
+        let konfigAus = konfiguration(fuer: videoAus, kamera: .stopped)
+        XCTAssertFalse(konfigAus.internalIsVideo, "Hauptansicht bleibt ohne sendende Kamera kein Video")
+        XCTAssertTrue(konfigAus.behaeltReihe)
+
+        let leisten: [(String, UIView)] = [
+            ("overlay", CallActionsView()),
+            ("blatt", CallingActionsView())
+        ]
+        for (name, leiste) in leisten {
+            let fenster = leisteInFenster(leiste, breite: 402)
+            defer {
+                fenster.isHidden = true
+                leiste.removeFromSuperview()
+            }
+
+            // Vorher: dieselbe Eingabe, die `isVideoCall == false` vor dem Merker gezeichnet hat.
+            aktualisiere(leiste, mit: eingabeWieKonfiguration(konfigAus, behaeltReihe: false))
+            schreibeLeistenFoto(leiste, name: "vorher-\(name)")
+
+            aktualisiere(leiste, mit: eingabeWieKonfiguration(konfigAus))
+            pruefeDeaktiviertesWechseln(leiste, name: "\(name)-beide-aus", kameraBedienbar: true)
+            let plaetze = sichtbareStellen(leiste)
+            schreibeLeistenFoto(leiste, name: "nachher-\(name)")
+
+            let videoAn = NovaOneToOneVideoFacts(
+                conversationID: gespraech,
+                instanceStartedAt: ersteInstanz,
+                isOneOnOne: true,
+                isEstablished: true,
+                startedAsVideo: true,
+                cameraSending: true
+            )
+            XCTAssertTrue(NovaOneToOneVideoButtonMemory.shared.keepsRow(videoAn))
+            let konfigAn = konfiguration(fuer: videoAn, kamera: .started)
+            XCTAssertTrue(konfigAn.internalIsVideo)
+            aktualisiere(leiste, mit: eingabeWieKonfiguration(konfigAn))
+            pruefeKnopfstellen(leiste, name: "\(name)-kamera-an", erwartet: videoReihe)
+            XCTAssertTrue(wechselknopf(in: leiste)?.isEnabled == true, "\(name): Wechseln bei eigener Kamera")
+            let wieder = sichtbareStellen(leiste)
+            if wieder.count == plaetze.count {
+                for index in plaetze.indices {
+                    XCTAssertEqual(
+                        wieder[index].minX,
+                        plaetze[index].minX,
+                        accuracy: 1,
+                        "\(name): Platz \(plaetze[index].kennung)"
+                    )
+                }
+            }
+            aktualisiere(leiste, mit: eingabeWieKonfiguration(konfigAus))
+            pruefeDeaktiviertesWechseln(leiste, name: "\(name)-wieder-aus", kameraBedienbar: true)
+            let erneut = sichtbareStellen(leiste)
+            if erneut.count == plaetze.count {
+                for index in plaetze.indices {
+                    XCTAssertEqual(
+                        erneut[index].minX,
+                        plaetze[index].minX,
+                        accuracy: 1,
+                        "\(name): Platz nach Ausschalten \(plaetze[index].kennung)"
+                    )
+                }
+            }
+        }
+
+        schreibeBildschirmFotos(aus: konfigAus)
+
+        let audio = NovaOneToOneVideoFacts(
+            conversationID: gespraech,
+            instanceStartedAt: zweiteInstanz,
+            isOneOnOne: true,
+            isEstablished: true,
+            startedAsVideo: false,
+            cameraSending: false
+        )
+        XCTAssertFalse(
+            NovaOneToOneVideoButtonMemory.shared.keepsRow(audio),
+            "neuer Anruf startet ohne den Merker des Videoanrufs"
+        )
+        let konfigAudio = konfiguration(fuer: audio, kamera: .stopped)
+        XCTAssertFalse(konfigAudio.behaeltReihe)
+        XCTAssertFalse(konfigAudio.internalIsVideo)
+        for (name, leiste) in leisten {
+            let fenster = leisteInFenster(leiste, breite: 390)
+            defer {
+                fenster.isHidden = true
+                leiste.removeFromSuperview()
+            }
+            aktualisiere(leiste, mit: eingabeWieKonfiguration(konfigAudio))
+            pruefeKnopfstellen(leiste, name: "\(name)-audio", erwartet: grundreiheOhneWechseln)
+        }
+
+        var audioMitKamera = audio
+        audioMitKamera.cameraSending = true
+        XCTAssertTrue(NovaOneToOneVideoButtonMemory.shared.keepsRow(audioMitKamera))
+        audioMitKamera.cameraSending = false
+        XCTAssertTrue(
+            NovaOneToOneVideoButtonMemory.shared.keepsRow(audioMitKamera),
+            "Video in diesem Anruf bleibt gemerkt, auch wenn beide Kameras wieder aus sind"
+        )
+        let spaeter = NovaOneToOneVideoFacts(
+            conversationID: gespraech,
+            instanceStartedAt: dritteInstanz,
+            isOneOnOne: true,
+            isEstablished: true,
+            startedAsVideo: false,
+            cameraSending: false
+        )
+        XCTAssertFalse(NovaOneToOneVideoButtonMemory.shared.keepsRow(spaeter))
+
+        let gruppe = NovaOneToOneVideoFacts(
+            conversationID: UUID(),
+            instanceStartedAt: ersteInstanz,
+            isOneOnOne: false,
+            isEstablished: true,
+            startedAsVideo: true,
+            cameraSending: false
+        )
+        XCTAssertFalse(NovaOneToOneVideoButtonMemory.shared.keepsRow(gruppe))
+
+        let roh = MockVoiceChannel(conversation: nil)
+        roh.mockCallState = .established
+        roh.mockIsVideoCall = true
+        roh.mockVideoState = .stopped
+        let rohFakten = roh.novaOneToOneVideoFacts()
+        XCTAssertTrue(rohFakten.startedAsVideo)
+        XCTAssertTrue(rohFakten.isEstablished)
+        XCTAssertFalse(rohFakten.cameraSending)
+        XCTAssertFalse(rohFakten.isOneOnOne)
+        XCTAssertNil(rohFakten.instanceStartedAt)
+        XCTAssertFalse(NovaOneToOneVideoButtonMemory.shared.keepsRow(rohFakten))
+    }
+
     /// Fünf Knöpfe im unteren Blatt, gemessen vor dem Einpassen bei 390 pt.
     /// Reihenfolge: Kennung, minX, minY, Breite, Höhe, Symbolbreite. Mikrofon ist 67 pt, die anderen 64.
     private let lageBei390: [(String, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)] = [
@@ -456,6 +611,160 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         "EndCallButton"
     ]
 
+    private struct Knopfentscheidung {
+        let internalIsVideo: Bool
+        let behaeltReihe: Bool
+        let sendet: Bool
+        let einsZuEins: Bool
+    }
+
+    /// Die Fakten kommen vom Test. `isVideoCall` der Konfiguration bleibt der sendende Zustand.
+    private final class KanalMitVideoMerker: MockVoiceChannel, NovaOneToOneVideoFactSource {
+        var fakten: NovaOneToOneVideoFacts
+        var novaOneToOneVideoFacts: NovaOneToOneVideoFacts { fakten }
+
+        init(fakten: NovaOneToOneVideoFacts) {
+            self.fakten = fakten
+            super.init(conversation: nil)
+        }
+
+        required init(conversation: ZMConversation?) {
+            self.fakten = NovaOneToOneVideoFacts(
+                conversationID: nil,
+                instanceStartedAt: nil,
+                isOneOnOne: false,
+                isEstablished: false,
+                startedAsVideo: false,
+                cameraSending: false
+            )
+            super.init(conversation: conversation)
+        }
+    }
+
+    @MainActor
+    private func konfiguration(fuer fakten: NovaOneToOneVideoFacts, kamera: VideoState) -> Knopfentscheidung {
+        let kanal = KanalMitVideoMerker(fakten: fakten)
+        kanal.mockCallState = fakten.isEstablished
+            ? .established
+            : .outgoing(isVideo: fakten.startedAsVideo, degraded: false)
+        kanal.mockIsVideoCall = fakten.startedAsVideo
+        kanal.mockVideoState = kamera
+        let configuration = CallInfoConfiguration(
+            voiceChannel: kanal,
+            preferedVideoPlaceholderState: .hidden,
+            permissions: MockCallPermissions.videoAllowedForever,
+            cameraType: .front,
+            mediaManager: ZMMockAVSMediaManager(),
+            userEnabledCBR: false,
+            selfUser: MockUserType.createSelfUser(name: "Du")
+        )
+        return Knopfentscheidung(
+            internalIsVideo: configuration.isVideoCall,
+            behaeltReihe: configuration.novaKeepsOneToOneVideoButtonRow,
+            sendet: kamera.novaSendsCamera,
+            einsZuEins: fakten.isOneOnOne
+        )
+    }
+
+    private func eingabeWieKonfiguration(
+        _ entscheidung: Knopfentscheidung,
+        behaeltReihe: Bool? = nil
+    ) -> MockCallInfoViewControllerInput {
+        let merker = behaeltReihe ?? (entscheidung.behaeltReihe ? true : nil)
+        return videoEingabe(
+            roh: .established,
+            oberflaeche: .established(duration: 10),
+            einsZuEins: entscheidung.einsZuEins,
+            sendetVideo: entscheidung.sendet,
+            istVideo: entscheidung.internalIsVideo,
+            behaeltVideoKnopfreihe: merker
+        )
+    }
+
+    @MainActor
+    private func leisteInFenster(_ leiste: UIView, breite: CGFloat) -> UIWindow {
+        let fenster = UIWindow(frame: CGRect(x: 0, y: 0, width: breite, height: 240))
+        fenster.overrideUserInterfaceStyle = .dark
+        fenster.backgroundColor = UIColor(red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: 1)
+        fenster.isHidden = false
+        fenster.addSubview(leiste)
+        leiste.frame = fenster.bounds
+        return fenster
+    }
+
+    /// Nur iPhone 17, und nur wenn der Lauf den Ordner nennt. Keine Referenzbilder.
+    private func fotoOrdner() -> URL? {
+        guard let roh = ProcessInfo.processInfo.environment["NOVA_FOTO_KAMERAS_AUS"], !roh.isEmpty else { return nil }
+        let breite = min(UIScreen.main.bounds.width, UIScreen.main.bounds.height)
+        guard abs(breite - 402) < 1 else { return nil }
+        let url = URL(fileURLWithPath: roh, isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        } catch {
+            XCTFail("Fotoordner: \(error)")
+            return nil
+        }
+        return url
+    }
+
+    @MainActor
+    private func schreibeAnsicht(_ ansicht: UIView, name: String) {
+        guard let ordner = fotoOrdner() else { return }
+        ansicht.layoutIfNeeded()
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = UIScreen.main.scale
+        let bild = UIGraphicsImageRenderer(bounds: ansicht.bounds, format: format).image { _ in
+            ansicht.drawHierarchy(in: ansicht.bounds, afterScreenUpdates: true)
+        }
+        let ziel = ordner.appendingPathComponent("\(name).png")
+        do {
+            try bild.pngData()?.write(to: ziel)
+        } catch {
+            XCTFail("\(name): \(error)")
+        }
+    }
+
+    @MainActor
+    private func schreibeLeistenFoto(_ leiste: UIView, name: String) {
+        schreibeAnsicht(leiste, name: name)
+    }
+
+    /// Vorher ist die Reihe ohne Merker. Nachher dieselbe Ansicht mit dem Merker.
+    @MainActor
+    private func schreibeBildschirmFotos(aus entscheidung: Knopfentscheidung) {
+        guard fotoOrdner() != nil else { return }
+        let selbst = MockUserType.createSelfUser(name: "Du")
+        let sarah = MockUserType.createUser(name: "Sarah Miller")
+        let fixture = CallInfoTestFixture(otherUser: sarah, selfUser: selbst, mockUsers: SwiftMockLoader.mockUsers())
+        guard var basis = fixture.oneToOneAudioEstablished as? MockCallInfoViewControllerInput else {
+            XCTFail("Audio-Vorlage fehlt")
+            return
+        }
+        basis.isOneOnOneConversation = entscheidung.einsZuEins
+        basis.isVideoCall = entscheidung.internalIsVideo
+        basis.permissions = MockCallPermissions.videoAllowedForever
+        basis.canToggleMediaType = true
+        basis.mediaState = .notSendingVideo(speakerState: .deselectedCanBeToggled)
+        let geraet = Geraet(token: "iphone17", size: CGSize(width: 402, height: 874), regular: false)
+        var ohneMerker = basis
+        ohneMerker.novaKeepsOneToOneVideoButtonRowOverride = false
+        var mitMerker = basis
+        mitMerker.novaKeepsOneToOneVideoButtonRowOverride = true
+        for (name, eingabe) in [("vorher-bildschirm", ohneMerker), ("nachher-bildschirm", mitMerker)] {
+            do {
+                let fenster = try aufbauen(Zustand(name: name, input: eingabe, kameraAn: false), geraet: geraet)
+                fenster.makeKeyAndVisible()
+                let inhalt = fenster.rootViewController?.view ?? fenster
+                schreibeAnsicht(inhalt, name: name)
+                fenster.resignKey()
+                fenster.isHidden = true
+                fenster.rootViewController = nil
+            } catch {
+                XCTFail("\(name): \(error)")
+            }
+        }
+    }
+
     private func videoEingabe(
         roh: CallState,
         oberflaeche: CallStatusViewState,
@@ -463,7 +772,8 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         praesentation: Bool = false,
         sendetVideo: Bool = true,
         darfVideo: Bool = true,
-        istVideo: Bool = true
+        istVideo: Bool = true,
+        behaeltVideoKnopfreihe: Bool? = nil
     ) -> MockCallInfoViewControllerInput {
         MockCallInfoViewControllerInput(
             allowPresentationModeUpdates: praesentation,
@@ -482,6 +792,7 @@ final class NovaAnrufVorgabenTests: XCTestCase {
             isConstantBitRate: false,
             title: "Sarah Miller",
             isVideoCall: istVideo,
+            novaKeepsOneToOneVideoButtonRowOverride: behaeltVideoKnopfreihe,
             disableIdleTimer: true,
             cameraType: .front,
             networkQuality: .normal,

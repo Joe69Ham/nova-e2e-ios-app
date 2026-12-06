@@ -35,6 +35,9 @@ struct MockCallInfoViewControllerInput: CallInfoViewControllerInput {
     var isConstantBitRate: Bool
     var title: String
     var isVideoCall: Bool
+    /// Nil: die Reihe folgt `isVideoCall`, wie vor dem Merker.
+    var novaKeepsOneToOneVideoButtonRowOverride: Bool? = nil
+    var novaKeepsOneToOneVideoButtonRow: Bool { novaKeepsOneToOneVideoButtonRowOverride ?? isVideoCall }
     var disableIdleTimer: Bool
     var cameraType: CaptureDevice
     var networkQuality: NetworkQuality
