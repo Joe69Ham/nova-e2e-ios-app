@@ -36,6 +36,7 @@ enum NovaCallGlyph {
     case auflegen
     case annehmen
     case nachricht
+    case schliessen
 
     /// Dieselbe Zuordnung wie `CallActionIconType`: normal = aus, selected = an.
     /// Annehmen und Nachricht sind in beiden Zuständen dasselbe Bild.
@@ -85,6 +86,7 @@ enum NovaCallGlyph {
         case .auflegen: "nova-auflegen"
         case .annehmen: "nova-annehmen"
         case .nachricht: "nova-nachricht"
+        case .schliessen: "nova-schliessen"
         }
     }
 
@@ -154,6 +156,7 @@ enum NovaCallGlyph {
         case .auflegen: .auflegen
         case .annehmen: .annehmen
         case .nachricht: .nachricht
+        case .schliessen: .schliessen
         }
     }
 }
@@ -241,6 +244,12 @@ private struct NovaCallFigur {
     )
     static let nachricht = NovaCallFigur(
         paths: ["M12 4c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-2-.1-2.9-.4L5 19.5l1.2-3.6C4.6 14.6 3.5 12.9 3.5 11c0-3.9 3.8-7 8.5-7z"],
+        rects: [],
+        clip: nil,
+        slash: nil
+    )
+    static let schliessen = NovaCallFigur(
+        paths: ["M6 9l6 6 6-6"],
         rects: [],
         clip: nil,
         slash: nil

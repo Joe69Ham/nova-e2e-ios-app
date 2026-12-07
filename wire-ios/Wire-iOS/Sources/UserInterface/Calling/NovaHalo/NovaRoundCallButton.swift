@@ -145,7 +145,7 @@ final class NovaRoundCallButton: UIControl {
         gradient.frame = circle.bounds
         CATransaction.commit()
 
-        let iconSide: CGFloat = 28
+        let iconSide: CGFloat = 22
         iconView.bounds = CGRect(x: 0, y: 0, width: iconSide, height: iconSide)
         iconView.center = CGPoint(x: circle.bounds.midX, y: circle.bounds.midY)
         pressOverlay.frame = circle.bounds

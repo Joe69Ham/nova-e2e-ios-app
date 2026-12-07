@@ -133,17 +133,17 @@ final class NovaCallEndedViewController: UIViewController {
 
         let callBack = NovaRoundCallButton(
             title: String(localized: "nova.call.callback", defaultValue: "Call back"),
-            image: UIImage(systemName: "phone.fill"),
+            image: NovaCallGlyph.annehmen.image(pointSize: 22),
             style: .primary
         )
         let message = NovaRoundCallButton(
             title: String(localized: "nova.call.message", defaultValue: "Message"),
-            image: UIImage(systemName: "message"),
+            image: NovaCallGlyph.nachricht.image(pointSize: 22),
             style: .normal
         )
         let close = NovaRoundCallButton(
             title: String(localized: "nova.call.close", defaultValue: "Close"),
-            image: UIImage(systemName: "chevron.down"),
+            image: NovaCallGlyph.schliessen.image(pointSize: 22),
             style: .normal
         )
         callBack.addAction(UIAction { [weak self] _ in self?.callBack() }, for: .touchUpInside)
