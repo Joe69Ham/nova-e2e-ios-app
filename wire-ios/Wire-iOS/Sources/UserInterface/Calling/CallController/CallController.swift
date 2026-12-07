@@ -343,9 +343,11 @@ extension CallController: WireCallCenterCallStateObserver {
             novaEndTracker.clear(id)
             return
         }
+        let remoteDeclined = novaRemoteDecline(for: conversation)
         guard UIApplication.shared.applicationState == .active else {
             // Verpasst im Hintergrund merken und beim Zurückkehren zeigen, solange der Eintrag frisch ist.
-            if !wasAnswered, novaEndTracker.isMissed(conversationID: id, reason: reason) {
+            // Eine Ablehnung zeigt hier keinen Bildschirm, wie „Keine Antwort“, und legt keinen Verpasst-Eintrag an.
+            if !wasAnswered, !remoteDeclined, novaEndTracker.isMissed(conversationID: id, reason: reason) {
                 let startedAt = novaEndTracker.startedAt(for: id)
                 novaEndTracker.clear(id)
                 novaEnqueueMissed(conversation: conversation, user: user, at: Date(), startedAt: startedAt, avsTimestamp: nil)
@@ -358,26 +360,35 @@ extension CallController: WireCallCenterCallStateObserver {
         // Anruftest 02.12.: beim Ende kommt `previousCallState` nicht verlässlich als „verbunden“ an (kein Endbildschirm).
         // Wie Wires CallQualityController: verbunden gewesen = Startzeit gemerkt.
         // Die Dauer steht schon bei `.mediaStopped`. Folgt `.answeredElsewhere`, wird der Bildschirm widerrufen.
+        // Die Gegenseite hat abgelehnt: das gewinnt vor „Verpasst“ und „Keine Antwort“. Angenommen bleibt „Anruf beendet“.
         let kind: NovaCallEndedViewController.Kind
-        if wasAnswered {
+        switch NovaCallEndTracker.oneToOneEndKind(
+            wasAnswered: wasAnswered,
+            remoteDeclined: remoteDeclined,
+            isMissed: novaEndTracker.isMissed(conversationID: id, reason: reason),
+            isNoAnswer: novaEndTracker.isNoAnswer(conversationID: id, reason: reason)
+        ) {
+        case .ended:
             novaNoteCallEndClassified(id)
             novaEndTracker.clear(id)
             guard reason != .answeredElsewhere else { return }
             kind = .ended(duration: talkStart.map { Date().timeIntervalSince($0) })
-        } else if novaEndTracker.isMissed(conversationID: id, reason: reason) {
+        case .missed:
             // Nur wirklich verpasst: es klingelte, die Anruf-UI hätte es gezeigt (nicht stumm; CallKit zählt als Klingeln),
             // nicht selbst abgelehnt, nicht anderswo angenommen. Gilt auch, wenn vorher `.mediaStopped` kam.
             let startedAt = novaEndTracker.startedAt(for: id)
             novaEndTracker.clear(id)
             novaEnqueueMissed(conversation: conversation, user: user, at: Date(), startedAt: startedAt, avsTimestamp: nil)
             return
-        } else if novaEndTracker.isNoAnswer(conversationID: id, reason: reason) {
-            // Eigener ausgehender Anruf, niemand nahm ab (Zeitlimit, nicht erreichbar).
-            // Selbst auflegen bleibt ohne Bildschirm. „Abgelehnt“ wird hier nicht ausgelöst.
+        case .noAnswer:
             novaNoteCallEndClassified(id)
             novaEndTracker.clear(id)
             kind = .noAnswer
-        } else {
+        case .declined:
+            novaNoteCallEndClassified(id)
+            novaEndTracker.clear(id)
+            kind = .declined
+        case .none:
             novaNoteCallEndClassified(id)
             novaEndTracker.clear(id)
             WireLogger.calling.info("nova end screen: no start, previous=\(String(describing: previousCallState))")
@@ -385,6 +396,14 @@ extension CallController: WireCallCenterCallStateObserver {
         }
         let ticket = novaEndScreens.schedule(conversationID: id)
         novaPresentEndScreen(conversation: conversation, user: user, kind: kind, attempt: 0, endTicket: ticket)
+    }
+
+    /// Einmalig der Grund „abgelehnt“, gesetzt bevor AVS aufräumt. Das Senden hängt nicht an diesem Blatt.
+    private func novaRemoteDecline(for conversation: ZMConversation) -> Bool {
+        guard let avsId = conversation.avsIdentifier,
+              let callCenter = (userSession as? ZMUserSession)?.callCenter
+        else { return false }
+        return callCenter.novaConsumeRemoteDecline(for: avsId)
     }
 
     private func novaCurrentCallStartedAt(for conversation: ZMConversation) -> Date? {

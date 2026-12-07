@@ -177,6 +177,14 @@ extension WireCallCenterV3 {
             clientId: clientId
         )
 
+        // Vor dem asynchronen Snapshot: nur dieses Offer (User, Client, Sekunde) darf später abgelehnt werden.
+        novaBindIncomingRing(
+            conversationId,
+            user: userId,
+            clientId: clientId,
+            second: Int(messageTime.timeIntervalSince1970)
+        )
+
         handleEvent("incoming-call") {
             // Nova E2E (Joe 02.12.2026): hängenden, nie verbundenen Anruf in einer ANDEREN Unterhaltung beenden, damit der
             // neue Anruf klingelt (Vorfall 16:09: alter Anruf an M blockierte CallKit, Antwort ging in die falsche Gruppe).
@@ -245,6 +253,9 @@ extension WireCallCenterV3 {
             isFederationEnabled: isFederationEnabled
         )
 
+        // Synchron, bevor der Zustand asynchron weiterläuft: eine Ablehnung darf das nicht überholen.
+        guard novaNoteRemoteAnswered(conversationId) else { return }
+
         handleEvent("answered-call") {
             let callState = CallState.answered(degraded: self.isDegraded(conversationId: conversationId))
             self.handle(callState: callState, conversationId: conversationId)
@@ -272,6 +283,8 @@ extension WireCallCenterV3 {
             string: conversationId,
             isFederationEnabled: isFederationEnabled
         )
+
+        guard novaNoteRemoteAnswered(conversationId) else { return }
 
         handleEvent("established-call") {
             // WORKAROUND: the call established handler is called once for every participant in a
@@ -314,6 +327,9 @@ extension WireCallCenterV3 {
             string: userId,
             isFederationEnabled: isFederationEnabled
         )
+
+        // Schließt einen noch klingelnden eigenen Versuch, ohne einen schon gesetzten Ablehnungsgrund zu löschen.
+        novaNoteCallerFinished(conversationId)
 
         handleEvent("closed-call") {
             // Nova E2E: Endgrund + Seite loggen (ohne IDs), um Anrufabbrüche (z. B. Audiofehler) nachzuvollziehen.
@@ -404,6 +420,9 @@ extension WireCallCenterV3 {
                     stateDescription: String(describing: self.callSnapshots[conversationId]?.callState)
                 )
             )
+            if let sessid = NovaRejectSignal.offerSessid(in: data) {
+                self.novaNoteOutgoingOffer(conversationId, sessid: sessid)
+            }
             self.send(
                 token: token,
                 conversationId: conversationId,

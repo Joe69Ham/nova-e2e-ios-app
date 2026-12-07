@@ -30,7 +30,7 @@ final class NovaCallEndedViewController: UIViewController {
         case missed(at: Date)
         /// Eigener ausgehender 1:1-Anruf, niemand nahm ab.
         case noAnswer
-        /// Gegenseite hat abgelehnt. Fall und Text stehen, ausgelöst wird er noch nicht.
+        /// Gegenseite hat einen noch klingelnden 1:1-Anruf abgelehnt.
         case declined
     }
 

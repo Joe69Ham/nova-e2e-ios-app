@@ -331,11 +331,16 @@ extension VoiceChannelV3: CallActionsInternal {
     }
 
     public func leave() {
+        novaLeave(explicitDecline: true)
+    }
+
+    /// `explicitDecline` ist ein Tipp auf Ablehnen (App oder CallKit). Ein Nebenfolgen-Ende sendet kein Signal.
+    func novaLeave(explicitDecline: Bool) {
         guard let conversationId = conversation?.avsIdentifier else { return }
 
         switch state {
         case .incoming:
-            callCenter?.rejectCall(conversationId: conversationId)
+            callCenter?.rejectCall(conversationId: conversationId, explicit: explicitDecline)
         default:
             callCenter?.closeCall(conversationId: conversationId)
         }

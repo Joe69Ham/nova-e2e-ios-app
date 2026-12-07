@@ -83,6 +83,12 @@ public class WireCallCenterV3: NSObject {
     /// Nur diese Instanz unterdrückt den Endbildschirm. Ein späteres reines `missed` bleibt.
     var novaStaleEndedInstanceStart: [AVSIdentifier: Date] = [:]
 
+    /// Eine Sperre für Annahme, Ablehnung und den Start des nächsten Versuchs.
+    /// Rekursiv, weil ein AVS-Rückruf auf demselben Thread die Sperre noch einmal braucht.
+    /// `wcall_end` läuft erst nach dem Lösen: ein Rückruf auf einem anderen Thread würde sonst warten.
+    let novaRejectLock = NSRecursiveLock()
+    var novaBook = NovaRejectBook()
+
     /// Used to collect incoming events (e.g. from fetching the notification stream) until AVS is ready to process them.
     var bufferedEvents: [CallEvent] = []
 
@@ -272,6 +278,11 @@ public extension WireCallCenterV3 {
     /// Zeitpunkt, zu dem der aktuelle Anruf in dieser Unterhaltung angelegt wurde.
     public func novaCreatedAt(for conversationId: AVSIdentifier) -> Date? {
         novaCallCreatedAt[conversationId]
+    }
+
+    /// Einmalig: die Gegenseite hat diesen ausgehenden Versuch abgelehnt. Danach falsch.
+    public func novaConsumeRemoteDecline(for conversationId: AVSIdentifier) -> Bool {
+        novaWithBook { $0.consumeRemoteDecline(conversationId) }
     }
 
     /// All non idle conversations and their corresponding call state.
@@ -585,6 +596,11 @@ public extension WireCallCenterV3 {
             throw Failure.missingAVSIdentifier
         }
 
+        // Die Ablehnung hat den Versuch schon beansprucht: nicht mehr annehmen.
+        if novaClaimCalleeAnswer(conversationId) == false {
+            throw Failure.unknown
+        }
+
         endAllCalls(exluding: conversationId)
 
         let callType = callType(
@@ -682,6 +698,9 @@ public extension WireCallCenterV3 {
 
             throw Failure.missingConferencingPermission
         }
+
+        // Neuer Versuch: die alte sessid gilt nicht mehr, auch wenn ihr Senden später noch eintrifft.
+        novaBeginOutgoingAttempt(conversationId)
 
         let callState: CallState = .outgoing(isVideo: isVideo, degraded: isDegraded(conversationId: conversationId))
         let previousCallState = callSnapshots[conversationId]?.callState
@@ -919,6 +938,8 @@ public extension WireCallCenterV3 {
     /// - parameter reason: The reason why the call should be ended. The default is `.normal` (user action).
 
     func closeCall(conversationId: AVSIdentifier, reason: CallClosedReason = .normal) {
+        // Ein schon gewonnener Ablehnungsgrund bleibt stehen. Nur ein noch klingelnder Versuch wird hier geschlossen.
+        novaNoteCallerFinished(conversationId)
         Self.logger.info("closing call")
         avsWrapper.endCall(conversationId: conversationId)
 
@@ -953,8 +974,19 @@ public extension WireCallCenterV3 {
     /// Rejects an incoming call in the conversation.
     /// - parameter conversationId: The ID of the conversation where the incoming call is hosted.
 
-    func rejectCall(conversationId: AVSIdentifier) {
+    func rejectCall(conversationId: AVSIdentifier, explicit: Bool = false) {
         Self.logger.info("rejecting call")
+        let claim = novaClaimCalleeDecline(conversationId, explicit: explicit)
+
+        // Angenommen hat gewonnen: `wcall_reject` würde die angenommene Verbindung ablehnen.
+        if case .answered = claim {
+            if explicit {
+                WireLogger.calling.info("Nova decline: claimed=false offer=false", attributes: .safePublic)
+                WireLogger.calling.info("not sent: answered", attributes: .safePublic)
+            }
+            return
+        }
+
         avsWrapper.rejectCall(conversationId: conversationId)
 
         if let previousSnapshot = callSnapshots[conversationId] {
@@ -964,6 +996,29 @@ public extension WireCallCenterV3 {
                 degraded: isDegraded(conversationId: conversationId)
             )
             callSnapshots[conversationId] = previousSnapshot.update(with: callState)
+        }
+
+        guard explicit else { return }
+
+        switch claim {
+        case .answered:
+            break
+        case .notIncoming:
+            WireLogger.calling.info("Nova decline: claimed=false offer=false", attributes: .safePublic)
+            WireLogger.calling.info("not sent: not incoming", attributes: .safePublic)
+        case let .claimed(offer):
+            guard novaConversationIsOneToOne(conversationId) else {
+                WireLogger.calling.info("Nova decline: claimed=true offer=false", attributes: .safePublic)
+                WireLogger.calling.info("not sent: not one-to-one", attributes: .safePublic)
+                return
+            }
+            guard let offer else {
+                WireLogger.calling.info("Nova decline: claimed=true offer=false", attributes: .safePublic)
+                WireLogger.calling.info("not sent: no single offer", attributes: .safePublic)
+                return
+            }
+            WireLogger.calling.info("Nova decline: claimed=true offer=true", attributes: .safePublic)
+            novaSendReject(conversationId: conversationId, offer: offer)
         }
     }
 
@@ -1102,6 +1157,9 @@ extension WireCallCenterV3 {
 
     /// Tags a call as missing when requested by AVS through `wcall_missed_h`.
     func missed(conversationId: AVSIdentifier, userId: AVSIdentifier, timestamp: Date, isVideoCall: Bool) {
+        if novaSuppressesMissed(conversationId) {
+            return
+        }
         Self.logger.debug("missed call")
 
         if let context = uiMOC {
@@ -1139,6 +1197,12 @@ extension WireCallCenterV3 {
 
     private func handleCallEvent(_ callEvent: CallEvent) {
         Self.logger.info("handle call event (timestamp: \(callEvent.currentTimestamp))")
+
+        // NOVA_REJECT geht nie an AVS: weder live, noch aus dem Puffer, noch beim Abspielen nach dem Start.
+        if novaConsumeReject(callEvent) {
+            return
+        }
+        novaRememberIncomingOffer(callEvent)
 
         guard
             let context = uiMOC,

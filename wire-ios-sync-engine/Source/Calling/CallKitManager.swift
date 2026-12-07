@@ -86,6 +86,8 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
     let callRegister = CallKitCallRegister()
     /// Nova E2E: Meldungen, deren reportNewIncomingCall-Completion noch aussteht, und dafür vorgemerkte Enden.
     private let pendingReports = PendingReportedCallEnds()
+    /// Enden, die nur Platz für einen anderen Anruf machen. Die sind kein Tipp auf Ablehnen.
+    private var novaAutomaticEndCallIDs = Set<UUID>()
     private var connectedCallConversation: ZMConversation?
 
     private let logger = WireLogger.callkit
@@ -182,10 +184,20 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
     // MARK: - Actions
 
     private func actionsToEndAllOngoingCalls(excepting handle: CallHandle) -> [CXAction] {
-        callRegister.allCalls
-            .lazy
+        let actions: [CXAction] = callRegister.allCalls
             .filter { $0.handle != handle }
-            .map { CXEndCallAction(call: $0.id) }
+            .map { CXEndCallAction(call: $0.id) as CXAction }
+        novaAutomaticEndCallIDs.formUnion(actions.compactMap { ($0 as? CXEndCallAction)?.callUUID })
+        return actions
+    }
+
+    /// CallKit-Ablehnen (CXEndCallAction) ist ein expliziter Tipp. Nebenfolgen beim Annehmen oder Starten sind es nicht.
+    private func novaLeave(in conversation: ZMConversation, explicitDecline: Bool) {
+        if let channel = conversation.voiceChannel as? VoiceChannelV3 {
+            channel.novaLeave(explicitDecline: explicitDecline)
+        } else {
+            conversation.voiceChannel?.leave()
+        }
     }
 
     // MARK: - Intents
@@ -315,9 +327,13 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
         action.contactIdentifier = conversation.localizedCallerName(with: ZMUser.selfUser(in: context))
 
         let endCallActions = actionsToEndAllOngoingCalls(excepting: handle)
+        let automaticEnds = endCallActions.compactMap { ($0 as? CXEndCallAction)?.callUUID }
         let transaction = CXTransaction(actions: endCallActions + [action])
 
         callController.request(transaction) { [weak self] error in
+            if let error {
+                automaticEnds.forEach { self?.novaAutomaticEndCallIDs.remove($0) }
+            }
             if let error = error as? CXErrorCodeRequestTransactionError, error.code == .callUUIDAlreadyExists {
                 self?.logger.info("request start call: call already exists, answering...", attributes: .safePublic)
                 self?.requestAnswerCall(in: conversation, video: video)
@@ -337,10 +353,12 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
 
         let action = CXAnswerCallAction(call: call.id)
         let endPreviousActions = actionsToEndAllOngoingCalls(excepting: call.handle)
+        let automaticEnds = endPreviousActions.compactMap { ($0 as? CXEndCallAction)?.callUUID }
         let transaction = CXTransaction(actions: endPreviousActions + [action])
 
         callController.request(transaction) { [weak self] error in
             if let error {
+                automaticEnds.forEach { self?.novaAutomaticEndCallIDs.remove($0) }
                 self?.logger.error("fail: request answer call: \(error)", attributes: .safePublic)
             }
         }
@@ -583,7 +601,8 @@ public class CallKitManager: NSObject, CallKitManagerInterface {
             if let error {
                 self?.logger.error("fail: report incoming call: \(error)", attributes: .safePublic)
                 self?.callRegister.unregisterCall(call)
-                conversation.voiceChannel?.leave()
+                // CallKit hat den Anruf nicht gemeldet. Das ist kein Tipp auf Ablehnen.
+                self?.novaLeave(in: conversation, explicitDecline: false)
             } else {
                 self?.logger.info("success: report incoming call", attributes: .safePublic)
                 self?.mediaManager?.setupAudioDevice()
@@ -789,7 +808,8 @@ extension CallKitManager: CXProviderDelegate {
 
             switch result {
             case let .success(conversation):
-                conversation.voiceChannel?.leave()
+                let automatic = self.novaAutomaticEndCallIDs.remove(action.callUUID) != nil
+                self.novaLeave(in: conversation, explicitDecline: !automatic)
                 action.fulfill()
                 callRegister.unregisterCall(call)
                 logger.info("success: perform end call action", attributes: .safePublic)

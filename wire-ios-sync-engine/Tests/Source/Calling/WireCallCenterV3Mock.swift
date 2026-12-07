@@ -36,7 +36,9 @@ public class MockAVSWrapper: AVSWrapperType {
     public var setVideoStateArguments: (uuid: AVSIdentifier, videoState: VideoState)?
     public var requestVideoStreamsArguments: (uuid: AVSIdentifier, videoStreams: AVSVideoStreams)?
     public var didCallEndCall = false
+    public var endCallCount = 0
     public var didCallRejectCall = false
+    public var rejectCallCount = 0
     public var didCallClose = false
     public var answerCallShouldFail = false
     public var startCallShouldFail = false
@@ -74,10 +76,12 @@ public class MockAVSWrapper: AVSWrapperType {
 
     public func endCall(conversationId: AVSIdentifier) {
         didCallEndCall = true
+        endCallCount += 1
     }
 
     public func rejectCall(conversationId: AVSIdentifier) {
         didCallRejectCall = true
+        rejectCallCount += 1
     }
 
     public func close() {

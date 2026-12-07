@@ -85,6 +85,31 @@ extension CallContent {
             return nil
         }
     }
+
+    /// Payload for the call center. `NOVA_REJECT` is not an AVS call: decoding it fails
+    /// (`No call to handle`) and must not become a journal call event. Unknown types stay dropped.
+    static func callCenterDelivery(from calling: Calling) -> (data: Data, isRemoteMute: Bool)? {
+        guard let data = calling.content.data(using: .utf8, allowLossyConversion: false) else {
+            return nil
+        }
+        if isNovaReject(data) {
+            return (data, false)
+        }
+        guard let callContent = decode(from: calling) else {
+            return nil
+        }
+        return (data, callContent.type == "REMOTEMUTE")
+    }
+
+    private static func isNovaReject(_ data: Data) -> Bool {
+        guard
+            let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let type = object["type"] as? String
+        else {
+            return false
+        }
+        return type == "NOVA_REJECT"
+    }
 }
 
 // MARK: Call status

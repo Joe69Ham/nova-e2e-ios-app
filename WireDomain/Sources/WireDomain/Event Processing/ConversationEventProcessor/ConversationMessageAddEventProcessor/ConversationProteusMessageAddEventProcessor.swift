@@ -203,17 +203,11 @@ struct ConversationProteusMessageAddEventProcessor: ConversationProteusMessageAd
             return nil
         }
 
-        guard let callContent: CallContent = .decode(from: genericMessage.calling) else {
+        guard let delivery = CallContent.callCenterDelivery(from: genericMessage.calling) else {
             return nil
         }
-
-        guard let payload = genericMessage.calling.content.data(
-            using: .utf8, allowLossyConversion: false
-        ) else {
-            return nil
-        }
-
-        let isRemoteMute = callContent.type == "REMOTEMUTE"
+        let payload = delivery.data
+        let isRemoteMute = delivery.isRemoteMute
         let callingConversationID = genericMessage.calling.qualifiedConversationID
         let senderID = event.senderID
         let eventTimestamp = event.timestamp

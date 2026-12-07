@@ -240,6 +240,7 @@
 				"iOS Test Host/ringing_from_them_long.caf",
 				"iOS Test Host/TestHost-main.m",
 				"iOS Test Host/TestHostAppDelegate.m",
+				"Source/Calling/nova-reject-v1-beispiel.json",
 			);
 			target = 3E186087191A56F6000FE027 /* WireSyncEngine Test Host */;
 		};
@@ -247,6 +248,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Source/MessagingTest.h,
+				"Source/Calling/nova-reject-v1-beispiel.json",
 			);
 			target = 0145AE802B1154010097E3B8 /* WireSyncEngineSupport */;
 		};
