@@ -166,6 +166,7 @@ class IconLabelButton: ButtonWithLargerHitArea {
         subtitleTransformLabel.translatesAutoresizingMaskIntoConstraints = false
         subtitleTransformLabel.textTransform = .none // Variante D: „Ablehnen“, nicht „ABLEHNEN“
         subtitleTransformLabel.textAlignment = .center
+        subtitleTransformLabel.numberOfLines = 1
         subtitleTransformLabel.adjustsFontSizeToFitWidth = true
         subtitleTransformLabel.minimumScaleFactor = 0.7
         subtitleTransformLabel.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)

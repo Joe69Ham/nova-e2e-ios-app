@@ -102,6 +102,12 @@ final class CallingActionsView: UIView {
         .constraint(equalTo: novaCard.widthAnchor, constant: -120)
     private lazy var novaCompactWidthConstraint = verticalStackView.widthAnchor
         .constraint(equalTo: novaCard.widthAnchor, constant: -NovaGlassCardView.innerInset * 2)
+    /// Unter 320 pt: zuerst dieser Innenrand (bis 8 pt), danach die Kreisbreite (bis 40 pt).
+    private var novaInnerLeading: NSLayoutConstraint?
+    private var novaInnerTrailing: NSLayoutConstraint?
+    private var novaAppliedInnerInset: CGFloat = NovaGlassCardView.innerInset
+    private static let novaNarrowInnerInset: CGFloat = 8
+    private static let novaNarrowMinimumWidth: CGFloat = 40
     private var novaFittedWidth: CGFloat = -1
     private var novaFittedCount: Int = -1
     private var novaFittedAvailable: CGFloat = -1
@@ -214,14 +220,6 @@ final class CallingActionsView: UIView {
             verticalStackView.topAnchor.constraint(equalTo: novaCard.topAnchor, constant: 8),
             verticalStackView.bottomAnchor.constraint(equalTo: novaCard.bottomAnchor, constant: -NovaGlassCardView.innerInset),
             verticalStackView.centerXAnchor.constraint(equalTo: novaCard.centerXAnchor),
-            verticalStackView.leadingAnchor.constraint(
-                greaterThanOrEqualTo: novaCard.leadingAnchor,
-                constant: NovaGlassCardView.innerInset
-            ),
-            verticalStackView.trailingAnchor.constraint(
-                lessThanOrEqualTo: novaCard.trailingAnchor,
-                constant: -NovaGlassCardView.innerInset
-            ),
             handleView.centerXAnchor.constraint(equalTo: handleContainerView.centerXAnchor),
             handleView.topAnchor.constraint(equalTo: handleContainerView.topAnchor),
             handleView.bottomAnchor.constraint(equalTo: handleContainerView.bottomAnchor),
@@ -230,12 +228,23 @@ final class CallingActionsView: UIView {
             topStackView.leadingAnchor.constraint(equalTo: verticalStackView.leadingAnchor),
             topStackView.trailingAnchor.constraint(equalTo: verticalStackView.trailingAnchor)
         ])
+        let leading = verticalStackView.leadingAnchor.constraint(
+            greaterThanOrEqualTo: novaCard.leadingAnchor,
+            constant: NovaGlassCardView.innerInset
+        )
+        let trailing = verticalStackView.trailingAnchor.constraint(
+            lessThanOrEqualTo: novaCard.trailingAnchor,
+            constant: -NovaGlassCardView.innerInset
+        )
+        novaInnerLeading = leading
+        novaInnerTrailing = trailing
+        NSLayoutConstraint.activate([leading, trailing])
         updateNovaCardWidthMode()
         novaApplyTopStackHeight(incoming: false)
     }
 
-    /// Volle iPad-Breite verteilt die Knöpfe. Ein schmales Fenster (auch auf dem iPad) bleibt beim Innenrand 16 pt,
-    /// sonst passen fünf Knöpfe bei 48 pt nicht mehr.
+    /// Volle iPad-Breite verteilt die Knöpfe. Ein schmales Fenster (auch auf dem iPad) bleibt kompakt.
+    /// Unter 320 pt zieht `novaTightenNarrowRow` den Innenrand bis 8 pt und danach den Kreis bis 40 pt.
     private func updateNovaCardWidthMode() {
         let cardWidth = min(max(0, bounds.width - NovaGlassCardView.innerInset * 2), 560)
         let spread = traitCollection.horizontalSizeClass == .regular && cardWidth - 120 >= 256
@@ -293,6 +302,7 @@ final class CallingActionsView: UIView {
                 novaFittedCount = -1
                 novaFittedAvailable = -1
                 novaReleaseFittedWidths()
+                novaApplyInnerInset(NovaGlassCardView.innerInset)
             }
             return
         }
@@ -311,13 +321,73 @@ final class CallingActionsView: UIView {
 
         let narrow = UIScreen.main.bounds.width < 360
         let preferredSpacing: CGFloat = narrow ? 10 : 18
-        let fit = NovaCallButtonRow.fitted(
+        let cardWidth = min(max(0, bounds.width - NovaGlassCardView.innerInset * 2), 560)
+        let spread = traitCollection.horizontalSizeClass == .regular && cardWidth - 120 >= 256
+        var inset = NovaGlassCardView.innerInset
+        var fit = NovaCallButtonRow.fitted(
             visibleCount: visible.count,
             preferredWidth: Self.novaSheetButtonWidth,
             preferredSpacing: preferredSpacing,
             availableWidth: available
         )
+        if !spread {
+            let gaps = CGFloat(max(visible.count - 1, 0))
+            let used = CGFloat(visible.count) * fit.width + gaps * fit.spacing
+            if used > available + 0.5 {
+                let tightened = novaTightenNarrowRow(
+                    visibleCount: visible.count,
+                    gaps: gaps,
+                    cardWidth: cardWidth,
+                    preferredSpacing: preferredSpacing
+                )
+                inset = tightened.inset
+                fit = tightened.fit
+            }
+        }
+        novaApplyInnerInset(inset)
         novaApplyFittedWidths(fit, visible: visible)
+    }
+
+    /// Passt nicht mehr bei 48 pt und Innenrand 16: zuerst Rand bis 8 pt, dann Kreis bis 40 pt.
+    /// Die Beschriftung bleibt eine Zeile und schrumpft bis `minimumScaleFactor` (IconLabelButton).
+    private func novaTightenNarrowRow(
+        visibleCount: Int,
+        gaps: CGFloat,
+        cardWidth: CGFloat,
+        preferredSpacing: CGFloat
+    ) -> (inset: CGFloat, fit: NovaCallButtonRow.Fit) {
+        let count = CGFloat(visibleCount)
+        let floorSpacing: CGFloat = gaps > 0 ? NovaCallButtonRow.minimumSpacing : 0
+        let atFloor = count * NovaCallButtonRow.minimumButtonWidth + gaps * floorSpacing
+        let roomAtNarrowInset = max(0, cardWidth - Self.novaNarrowInnerInset * 2)
+        if atFloor <= roomAtNarrowInset + 0.5 {
+            let inset = min(
+                NovaGlassCardView.innerInset,
+                max(Self.novaNarrowInnerInset, (cardWidth - atFloor) / 2)
+            )
+            let room = max(0, cardWidth - inset * 2)
+            let fit = NovaCallButtonRow.fitted(
+                visibleCount: visibleCount,
+                preferredWidth: Self.novaSheetButtonWidth,
+                preferredSpacing: preferredSpacing,
+                availableWidth: room
+            )
+            return (inset, fit)
+        }
+        let raw = count > 0 ? (roomAtNarrowInset - gaps * floorSpacing) / count : roomAtNarrowInset
+        var width = min(NovaCallButtonRow.minimumButtonWidth, max(Self.novaNarrowMinimumWidth, floor(raw)))
+        if count * width + gaps * floorSpacing > roomAtNarrowInset + 0.5 {
+            width = max(0, floor(raw))
+        }
+        return (Self.novaNarrowInnerInset, NovaCallButtonRow.Fit(width: width, spacing: floorSpacing))
+    }
+
+    private func novaApplyInnerInset(_ inset: CGFloat) {
+        guard abs(inset - novaAppliedInnerInset) > 0.5 else { return }
+        novaAppliedInnerInset = inset
+        novaCompactWidthConstraint.constant = -inset * 2
+        novaInnerLeading?.constant = inset
+        novaInnerTrailing?.constant = -inset
     }
 
     /// Hebt eine frühere Verkleinerung auf. Ohne sie bleibt die Reihe unangetastet.

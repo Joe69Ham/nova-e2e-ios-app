@@ -125,11 +125,17 @@ final class NovaGlassCardView: UIView {
         material.layer.borderColor = UIColor(white: 1, alpha: borderAlpha).cgColor
         if UIAccessibility.isReduceTransparencyEnabled {
             material.effect = nil
+            // Die deckende Farbe liegt auf dieser Ansicht. Ohne Radius bleiben die Ecken eckig.
+            // Schatten ist hier aus, deshalb darf die Ansicht die Ecken abschneiden.
             backgroundColor = Self.opaqueBackground
+            layer.cornerRadius = Self.radius
+            layer.masksToBounds = true
             shine.isHidden = true
             layer.shadowOpacity = 0
         } else {
             backgroundColor = .clear
+            layer.cornerRadius = 0
+            layer.masksToBounds = false
             material.effect = IconLabelButton.novaGlassMaterial(prefersBlur: true)
             shine.isHidden = false
             layer.shadowOpacity = Self.shadowOpacity

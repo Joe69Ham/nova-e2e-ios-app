@@ -130,7 +130,7 @@ final class NovaAnrufVorgabenTests: XCTestCase {
             // Nur die Leiste, über der Video-Ersatzfarbe. Der volle Anrufbildschirm zieht die
             // Quallen-Webansicht und ist hier schon durch die Klingel-Schnappschüsse abgedeckt.
             let fenster = leistenFenster(eingabe: input, geraet: host)
-            helfer.verify(matching: fenster, named: "\(name)-\(host.token)", record: aufnahme)
+            try vergleicheNeueLeiste(fenster, name: "\(name)-\(host.token)", helfer: helfer, aufnahme: aufnahme)
             fenster.isHidden = true
             fenster.rootViewController = nil
         }
@@ -161,10 +161,40 @@ final class NovaAnrufVorgabenTests: XCTestCase {
                 selfUser: selfUser,
                 aufgeklappt: offen
             )
-            helfer.verify(matching: fenster, named: "\(name)-\(host.token)", record: aufnahme)
+            try vergleicheNeueLeiste(fenster, name: "\(name)-\(host.token)", helfer: helfer, aufnahme: aufnahme)
             fenster.isHidden = true
             fenster.rootViewController = nil
         }
+    }
+
+    /// Fehlt die neue Referenz, überspringen. Liegt sie vor, vergleichen.
+    /// `record: false` wäre der Aufnahme-Modus `.missing` und schreibt fehlende Dateien. Das bleibt aus.
+    private func vergleicheNeueLeiste(
+        _ fenster: UIView,
+        name: String,
+        helfer: SnapshotHelper,
+        aufnahme: Bool,
+        testName: String = #function
+    ) throws {
+        if !aufnahme {
+            let funktion = testName
+                .replacingOccurrences(of: "\\W+", with: "-", options: .regularExpression)
+                .replacingOccurrences(of: "^-|-$", with: "", options: .regularExpression)
+            let dateiname = "\(funktion).\(name).png"
+            let wurzel = ProcessInfo.processInfo.environment["SNAPSHOT_REFERENCE_DIR"] ?? ""
+            let datei = URL(fileURLWithPath: wurzel, isDirectory: true)
+                .appendingPathComponent("NovaAnrufVorgabenTests")
+                .appendingPathComponent(dateiname)
+            if wurzel.isEmpty || !FileManager.default.fileExists(atPath: datei.path) {
+                throw XCTSkip("Referenz wartet auf Joes Freigabe (Regel 8)")
+            }
+        }
+        helfer.verify(
+            matching: fenster,
+            named: name,
+            record: aufnahme ? true : nil,
+            testName: testName
+        )
     }
 
     /// Laufendes 1:1-Video mit Kamera, über den Design-D-Bildschirm: Video-Reihenfolge.
@@ -514,6 +544,55 @@ final class NovaAnrufVorgabenTests: XCTestCase {
 
         setzeBreite(blatt, breite: 340)
         pruefeInnenrand(blatt.leiste, breite: 340, reihe: videoReihe, symbolBreite: 52)
+    }
+
+    /// Unter 320 pt nutzbarer Breite: fünf Knöpfe bleiben in der Karte.
+    /// Zuerst Innenrand 8 pt, dann Kreis unter 48 pt, mindestens 40 pt. 320 pt bleibt 48/16.
+    @MainActor
+    func testUnteresBlattPasstBei280300Und320() {
+        let blatt = legeBlatt(breite: 320, eingabe: laufendesVideo())
+        defer { raeumeBlatt(blatt) }
+        pruefeSchmaleReihe(blatt.leiste, symbol: 48, innen: 16)
+        setzeBreite(blatt, breite: 300)
+        pruefeSchmaleReihe(blatt.leiste, symbol: 47, innen: 8)
+        setzeBreite(blatt, breite: 280)
+        pruefeSchmaleReihe(blatt.leiste, symbol: 43, innen: 8)
+    }
+
+    /// Glas-Karte bei „Transparenz reduzieren“: deckend, Eckenradius 28. Nur mit der Einstellung an.
+    @MainActor
+    func testFotoTransparenzReduzieren() throws {
+        guard ProcessInfo.processInfo.environment["NOVA_FOTO_TRANSPARENZ"] == "1" else {
+            throw XCTSkip("Nur mit NOVA_FOTO_TRANSPARENZ=1")
+        }
+        XCTAssertTrue(UIAccessibility.isReduceTransparencyEnabled, "Transparenz reduzieren ist aus")
+        let ordnerPfad = try XCTUnwrap(ProcessInfo.processInfo.environment["NOVA_FOTO_DIR"])
+        let ordner = URL(fileURLWithPath: ordnerPfad, isDirectory: true)
+        try FileManager.default.createDirectory(at: ordner, withIntermediateDirectories: true)
+
+        let blatt = legeBlatt(breite: 390, eingabe: laufendesVideo())
+        defer { raeumeBlatt(blatt) }
+        guard let karte = blatt.leiste.subviews.first(where: { $0 is NovaGlassCardView }) else {
+            XCTFail("Glas-Karte fehlt")
+            return
+        }
+        XCTAssertEqual(karte.layer.cornerRadius, NovaGlassCardView.radius, accuracy: 0.5)
+        XCTAssertEqual(karte.backgroundColor, NovaGlassCardView.opaqueBackground)
+        try schreibeAnsicht(blatt.leiste, nach: ordner.appendingPathComponent("transparenz-reduzieren-blatt.png"))
+
+        let audio = leistenFenster(eingabe: laufendesVideo(sendetVideo: false), geraet: gastgeber())
+        defer {
+            audio.isHidden = true
+            audio.rootViewController = nil
+        }
+        guard let audioKarte = ersteGlasKarte(in: audio) else {
+            XCTFail("Audio-Karte fehlt")
+            return
+        }
+        XCTAssertEqual(audioKarte.layer.cornerRadius, NovaGlassCardView.radius, accuracy: 0.5)
+        XCTAssertEqual(audioKarte.backgroundColor, NovaGlassCardView.opaqueBackground)
+        audioKarte.layoutIfNeeded()
+        try schreibeEbene(audioKarte, nach: ordner.appendingPathComponent("transparenz-reduzieren-audio.png"))
     }
 
     /// Gruppe, dieselbe Leiste: Kamera an (fünf Knöpfe, verkleinert), aus (vier Knöpfe, wieder 64 pt), an.
@@ -1018,6 +1097,86 @@ final class NovaAnrufVorgabenTests: XCTestCase {
                 "Trefferfläche \(index) überlappt die vorherige"
             )
         }
+    }
+
+    /// Fünf Knöpfe in der Karte, Kreis nicht unter 40 pt, Beschriftung eine Zeile.
+    @MainActor
+    private func pruefeSchmaleReihe(
+        _ leiste: CallingActionsView,
+        symbol: CGFloat,
+        innen: CGFloat
+    ) {
+        let stellen = knopfRechtecke(leiste)
+        XCTAssertEqual(stellen.map(\.kennung), videoReihe)
+        guard let karte = leiste.subviews.first(where: { $0 is NovaGlassCardView }) else {
+            XCTFail("Glas-Karte fehlt")
+            return
+        }
+        let kartenRahmen = karte.convert(karte.bounds, to: leiste)
+        XCTAssertGreaterThan(kartenRahmen.width, 1)
+        for stelle in stellen {
+            let rahmen = stelle.rechteck
+            XCTAssertEqual(stelle.symbol, symbol, accuracy: 0.5, "\(stelle.kennung) Symbol")
+            XCTAssertGreaterThanOrEqual(stelle.symbol, 40, "\(stelle.kennung) unter 40 pt")
+            XCTAssertGreaterThanOrEqual(
+                rahmen.minX,
+                kartenRahmen.minX + innen - 0.5,
+                "\(stelle.kennung) liegt nicht im Innenrand"
+            )
+            XCTAssertLessThanOrEqual(
+                rahmen.maxX,
+                kartenRahmen.maxX - innen + 0.5,
+                "\(stelle.kennung) ragt aus der Karte"
+            )
+            XCTAssertGreaterThanOrEqual(rahmen.minY, kartenRahmen.minY - 0.5)
+            XCTAssertLessThanOrEqual(rahmen.maxY, kartenRahmen.maxY + 0.5)
+        }
+        for index in stellen.indices.dropFirst() {
+            XCTAssertGreaterThanOrEqual(
+                stellen[index].rechteck.minX,
+                stellen[index - 1].rechteck.maxX - 0.5,
+                "\(stellen[index].kennung) überlappt \(stellen[index - 1].kennung)"
+            )
+        }
+        let knoepfe = alle(IconLabelButton.self, in: leiste).filter(istSichtbar)
+        XCTAssertEqual(knoepfe.count, videoReihe.count)
+        for knopf in knoepfe {
+            XCTAssertFalse(knopf.isHidden)
+            XCTAssertGreaterThanOrEqual(knopf.bounds.width, 40)
+            XCTAssertEqual(knopf.subtitleTransformLabel.numberOfLines, 1)
+            XCTAssertTrue(knopf.subtitleTransformLabel.adjustsFontSizeToFitWidth)
+            XCTAssertLessThanOrEqual(knopf.subtitleTransformLabel.minimumScaleFactor, 0.7)
+        }
+    }
+
+    @MainActor
+    private func ersteGlasKarte(in wurzel: UIView) -> NovaGlassCardView? {
+        if let karte = wurzel as? NovaGlassCardView { return karte }
+        for sub in wurzel.subviews {
+            if let karte = ersteGlasKarte(in: sub) { return karte }
+        }
+        return nil
+    }
+
+    /// `drawHierarchy` lässt die deckende Kartenfarbe weg. Die Ebene zeichnet Farbe und Radius.
+    @MainActor
+    private func schreibeEbene(_ ansicht: UIView, nach datei: URL) throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        let bild = UIGraphicsImageRenderer(bounds: ansicht.bounds, format: format).image { context in
+            ansicht.layer.render(in: context.cgContext)
+        }
+        try XCTUnwrap(bild.pngData()).write(to: datei)
+    }
+
+    @MainActor
+    private func schreibeAnsicht(_ ansicht: UIView, nach datei: URL) throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        let bild = UIGraphicsImageRenderer(bounds: ansicht.bounds, format: format).image { context in
+            ansicht.drawHierarchy(in: ansicht.bounds, afterScreenUpdates: true)
+        }
+        try XCTUnwrap(bild.pngData()).write(to: datei)
     }
 
     @MainActor
