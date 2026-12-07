@@ -104,6 +104,13 @@ final class CallController: NSObject {
 
     private func presentOrMinimizeActiveCall(for conversation: ZMConversation) {
         // Klingeln in 1:1 (In-App) ist das Blatt, auch nach Wegwischen. Laufende Anrufe bleiben minimierbar.
+        // Liegt schon das Blatt einer laufenden anderen Unterhaltung, bleibt es. Dieser Anruf klingelt
+        // über den Balken (oben schon gezeigt) und über System- oder In-App-Klingeln. Nicht minimieren:
+        // das würde das fremde Blatt schließen.
+        if router?.novaKeepsForeignSheet(forRinging: conversation) == true {
+            WireLogger.calling.info("nova ring: laufendes fremdes Blatt bleibt, Klingeln über Balken")
+            return
+        }
         switch novaSurface(for: conversation, minimized: conversation == minimizedCall) {
         case .bar:
             minimizeCall()
@@ -164,6 +171,9 @@ final class CallController: NSObject {
             return
         }
         showCallTopOverlay(for: priority)
+        if router?.novaKeepsForeignSheet(forRinging: priority) == true {
+            return
+        }
         let minimized = minimizedCall?.remoteIdentifier == priority.remoteIdentifier
         guard novaSurface(for: priority, minimized: minimized) == .sheet else { return }
         presentCall(in: priority)

@@ -588,12 +588,57 @@ public extension NovaCallSurfaceGate {
     }
 }
 
+/// Klingelt ein 1:1, während ein anderes Anrufblatt sichtbar ist.
+/// Ein laufender Anruf (ausgehend, angenommen, verbunden) bleibt: der 1:1 bekommt den Balken
+/// und klingelt weiter, System oder In-App, wie vor dem Klingel-Blatt-Zwang.
+/// Ein fremdes Blatt ohne laufende Unterhaltung wird ersetzt, sonst bleibt das Klingeln ohne Blatt.
+public enum NovaRingAgainstForeignSheet {
+
+    public enum Action: Equatable {
+        /// Kein fremdes Blatt, oder dasselbe Blatt. Normal präsentieren.
+        case present
+        /// Laufende Unterhaltung nicht verdrängen.
+        case keepAndUseBanner
+        /// Fremdes Blatt gehört keinem laufenden Anruf. Weg, dann das Klingel-Blatt.
+        case replace
+    }
+
+    public static func action(
+        incomingWantsSheet: Bool,
+        foreignSheetVisible: Bool,
+        visibleConversationID: UUID?,
+        incomingConversationID: UUID?,
+        visibleCallIsOngoing: Bool
+    ) -> Action {
+        guard incomingWantsSheet, foreignSheetVisible else { return .present }
+        if let visibleConversationID, visibleConversationID == incomingConversationID {
+            return .present
+        }
+        // Nicht zuordenbares Blatt nicht wegwerfen. Laufendes schon gar nicht.
+        if visibleCallIsOngoing || visibleConversationID == nil {
+            return .keepAndUseBanner
+        }
+        return .replace
+    }
+
+    public static func callIsOngoing(_ state: CallState?) -> Bool {
+        switch state {
+        case .outgoing, .answered, .established, .establishedDataChannel:
+            return true
+        case .incoming, .none?, .terminating, .mediaStopped, .unknown, nil:
+            return false
+        }
+    }
+}
+
 /// Präsentation des Endbildschirms: Ticket auf Abbruchpfaden loslassen,
 /// den Warteschlangen-Eintrag erst nach bestätigter Anzeige entfernen,
 /// ohne Presenter nur begrenzt erneut versuchen.
 public enum NovaEndScreenPresentation {
 
-    public static let presenterRetryLimit = 8
+    /// 25 Versuche: der erste wartet 0, jeder weitere 0,05 s. Aufgegeben wird nach 24 × 0,05 s = 1,2 s.
+    /// Vor dem schnelleren Takt deckten 8 Versuche 0,1 s + 7 × 0,15 s = 1,15 s ab. Nicht darunter fallen.
+    public static let presenterRetryLimit = 25
 
     public enum Decision: Equatable {
         case retry
@@ -605,6 +650,17 @@ public enum NovaEndScreenPresentation {
             return .retry
         }
         return .giveUpKeepEntry
+    }
+
+    /// Summe der Wartezeiten bis der letzte Versuch aufgibt.
+    public static func missingPresenterWindow(
+        attemptLimit: Int = presenterRetryLimit,
+        firstDelay: TimeInterval? = nil,
+        laterDelay: TimeInterval = NovaEndScreenSchedule.retrySpacing
+    ) -> TimeInterval {
+        guard attemptLimit > 0 else { return 0 }
+        let first = firstDelay ?? NovaEndScreenSchedule.delay(beforeAttempt: 0)
+        return first + TimeInterval(attemptLimit - 1) * laterDelay
     }
 
     public static func shouldDropQueueEntry(displayConfirmed: Bool) -> Bool {
@@ -641,6 +697,33 @@ public enum NovaEndScreenSchedule {
 
     public static func timestamp() -> String {
         String(format: "%.3f", ProcessInfo.processInfo.systemUptime)
+    }
+
+    /// Sichtbare Haltedauer. Inaktiv zählt nicht: beim Pausieren bleibt die Restzeit, die Lücke danach nicht.
+    public struct Hold: Equatable {
+        public var remaining: TimeInterval
+        public var running: Bool
+
+        public init(remaining: TimeInterval, running: Bool) {
+            self.remaining = remaining
+            self.running = running
+        }
+
+        public static func start(hold: TimeInterval = visibleHold) -> Self {
+            Self(remaining: hold, running: true)
+        }
+
+        /// `elapsed` ist nur die aktive Zeit seit dem letzten Start. Ein zweites Pausieren ändert nichts.
+        public func pause(elapsed: TimeInterval) -> Self {
+            guard running else { return self }
+            let spent = min(max(0, elapsed), remaining)
+            return Self(remaining: remaining - spent, running: false)
+        }
+
+        public func resume() -> Self {
+            guard !running else { return self }
+            return Self(remaining: remaining, running: true)
+        }
     }
 
     public struct Mark: Equatable {

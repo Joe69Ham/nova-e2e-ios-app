@@ -227,6 +227,11 @@ final class ActiveCallRouterProtocolMock: ActiveCallRouterProtocol {
 
     func novaHideTopOverlay(ifIdentity token: ObjectIdentifier?) {}
 
+    var novaKeepsForeignSheetForRinging = false
+    func novaKeepsForeignSheet(forRinging conversation: ZMConversation) -> Bool {
+        novaKeepsForeignSheetForRinging
+    }
+
     var expectedEndedAlertChoice: AlertChoice?
     var presentEndingSecurityDegradedAlertIsCalled = false
     func presentEndingSecurityDegradedAlert(

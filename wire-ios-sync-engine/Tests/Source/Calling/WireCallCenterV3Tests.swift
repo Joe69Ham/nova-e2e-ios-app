@@ -3936,6 +3936,62 @@ extension WireCallCenterV3Tests {
         )
         XCTAssertFalse(NovaEndScreenPresentation.shouldDropQueueEntry(displayConfirmed: false))
         XCTAssertTrue(NovaEndScreenPresentation.shouldDropQueueEntry(displayConfirmed: true))
+        XCTAssertGreaterThanOrEqual(NovaEndScreenPresentation.missingPresenterWindow(), 1.2)
+        XCTAssertEqual(
+            NovaEndScreenPresentation.missingPresenterWindow(attemptLimit: 8, firstDelay: 0.1, laterDelay: 0.15),
+            1.15,
+            accuracy: 0.001
+        )
+    }
+
+    func testRingingOneOnOneDoesNotDisplaceAnOngoingGroupSheet() {
+        let group = UUID()
+        let direct = UUID()
+        let ringing = CallState.incoming(isVideo: false, shouldRing: true, degraded: false)
+        XCTAssertEqual(
+            NovaRingAgainstForeignSheet.action(
+                incomingWantsSheet: true,
+                foreignSheetVisible: true,
+                visibleConversationID: group,
+                incomingConversationID: direct,
+                visibleCallIsOngoing: NovaRingAgainstForeignSheet.callIsOngoing(.established)
+            ),
+            .keepAndUseBanner
+        )
+        XCTAssertTrue(NovaRingAgainstForeignSheet.callIsOngoing(.outgoing(isVideo: false, degraded: false)))
+        XCTAssertFalse(NovaRingAgainstForeignSheet.callIsOngoing(ringing))
+        XCTAssertEqual(
+            NovaRingAgainstForeignSheet.action(
+                incomingWantsSheet: true,
+                foreignSheetVisible: true,
+                visibleConversationID: group,
+                incomingConversationID: direct,
+                visibleCallIsOngoing: false
+            ),
+            .replace
+        )
+        XCTAssertEqual(
+            NovaRingAgainstForeignSheet.action(
+                incomingWantsSheet: true,
+                foreignSheetVisible: false,
+                visibleConversationID: nil,
+                incomingConversationID: direct,
+                visibleCallIsOngoing: false
+            ),
+            .present
+        )
+    }
+
+    func testEndScreenHoldPausesAndKeepsTheRemainder() {
+        let started = NovaEndScreenSchedule.Hold.start()
+        let paused = started.pause(elapsed: 0.4)
+        XCTAssertEqual(paused.remaining, NovaEndScreenSchedule.visibleHold - 0.4, accuracy: 0.001)
+        XCTAssertFalse(paused.running)
+        XCTAssertEqual(paused.pause(elapsed: 30).remaining, paused.remaining, accuracy: 0.001)
+        let resumed = paused.resume()
+        XCTAssertTrue(resumed.running)
+        XCTAssertEqual(resumed.remaining, paused.remaining, accuracy: 0.001)
+        XCTAssertGreaterThan(resumed.remaining, 0)
     }
 
     func testRouterStateResetsOnlyAfterTheModalStackIsGone() {

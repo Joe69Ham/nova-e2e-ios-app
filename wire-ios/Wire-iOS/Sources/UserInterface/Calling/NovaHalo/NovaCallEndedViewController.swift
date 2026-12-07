@@ -44,6 +44,11 @@ final class NovaCallEndedViewController: UIViewController {
     private var isClosing = false
     private var novaDismissFinished = false
     private var novaDismissHandlers: [() -> Void] = []
+    /// Restzeit der 2,5 s. Inaktiv pausiert, die Rückkehr läuft mit der Restzeit weiter.
+    private var novaHold = NovaEndScreenSchedule.Hold(remaining: 0, running: false)
+    private var novaHoldArmedAt: TimeInterval?
+    private var novaHoldPaused = false
+    private var novaActivityTokens: [NSObjectProtocol] = []
     /// Nach dem Schließen, z. B. um den nächsten verpassten Anruf zu zeigen.
     var novaOnDismiss: (() -> Void)?
 
@@ -51,9 +56,13 @@ final class NovaCallEndedViewController: UIViewController {
 
     /// Der Router übernimmt das Schließen. Timer und Folgeaktion entfallen, das Blatt bleibt schließbar.
     func novaCancelFollowUp() {
-        closeTimer?.invalidate()
-        closeTimer = nil
+        novaEndHoldTracking()
         novaOnDismiss = nil
+    }
+
+    deinit {
+        closeTimer?.invalidate()
+        novaRemoveActivityObservers()
     }
 
     /// Läuft, sobald dieses Blatt wirklich weg ist. Ist es das schon, sofort.
@@ -227,20 +236,98 @@ final class NovaCallEndedViewController: UIViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         // 2,5 s ab Sichtbarkeit, nicht ab dem Laden. Der Timer startet erst hier.
+        // Wird die App inaktiv, pausiert die Restzeit und läuft bei der Rückkehr weiter.
         WireLogger.calling.info("nova end screen: shown \(kindName) t=\(NovaEndScreenSchedule.timestamp())")
-        if Self.closesAfterDelay(kind), closeTimer == nil, !isClosing {
-            closeTimer = Timer.scheduledTimer(
-                withTimeInterval: NovaEndScreenSchedule.visibleHold,
-                repeats: false
-            ) { [weak self] _ in
-                WireLogger.calling.info("nova end screen: timer t=\(NovaEndScreenSchedule.timestamp())")
-                guard let self else { return }
-                let animated = NovaEndScreenSchedule.animatesTransition(
-                    closesAfterDelay: Self.closesAfterDelay(self.kind)
-                )
-                self.close(reason: "timer", animated: animated)
-            }
+        novaArmHoldIfNeeded()
+    }
+
+    private func novaArmHoldIfNeeded() {
+        guard Self.closesAfterDelay(kind), !isClosing else { return }
+        if novaHoldPaused {
+            novaResumeHold()
+            return
         }
+        guard closeTimer == nil, novaHoldArmedAt == nil else { return }
+        novaHold = .start()
+        novaScheduleHoldTimer()
+        novaObserveActivityIfNeeded()
+    }
+
+    private func novaScheduleHoldTimer() {
+        closeTimer?.invalidate()
+        closeTimer = nil
+        guard novaHold.running else { return }
+        guard novaHold.remaining > 0 else {
+            let animated = NovaEndScreenSchedule.animatesTransition(closesAfterDelay: true)
+            close(reason: "timer", animated: animated)
+            return
+        }
+        novaHoldArmedAt = ProcessInfo.processInfo.systemUptime
+        let interval = novaHold.remaining
+        closeTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: false) { [weak self] _ in
+            WireLogger.calling.info("nova end screen: timer t=\(NovaEndScreenSchedule.timestamp())")
+            guard let self else { return }
+            let animated = NovaEndScreenSchedule.animatesTransition(
+                closesAfterDelay: Self.closesAfterDelay(self.kind)
+            )
+            self.close(reason: "timer", animated: animated)
+        }
+    }
+
+    private func novaObserveActivityIfNeeded() {
+        guard novaActivityTokens.isEmpty else { return }
+        let center = NotificationCenter.default
+        novaActivityTokens.append(center.addObserver(
+            forName: UIApplication.willResignActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.novaPauseHold()
+        })
+        novaActivityTokens.append(center.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.novaResumeHold()
+        })
+    }
+
+    private func novaPauseHold() {
+        guard !isClosing, novaHold.running, let armed = novaHoldArmedAt else { return }
+        let elapsed = ProcessInfo.processInfo.systemUptime - armed
+        novaHold = novaHold.pause(elapsed: elapsed)
+        novaHoldArmedAt = nil
+        novaHoldPaused = true
+        closeTimer?.invalidate()
+        closeTimer = nil
+        WireLogger.calling.info(
+            "nova end screen: hold paused remaining \(String(format: "%.3f", novaHold.remaining))"
+        )
+    }
+
+    private func novaResumeHold() {
+        guard novaHoldPaused, !isClosing else { return }
+        novaHoldPaused = false
+        novaHold = novaHold.resume()
+        novaScheduleHoldTimer()
+        WireLogger.calling.info(
+            "nova end screen: hold resumed remaining \(String(format: "%.3f", novaHold.remaining))"
+        )
+    }
+
+    private func novaEndHoldTracking() {
+        closeTimer?.invalidate()
+        closeTimer = nil
+        novaHoldArmedAt = nil
+        novaHoldPaused = false
+        novaHold = NovaEndScreenSchedule.Hold(remaining: 0, running: false)
+        novaRemoveActivityObservers()
+    }
+
+    private func novaRemoveActivityObservers() {
+        novaActivityTokens.forEach { NotificationCenter.default.removeObserver($0) }
+        novaActivityTokens.removeAll()
     }
 
     /// Titelzeile. „Keine Antwort“ und „Anruf abgelehnt“ ohne Dauer. Nur „Verpasst“ ist rot.
@@ -302,8 +389,7 @@ final class NovaCallEndedViewController: UIViewController {
             return
         }
         isClosing = true
-        closeTimer?.invalidate()
-        closeTimer = nil
+        novaEndHoldTracking()
         WireLogger.calling.info("nova end screen: close \(kindName) by \(reason) t=\(NovaEndScreenSchedule.timestamp())")
         let notify = novaOnDismiss
         novaOnDismiss = nil

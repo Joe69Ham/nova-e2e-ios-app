@@ -211,6 +211,20 @@ final class CallingBottomSheetViewController: BottomSheetContainerViewController
         else {
             return
         }
+        // Klingelndes 1:1 nicht in das laufende Gruppenblatt ziehen. Der Router behält das Blatt
+        // oder ersetzt es als Ganzes. Ein Tausch hier würde die Unterhaltung verdrängen.
+        let againstForeignSheet = NovaRingAgainstForeignSheet.action(
+            incomingWantsSheet: NovaRingSheetRestore.forcesRingSheet(
+                isOneOnOne: conversation.conversationType == .oneOnOne,
+                state: voiceChannel.state,
+                usesCallKit: SessionManager.shared?.callNotificationStyle == .callKit
+            ),
+            foreignSheetVisible: true,
+            visibleConversationID: self.voiceChannel.conversation?.remoteIdentifier,
+            incomingConversationID: conversation.remoteIdentifier,
+            visibleCallIsOngoing: NovaRingAgainstForeignSheet.callIsOngoing(self.voiceChannel.state)
+        )
+        guard againstForeignSheet == .present else { return }
 
         self.voiceChannel = voiceChannel
         visibleVoiceChannelViewController = CallViewController(

@@ -48,6 +48,8 @@ protocol ActiveCallRouterProtocol: AnyObject {
     /// Identität des sichtbaren Rückkehrbalkens. Ein Dismiss-Abschluss entfernt nur diesen.
     var novaTopOverlayIdentity: ObjectIdentifier? { get }
     func novaHideTopOverlay(ifIdentity token: ObjectIdentifier?)
+    /// Laufendes Blatt einer anderen Unterhaltung. Das Klingeln darf es nicht verdrängen.
+    func novaKeepsForeignSheet(forRinging conversation: ZMConversation) -> Bool
 }
 
 // MARK: - CallQualityRouterProtocol
@@ -187,6 +189,19 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         if !novaIsReplacingStaleCall, novaPresentedCallIsStaleEnded(comparedTo: voiceChannel) {
             novaReplaceStaleCall(animated: animated)
             return
+        }
+        // Klingelndes 1:1 gegen ein anderes Blatt: laufende Unterhaltung behält ihr Blatt
+        // (Balken + Klingeln). Ein nicht laufendes fremdes Blatt wird ersetzt.
+        if !novaIsReplacingStaleCall {
+            switch novaForeignSheetAction(for: voiceChannel) {
+            case .keepAndUseBanner:
+                return
+            case .replace:
+                novaReplaceStaleCall(animated: animated)
+                return
+            case .present:
+                break
+            }
         }
         guard
             !isPresentingActiveCall,
@@ -346,6 +361,28 @@ extension ActiveCallRouter: ActiveCallRouterProtocol {
         guard let token, let current = novaTopOverlayController else { return }
         guard ObjectIdentifier(current) == token else { return }
         novaHideCallTopOverlay(animated: true)
+    }
+
+    func novaKeepsForeignSheet(forRinging conversation: ZMConversation) -> Bool {
+        guard let voiceChannel = conversation.voiceChannel else { return false }
+        return novaForeignSheetAction(for: voiceChannel) == .keepAndUseBanner
+    }
+
+    /// Nur für ein Klingel-Blatt, das ein anderes sichtbares Blatt vorfindet.
+    private func novaForeignSheetAction(for voiceChannel: VoiceChannel) -> NovaRingAgainstForeignSheet.Action {
+        let sheetVisible = isActiveCallShown || isPresentingActiveCall
+        let visible = sheetVisible ? novaPresentedCallConversation() : nil
+        return NovaRingAgainstForeignSheet.action(
+            incomingWantsSheet: NovaRingSheetRestore.forcesRingSheet(
+                isOneOnOne: voiceChannel.conversation?.conversationType == .oneOnOne,
+                state: voiceChannel.state,
+                usesCallKit: SessionManager.shared?.callNotificationStyle == .callKit
+            ),
+            foreignSheetVisible: sheetVisible,
+            visibleConversationID: visible?.remoteIdentifier,
+            incomingConversationID: voiceChannel.conversation?.remoteIdentifier,
+            visibleCallIsOngoing: NovaRingAgainstForeignSheet.callIsOngoing(visible?.voiceChannel?.state)
+        )
     }
 
     // MARK: - Alerts

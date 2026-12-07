@@ -165,6 +165,131 @@ final class NovaKlingelblattEndeTests: XCTestCase {
         }
     }
 
+    func testKlingelndesEinsZuEinsVerdraengtKeinLaufendesGruppenblatt() {
+        let group = UUID()
+        let direct = UUID()
+        let ringing = CallState.incoming(isVideo: false, shouldRing: true, degraded: false)
+        XCTAssertTrue(NovaRingSheetRestore.forcesRingSheet(
+            isOneOnOne: true,
+            state: ringing,
+            usesCallKit: false
+        ))
+        XCTAssertEqual(
+            NovaRingAgainstForeignSheet.action(
+                incomingWantsSheet: true,
+                foreignSheetVisible: true,
+                visibleConversationID: group,
+                incomingConversationID: direct,
+                visibleCallIsOngoing: true
+            ),
+            .keepAndUseBanner
+        )
+        XCTAssertTrue(NovaRingAgainstForeignSheet.callIsOngoing(.established))
+        XCTAssertTrue(NovaRingAgainstForeignSheet.callIsOngoing(.establishedDataChannel))
+        XCTAssertTrue(NovaRingAgainstForeignSheet.callIsOngoing(.answered(degraded: false)))
+        XCTAssertTrue(NovaRingAgainstForeignSheet.callIsOngoing(.outgoing(isVideo: true, degraded: false)))
+        XCTAssertFalse(NovaRingAgainstForeignSheet.callIsOngoing(ringing))
+        XCTAssertFalse(NovaRingAgainstForeignSheet.callIsOngoing(.terminating(reason: .normal)))
+        XCTAssertFalse(NovaRingAgainstForeignSheet.callIsOngoing(nil))
+
+        XCTAssertEqual(
+            NovaRingAgainstForeignSheet.action(
+                incomingWantsSheet: true,
+                foreignSheetVisible: false,
+                visibleConversationID: nil,
+                incomingConversationID: direct,
+                visibleCallIsOngoing: false
+            ),
+            .present
+        )
+        XCTAssertEqual(
+            NovaRingAgainstForeignSheet.action(
+                incomingWantsSheet: true,
+                foreignSheetVisible: true,
+                visibleConversationID: direct,
+                incomingConversationID: direct,
+                visibleCallIsOngoing: false
+            ),
+            .present
+        )
+        XCTAssertEqual(
+            NovaRingAgainstForeignSheet.action(
+                incomingWantsSheet: true,
+                foreignSheetVisible: true,
+                visibleConversationID: group,
+                incomingConversationID: direct,
+                visibleCallIsOngoing: false
+            ),
+            .replace
+        )
+        XCTAssertEqual(
+            NovaRingAgainstForeignSheet.action(
+                incomingWantsSheet: false,
+                foreignSheetVisible: true,
+                visibleConversationID: group,
+                incomingConversationID: direct,
+                visibleCallIsOngoing: true
+            ),
+            .present
+        )
+        XCTAssertEqual(
+            NovaRingAgainstForeignSheet.action(
+                incomingWantsSheet: true,
+                foreignSheetVisible: true,
+                visibleConversationID: nil,
+                incomingConversationID: direct,
+                visibleCallIsOngoing: false
+            ),
+            .keepAndUseBanner
+        )
+    }
+
+    func testEndbildschirmUeberbruecktMindestensEineKommaZweiSekunden() {
+        let window = NovaEndScreenPresentation.missingPresenterWindow()
+        XCTAssertGreaterThanOrEqual(window, 1.2)
+        XCTAssertEqual(window, 1.2, accuracy: 0.001)
+        let previous = NovaEndScreenPresentation.missingPresenterWindow(
+            attemptLimit: 8,
+            firstDelay: 0.1,
+            laterDelay: 0.15
+        )
+        XCTAssertEqual(previous, 1.15, accuracy: 0.001)
+        XCTAssertGreaterThanOrEqual(window, previous)
+        XCTAssertEqual(NovaEndScreenSchedule.delay(beforeAttempt: 0), 0)
+        XCTAssertEqual(NovaEndScreenSchedule.delay(beforeAttempt: 1), 0.05)
+        XCTAssertEqual(
+            NovaEndScreenPresentation.whenPresenterMissing(
+                attempt: NovaEndScreenPresentation.presenterRetryLimit - 2
+            ),
+            .retry
+        )
+        XCTAssertEqual(
+            NovaEndScreenPresentation.whenPresenterMissing(
+                attempt: NovaEndScreenPresentation.presenterRetryLimit - 1
+            ),
+            .giveUpKeepEntry
+        )
+    }
+
+    func testEndbildschirmTimerPausiertUndBehaeltDieRestzeit() {
+        let started = NovaEndScreenSchedule.Hold.start(hold: NovaEndScreenSchedule.visibleHold)
+        XCTAssertTrue(started.running)
+        XCTAssertEqual(started.remaining, 2.5, accuracy: 0.001)
+        let paused = started.pause(elapsed: 0.4)
+        XCTAssertFalse(paused.running)
+        XCTAssertEqual(paused.remaining, 2.1, accuracy: 0.001)
+        // Die inaktive Lücke zählt nicht. Ein zweites Pausieren verkürzt die Restzeit nicht.
+        let duringGap = paused.pause(elapsed: 10)
+        XCTAssertEqual(duringGap.remaining, 2.1, accuracy: 0.001)
+        XCTAssertFalse(duringGap.running)
+        let resumed = paused.resume()
+        XCTAssertTrue(resumed.running)
+        XCTAssertEqual(resumed.remaining, 2.1, accuracy: 0.001)
+        XCTAssertGreaterThan(resumed.remaining, 0)
+        let spent = started.pause(elapsed: 3)
+        XCTAssertEqual(spent.remaining, 0, accuracy: 0.001)
+    }
+
     func testAnrufBeendetBleibtZweieinhalbSekundenSichtbar() {
         let marks = NovaEndScreenSchedule.replay(
             closesAfterDelay: true,
