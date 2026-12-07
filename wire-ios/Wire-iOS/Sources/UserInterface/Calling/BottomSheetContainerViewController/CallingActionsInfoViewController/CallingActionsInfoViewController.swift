@@ -114,7 +114,9 @@ final class CallingActionsInfoViewController: UIViewController, UICollectionView
         ].forEach(stackView.addArrangedSubview)
 
         CallParticipantsListCellConfiguration.prepare(collectionView)
-        view.backgroundColor = SemanticColors.View.backgroundDefaultWhite
+        // Die Knopfreihe ist die schwebende Glas-Karte. Der Balken selbst bleibt durchsichtig,
+        // die Teilnehmerliste darunter behält ihre Fläche.
+        view.backgroundColor = .clear
     }
 
     private func createConstraints() {
@@ -152,16 +154,27 @@ final class CallingActionsInfoViewController: UIViewController, UICollectionView
 
     func updateActionViewHeight() {
         let height = calculateHeightConstant()
+        guard abs(actionsViewHeightConstraint.constant - height) > 0.5 else {
+            actionsView.verticalStackView.alignment = determineStackViewAlignment()
+            return
+        }
         actionsViewHeightConstraint.constant = height
         delegate?.actionsViewHeightChanged(to: height)
         actionsView.verticalStackView.alignment = determineStackViewAlignment()
     }
 
     private func calculateHeightConstant() -> CGFloat {
-        var baseHeight: CGFloat = if UIDevice.current.twoDimensionOrientation.isLandscape {
-            128
+        // Abstand unter der Karte wie die Klingel-Karte (`stackBottomInset`), plus Safe Area.
+        // Eingehend bleibt bei der bisherigen Höhe, damit das Blatt nicht zusammenschrumpft.
+        // Nur die Inhaltshöhe. Eine mitgezogene Karte (über 140 pt) würde das Blatt bei jedem
+        // Layout um den unteren Abstand wachsen lassen.
+        let measured = actionsView.novaGlassCardHeight
+        let card: CGFloat = (measured > 40 && measured <= 140) ? measured : 128
+        let established = card + CallInfoViewController.stackBottomInset
+        var baseHeight: CGFloat = if isIncomingCall {
+            UIDevice.current.twoDimensionOrientation.isLandscape ? 128 : 250
         } else {
-            isIncomingCall ? 250 : 128
+            established
         }
 
         if !securityLevelView.isHidden {

@@ -96,13 +96,20 @@ final class CallingActionsView: UIView {
     private var topStackHeightConstraint: NSLayoutConstraint?
     /// Grundgröße der Leiste. Dieselbe Konstante wie in `IconLabelButton` (64).
     private static let novaSheetButtonWidth: CGFloat = 64
-    /// `topStackView` sitzt 14 pt vom Rand des Stapels, der höchstens 392 pt breit ist.
-    private static let novaRowSideInset: CGFloat = 14
-    private static let novaStackMaxWidth: CGFloat = 392
+    private let novaCard = NovaGlassCardView()
+    /// iPad: Knöpfe in der Karte verteilen, wie `CallActionsView`. Nur wenn fünf Knöpfe bei 48 pt noch passen.
+    private lazy var novaPadSpreadConstraint = verticalStackView.widthAnchor
+        .constraint(equalTo: novaCard.widthAnchor, constant: -120)
+    private lazy var novaCompactWidthConstraint = verticalStackView.widthAnchor
+        .constraint(equalTo: novaCard.widthAnchor, constant: -NovaGlassCardView.innerInset * 2)
     private var novaFittedWidth: CGFloat = -1
     private var novaFittedCount: Int = -1
+    private var novaFittedAvailable: CGFloat = -1
     private var novaFittedWidthLocks: [NSLayoutConstraint] = []
     private var novaRowFitInProgress = false
+
+    /// Höhe der Glas-Karte nach dem Layout. 0, solange die Karte noch keine Maße hat.
+    var novaGlassCardHeight: CGFloat { novaCard.bounds.height }
 
     var isIncomingCall: Bool = false {
         didSet {
@@ -117,7 +124,7 @@ final class CallingActionsView: UIView {
                     $0.updateButtonWidth(width: 72.0)
                     topStackView.addArrangedSubview($0)
                 }
-                verticalStackView.layoutMargins = UIEdgeInsets(top: 16, left: 4, bottom: 0, right: 4)
+                verticalStackView.layoutMargins = UIEdgeInsets(top: 16, left: 0, bottom: 0, right: 0)
             } else {
                 establishedCallButtons.forEach(topStackView.addArrangedSubview)
                 removeIncomingCallControllButtons()
@@ -151,11 +158,22 @@ final class CallingActionsView: UIView {
     private func setupViews() {
         backgroundColor = .clear
         microphoneButton.novaActiveState = .normal // Stumm aktiv = weiß (isSelected = Mikrofon an)
+        // Kamera und Lautsprecher: an und aus bleiben neutrales Glas. Nur Stumm wird weiß.
+        cameraButton.novaActiveWhiteCircle = false
+        speakerButton.novaActiveWhiteCircle = false
+        [
+            microphoneButton, cameraButton, speakerButton, flipCameraButton, endCallButton,
+            largeHangUpButton, largePickUpButton, audioOnlyButton
+        ].forEach { $0.novaLegibilityShadow = true }
         topStackView.distribution = .equalSpacing
         verticalStackView.alignment = .fill
         verticalStackView.spacing = 10
         verticalStackView.isLayoutMarginsRelativeArrangement = true
         verticalStackView.layoutMargins = UIEdgeInsets(top: 4, left: 0, bottom: 0, right: 0)
+        novaCard.capturesChromeInLayout = true
+        novaCard.setContentHuggingPriority(.required, for: .vertical)
+        novaCard.setContentCompressionResistancePriority(.required, for: .vertical)
+        addSubview(novaCard)
         addSubview(verticalStackView)
         establishedCallButtons.forEach(topStackView.addArrangedSubview)
         handleView.layer.cornerRadius = 3.0
@@ -183,21 +201,46 @@ final class CallingActionsView: UIView {
 
     private func createConstraints() {
         verticalStackView.translatesAutoresizingMaskIntoConstraints = false
+        novaCard.translatesAutoresizingMaskIntoConstraints = false
         handleView.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            verticalStackView.topAnchor.constraint(equalTo: topAnchor),
-            verticalStackView.centerXAnchor.constraint(equalTo: centerXAnchor),
-            verticalStackView.widthAnchor.constraint(equalTo: widthAnchor).withPriority(.defaultLow),
-            verticalStackView.widthAnchor.constraint(lessThanOrEqualToConstant: Self.novaStackMaxWidth).withPriority(.required),
+            novaCard.topAnchor.constraint(equalTo: topAnchor),
+            novaCard.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: NovaGlassCardView.innerInset),
+            novaCard.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -NovaGlassCardView.innerInset),
+            novaCard.widthAnchor.constraint(equalTo: widthAnchor, constant: -NovaGlassCardView.innerInset * 2)
+                .withPriority(.defaultHigh),
+            novaCard.widthAnchor.constraint(lessThanOrEqualToConstant: 560),
+            novaCard.centerXAnchor.constraint(equalTo: centerXAnchor),
+            verticalStackView.topAnchor.constraint(equalTo: novaCard.topAnchor, constant: 8),
+            verticalStackView.bottomAnchor.constraint(equalTo: novaCard.bottomAnchor, constant: -NovaGlassCardView.innerInset),
+            verticalStackView.centerXAnchor.constraint(equalTo: novaCard.centerXAnchor),
+            verticalStackView.leadingAnchor.constraint(
+                greaterThanOrEqualTo: novaCard.leadingAnchor,
+                constant: NovaGlassCardView.innerInset
+            ),
+            verticalStackView.trailingAnchor.constraint(
+                lessThanOrEqualTo: novaCard.trailingAnchor,
+                constant: -NovaGlassCardView.innerInset
+            ),
             handleView.centerXAnchor.constraint(equalTo: handleContainerView.centerXAnchor),
             handleView.topAnchor.constraint(equalTo: handleContainerView.topAnchor),
             handleView.bottomAnchor.constraint(equalTo: handleContainerView.bottomAnchor),
             handleView.heightAnchor.constraint(equalToConstant: 5),
             handleView.widthAnchor.constraint(equalToConstant: 130),
-            topStackView.leadingAnchor.constraint(equalTo: verticalStackView.leadingAnchor, constant: Self.novaRowSideInset),
-            topStackView.trailingAnchor.constraint(equalTo: verticalStackView.trailingAnchor, constant: -Self.novaRowSideInset)
+            topStackView.leadingAnchor.constraint(equalTo: verticalStackView.leadingAnchor),
+            topStackView.trailingAnchor.constraint(equalTo: verticalStackView.trailingAnchor)
         ])
+        updateNovaCardWidthMode()
         novaApplyTopStackHeight(incoming: false)
+    }
+
+    /// Volle iPad-Breite verteilt die Knöpfe. Ein schmales Fenster (auch auf dem iPad) bleibt beim Innenrand 16 pt,
+    /// sonst passen fünf Knöpfe bei 48 pt nicht mehr.
+    private func updateNovaCardWidthMode() {
+        let cardWidth = min(max(0, bounds.width - NovaGlassCardView.innerInset * 2), 560)
+        let spread = traitCollection.horizontalSizeClass == .regular && cardWidth - 120 >= 256
+        novaPadSpreadConstraint.isActive = spread
+        novaCompactWidthConstraint.isActive = !spread
     }
 
     /// Verbunden: feste 85 pt, wie bisher. Eingehend mindestens 85, damit 96 pt Inhalt nicht bricht.
@@ -221,69 +264,60 @@ final class CallingActionsView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         guard !novaRowFitInProgress else { return }
+        let spreadBefore = novaPadSpreadConstraint.isActive
+        updateNovaCardWidthMode()
+        if novaPadSpreadConstraint.isActive != spreadBefore {
+            novaRowFitInProgress = true
+            setNeedsLayout()
+            layoutIfNeeded()
+            novaRowFitInProgress = false
+        }
         novaFitEstablishedRow()
+        novaCard.refreshFrames()
     }
 
-    /// Innenbreite des Stapels: Leiste, höchstens 392 pt, minus die beiden 14-pt-Ränder.
-    private var novaInnerRowWidth: CGFloat {
-        let stackWidth = min(bounds.width, Self.novaStackMaxWidth)
-        return max(0, stackWidth - 2 * Self.novaRowSideInset)
+    /// Innenbreite der Karte. iPad mit genug Platz: die verteilte Reihe (Karte minus 120). Sonst 16 pt je Seite.
+    private var novaAvailableRowWidth: CGFloat {
+        let cardWidth = min(max(0, bounds.width - NovaGlassCardView.innerInset * 2), 560)
+        let spread = traitCollection.horizontalSizeClass == .regular && cardWidth - 120 >= 256
+        if spread { return max(0, cardWidth - 120) }
+        return max(0, cardWidth - NovaGlassCardView.innerInset * 2)
     }
 
-    /// Breite ohne Verkleinerung: Kreis 64 pt, oder die Beschriftung, wenn sie breiter ist.
-    private func novaNaturalButtonWidth(_ button: IconLabelButton) -> CGFloat {
-        let label = button.subtitleTransformLabel.intrinsicContentSize.width
-        return max(Self.novaSheetButtonWidth, label)
-    }
-
-    /// Ab 375 pt bleibt die Lage. Darunter wird nur verkleinert, und nur wenn die natürliche
-    /// Reihe über den inneren Rand ragt. Der Cache gilt für dieselbe Breite und Knopfzahl;
-    /// ein Größenwechsel oder Kamera aus/an rechnet neu, auch wenn die Knöpfe schon klein sind.
+    /// Dieselbe Einpassung wie die Klingel-Karte: zuerst Abstand bis 4 pt, dann Breite bis 48 pt.
+    /// Erforderliche gleiche Breiten, damit „Microphone“ die Reihe nicht über den Rand schiebt.
     private func novaFitEstablishedRow() {
         guard !isIncomingCall, bounds.width > 1 else {
             if isIncomingCall {
                 novaFittedWidth = -1
                 novaFittedCount = -1
+                novaFittedAvailable = -1
                 novaReleaseFittedWidths()
             }
             return
         }
         let visible = visibleEstablishedCallButtons
         guard !visible.isEmpty else { return }
-        if abs(bounds.width - novaFittedWidth) <= 0.5, visible.count == novaFittedCount { return }
+        let available = novaAvailableRowWidth
+        if abs(bounds.width - novaFittedWidth) <= 0.5,
+           visible.count == novaFittedCount,
+           abs(available - novaFittedAvailable) <= 0.5 { return }
 
         novaRowFitInProgress = true
         defer { novaRowFitInProgress = false }
         novaFittedWidth = bounds.width
         novaFittedCount = visible.count
+        novaFittedAvailable = available
 
-        if bounds.width >= NovaCallButtonRow.normalPhoneWidth {
-            novaReleaseFittedWidths()
-            return
-        }
-
-        let innerWidth = novaInnerRowWidth
-        let natural = visible.reduce(CGFloat(0)) { $0 + novaNaturalButtonWidth($1) }
-        guard natural > innerWidth + 0.5 else {
-            novaReleaseFittedWidths()
-            return
-        }
-        novaApplyFittedWidths(novaRowFit(visibleCount: visible.count, innerWidth: innerWidth), visible: visible)
-    }
-
-    /// `fitted` gegen die Innenbreite. Die erforderlichen Breiten dürfen diese Breite nicht überschreiten.
-    private func novaRowFit(visibleCount: Int, innerWidth: CGFloat) -> NovaCallButtonRow.Fit {
+        let narrow = UIScreen.main.bounds.width < 360
+        let preferredSpacing: CGFloat = narrow ? 10 : 18
         let fit = NovaCallButtonRow.fitted(
-            visibleCount: visibleCount,
+            visibleCount: visible.count,
             preferredWidth: Self.novaSheetButtonWidth,
-            preferredSpacing: 0,
-            availableWidth: innerWidth
+            preferredSpacing: preferredSpacing,
+            availableWidth: available
         )
-        let gaps = CGFloat(max(visibleCount - 1, 0))
-        let used = CGFloat(visibleCount) * fit.width + gaps * fit.spacing
-        guard used > innerWidth + 0.5, visibleCount > 0 else { return fit }
-        let width = min(fit.width, floor(innerWidth / CGFloat(visibleCount)))
-        return NovaCallButtonRow.Fit(width: max(1, width), spacing: 0)
+        novaApplyFittedWidths(fit, visible: visible)
     }
 
     /// Hebt eine frühere Verkleinerung auf. Ohne sie bleibt die Reihe unangetastet.
@@ -320,6 +354,9 @@ final class CallingActionsView: UIView {
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
+        updateNovaCardWidthMode()
+        novaFittedWidth = -1
+        novaFittedAvailable = -1
         establishedCallButtons.forEach { $0.updateState() }
 
         [
@@ -405,6 +442,7 @@ final class CallingActionsView: UIView {
         // die neue Prüfung überspringen (Kamera aus/an in der Gruppe).
         novaFittedWidth = -1
         novaFittedCount = -1
+        novaFittedAvailable = -1
         setNeedsLayout()
         layoutIfNeeded()
     }

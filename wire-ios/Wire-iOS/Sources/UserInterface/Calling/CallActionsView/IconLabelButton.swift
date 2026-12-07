@@ -78,6 +78,30 @@ class IconLabelButton: ButtonWithLargerHitArea {
         didSet { updateState() }
     }
 
+    /// Klingeln, ausgehend und Audio: Kamera an und Lautsprecher an bleiben der weiße Kreis.
+    /// Laufendes Video und das untere Blatt setzen das aus. Stumm bleibt weiß, weil dort der
+    /// Normalzustand aktiv ist und diese Schalter nicht greift.
+    var novaActiveWhiteCircle = true {
+        didSet { updateState() }
+    }
+
+    /// Leichter Schatten nur auf Video- und Gruppenleisten, damit die Beschriftung über hellem
+    /// Video mindestens 4,5:1 hält. Die Design-D-Karte (Klingeln, ausgehend, Audio) bleibt ohne.
+    var novaLegibilityShadow = false {
+        didSet {
+            guard novaLegibilityShadow != oldValue else { return }
+            if novaLegibilityShadow {
+                subtitleTransformLabel.layer.shadowColor = UIColor.black.cgColor
+                subtitleTransformLabel.layer.shadowOpacity = 0.55
+                subtitleTransformLabel.layer.shadowRadius = 1.5
+                subtitleTransformLabel.layer.shadowOffset = CGSize(width: 0, height: 0.5)
+                subtitleTransformLabel.layer.masksToBounds = false
+            } else {
+                subtitleTransformLabel.layer.shadowOpacity = 0
+            }
+        }
+    }
+
     private static let novaDarkIcon = UIColor(red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: 1)
 
     init(input: IconLabelButtonInput, iconSize: StyleKitIcon.Size = .tiny) {
@@ -358,6 +382,7 @@ class IconLabelButton: ButtonWithLargerHitArea {
 
     /// Nur neutrale Glasknöpfe werden „aktiv weiß“; Annehmen/Ablehnen bleiben farbig.
     private func isNovaActive(_ state: UIControl.State) -> Bool {
+        guard novaActiveWhiteCircle else { return false }
         guard glassTone == .neutral else { return false }
         let selected = state.contains(.selected)
         return novaActiveState == .normal ? !selected : selected

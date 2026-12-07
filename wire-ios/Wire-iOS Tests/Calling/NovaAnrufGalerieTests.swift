@@ -324,4 +324,198 @@ final class NovaAnrufGalerieTests: XCTestCase {
         }
         return nil
     }
+
+    /// Vorher-/Nachher-Fotos der Glasleiste (Joe 07.12.). Nur mit NOVA_GLASLEISTE_FOTOS=1.
+    /// Präfix über NOVA_GLASLEISTE_PREFIX (`vorher` oder `nachher`). Keine Referenzbilder.
+    @MainActor
+    func testGlasleisteFotos() throws {
+        guard ProcessInfo.processInfo.environment["NOVA_GLASLEISTE_FOTOS"] == "1" else {
+            throw XCTSkip("Nur mit NOVA_GLASLEISTE_FOTOS=1")
+        }
+        UIView.setAnimationsEnabled(false)
+        defer { UIView.setAnimationsEnabled(true) }
+        let prefix = ProcessInfo.processInfo.environment["NOVA_GLASLEISTE_PREFIX"] ?? "glas"
+        let geraet = glasleisteGeraet()
+        let selfUser = MockUserType.createSelfUser(name: "Du")
+        let sarah = MockUserType.createUser(name: "Sarah Miller")
+        let fixture = CallInfoTestFixture(otherUser: sarah, selfUser: selfUser, mockUsers: SwiftMockLoader.mockUsers())
+
+        func eingabe(_ basis: CallInfoViewControllerInput) -> MockCallInfoViewControllerInput {
+            guard let wert = basis as? MockCallInfoViewControllerInput else {
+                XCTFail("Vorlage ist kein Mock")
+                return MockCallInfoViewControllerInput(
+                    allowPresentationModeUpdates: false,
+                    videoGridPresentationMode: .allVideoStreams,
+                    videoPlaceholderState: .hidden,
+                    permissions: CallPermissions(),
+                    degradationState: .none,
+                    accessoryType: .none,
+                    canToggleMediaType: true,
+                    isMuted: false,
+                    callState: CallStateMock.ongoing,
+                    mediaState: .notSendingVideo(speakerState: .deselectedCanBeToggled),
+                    state: .established(duration: 10),
+                    isConstantBitRate: false,
+                    title: "Sarah Miller",
+                    isVideoCall: false,
+                    disableIdleTimer: false,
+                    cameraType: .front,
+                    networkQuality: .normal,
+                    userEnabledCBR: false,
+                    isForcedCBR: false,
+                    classification: .none
+                )
+            }
+            return wert
+        }
+
+        var kamerasAus = eingabe(fixture.oneToOneVideoEstablished)
+        kamerasAus.mediaState = .notSendingVideo(speakerState: .deselectedCanBeToggled)
+        kamerasAus.isVideoCall = true
+        kamerasAus.isOneOnOneConversation = true
+        var stumm = eingabe(fixture.oneToOneVideoEstablished)
+        stumm.isMuted = true
+        var lautsprecher = eingabe(fixture.oneToOneVideoEstablished)
+        lautsprecher.mediaState = .sendingVideo(speakerState: .selectedCanBeToggled)
+
+        let overlay: [(String, CallInfoViewControllerInput)] = [
+            ("video-an", fixture.oneToOneVideoEstablished),
+            ("video-kameras-aus", kamerasAus),
+            ("stumm", stumm),
+            ("lautsprecher", lautsprecher),
+            ("kontrolle-klingeln", fixture.oneToOneIncomingAudioRinging),
+            ("kontrolle-ausgehend", fixture.oneToOneOutgoingAudioRinging),
+            ("kontrolle-audio", fixture.oneToOneAudioEstablished)
+        ]
+        for (name, konfiguration) in overlay {
+            let controller = CallInfoRootViewController(
+                configuration: konfiguration,
+                selfUser: selfUser,
+                userSession: UserSessionMock()
+            )
+            let fenster = try speichereGlasBildschirm(controller, name: "\(prefix)-\(geraet)-\(name)")
+            if let leiste = ersteAnsicht(CallActionsView.self, in: controller.view) {
+                try speichereAnsicht(leiste, name: "\(prefix)-\(geraet)-nah-\(name)", scale: 3)
+            }
+            fenster.isHidden = true
+            fenster.rootViewController = nil
+        }
+
+        let dreier = CallParticipantsListHelper.participants(
+            count: 3,
+            videoState: .started,
+            microphoneState: .unmuted,
+            mockUsers: SwiftMockLoader.mockUsers()
+        )
+        var gruppeAus = eingabe(fixture.oneToOneVideoEstablished)
+        gruppeAus.isOneOnOneConversation = false
+        gruppeAus.isVideoCall = true
+        gruppeAus.mediaState = .notSendingVideo(speakerState: .deselectedCanBeToggled)
+        gruppeAus.title = "Gruppe"
+        var gruppeAn = gruppeAus
+        gruppeAn.mediaState = .sendingVideo(speakerState: .deselectedCanBeToggled)
+
+        let blaetter: [(String, MockCallInfoViewControllerInput, Bool)] = [
+            ("blatt-video-an", eingabe(fixture.oneToOneVideoEstablished), false),
+            ("blatt-video-kameras-aus", kamerasAus, false),
+            ("blatt-stumm", stumm, false),
+            ("blatt-lautsprecher", lautsprecher, false),
+            ("gruppe-zu", gruppeAus, false),
+            ("gruppe-auf", gruppeAus, true),
+            ("gruppe-kamera", gruppeAn, false)
+        ]
+        for (name, konfiguration, offen) in blaetter {
+            try speichereGlasBlatt(
+                konfiguration,
+                teilnehmer: dreier,
+                selfUser: selfUser,
+                name: "\(prefix)-\(geraet)-\(name)",
+                nahName: "\(prefix)-\(geraet)-nah-\(name)",
+                aufgeklappt: offen
+            )
+        }
+    }
+
+    /// SE 375, iPhone 17 402, Pro Max 440, sonst iPad.
+    private func glasleisteGeraet() -> String {
+        if UIDevice.current.userInterfaceIdiom == .pad { return "ipad" }
+        let breite = min(UIScreen.main.bounds.width, UIScreen.main.bounds.height)
+        if abs(breite - 375) < 1 { return "se" }
+        if abs(breite - 402) < 1 { return "iphone17" }
+        if abs(breite - 440) < 1 { return "promax" }
+        return "w\(Int(breite))"
+    }
+
+    /// Video-Ersatzfarbe, damit die Leiste über einem Bild liegt und kein Test-Schwarz aufmalt.
+    private var videoErsatz: UIColor {
+        UIColor(red: 58 / 255, green: 110 / 255, blue: 165 / 255, alpha: 1)
+    }
+
+    @MainActor
+    private func speichereGlasBildschirm(_ controller: UIViewController, name: String) throws -> UIWindow {
+        let size = UIScreen.main.bounds.size
+        let fenster = UIWindow(frame: CGRect(origin: .zero, size: size))
+        fenster.overrideUserInterfaceStyle = .dark
+        fenster.backgroundColor = videoErsatz
+        fenster.rootViewController = controller
+        fenster.isHidden = false
+        controller.view.frame = fenster.bounds
+        controller.view.setNeedsLayout()
+        controller.view.layoutIfNeeded()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        controller.view.layoutIfNeeded()
+        quallenAnhalten(controller.view)
+        controller.view.layoutIfNeeded()
+        fenster.makeKeyAndVisible()
+        try speichereAnsicht(fenster, name: name, scale: UIScreen.main.scale)
+        return fenster
+    }
+
+    /// Unteres Blatt wie in der App: `CallingActionsInfoViewController` über dem Video-Ersatz, ohne aufgemalten Balken.
+    @MainActor
+    private func speichereGlasBlatt(
+        _ eingabe: MockCallInfoViewControllerInput,
+        teilnehmer: CallParticipantsList,
+        selfUser: UserType,
+        name: String,
+        nahName: String,
+        aufgeklappt: Bool
+    ) throws {
+        let size = UIScreen.main.bounds.size
+        let host = UIViewController()
+        let fenster = UIWindow(frame: CGRect(origin: .zero, size: size))
+        fenster.overrideUserInterfaceStyle = .dark
+        fenster.backgroundColor = videoErsatz
+        fenster.rootViewController = host
+        host.view.backgroundColor = videoErsatz
+        let info = CallingActionsInfoViewController(participants: teilnehmer, selfUser: selfUser)
+        host.addChild(info)
+        host.view.addSubview(info.view)
+        info.didMove(toParent: host)
+        fenster.isHidden = false
+        fenster.makeKeyAndVisible()
+        info.view.frame = host.view.bounds
+        info.view.setNeedsLayout()
+        info.view.layoutIfNeeded()
+        info.view.subviews.forEach { versteckeSicherheitsbanner($0) }
+        info.actionsView.update(with: eingabe)
+        info.updateActionViewHeight()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        info.view.layoutIfNeeded()
+        let streifen = max(info.actionsViewHeightConstraint.constant, 128)
+        let liste = 42 + 56 * CGFloat(teilnehmer.count) + 24
+        let hoehe = aufgeklappt ? min(size.height * 0.7, streifen + liste) : streifen
+        info.view.frame = CGRect(x: 0, y: size.height - hoehe, width: size.width, height: hoehe)
+        info.view.setNeedsLayout()
+        info.view.layoutIfNeeded()
+        try speichereAnsicht(fenster, name: name, scale: UIScreen.main.scale)
+        try speichereAnsicht(info.actionsView, name: nahName, scale: 3)
+        fenster.isHidden = true
+        fenster.rootViewController = nil
+    }
+
+    private func versteckeSicherheitsbanner(_ view: UIView) {
+        if view is SecurityLevelView { view.isHidden = true }
+        view.subviews.forEach { versteckeSicherheitsbanner($0) }
+    }
 }

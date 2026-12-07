@@ -60,29 +60,27 @@ final class CallActionsView: UIView {
         return button
     }()
 
-    /// Variante D: Glas-Karte hinter den Knöpfen mit „Ende-zu-Ende-verschlüsselt“ oben (immer sichtbar).
-    private let novaCardView = UIView()
-    private let novaCardMaterial = UIVisualEffectView()
-    private let novaCardShine = CAGradientLayer()
+    /// Variante D: dieselbe Glas-Karte wie im unteren Blatt (`NovaGlassCardView`).
+    private let novaCardView = NovaGlassCardView()
     private let novaEncryptionLabel = UILabel()
     private var novaEncryptionText: NSAttributedString?
     /// Breite, für die die Reihe zuletzt eingepasst wurde. Dieselbe Breite nicht noch einmal,
     /// sonst legt die geänderte Knopfgröße das Layout im Kreis neu an.
     private var novaFittedWidth: CGFloat = -1
 
-    static let novaCardRadius: CGFloat = 28
+    static let novaCardRadius: CGFloat = NovaGlassCardView.radius
     /// Rand weiß, ca. 18 % (Vorgabe 15–20 %). Bei „Kontrast erhöhen“ kräftiger.
-    static let novaCardBorderAlpha: CGFloat = 0.18
-    static let novaCardContrastBorderAlpha: CGFloat = 0.55
-    static let novaCardShineAlpha: CGFloat = 0.12
-    static let novaCardShadowOpacity: Float = 0.25
-    static let novaCardShadowRadius: CGFloat = 20
-    static let novaCardShadowY: CGFloat = 8
+    static let novaCardBorderAlpha: CGFloat = NovaGlassCardView.borderAlpha
+    static let novaCardContrastBorderAlpha: CGFloat = NovaGlassCardView.contrastBorderAlpha
+    static let novaCardShineAlpha: CGFloat = NovaGlassCardView.shineAlpha
+    static let novaCardShadowOpacity: Float = NovaGlassCardView.shadowOpacity
+    static let novaCardShadowRadius: CGFloat = NovaGlassCardView.shadowRadius
+    static let novaCardShadowY: CGFloat = NovaGlassCardView.shadowOffsetY
     /// Knöpfe bleiben innerhalb dieses Abstands vom Kartenrand.
-    static let novaCardInnerInset: CGFloat = 16
+    static let novaCardInnerInset: CGFloat = NovaGlassCardView.innerInset
     /// Vorhandene Abdunklung `#0A0C0F` auf der Karte, damit weiße Beschriftung auch über einer hellen
     /// Vorschau mindestens 4,5:1 hält. Darunter scheint der Hintergrund noch durch.
-    static let novaCardScrimAlpha: CGFloat = 0.45
+    static let novaCardScrimAlpha: CGFloat = NovaGlassCardView.scrimAlpha
 
     private var allButtons: [UIButton] {
         [microphoneButton, cameraButton, speakerButton, flipCameraButton, endCallButton, messageButton, audioOnlyButton, acceptCallButton]
@@ -119,41 +117,6 @@ final class CallActionsView: UIView {
         bottomStackView.spacing = 28
         verticalStackView.alignment = .center
         verticalStackView.spacing = 37
-        novaCardView.backgroundColor = .clear
-        novaCardView.isUserInteractionEnabled = false
-        novaCardView.layer.shadowColor = UIColor.black.cgColor
-        novaCardView.layer.shadowOpacity = Self.novaCardShadowOpacity
-        novaCardView.layer.shadowRadius = Self.novaCardShadowRadius
-        novaCardView.layer.shadowOffset = CGSize(width: 0, height: Self.novaCardShadowY)
-        novaCardMaterial.translatesAutoresizingMaskIntoConstraints = false
-        novaCardMaterial.clipsToBounds = true
-        novaCardMaterial.layer.cornerRadius = Self.novaCardRadius
-        novaCardMaterial.layer.borderWidth = 1
-        novaCardMaterial.isUserInteractionEnabled = false
-        novaCardMaterial.contentView.backgroundColor = UIColor(
-            red: 10 / 255, green: 12 / 255, blue: 15 / 255, alpha: Self.novaCardScrimAlpha
-        )
-        novaCardShine.colors = [
-            UIColor(white: 1, alpha: Self.novaCardShineAlpha).cgColor,
-            UIColor(white: 1, alpha: 0).cgColor
-        ]
-        novaCardShine.startPoint = CGPoint(x: 0.5, y: 0)
-        novaCardShine.endPoint = CGPoint(x: 0.5, y: 1)
-        novaCardMaterial.contentView.layer.addSublayer(novaCardShine)
-        novaCardView.addSubview(novaCardMaterial)
-        novaRefreshCardChrome()
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(novaAccessibilityChanged),
-            name: UIAccessibility.reduceTransparencyStatusDidChangeNotification,
-            object: nil
-        )
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(novaAccessibilityChanged),
-            name: UIAccessibility.darkerSystemColorsStatusDidChangeNotification,
-            object: nil
-        )
         let lock = NSTextAttachment(image: UIImage(systemName: "lock.fill")?
             .withTintColor(UIColor(white: 1, alpha: 0.7), renderingMode: .alwaysOriginal) ?? UIImage())
         lock.bounds = CGRect(x: 0, y: -1, width: 9, height: 11)
@@ -216,10 +179,6 @@ final class CallActionsView: UIView {
             $0.translatesAutoresizingMaskIntoConstraints = false
         }
         NSLayoutConstraint.activate([
-            novaCardMaterial.leadingAnchor.constraint(equalTo: novaCardView.leadingAnchor),
-            novaCardMaterial.trailingAnchor.constraint(equalTo: novaCardView.trailingAnchor),
-            novaCardMaterial.topAnchor.constraint(equalTo: novaCardView.topAnchor),
-            novaCardMaterial.bottomAnchor.constraint(equalTo: novaCardView.bottomAnchor),
             novaCardView.topAnchor.constraint(equalTo: topAnchor),
             novaCardView.bottomAnchor.constraint(equalTo: bottomAnchor),
             // Variante D (iPad): Karte höchstens 560 pt breit und mittig, wie im Entwurf; iPhone bleibt 16 pt vom Rand.
@@ -350,43 +309,7 @@ final class CallActionsView: UIView {
             updateToLayoutSize(layoutSize)
         }
         super.layoutSubviews()
-        novaCardMaterial.layer.cornerRadius = Self.novaCardRadius
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        novaCardShine.frame = CGRect(
-            x: 0,
-            y: 0,
-            width: novaCardMaterial.bounds.width,
-            height: novaCardMaterial.bounds.height * 0.35
-        )
-        novaCardView.layer.shadowPath = UIBezierPath(
-            roundedRect: novaCardView.bounds,
-            cornerRadius: Self.novaCardRadius
-        ).cgPath
-        CATransaction.commit()
-    }
-
-    @objc
-    private func novaAccessibilityChanged() {
-        novaRefreshCardChrome()
-    }
-
-    /// Glas ab iOS 26, darunter ultraThinMaterialDark. Ohne Transparenz eine deckende Fläche.
-    private func novaRefreshCardChrome() {
-        let contrast = UIAccessibility.isDarkerSystemColorsEnabled
-        let borderAlpha = contrast ? Self.novaCardContrastBorderAlpha : Self.novaCardBorderAlpha
-        novaCardMaterial.layer.borderColor = UIColor(white: 1, alpha: borderAlpha).cgColor
-        if UIAccessibility.isReduceTransparencyEnabled {
-            novaCardMaterial.effect = nil
-            novaCardView.backgroundColor = UIColor(red: 26 / 255, green: 29 / 255, blue: 34 / 255, alpha: 1)
-            novaCardShine.isHidden = true
-            novaCardView.layer.shadowOpacity = 0
-        } else {
-            novaCardView.backgroundColor = .clear
-            novaCardMaterial.effect = IconLabelButton.novaGlassMaterial(prefersBlur: true)
-            novaCardShine.isHidden = false
-            novaCardView.layer.shadowOpacity = Self.novaCardShadowOpacity
-        }
+        novaCardView.refreshFrames()
     }
 
     private var layoutSize: LayoutSize {
@@ -422,6 +345,13 @@ final class CallActionsView: UIView {
             novaEncryptionLabel.attributedText = showCardEncryption ? novaEncryptionText : nil
         }
         self.input = input
+        // Weißer Kreis bleibt für Klingeln, ausgehend und Audio (Referenzen). Laufendes 1:1-Video:
+        // Kamera und Lautsprecher neutral auf dem Glas, Stumm weiter weiß.
+        let ongoingVideoBar = input.novaUsesOngoingOneToOneVideoOrder
+        cameraButton.novaActiveWhiteCircle = !ongoingVideoBar
+        speakerButton.novaActiveWhiteCircle = !ongoingVideoBar
+        let videoLabels = [microphoneButton, cameraButton, speakerButton, flipCameraButton, endCallButton]
+        videoLabels.forEach { $0.novaLegibilityShadow = ongoingVideoBar }
         speakersAllSegmentedView.isHidden = !input.allowPresentationModeUpdates
         speakersAllSegmentedView.setSelected(true, forItemAt: input.videoGridPresentationMode.index)
         microphoneButton.isSelected = !input.isMuted

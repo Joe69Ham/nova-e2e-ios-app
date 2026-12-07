@@ -100,6 +100,73 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         }
     }
 
+    /// Neue Referenzen nur für die Leiste, die sich ändert: laufendes 1:1-Video und Gruppe.
+    /// Klingeln, ausgehend und Audio bleiben bei `testSchnappschussDesGastgebers`.
+    @MainActor
+    func testSchnappschussVideoUndGruppenleiste() throws {
+        let host = gastgeber()
+        let helfer = SnapshotHelper()
+        let aufnahme = ProcessInfo.processInfo.environment["NOVA_SNAPSHOT_RECORD"] == "1"
+        let selfUser = MockUserType.createSelfUser(name: "Du")
+        let sarah = MockUserType.createUser(name: "Sarah Miller")
+        let fixture = CallInfoTestFixture(otherUser: sarah, selfUser: selfUser, mockUsers: SwiftMockLoader.mockUsers())
+
+        var kamerasAus = try XCTUnwrap(fixture.oneToOneVideoEstablished as? MockCallInfoViewControllerInput)
+        kamerasAus.mediaState = .notSendingVideo(speakerState: .deselectedCanBeToggled)
+        kamerasAus.isVideoCall = true
+        kamerasAus.isOneOnOneConversation = true
+        var stumm = try XCTUnwrap(fixture.oneToOneVideoEstablished as? MockCallInfoViewControllerInput)
+        stumm.isMuted = true
+        var lautsprecher = try XCTUnwrap(fixture.oneToOneVideoEstablished as? MockCallInfoViewControllerInput)
+        lautsprecher.mediaState = .sendingVideo(speakerState: .selectedCanBeToggled)
+
+        let overlay: [(String, CallInfoViewControllerInput)] = [
+            ("video-leiste-an", fixture.oneToOneVideoEstablished),
+            ("video-leiste-kameras-aus", kamerasAus),
+            ("video-leiste-stumm", stumm),
+            ("video-leiste-lautsprecher", lautsprecher)
+        ]
+        for (name, input) in overlay {
+            // Nur die Leiste, über der Video-Ersatzfarbe. Der volle Anrufbildschirm zieht die
+            // Quallen-Webansicht und ist hier schon durch die Klingel-Schnappschüsse abgedeckt.
+            let fenster = leistenFenster(eingabe: input, geraet: host)
+            helfer.verify(matching: fenster, named: "\(name)-\(host.token)", record: aufnahme)
+            fenster.isHidden = true
+            fenster.rootViewController = nil
+        }
+
+        let dreier = CallParticipantsListHelper.participants(
+            count: 3,
+            videoState: .started,
+            microphoneState: .unmuted,
+            mockUsers: SwiftMockLoader.mockUsers()
+        )
+        var gruppeAus = try XCTUnwrap(fixture.oneToOneVideoEstablished as? MockCallInfoViewControllerInput)
+        gruppeAus.isOneOnOneConversation = false
+        gruppeAus.isVideoCall = true
+        gruppeAus.mediaState = .notSendingVideo(speakerState: .deselectedCanBeToggled)
+        gruppeAus.title = "Gruppe"
+        var gruppeAn = gruppeAus
+        gruppeAn.mediaState = .sendingVideo(speakerState: .deselectedCanBeToggled)
+        let blaetter: [(String, MockCallInfoViewControllerInput, Bool)] = [
+            ("gruppe-leiste-zu", gruppeAus, false),
+            ("gruppe-leiste-auf", gruppeAus, true),
+            ("gruppe-leiste-kamera", gruppeAn, false)
+        ]
+        for (name, eingabe, offen) in blaetter {
+            let fenster = blattFenster(
+                breite: host.size,
+                eingabe: eingabe,
+                teilnehmer: dreier,
+                selfUser: selfUser,
+                aufgeklappt: offen
+            )
+            helfer.verify(matching: fenster, named: "\(name)-\(host.token)", record: aufnahme)
+            fenster.isHidden = true
+            fenster.rootViewController = nil
+        }
+    }
+
     /// Laufendes 1:1-Video mit Kamera, über den Design-D-Bildschirm: Video-Reihenfolge.
     @MainActor
     func testReihenfolgeLaufendesEinsZuEinsVideo() throws {
@@ -425,27 +492,28 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         XCTAssertFalse(NovaOneToOneVideoButtonMemory.shared.keepsRow(rohFakten))
     }
 
-    /// Fünf Knöpfe im unteren Blatt, gemessen vor dem Einpassen bei 390 pt.
-    /// Reihenfolge: Kennung, minX, minY, Breite, Höhe, Symbolbreite. Mikrofon ist 67 pt, die anderen 64.
+    /// Fünf Knöpfe in der Glas-Karte bei 390 pt.
+    /// Karte 358 pt (Rand 16), innen 326 pt. Fünf Kreise passen nicht bei 64/18, also Abstand 4 und Breite 62.
+    /// Reihenfolge: Kennung, minX, minY, Breite, Höhe, Symbolbreite.
     private let lageBei390: [(String, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)] = [
-        ("CallMuteButton", 14, 19, 67, 85, 64),
-        ("CallVideoButton", 91, 19, 64, 85, 64),
-        ("CallFlipCameraButton", 164.5, 19, 64, 85, 64),
-        ("CallSpeakerButton", 238.5, 19, 64, 85, 64),
-        ("EndCallButton", 312, 19, 64, 85, 64)
+        ("CallMuteButton", 32, 27, 62, 85, 62),
+        ("CallVideoButton", 98, 27, 62, 85, 62),
+        ("CallFlipCameraButton", 164, 27, 62, 85, 62),
+        ("CallSpeakerButton", 230, 27, 62, 85, 62),
+        ("EndCallButton", 296, 27, 62, 85, 62)
     ]
 
-    /// Schmale Leiste: Knopfrechtecke innerhalb des 14-pt-Innenrands, Trefferflächen ohne Überlappung.
-    /// Dieselbe Instanz danach 340 pt: die Prüfung läuft neu (55 pt werden nicht beibehalten, 64 pt sprengen den Innenrand).
-    /// Innenbreite 292 bzw. 312. Fünf Kreise, Abstand mindestens 4: (292 − 16) / 5 = 55,2 → 55; (312 − 16) / 5 = 59,2 → 59.
+    /// Schmale Leiste in der Karte: zuerst Abstand bis 4 pt, dann Breite bis 48 pt.
+    /// Innenbreite 256 bzw. 276. Fünf Kreise: (256 − 16) / 5 = 48; (276 − 16) / 5 = 52.
     @MainActor
     func testUnteresBlattPasstBei320() {
         let blatt = legeBlatt(breite: 320, eingabe: laufendesVideo())
         defer { raeumeBlatt(blatt) }
-        pruefeInnenrand(blatt.leiste, breite: 320, reihe: videoReihe, symbolBreite: 55)
+        pruefeInnenrand(blatt.leiste, breite: 320, reihe: videoReihe, symbolBreite: 48)
+        XCTAssertTrue(alle(UIVisualEffectView.self, in: blatt.leiste).contains(where: istGlaskarte))
 
         setzeBreite(blatt, breite: 340)
-        pruefeInnenrand(blatt.leiste, breite: 340, reihe: videoReihe, symbolBreite: 59)
+        pruefeInnenrand(blatt.leiste, breite: 340, reihe: videoReihe, symbolBreite: 52)
     }
 
     /// Gruppe, dieselbe Leiste: Kamera an (fünf Knöpfe, verkleinert), aus (vier Knöpfe, wieder 64 pt), an.
@@ -466,11 +534,11 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         )
         let blatt = legeBlatt(breite: 320, eingabe: an)
         defer { raeumeBlatt(blatt) }
-        pruefeInnenrand(blatt.leiste, breite: 320, reihe: grundreihe, symbolBreite: 55)
+        pruefeInnenrand(blatt.leiste, breite: 320, reihe: grundreihe, symbolBreite: 48)
         aktualisiere(blatt.leiste, mit: aus)
-        pruefeInnenrand(blatt.leiste, breite: 320, reihe: grundreiheOhneWechseln, symbolBreite: 64)
+        pruefeInnenrand(blatt.leiste, breite: 320, reihe: grundreiheOhneWechseln, symbolBreite: 61)
         aktualisiere(blatt.leiste, mit: an)
-        pruefeInnenrand(blatt.leiste, breite: 320, reihe: grundreihe, symbolBreite: 55)
+        pruefeInnenrand(blatt.leiste, breite: 320, reihe: grundreihe, symbolBreite: 48)
     }
 
     /// Bildschirmfreigabe ist kein Kamera-Senden. Ein programmatisches `.flipCamera` bleibt ohne Wirkung,
@@ -526,7 +594,25 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         XCTAssertTrue(kanal.capturedVideoDevices.isEmpty, "ohne Berechtigung wechselt die Kamera")
     }
 
-    /// 390 pt: dieselbe Lage wie vor dem Einpassen. Darunter wird nur verkleinert.
+    /// Die Leiste ist eine Glas-Karte, der Blatt-Hintergrund ist durchsichtig. Die Liste bleibt darunter.
+    @MainActor
+    func testUnteresBlattGlasStattBalken() {
+        let selfUser = MockUserType.createSelfUser(name: "Du")
+        let info = CallingActionsInfoViewController(participants: [], selfUser: selfUser)
+        let fenster = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 400))
+        fenster.overrideUserInterfaceStyle = .dark
+        fenster.rootViewController = info
+        fenster.isHidden = false
+        info.view.layoutIfNeeded()
+        info.actionsView.update(with: laufendesVideo())
+        info.view.layoutIfNeeded()
+        XCTAssertEqual(info.view.backgroundColor?.cgColor.alpha ?? 1, 0, accuracy: 0.01)
+        XCTAssertTrue(alle(UIVisualEffectView.self, in: info.view).contains(where: istGlaskarte))
+        fenster.isHidden = true
+        fenster.rootViewController = nil
+    }
+
+    /// 390 pt: Knöpfe in der Glas-Karte, gleiche Breite, Abstand 4 pt.
     @MainActor
     func testUnteresBlattBei390Bleibt() {
         let blatt = legeBlatt(breite: 390, eingabe: laufendesVideo())
@@ -896,7 +982,7 @@ final class NovaAnrufVorgabenTests: XCTestCase {
         )
     }
 
-    /// 14 pt je Seite. Die Knopfrechtecke und die erweiterten Trefferflächen bleiben in diesem Streifen und überlappen sich nicht.
+    /// Kartenrand 16 pt, dazu Innenabstand. Die Knöpfe bleiben im alten 14-pt-Streifen und überlappen sich nicht.
     @MainActor
     private func pruefeInnenrand(
         _ leiste: CallingActionsView,
@@ -957,6 +1043,71 @@ final class NovaAnrufVorgabenTests: XCTestCase {
             let erweitert = knopf.bounds.insetBy(dx: -polster.width, dy: -polster.height)
             return knopf.convert(erweitert, to: leiste)
         }
+    }
+
+    /// Laufende 1:1-Video-Leiste über der Ersatzfarbe, unten wie die Klingel-Karte (25 pt über der Safe Area).
+    @MainActor
+    private func leistenFenster(eingabe: CallActionsViewInputType, geraet: Geraet) -> UIWindow {
+        let host = UIViewController()
+        let fenster = UIWindow(frame: CGRect(origin: .zero, size: geraet.size))
+        fenster.overrideUserInterfaceStyle = .dark
+        fenster.backgroundColor = UIColor(red: 58 / 255, green: 110 / 255, blue: 165 / 255, alpha: 1)
+        fenster.rootViewController = host
+        host.view.backgroundColor = fenster.backgroundColor
+        host.overrideUserInterfaceStyle = .dark
+        let leiste = CallActionsView()
+        leiste.translatesAutoresizingMaskIntoConstraints = false
+        host.view.addSubview(leiste)
+        NSLayoutConstraint.activate([
+            leiste.leadingAnchor.constraint(equalTo: host.view.leadingAnchor),
+            leiste.trailingAnchor.constraint(equalTo: host.view.trailingAnchor),
+            leiste.bottomAnchor.constraint(
+                equalTo: host.view.safeAreaLayoutGuide.bottomAnchor,
+                constant: -CallInfoViewController.stackBottomInset
+            )
+        ])
+        fenster.isHidden = false
+        leiste.update(with: eingabe)
+        host.view.layoutIfNeeded()
+        return fenster
+    }
+
+    /// Unteres Blatt über einer festen Farbe, damit das Glas in der Referenz sichtbar und stabil ist.
+    @MainActor
+    private func blattFenster(
+        breite: CGSize,
+        eingabe: MockCallInfoViewControllerInput,
+        teilnehmer: CallParticipantsList,
+        selfUser: UserType,
+        aufgeklappt: Bool
+    ) -> UIWindow {
+        let host = UIViewController()
+        let fenster = UIWindow(frame: CGRect(origin: .zero, size: breite))
+        fenster.overrideUserInterfaceStyle = .dark
+        fenster.backgroundColor = UIColor(red: 58 / 255, green: 110 / 255, blue: 165 / 255, alpha: 1)
+        fenster.rootViewController = host
+        host.view.backgroundColor = fenster.backgroundColor
+        let info = CallingActionsInfoViewController(participants: teilnehmer, selfUser: selfUser)
+        host.addChild(info)
+        host.view.addSubview(info.view)
+        info.didMove(toParent: host)
+        fenster.isHidden = false
+        info.view.frame = host.view.bounds
+        info.view.layoutIfNeeded()
+        func verstecke(_ ansicht: UIView) {
+            if ansicht is SecurityLevelView { ansicht.isHidden = true }
+            ansicht.subviews.forEach(verstecke)
+        }
+        verstecke(info.view)
+        info.actionsView.update(with: eingabe)
+        info.updateActionViewHeight()
+        info.view.layoutIfNeeded()
+        let streifen = max(info.actionsViewHeightConstraint.constant, 128)
+        let liste = 42 + 56 * CGFloat(teilnehmer.count) + 24
+        let hoehe = aufgeklappt ? min(breite.height * 0.7, streifen + liste) : streifen
+        info.view.frame = CGRect(x: 0, y: breite.height - hoehe, width: breite.width, height: hoehe)
+        info.view.layoutIfNeeded()
+        return fenster
     }
 
     @MainActor
