@@ -361,6 +361,12 @@ extension CallController: WireCallCenterCallStateObserver {
             novaEndTracker.clear(id)
             novaEnqueueMissed(conversation: conversation, user: user, at: Date(), startedAt: startedAt, avsTimestamp: nil)
             return
+        } else if novaEndTracker.isNoAnswer(conversationID: id, reason: reason) {
+            // Eigener ausgehender Anruf, niemand nahm ab (Zeitlimit, nicht erreichbar).
+            // Selbst auflegen bleibt ohne Bildschirm. „Abgelehnt“ wird hier nicht ausgelöst.
+            novaNoteCallEndClassified(id)
+            novaEndTracker.clear(id)
+            kind = .noAnswer
         } else {
             novaNoteCallEndClassified(id)
             novaEndTracker.clear(id)

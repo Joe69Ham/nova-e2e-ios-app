@@ -3545,6 +3545,62 @@ extension WireCallCenterV3Tests {
         )
     }
 
+    func testOutgoingTimeoutIsNoAnswerAndSelfHangupIsNot() {
+        let id = UUID()
+        let outgoing = CallState.outgoing(isVideo: false, degraded: false)
+
+        var timedOut = NovaCallEndTracker()
+        timedOut.note(state: outgoing, previous: nil, conversationID: id, accountShowsInAppRing: false)
+        timedOut.note(
+            state: .terminating(reason: .timeout),
+            previous: outgoing,
+            conversationID: id,
+            accountShowsInAppRing: false
+        )
+        XCTAssertTrue(timedOut.isNoAnswer(conversationID: id, reason: .timeout))
+        XCTAssertTrue(timedOut.isNoAnswer(conversationID: id, reason: .timeoutECONN))
+        XCTAssertTrue(timedOut.isNoAnswer(conversationID: id, reason: .noOneJoined))
+        XCTAssertFalse(timedOut.isNoAnswer(conversationID: id, reason: .normal))
+        XCTAssertFalse(timedOut.isNoAnswer(conversationID: id, reason: .canceled))
+        XCTAssertFalse(timedOut.isMissed(conversationID: id, reason: .timeout))
+
+        var onlyEnd = NovaCallEndTracker()
+        onlyEnd.note(
+            state: .terminating(reason: .timeout),
+            previous: outgoing,
+            conversationID: id,
+            accountShowsInAppRing: false
+        )
+        XCTAssertTrue(onlyEnd.isNoAnswer(conversationID: id, reason: .timeout))
+
+        var hungUp = NovaCallEndTracker()
+        hungUp.note(state: outgoing, previous: nil, conversationID: id, accountShowsInAppRing: false)
+        hungUp.note(
+            state: .terminating(reason: .normal),
+            previous: outgoing,
+            conversationID: id,
+            accountShowsInAppRing: false
+        )
+        XCTAssertFalse(hungUp.isNoAnswer(conversationID: id, reason: .normal))
+
+        var answered = NovaCallEndTracker()
+        answered.note(state: outgoing, previous: nil, conversationID: id, accountShowsInAppRing: false)
+        answered.note(state: .established, previous: outgoing, conversationID: id, accountShowsInAppRing: false)
+        XCTAssertFalse(answered.isNoAnswer(conversationID: id, reason: .timeout))
+
+        var missed = NovaCallEndTracker()
+        let ringing = CallState.incoming(isVideo: false, shouldRing: true, degraded: false)
+        missed.note(state: ringing, previous: nil, conversationID: id, accountShowsInAppRing: true)
+        missed.note(
+            state: .terminating(reason: .timeout),
+            previous: ringing,
+            conversationID: id,
+            accountShowsInAppRing: true
+        )
+        XCTAssertFalse(missed.isNoAnswer(conversationID: id, reason: .timeout))
+        XCTAssertTrue(missed.isMissed(conversationID: id, reason: .timeout))
+    }
+
     func testDismissPresentCoalescerAllowsOnlyOneTransition() {
         var gate = NovaDismissPresentCoalescer()
         XCTAssertTrue(gate.begin())

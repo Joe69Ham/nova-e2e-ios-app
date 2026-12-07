@@ -2371,6 +2371,8 @@
 "nova.call.quick.custom" = "Eigene Nachricht …";
 "nova.call.quick.send" = "Senden";
 "nova.call.ended" = "Anruf beendet";
+"nova.call.no_answer" = "Keine Antwort";
+"nova.call.declined" = "Anruf abgelehnt";
 "nova.call.missed" = "Verpasster Anruf";
 "nova.call.callback" = "Zurückrufen";
 "nova.call.close" = "Schließen";

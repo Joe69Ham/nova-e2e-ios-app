@@ -28,6 +28,10 @@ final class NovaCallEndedViewController: UIViewController {
     enum Kind {
         case ended(duration: TimeInterval?)
         case missed(at: Date)
+        /// Eigener ausgehender 1:1-Anruf, niemand nahm ab.
+        case noAnswer
+        /// Gegenseite hat abgelehnt. Fall und Text stehen, ausgelöst wird er noch nicht.
+        case declined
     }
 
     private let conversation: ZMConversation
@@ -122,16 +126,10 @@ final class NovaCallEndedViewController: UIViewController {
         let status = UILabel()
         status.font = .systemFont(ofSize: 14, weight: .medium)
         status.textAlignment = .center
-        switch kind {
-        case let .ended(duration):
-            let ended = String(localized: "nova.call.ended", defaultValue: "Call ended")
-            status.text = duration.map { "\(ended) · \(Self.format($0))" } ?? ended
-            status.textColor = UIColor(white: 1, alpha: 0.6)
-        case let .missed(date):
-            let missed = String(localized: "nova.call.missed", defaultValue: "Missed call")
-            status.text = "\(missed) · \(DateFormatter.localizedString(from: date, dateStyle: .none, timeStyle: .short))"
-            status.textColor = IconLabelButton.novaRed
-        }
+        status.accessibilityIdentifier = "nova.end.status"
+        let line = Self.statusLine(for: kind)
+        status.text = line.text
+        status.textColor = line.alert ? IconLabelButton.novaRed : UIColor(white: 1, alpha: 0.6)
 
         let callBack = NovaRoundCallButton(
             title: String(localized: "nova.call.callback", defaultValue: "Call back"),
@@ -231,16 +229,48 @@ final class NovaCallEndedViewController: UIViewController {
         // Nachtest 02.12. (Mitte): Anzeigedauer aus dem App-Log messbar machen.
         WireLogger.calling.info("nova end screen: shown \(kindName)")
         // Nachtest 02.12. (Mitte: nur 1,9 s sichtbar): 2,5 s ab Sichtbarkeit zählen, nicht ab dem Laden.
-        if case .ended = kind, closeTimer == nil, !isClosing {
+        if Self.closesAfterDelay(kind), closeTimer == nil, !isClosing {
             closeTimer = Timer.scheduledTimer(withTimeInterval: 2.5, repeats: false) { [weak self] _ in
                 self?.close(reason: "timer")
             }
         }
     }
 
+    /// Titelzeile. „Keine Antwort“ und „Anruf abgelehnt“ ohne Dauer. Nur „Verpasst“ ist rot.
+    static func statusLine(for kind: Kind) -> (text: String, alert: Bool) {
+        switch kind {
+        case let .ended(duration):
+            let ended = String(localized: "nova.call.ended", defaultValue: "Call ended")
+            let text = duration.map { "\(ended) · \(format($0))" } ?? ended
+            return (text, false)
+        case let .missed(date):
+            let missed = String(localized: "nova.call.missed", defaultValue: "Missed call")
+            let time = DateFormatter.localizedString(from: date, dateStyle: .none, timeStyle: .short)
+            return ("\(missed) · \(time)", true)
+        case .noAnswer:
+            return (String(localized: "nova.call.no_answer", defaultValue: "No answer"), false)
+        case .declined:
+            return (String(localized: "nova.call.declined", defaultValue: "Call declined"), false)
+        }
+    }
+
+    /// „Verpasst“ bleibt stehen. Die anderen drei schließen nach 2,5 s ab Sichtbarkeit.
+    static func closesAfterDelay(_ kind: Kind) -> Bool {
+        switch kind {
+        case .ended, .noAnswer, .declined:
+            return true
+        case .missed:
+            return false
+        }
+    }
+
     private var kindName: String {
-        if case .missed = kind { return "missed" }
-        return "ended"
+        switch kind {
+        case .missed: return "missed"
+        case .ended: return "ended"
+        case .noAnswer: return "noAnswer"
+        case .declined: return "declined"
+        }
     }
 
     override func viewDidLayoutSubviews() {

@@ -18,6 +18,7 @@
 
 import WireSyncEngine
 import XCTest
+@testable import Wire
 
 /// Design D (Joe 07.12.): minimiertes 1:1-Klingeln holt das Blatt zurück.
 /// Ein minimierter laufender Anruf bleibt der Balken. Gruppe bleibt beim Balken.
@@ -92,5 +93,58 @@ final class NovaKlingelblattEndeTests: XCTestCase {
             ),
             .sheet
         )
+    }
+
+    func testAusgehendOhneAnnahmeIstKeineAntwortSelbstAuflegenNicht() {
+        let id = UUID()
+        let outgoing = CallState.outgoing(isVideo: false, degraded: false)
+        var timedOut = NovaCallEndTracker()
+        timedOut.note(state: outgoing, previous: nil, conversationID: id, accountShowsInAppRing: false)
+        XCTAssertTrue(timedOut.isNoAnswer(conversationID: id, reason: .timeout))
+        XCTAssertFalse(timedOut.isNoAnswer(conversationID: id, reason: .normal))
+
+        var hungUp = NovaCallEndTracker()
+        hungUp.note(
+            state: .terminating(reason: .normal),
+            previous: outgoing,
+            conversationID: id,
+            accountShowsInAppRing: false
+        )
+        XCTAssertFalse(hungUp.isNoAnswer(conversationID: id, reason: .normal))
+    }
+
+    func testKeineAntwortUndAbgelehntHabenTitelUndSchliessenNachVerzoegerung() throws {
+        let app = Bundle(for: NovaCallEndedViewController.self)
+        let german = try XCTUnwrap(Bundle(url: try XCTUnwrap(app.url(forResource: "de", withExtension: "lproj"))))
+        let english = try XCTUnwrap(Bundle(url: try XCTUnwrap(app.url(forResource: "Base", withExtension: "lproj"))))
+        XCTAssertEqual(
+            german.localizedString(forKey: "nova.call.no_answer", value: "MISSING", table: "Localizable"),
+            "Keine Antwort"
+        )
+        XCTAssertEqual(
+            german.localizedString(forKey: "nova.call.declined", value: "MISSING", table: "Localizable"),
+            "Anruf abgelehnt"
+        )
+        XCTAssertEqual(
+            english.localizedString(forKey: "nova.call.no_answer", value: "MISSING", table: "Localizable"),
+            "No answer"
+        )
+        XCTAssertEqual(
+            english.localizedString(forKey: "nova.call.declined", value: "MISSING", table: "Localizable"),
+            "Call declined"
+        )
+
+        let noAnswer = NovaCallEndedViewController.statusLine(for: .noAnswer)
+        let declined = NovaCallEndedViewController.statusLine(for: .declined)
+        XCTAssertFalse(noAnswer.text.contains("·"))
+        XCTAssertFalse(declined.text.contains("·"))
+        XCTAssertFalse(noAnswer.alert)
+        XCTAssertFalse(declined.alert)
+        XCTAssertTrue(NovaCallEndedViewController.closesAfterDelay(.noAnswer))
+        XCTAssertTrue(NovaCallEndedViewController.closesAfterDelay(.declined))
+        XCTAssertTrue(NovaCallEndedViewController.closesAfterDelay(.ended(duration: 12)))
+        XCTAssertFalse(NovaCallEndedViewController.closesAfterDelay(.missed(at: Date())))
+        // Der Fall existiert und ist nur von hier aus erreichbar. Kein Anrufgrund liefert ihn.
+        _ = NovaCallEndedViewController.Kind.declined
     }
 }

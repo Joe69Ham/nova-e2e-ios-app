@@ -28,6 +28,8 @@ public struct NovaCallEndTracker: Equatable {
         public var accountShowedRing = false
         public var answered = false
         public var declined = false
+        /// Dieser Account hat den Anruf selbst begonnen.
+        public var outgoing = false
         /// Startzeit dieser Anrufinstanz. Ein späteres Ereignis ohne Zeit löscht sie nicht.
         public var startedAt: Date?
 
@@ -39,6 +41,10 @@ public struct NovaCallEndTracker: Equatable {
     public init() {}
 
     public static let missedReasons: Set<CallClosedReason> = [.canceled, .timeout, .normal]
+
+    /// Ausgehend, ohne Annahme: Zeitlimit oder Gegenseite nicht erreichbar.
+    /// Selbst auflegen (`.normal`) und „abgelehnt“ gehören nicht dazu.
+    public static let noAnswerReasons: Set<CallClosedReason> = [.timeout, .timeoutECONN, .noOneJoined]
 
     public mutating func note(
         state: CallState,
@@ -70,6 +76,8 @@ public struct NovaCallEndTracker: Equatable {
                 facts.declined = true
             }
         }
+        if case .outgoing = state { facts.outgoing = true }
+        if case .outgoing = previous { facts.outgoing = true }
         switch state {
         case .answered, .established, .establishedDataChannel:
             facts.answered = true
@@ -77,6 +85,17 @@ public struct NovaCallEndTracker: Equatable {
             break
         }
         factsByConversation[conversationID] = facts
+    }
+
+    /// Eigener ausgehender 1:1-Anruf endete, ohne dass jemand abnahm.
+    /// Nicht, wenn ich selbst auflege, und nicht, wenn es geklingelt hat (das ist „verpasst“).
+    public func isNoAnswer(conversationID: UUID, reason: CallClosedReason) -> Bool {
+        guard let facts = factsByConversation[conversationID] else { return false }
+        return facts.outgoing
+            && !facts.answered
+            && !facts.declined
+            && !facts.rang
+            && Self.noAnswerReasons.contains(reason)
     }
 
     public func isMissed(conversationID: UUID, reason: CallClosedReason) -> Bool {
