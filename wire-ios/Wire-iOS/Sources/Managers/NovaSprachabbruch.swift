@@ -17,6 +17,7 @@
 //
 
 import Foundation
+import WireSyncEngine
 
 /// Ob eine Sprachnachricht endet, weil der Nutzer die Unterhaltung verlässt (Joe 03.12.).
 /// Spielend und pausiert gelten gleich: der Zustand kommt hier nicht vor.
@@ -64,5 +65,17 @@ enum NovaSprachabbruch {
             zeigtModalesOverlay: zeigtModalesOverlay,
             appIstImHintergrund: appIstImHintergrund
         )
+    }
+
+    /// Anruf übernimmt den Ton (Joe 07.12.). Danach läuft die Nachricht nicht weiter.
+    /// Kein Anruf und das Ende eines Anrufs ändern die Wiedergabe hier nicht:
+    /// Bildschirm aus im selben Chat bleibt der bisherige Hintergrund-Lauf.
+    static func sollWegenAnrufStoppen(_ zustand: CallState) -> Bool {
+        switch zustand {
+        case .incoming, .outgoing, .answered, .established, .establishedDataChannel:
+            true
+        case .none, .terminating, .mediaStopped, .unknown:
+            false
+        }
     }
 }

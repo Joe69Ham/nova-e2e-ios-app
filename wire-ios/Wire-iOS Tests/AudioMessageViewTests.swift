@@ -90,7 +90,7 @@ final class AudioMessageViewTests: XCTestCase {
         coreDataStack = nil
     }
 
-    func testThatAudioMessageIsResumedAfterIncomingCallIsTerminated() {
+    func testThatAudioMessageStopsForIncomingCallAndDoesNotResume() {
         // GIVEN & WHEN
 
         // play
@@ -107,7 +107,8 @@ final class AudioMessageViewTests: XCTestCase {
             previousCallState: nil
         )
 
-        XCTAssertFalse((sut.audioTrackPlayer?.isPlaying)!)
+        XCTAssertFalse(sut.audioTrackPlayer?.isPlaying ?? true)
+        XCTAssertNil(sut.audioTrackPlayer?.sourceMessage)
 
         sut.callCenterDidChange(
             callState: .terminating(reason: WireSyncEngine.CallClosedReason.normal),
@@ -117,7 +118,8 @@ final class AudioMessageViewTests: XCTestCase {
             previousCallState: incomingState
         )
 
-        XCTAssert((sut.audioTrackPlayer?.isPlaying)!)
+        XCTAssertFalse(sut.audioTrackPlayer?.isPlaying ?? true)
+        XCTAssertNil(sut.audioTrackPlayer?.sourceMessage)
     }
 
     func testThatAudioMessageIsNotResumedIfItIsPausedAfterIncomingCallIsTerminated() {

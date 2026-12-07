@@ -326,6 +326,7 @@ extension ConversationViewController: WireCallCenterCallStateObserver {
         previousCallState: CallState?
     ) {
         updateRightNavigationItemsButtons()
+        beendeSprachnachrichtWennAnrufDenTonUebernimmt(callState)
     }
 
 }

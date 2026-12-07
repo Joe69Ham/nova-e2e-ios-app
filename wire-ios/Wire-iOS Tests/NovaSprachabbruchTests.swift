@@ -16,6 +16,7 @@
 // along with this program. If not, see http://www.gnu.org/licenses/.
 //
 
+import WireSyncEngine
 import XCTest
 @testable import Wire
 
@@ -69,6 +70,22 @@ final class NovaSprachabbruchTests: XCTestCase {
     func testProfilImStapelBeendetNicht() {
         let chat = NSObject()
         XCTAssertFalse(entscheidung(spieler: chat, verlassen: chat))
+    }
+
+    func testAnrufBeendetDieWiedergabe() {
+        let eingehend = CallState.incoming(isVideo: false, shouldRing: true, degraded: false)
+        XCTAssertTrue(NovaSprachabbruch.sollWegenAnrufStoppen(eingehend))
+        XCTAssertTrue(NovaSprachabbruch.sollWegenAnrufStoppen(.outgoing(isVideo: true, degraded: false)))
+        XCTAssertTrue(NovaSprachabbruch.sollWegenAnrufStoppen(.answered(degraded: false)))
+        XCTAssertTrue(NovaSprachabbruch.sollWegenAnrufStoppen(.established))
+        XCTAssertTrue(NovaSprachabbruch.sollWegenAnrufStoppen(.establishedDataChannel))
+    }
+
+    func testAnrufEndeSetztNichtFort() {
+        XCTAssertFalse(NovaSprachabbruch.sollWegenAnrufStoppen(.none))
+        XCTAssertFalse(NovaSprachabbruch.sollWegenAnrufStoppen(.mediaStopped))
+        XCTAssertFalse(NovaSprachabbruch.sollWegenAnrufStoppen(.unknown))
+        XCTAssertFalse(NovaSprachabbruch.sollWegenAnrufStoppen(.terminating(reason: .normal)))
     }
 
     /// Kein Abspielzustand in der Entscheidung: Pause und Wiedergabe enden gleich.

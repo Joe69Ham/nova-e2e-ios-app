@@ -121,10 +121,13 @@ final class MediaPlaybackManager: NSObject, AVSMedia {
         audioTrackPlayer.mediaPlayerDelegate = self
     }
 
-    /// Unterhaltung ist wirklich weg (Joe 03.12.). `stop()` allein lässt den aktiven Player stehen,
-    /// solange Pause kein `.completed` meldet. Danach ist er leer, die Liste zeigt `.playingMedia` nicht mehr.
+    /// Unterhaltung ist wirklich weg oder ein Anruf übernimmt den Ton (Joe 03.12., 07.12.).
+    /// `stop()` allein lässt den aktiven Player stehen, solange Pause kein `.completed` meldet.
+    /// Der Track-Player wird zusätzlich geleert, auch wenn er noch nicht als aktiv gemeldet ist.
+    /// Danach ist er leer, die Liste zeigt `.playingMedia` nicht mehr, und nichts setzt fort.
     func beendeWeilUnterhaltungVerlassenWird() {
         stop()
+        audioTrackPlayer.stop()
         activeMediaPlayer = nil
     }
 }

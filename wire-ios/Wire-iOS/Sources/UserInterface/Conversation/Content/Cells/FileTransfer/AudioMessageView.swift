@@ -95,11 +95,8 @@ final class AudioMessageView: UIView, TransferView {
     }
 
     private var callStateObserverToken: Any?
-    /// flag for resume audio player after incoming call
-    private var isPausedForIncomingCall: Bool
 
     init(mediaPlaybackManager: MediaPlaybackManager? = nil) {
-        self.isPausedForIncomingCall = false
         self.mediaPlaybackManager = mediaPlaybackManager
 
         super.init(frame: .zero)
@@ -416,8 +413,6 @@ final class AudioMessageView: UIView, TransferView {
 
     @objc
     private func onActionButtonPressed(_ sender: UIButton) {
-        isPausedForIncomingCall = false
-
         guard
             let fileMessage,
             let fileMessageData = fileMessage.fileMessageData
@@ -523,24 +518,14 @@ extension AudioMessageView: WireCallCenterCallStateObserver {
         timestamp: Date?,
         previousCallState: CallState?
     ) {
-        guard let player = audioTrackPlayer else { return }
         guard isOwnTrackPlayingInAudioPlayer() else { return }
+        guard NovaSprachabbruch.sollWegenAnrufStoppen(callState) else { return }
 
-        // Pause the audio player when call is incoming to prevent the audio player is reset.
-        // Resume playing when the call is terminating (and the audio is paused by this method)
-        switch (previousCallState, callState) {
-        case (_, .incoming):
-            if player.isPlaying {
-                player.pause()
-                isPausedForIncomingCall = true
-            }
-        case (.incoming?, .terminating):
-            if isPausedForIncomingCall, !player.isPlaying {
-                player.play()
-            }
-            isPausedForIncomingCall = false
-        default:
-            break
+        // Anruf beendet die Nachricht. Pause mit Fortsetzen nach dem Auflegen gibt es nicht (Joe 07.12.).
+        if let mediaPlaybackManager {
+            mediaPlaybackManager.beendeWeilUnterhaltungVerlassenWird()
+        } else {
+            audioTrackPlayer?.stop()
         }
     }
 }

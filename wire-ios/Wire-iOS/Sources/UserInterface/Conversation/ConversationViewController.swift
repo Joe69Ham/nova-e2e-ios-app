@@ -404,6 +404,16 @@ final class ConversationViewController: UIViewController {
         mediaPlaybackManager.beendeWeilUnterhaltungVerlassenWird()
     }
 
+    /// Anruf übernimmt den Ton, auch wenn die Zelle der Nachricht gerade nicht sichtbar ist (Joe 07.12.).
+    func beendeSprachnachrichtWennAnrufDenTonUebernimmt(_ zustand: CallState) {
+        guard NovaSprachabbruch.sollWegenAnrufStoppen(zustand) else { return }
+        guard let mediaPlaybackManager else { return }
+        let laeuft = mediaPlaybackManager.activeMediaPlayer != nil
+            || mediaPlaybackManager.audioTrackPlayer.sourceMessage != nil
+        guard laeuft else { return }
+        mediaPlaybackManager.beendeWeilUnterhaltungVerlassenWird()
+    }
+
     func scroll(to message: ZMConversationMessage?) {
         contentViewController?.scroll(to: message, completion: nil)
     }
