@@ -173,6 +173,8 @@ final class InputBar: UIView {
 
     let buttonsView: InputBarButtonsView
     let editingView = InputBarEditView()
+    /// Hintergrund-Tipp lässt Senden, Abspielen und Abbrechen durch (Joe 18.11.).
+    private let novaEingabeTipp = NovaEingabeTipp()
 
     let markdownView = MarkdownBarView()
 
@@ -262,6 +264,7 @@ final class InputBar: UIView {
         super.init(frame: CGRect.zero)
 
         let tapGestureRecognizer = UITapGestureRecognizer(target: self, action: #selector(didTapBackground))
+        tapGestureRecognizer.delegate = novaEingabeTipp
         addGestureRecognizer(tapGestureRecognizer)
         buttonsView.clipsToBounds = true
         buttonContainer.clipsToBounds = true

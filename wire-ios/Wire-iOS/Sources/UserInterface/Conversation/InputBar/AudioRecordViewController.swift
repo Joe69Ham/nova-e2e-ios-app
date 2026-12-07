@@ -64,6 +64,7 @@ final class AudioRecordViewController: UIViewController, AudioRecordBaseViewCont
     let backgroundViewColor = SemanticColors.View.backgroundDefault
     let recorder: AudioRecorderType
     weak var delegate: AudioRecordViewControllerDelegate?
+    private var trefferSchicht: NovaAufnahmeTrefferSchicht?
 
     var recordingState: AudioRecordState = .recording {
         didSet { updateRecordingState(recordingState) }
@@ -103,8 +104,21 @@ final class AudioRecordViewController: UIViewController, AudioRecordBaseViewCont
     }
 
     deinit {
+        NovaAufnahmeTreffer.entferne(trefferSchicht)
+        trefferSchicht = nil
         stopAndDeleteRecordingIfNeeded()
         accentColorChangeHandler = nil
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        trefferSchicht = NovaAufnahmeTreffer.aktualisiereSchicht(
+            bestehende: trefferSchicht,
+            von: self,
+            senden: buttonOverlay.sendButton,
+            abspielen: buttonOverlay.playButton,
+            abbrechen: cancelButton
+        )
     }
 
     func beginRecording() {
@@ -346,7 +360,12 @@ final class AudioRecordViewController: UIViewController, AudioRecordBaseViewCont
 
     @objc
     func topContainerTapped(_ sender: UITapGestureRecognizer) {
-        delegate?.audioRecordViewControllerDidCancel(self)
+        switch NovaAufnahmeTreffer.aktionBeimHinweis(aufnahmeFertig: recordingState == .finishedRecording) {
+        case .senden:
+            sendAudio()
+        case .abbrechen:
+            delegate?.audioRecordViewControllerDidCancel(self)
+        }
     }
 
     private func setRecordingState(_ state: AudioRecordState, animated: Bool) {

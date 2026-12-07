@@ -81,6 +81,36 @@ final class AudioButtonOverlay: UIView {
         backgroundView.layer.cornerRadius = bounds.width / 2
     }
 
+    /// Senden und Abspielen ragen zwei Punkt über die 40-Punkt-Pille. Die Elternfrage endet sonst dort.
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        if super.point(inside: point, with: event) {
+            return true
+        }
+        return tasteNebenDerLeiste(point) != nil
+    }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        if let taste = tasteNebenDerLeiste(point) {
+            let lokal = convert(point, to: taste)
+            return taste.hitTest(lokal, with: event) ?? taste
+        }
+        return super.hitTest(point, with: event)
+    }
+
+    private func tasteNebenDerLeiste(_ point: CGPoint) -> UIView? {
+        for taste in [sendButton, playButton] where tasteOffen(taste) {
+            let rahmen = taste.convert(taste.bounds, to: self).insetBy(dx: -2, dy: -2)
+            if rahmen.contains(point) {
+                return taste
+            }
+        }
+        return nil
+    }
+
+    private func tasteOffen(_ taste: UIView) -> Bool {
+        !taste.isHidden && taste.alpha >= 0.01 && taste.isUserInteractionEnabled
+    }
+
     // MARK: - Setup UI and Constraints
 
     func configureViews() {
@@ -92,9 +122,13 @@ final class AudioButtonOverlay: UIView {
         playButton.setIcon(.play, size: .tiny, for: [])
         playButton.accessibilityIdentifier = "audioRecorderPlay"
         playButton.accessibilityValue = PlayingState.idle.description
+        playButton.hitAreaPadding = .zero
+        playButton.backgroundColor = .clear
 
         sendButton.setIcon(.checkmark, size: .tiny, for: [])
         sendButton.accessibilityIdentifier = "audioRecorderSend"
+        sendButton.hitAreaPadding = .zero
+        sendButton.backgroundColor = .clear
 
         [backgroundView, audioButton, sendButton, playButton].forEach(addSubview)
 
@@ -112,9 +146,13 @@ final class AudioButtonOverlay: UIView {
 
             playButton.centerXAnchor.constraint(equalTo: centerXAnchor),
             playButton.centerYAnchor.constraint(equalTo: bottomAnchor, constant: -initialViewWidth / 2),
+            playButton.widthAnchor.constraint(equalToConstant: NovaAufnahmeTreffer.mindestseite),
+            playButton.heightAnchor.constraint(equalToConstant: NovaAufnahmeTreffer.mindestseite),
 
             sendButton.centerXAnchor.constraint(equalTo: centerXAnchor),
             sendButton.centerYAnchor.constraint(equalTo: topAnchor, constant: initialViewWidth / 2),
+            sendButton.widthAnchor.constraint(equalToConstant: NovaAufnahmeTreffer.mindestseite),
+            sendButton.heightAnchor.constraint(equalToConstant: NovaAufnahmeTreffer.mindestseite),
 
             widthConstraint,
             heightConstraint,

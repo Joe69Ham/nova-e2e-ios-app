@@ -161,6 +161,7 @@ extension ConversationInputBarViewController {
         }
 
         inputBar.buttonContainer.isHidden = true
+        inputBar.bringSubviewToFront(audioRecordViewContainer)
 
         if animated {
             audioRecordViewController.setOverlayState(.hidden, animated: false)
