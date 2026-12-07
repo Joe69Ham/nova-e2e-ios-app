@@ -612,6 +612,95 @@ public enum NovaEndScreenPresentation {
     }
 }
 
+/// Sichtbar 2,5 s ab `viewDidAppear`. Selbstschließende Fälle blenden ohne Animation ein und aus:
+/// die Dismiss-Animation lag sonst auf den 2,5 s, der erste Blick wartete 0,1 s und danach 0,15 s.
+/// „Verpasst“ blendet weiter. Die Wartezeit auf ein noch liegendes Blatt bleibt ~10 s, ein Dialog ~60 s.
+public enum NovaEndScreenSchedule {
+
+    public static let visibleHold: TimeInterval = 2.5
+    public static let retrySpacing: TimeInterval = 0.05
+    public static let sheetWaitBudget: TimeInterval = 10
+    public static let alertWaitBudget: TimeInterval = 60
+    /// UIKit-Überblendung, nur zum Vergleich mit der alten Kette.
+    public static let animatedTransition: TimeInterval = 0.35
+
+    public static func delay(beforeAttempt attempt: Int) -> TimeInterval {
+        attempt == 0 ? 0 : retrySpacing
+    }
+
+    /// Weiter versuchen, solange die bisher verstrichene Wartezeit unter dem Budget liegt.
+    public static func mayRetry(attempt: Int, waitingForAlert: Bool) -> Bool {
+        let budget = waitingForAlert ? alertWaitBudget : sheetWaitBudget
+        return TimeInterval(max(attempt, 0)) * retrySpacing < budget
+    }
+
+    /// Selbstschließende Fälle ohne Übergang. „Verpasst“ bleibt animiert.
+    public static func animatesTransition(closesAfterDelay: Bool) -> Bool {
+        !closesAfterDelay
+    }
+
+    public static func timestamp() -> String {
+        String(format: "%.3f", ProcessInfo.processInfo.systemUptime)
+    }
+
+    public struct Mark: Equatable {
+        public enum Step: Equatable {
+            case detected
+            case presentBegin
+            case shown
+            case timer
+            case close
+            case dismissFinished
+        }
+
+        public var step: Step
+        public var time: TimeInterval
+
+        public init(step: Step, time: TimeInterval) {
+            self.step = step
+            self.time = time
+        }
+    }
+
+    /// Ablauf ab „Ende erkannt“. `sheetClearsAt` ist der Moment, in dem das Anrufblatt weg ist.
+    /// `transition` ist die Dauer von Ein- und Ausblendung. Die Produktion übergibt 0, wenn der Fall selbst schließt.
+    public static func replay(
+        closesAfterDelay: Bool,
+        sheetClearsAt: TimeInterval,
+        transition: TimeInterval,
+        firstDelay: TimeInterval = 0,
+        laterDelay: TimeInterval = retrySpacing
+    ) -> [Mark] {
+        func milliseconds(_ value: TimeInterval) -> Int { Int((value * 1000).rounded()) }
+        let clear = milliseconds(sheetClearsAt)
+        let first = milliseconds(firstDelay)
+        let step = milliseconds(laterDelay)
+        let fade = milliseconds(transition)
+        let hold = milliseconds(visibleHold)
+        let budget = milliseconds(sheetWaitBudget) + first
+        var marks = [Mark(step: .detected, time: 0)]
+        var attempt = 0
+        var present = first
+        while present < clear {
+            marks.append(Mark(step: .presentBegin, time: TimeInterval(present) / 1000))
+            attempt += 1
+            let elapsed = first + step * attempt
+            if elapsed > budget { return marks }
+            present = elapsed
+        }
+        marks.append(Mark(step: .presentBegin, time: TimeInterval(present) / 1000))
+        let shown = present + fade
+        marks.append(Mark(step: .shown, time: TimeInterval(shown) / 1000))
+        guard closesAfterDelay else { return marks }
+        let close = shown + hold
+        marks.append(Mark(step: .timer, time: TimeInterval(close) / 1000))
+        marks.append(Mark(step: .close, time: TimeInterval(close) / 1000))
+        let done = close + fade
+        marks.append(Mark(step: .dismissFinished, time: TimeInterval(done) / 1000))
+        return marks
+    }
+}
+
 /// Router-Status erst zurücksetzen, wenn das Blatt wirklich nicht mehr hängt.
 public enum NovaModalStackDismiss {
 

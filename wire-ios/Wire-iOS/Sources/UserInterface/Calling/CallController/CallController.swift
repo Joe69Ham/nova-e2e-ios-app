@@ -576,13 +576,15 @@ extension CallController: WireCallCenterCallStateObserver {
         missedStartedAt: Date? = nil,
         missedAVSTimestamp: Date? = nil
     ) {
-        // Nachtest 02.12.: kürzerer Takt (erster Versuch nach 0,1 s, dann alle 0,15 s) – Endbildschirm direkt nach dem
-        // Wegblenden des Anrufbildschirms; Wartegrenzen unverändert (~10 s bzw. ~60 s bei Dialog).
+        // Erster Blick sofort, danach alle 0,05 s. Wartegrenze bleibt ~10 s bzw. ~60 s bei einem Dialog.
         let missedID: UUID? = {
             if case .missed = kind { return conversation.remoteIdentifier }
             return nil
         }()
-        DispatchQueue.main.asyncAfter(deadline: .now() + (attempt == 0 ? 0.1 : 0.15)) { [weak self] in
+        if attempt == 0 {
+            WireLogger.calling.info("nova end screen: detected t=\(NovaEndScreenSchedule.timestamp())")
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + NovaEndScreenSchedule.delay(beforeAttempt: attempt)) { [weak self] in
             guard let self else { return }
             if let endTicket, !novaEndScreens.isStillScheduled(endTicket) {
                 novaYieldEndScreen(endTicket: endTicket, missedID: missedID)
@@ -647,6 +649,9 @@ extension CallController: WireCallCenterCallStateObserver {
                 }
                 return
             }
+            WireLogger.calling.info(
+                "nova end screen: present-begin attempt \(attempt) t=\(NovaEndScreenSchedule.timestamp())"
+            )
             if top is NovaCallEndedViewController {
                 // Der sichtbare Endbildschirm zeigt beim Schließen den nächsten Eintrag. Eintrag bleibt.
                 novaYieldEndScreen(endTicket: endTicket, missedID: missedID)
@@ -655,7 +660,7 @@ extension CallController: WireCallCenterCallStateObserver {
             guard !top.containsCallScreen, !top.isBeingDismissed, !top.isBeingPresented,
                   !(top is UIAlertController) else {
                 // Grok R3 MITTEL 7: bei offenem Dialog (z. B. Sicherheitswarnung) länger warten (bis ~60 s).
-                if attempt < (top is UIAlertController ? 400 : 66) {
+                if NovaEndScreenSchedule.mayRetry(attempt: attempt, waitingForAlert: top is UIAlertController) {
                     novaPresentEndScreen(
                         conversation: conversation,
                         user: user,
@@ -674,7 +679,12 @@ extension CallController: WireCallCenterCallStateObserver {
                 }
                 return
             }
-            WireLogger.calling.info("nova end screen: present on \(type(of: top)) attempt \(attempt)")
+            let animated = NovaEndScreenSchedule.animatesTransition(
+                closesAfterDelay: NovaCallEndedViewController.closesAfterDelay(kind)
+            )
+            WireLogger.calling.info(
+                "nova end screen: present-start attempt \(attempt) animated \(animated) t=\(NovaEndScreenSchedule.timestamp())"
+            )
             let screen = NovaCallEndedViewController(
                 conversation: conversation,
                 user: user,
@@ -691,7 +701,7 @@ extension CallController: WireCallCenterCallStateObserver {
             }
             novaEndPresentToken += 1
             let token = novaEndPresentToken
-            top.present(screen, animated: true) { [weak self, weak screen] in
+            top.present(screen, animated: animated) { [weak self, weak screen] in
                 guard let self, novaEndPresentToken == token else { return }
                 let confirmed = screen?.presentingViewController != nil
                 guard NovaEndScreenPresentation.shouldDropQueueEntry(displayConfirmed: confirmed) else {

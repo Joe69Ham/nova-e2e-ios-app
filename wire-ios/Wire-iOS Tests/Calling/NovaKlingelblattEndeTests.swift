@@ -147,4 +147,13 @@ final class NovaKlingelblattEndeTests: XCTestCase {
         // Der Fall existiert und ist nur von hier aus erreichbar. Kein Anrufgrund liefert ihn.
         _ = NovaCallEndedViewController.Kind.declined
     }
+
+    func testAnrufBeendetBleibtZweieinhalbSekundenSichtbar() {
+        let marks = NovaEndScreenSchedule.replay(closesAfterDelay: true, sheetClearsAt: 0.35, transition: 0)
+        let shown = marks.first { $0.step == .shown }?.time ?? -1
+        let finished = marks.first { $0.step == .dismissFinished }?.time ?? -1
+        XCTAssertEqual(finished - shown, 2.5, accuracy: 0.001)
+        XCTAssertLessThanOrEqual(finished, 3.2)
+        XCTAssertEqual(marks.map(\.step), [.detected, .presentBegin, .presentBegin, .presentBegin, .presentBegin, .presentBegin, .presentBegin, .presentBegin, .presentBegin, .shown, .timer, .close, .dismissFinished])
+    }
 }

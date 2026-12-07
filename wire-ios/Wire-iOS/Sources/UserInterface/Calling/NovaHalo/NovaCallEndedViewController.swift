@@ -226,12 +226,15 @@ final class NovaCallEndedViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        // Nachtest 02.12. (Mitte): Anzeigedauer aus dem App-Log messbar machen.
-        WireLogger.calling.info("nova end screen: shown \(kindName)")
-        // Nachtest 02.12. (Mitte: nur 1,9 s sichtbar): 2,5 s ab Sichtbarkeit zählen, nicht ab dem Laden.
+        // 2,5 s ab Sichtbarkeit, nicht ab dem Laden. Der Timer startet erst hier.
+        WireLogger.calling.info("nova end screen: shown \(kindName) t=\(NovaEndScreenSchedule.timestamp())")
         if Self.closesAfterDelay(kind), closeTimer == nil, !isClosing {
-            closeTimer = Timer.scheduledTimer(withTimeInterval: 2.5, repeats: false) { [weak self] _ in
-                self?.close(reason: "timer")
+            closeTimer = Timer.scheduledTimer(
+                withTimeInterval: NovaEndScreenSchedule.visibleHold,
+                repeats: false
+            ) { [weak self] _ in
+                WireLogger.calling.info("nova end screen: timer t=\(NovaEndScreenSchedule.timestamp())")
+                self?.close(reason: "timer", animated: false)
             }
         }
     }
@@ -297,10 +300,11 @@ final class NovaCallEndedViewController: UIViewController {
         isClosing = true
         closeTimer?.invalidate()
         closeTimer = nil
-        WireLogger.calling.info("nova end screen: dismissed \(kindName) by \(reason)")
+        WireLogger.calling.info("nova end screen: close \(kindName) by \(reason) t=\(NovaEndScreenSchedule.timestamp())")
         let notify = novaOnDismiss
         novaOnDismiss = nil
         let finish = { [weak self] in
+            WireLogger.calling.info("nova end screen: dismiss-finished t=\(NovaEndScreenSchedule.timestamp())")
             completion?()
             notify?()
             self?.novaFinishDismissHandlers()
