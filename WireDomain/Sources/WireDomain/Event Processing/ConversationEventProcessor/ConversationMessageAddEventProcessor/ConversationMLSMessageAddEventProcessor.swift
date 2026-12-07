@@ -177,11 +177,18 @@ struct ConversationMLSMessageAddEventProcessor: ConversationMLSMessageAddEventPr
         let eventTimestamp = event.timestamp
         let clientID = decryptedMessage.senderClientID
 
-        let conversationID = !callingConversationID.id
-            .isEmpty ? UUID(uuidString: callingConversationID.id)! : event.conversationID.id
-
-        let conversationDomain = !callingConversationID.domain.isEmpty ? callingConversationID.domain : event
-            .conversationID.domain
+        // NOVA_REJECT names no conversation. A bad qualified id must not crash or replace the event.
+        let conversationID: UUID
+        let conversationDomain: String
+        if CallContent.isNovaReject(payload) {
+            conversationID = event.conversationID.id
+            conversationDomain = event.conversationID.domain
+        } else {
+            conversationID = !callingConversationID.id
+                .isEmpty ? UUID(uuidString: callingConversationID.id)! : event.conversationID.id
+            conversationDomain = !callingConversationID.domain.isEmpty ? callingConversationID.domain : event
+                .conversationID.domain
+        }
 
         guard let clientID, let eventTimestamp else {
             return nil

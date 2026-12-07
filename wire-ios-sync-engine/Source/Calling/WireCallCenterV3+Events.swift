@@ -254,6 +254,7 @@ extension WireCallCenterV3 {
         )
 
         // Synchron, bevor der Zustand asynchron weiterläuft: eine Ablehnung darf das nicht überholen.
+        // Nur der noch geschlossene ausgehende Versuch. Ein neuer Anruf hat die Buchung zurückgesetzt.
         guard novaNoteRemoteAnswered(conversationId) else { return }
 
         handleEvent("answered-call") {
@@ -284,6 +285,7 @@ extension WireCallCenterV3 {
             isFederationEnabled: isFederationEnabled
         )
 
+        // Gleicher Verwurf wie bei answered: nur solange genau dieser ausgehende Versuch geschlossen ist.
         guard novaNoteRemoteAnswered(conversationId) else { return }
 
         handleEvent("established-call") {

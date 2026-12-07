@@ -101,7 +101,7 @@ extension CallContent {
         return (data, callContent.type == "REMOTEMUTE")
     }
 
-    private static func isNovaReject(_ data: Data) -> Bool {
+    static func isNovaReject(_ data: Data) -> Bool {
         guard
             let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
             let type = object["type"] as? String

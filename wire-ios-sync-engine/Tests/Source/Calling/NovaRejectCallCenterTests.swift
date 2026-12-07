@@ -354,6 +354,88 @@ final class NovaRejectCallCenterTests: MessagingTest {
         XCTAssertEqual(mockAVSWrapper.endCallCount, endedByRedial + 1)
     }
 
+    func testHangupWhileRingingDoesNotDropTheNextIncomingEstablished() {
+        startOutgoing()
+        sut.closeCall(conversationId: oneOnOneID)
+
+        sut.handleAnsweredCall(conversationId: oneOnOneID.serialized)
+        sut.handleEstablishedCall(conversationId: oneOnOneID.serialized)
+        XCTAssertTrue(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+        XCTAssertEqual(sut.callSnapshots[oneOnOneID]?.callState, .terminating(reason: .normal))
+        XCTAssertNil(sut.establishedDate)
+
+        bindRing()
+        sut.handleAnsweredCall(conversationId: oneOnOneID.serialized)
+        XCTAssertTrue(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+        sut.handleEstablishedCall(conversationId: oneOnOneID.serialized)
+        XCTAssertTrue(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+        XCTAssertEqual(sut.callSnapshots[oneOnOneID]?.callState, .established)
+        XCTAssertNotNil(sut.establishedDate)
+    }
+
+    func testOutgoingTimeoutDoesNotDropTheNextIncomingEstablished() {
+        startOutgoing()
+        sut.handleCallEnd(
+            reason: .timeout,
+            conversationId: oneOnOneID.serialized,
+            messageTime: nil,
+            userId: selfUserID.serialized
+        )
+        XCTAssertTrue(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+
+        sut.handleEstablishedCall(conversationId: oneOnOneID.serialized)
+        XCTAssertTrue(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+        XCTAssertNil(sut.establishedDate)
+        XCTAssertNil(sut.callSnapshots[oneOnOneID])
+
+        bindRing()
+        sut.handleAnsweredCall(conversationId: oneOnOneID.serialized)
+        XCTAssertTrue(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+        sut.handleEstablishedCall(conversationId: oneOnOneID.serialized)
+        XCTAssertTrue(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+        XCTAssertEqual(sut.callSnapshots[oneOnOneID]?.callState, .established)
+    }
+
+    func testRemoteDeclineSuppressesMissedOnlyUntilTheNextIncomingCall() {
+        startOutgoing()
+        noteOwnOffer(sessid: "caller-session")
+        sut.processCallEvent(reject(sessid: "caller-session"))
+        XCTAssertTrue(sut.novaSuppressesMissed(oneOnOneID))
+
+        var posted = false
+        let token = NotificationCenter.default.addObserver(
+            forName: WireCallCenterMissedCallNotification.notificationName,
+            object: nil,
+            queue: nil
+        ) { _ in
+            posted = true
+        }
+        sut.missed(
+            conversationId: oneOnOneID,
+            userId: otherUserID,
+            timestamp: offerSecond,
+            isVideoCall: false
+        )
+        XCTAssertFalse(posted)
+
+        bindRing()
+        XCTAssertFalse(sut.novaSuppressesMissed(oneOnOneID))
+        sut.missed(
+            conversationId: oneOnOneID,
+            userId: otherUserID,
+            timestamp: offerSecond,
+            isVideoCall: false
+        )
+        NotificationCenter.default.removeObserver(token)
+        XCTAssertTrue(posted)
+
+        sut.handleAnsweredCall(conversationId: oneOnOneID.serialized)
+        XCTAssertTrue(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+        sut.handleEstablishedCall(conversationId: oneOnOneID.serialized)
+        XCTAssertTrue(waitForAllGroupsToBeEmpty(withTimeout: 0.5))
+        XCTAssertEqual(sut.callSnapshots[oneOnOneID]?.callState, .established)
+    }
+
     func testRemoteDeclineSuppressesTheMissedCallNotification() {
         startOutgoing()
         noteOwnOffer(sessid: "caller-session")

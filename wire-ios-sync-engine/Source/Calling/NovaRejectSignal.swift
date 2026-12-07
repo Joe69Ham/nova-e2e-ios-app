@@ -203,7 +203,8 @@ struct NovaRejectBook {
     }
 
     /// Synchronous marker so a decline cannot overtake an answer that AVS already reported.
-    /// `false` when the attempt is already closed: the caller must not reopen it as answered.
+    /// `false` only while this exact outgoing attempt is still the one that closed.
+    /// A new incoming ring or `beginOutgoingAttempt` clears that booking first.
     @discardableResult
     mutating func noteRemoteAnswered(_ conversation: AVSIdentifier) -> Bool {
         var attempt = attempts[conversation] ?? Attempt()
@@ -280,8 +281,15 @@ struct NovaRejectBook {
         attempts[offer.conversation] = attempt
     }
 
+    /// A new incoming call is a new attempt. The closed outgoing booking must not
+    /// swallow its answered/established callbacks, and `suppressMissed` belongs
+    /// only to the rejected outgoing attempt.
     mutating func bindIncomingRing(_ conversation: AVSIdentifier, binding: RingBinding) {
         var attempt = attempts[conversation] ?? Attempt()
+        if attempt.callerPhase == .closed {
+            attempt.callerPhase = .idle
+        }
+        attempt.suppressMissed = false
         attempt.calleePhase = .ringing
         attempt.calleeClaimed = false
         attempt.binding = binding

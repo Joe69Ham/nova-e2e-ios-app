@@ -123,6 +123,77 @@ final class NovaRejectSignalTests: XCTestCase {
         )
     }
 
+    func testClosedOutgoingAttemptDoesNotSwallowTheNextIncomingEstablished() {
+        let conversation = AVSIdentifier(identifier: UUID(), domain: "wire.com", isFederationEnabled: false)
+        let binding = NovaRejectBook.RingBinding(
+            user: AVSIdentifier(identifier: UUID(), domain: "wire.com", isFederationEnabled: false),
+            clientId: "client",
+            second: 1
+        )
+
+        for finishedByTimeout in [true, false] {
+            var book = NovaRejectBook()
+            book.beginOutgoingAttempt(conversation)
+            if finishedByTimeout {
+                closeByFinish(&book, conversation)
+            } else {
+                closeByDecline(&book, conversation)
+            }
+            XCTAssertFalse(book.noteRemoteAnswered(conversation))
+
+            book.bindIncomingRing(conversation, binding: binding)
+            XCTAssertTrue(book.noteRemoteAnswered(conversation))
+        }
+    }
+
+    func testSuppressMissedAppliesOnlyToTheRejectedAttempt() {
+        var book = NovaRejectBook()
+        let conversation = AVSIdentifier(identifier: UUID(), domain: "wire.com", isFederationEnabled: false)
+        book.beginOutgoingAttempt(conversation)
+        closeByDecline(&book, conversation)
+        XCTAssertTrue(book.suppressesMissed(conversation))
+
+        book.bindIncomingRing(
+            conversation,
+            binding: NovaRejectBook.RingBinding(
+                user: AVSIdentifier(identifier: UUID(), domain: "wire.com", isFederationEnabled: false),
+                clientId: "client",
+                second: 2
+            )
+        )
+        XCTAssertFalse(book.suppressesMissed(conversation))
+        XCTAssertTrue(book.noteRemoteAnswered(conversation))
+    }
+
+    func testNewOutgoingAttemptClearsTheClosedCallerBooking() {
+        var book = NovaRejectBook()
+        let conversation = AVSIdentifier(identifier: UUID(), domain: "wire.com", isFederationEnabled: false)
+        book.beginOutgoingAttempt(conversation)
+        book.noteOutgoingOffer(conversation, sessid: "old")
+        closeByDecline(&book, conversation)
+        XCTAssertTrue(book.suppressesMissed(conversation))
+
+        book.beginOutgoingAttempt(conversation)
+        XCTAssertFalse(book.suppressesMissed(conversation))
+        XCTAssertEqual(
+            book.claimCallerDecline(conversation: conversation, sessid: "old", senderMatches: true),
+            .ignored("sessid")
+        )
+        XCTAssertTrue(book.noteRemoteAnswered(conversation))
+    }
+
+    private func closeByFinish(_ book: inout NovaRejectBook, _ conversation: AVSIdentifier) {
+        book.noteCallerFinished(conversation)
+    }
+
+    private func closeByDecline(_ book: inout NovaRejectBook, _ conversation: AVSIdentifier) {
+        book.noteOutgoingOffer(conversation, sessid: "caller-session")
+        XCTAssertEqual(
+            book.claimCallerDecline(conversation: conversation, sessid: "caller-session", senderMatches: true),
+            .won
+        )
+    }
+
     private func classify(_ json: String) -> NovaRejectSignal.Classification {
         NovaRejectSignal.classify(Data(json.utf8))
     }

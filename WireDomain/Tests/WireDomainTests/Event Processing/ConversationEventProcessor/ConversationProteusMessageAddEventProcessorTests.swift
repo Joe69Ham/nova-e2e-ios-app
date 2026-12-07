@@ -239,6 +239,66 @@ final class ConversationProteusMessageAddEventProcessorTests: XCTestCase {
         XCTAssertNotNil(callEventInfo) // There's a call, we got the call info.
     }
 
+    func testNovaRejectUsesTheEventConversationWhenTheQualifiedIdIsInvalidOrForeign() throws {
+        let eventID = UUID()
+        let foreign = UUID()
+        let cases = [
+            "not-a-uuid",
+            foreign.uuidString,
+            ""
+        ]
+        for qualifiedID in cases {
+            let info = try novaRejectInfo(qualifiedID: qualifiedID, domain: "fremd.example", eventID: eventID)
+            XCTAssertEqual(info.conversationID, eventID, qualifiedID)
+            XCTAssertEqual(info.conversationDomain, "event.example", qualifiedID)
+            XCTAssertNotEqual(info.conversationID, foreign)
+            XCTAssertTrue(CallContent.isNovaReject(info.data))
+        }
+    }
+
+    func testOrdinaryCallingStillUsesTheQualifiedConversationID() {
+        let payloadID = UUID()
+        let eventID = UUID()
+        let message = GenericMessage(
+            content: Calling(
+                content: "{\"type\":\"SETUP\",\"src_clientid\":\"abc\",\"resp\":false}",
+                conversationId: WireDataModel.QualifiedID(uuid: payloadID, domain: "payload.example")
+            )
+        )
+        let event = ConversationProteusMessageAddEvent(
+            conversationID: ConversationID(id: eventID, domain: "event.example"),
+            senderID: UserID(id: UUID(), domain: "event.example"),
+            timestamp: .now,
+            message: .init(encryptedMessage: "", decryptedMessage: ""),
+            messageSenderClientID: "client",
+            messageRecipientClientID: "self"
+        )
+
+        let info = sut.getCallEventInfo(event: event, genericMessage: message)
+
+        XCTAssertEqual(info?.conversationID, payloadID)
+        XCTAssertEqual(info?.conversationDomain, "payload.example")
+    }
+
+    private func novaRejectInfo(qualifiedID: String, domain: String, eventID: UUID) throws -> CallEventInfo {
+        var calling = Calling()
+        calling.content = "{\"type\":\"NOVA_REJECT\",\"nova_v\":1,\"sessid\":\"caller-session\"}"
+        calling.qualifiedConversationID = .with {
+            $0.id = qualifiedID
+            $0.domain = domain
+        }
+        let event = ConversationProteusMessageAddEvent(
+            conversationID: ConversationID(id: eventID, domain: "event.example"),
+            senderID: UserID(id: UUID(), domain: "event.example"),
+            timestamp: .now,
+            message: .init(encryptedMessage: "", decryptedMessage: ""),
+            messageSenderClientID: "client",
+            messageRecipientClientID: "self"
+        )
+        let info = sut.getCallEventInfo(event: event, genericMessage: GenericMessage(content: calling))
+        return try XCTUnwrap(info, qualifiedID)
+    }
+
     enum Scaffolding {
         static let domain = "domain.com"
         static let senderID = UUID.mockID1

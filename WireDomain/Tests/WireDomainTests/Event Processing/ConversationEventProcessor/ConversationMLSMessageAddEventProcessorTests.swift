@@ -136,6 +136,41 @@ final class ConversationMLSMessageAddEventProcessorTests: XCTestCase {
         XCTAssertNotNil(callEventInfo) // There's a call, we got the call info.
     }
 
+    func testNovaRejectUsesTheEventConversationWhenTheQualifiedIdIsInvalidOrForeign() throws {
+        let eventID = UUID()
+        let foreign = UUID()
+        for qualifiedID in ["not-a-uuid", foreign.uuidString, ""] {
+            let info = try novaRejectInfo(qualifiedID: qualifiedID, domain: "fremd.example", eventID: eventID)
+            XCTAssertEqual(info.conversationID, eventID, qualifiedID)
+            XCTAssertEqual(info.conversationDomain, "event.example", qualifiedID)
+            XCTAssertNotEqual(info.conversationID, foreign)
+            XCTAssertTrue(CallContent.isNovaReject(info.data))
+        }
+    }
+
+    private func novaRejectInfo(qualifiedID: String, domain: String, eventID: UUID) throws -> CallEventInfo {
+        var calling = Calling()
+        calling.content = "{\"type\":\"NOVA_REJECT\",\"nova_v\":1,\"sessid\":\"caller-session\"}"
+        calling.qualifiedConversationID = .with {
+            $0.id = qualifiedID
+            $0.domain = domain
+        }
+        let event = ConversationMLSMessageAddEvent(
+            conversationID: ConversationID(id: eventID, domain: "event.example"),
+            senderID: UserID(id: UUID(), domain: "event.example"),
+            subconversation: "",
+            message: "",
+            timestamp: .now,
+            decryptedMessages: [.init(message: "", senderClientID: "client")]
+        )
+        let info = sut.getCallEventInfo(
+            event: event,
+            decryptedMessage: event.decryptedMessages[0],
+            genericMessage: GenericMessage(content: calling)
+        )
+        return try XCTUnwrap(info, qualifiedID)
+    }
+
     private enum Scaffolding {
         static let event = ConversationMLSMessageAddEvent(
             conversationID: ConversationID(id: UUID(), domain: "domain.com"),
