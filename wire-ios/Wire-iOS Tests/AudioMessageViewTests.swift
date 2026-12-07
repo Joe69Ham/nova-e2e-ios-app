@@ -155,4 +155,43 @@ final class AudioMessageViewTests: XCTestCase {
 
         XCTAssertFalse((sut.audioTrackPlayer?.isPlaying)!)
     }
+
+    func testPlaybackInChatAStopsForACallInChatBAndDoesNotResume() {
+        let context = coreDataStack.viewContext
+        let chatA = ZMConversation.insertNewObject(in: context)
+        chatA.remoteIdentifier = UUID()
+        let chatB = ZMConversation.insertNewObject(in: context)
+        chatB.remoteIdentifier = UUID()
+        let caller = ZMUser.insertNewObject(in: context)
+        caller.remoteIdentifier = UUID()
+        (sut.fileMessage as? MockMessage)?.conversationLike = chatA
+
+        sut.playButton.sendActions(for: .touchUpInside)
+        XCTAssertTrue(sut.audioTrackPlayer?.isPlaying ?? false)
+        XCTAssertNotNil(mediaPlaybackManager.audioTrackPlayer.sourceMessage)
+
+        let incoming = CallState.incoming(isVideo: false, shouldRing: true, degraded: false)
+        mediaPlaybackManager.callCenterDidChange(
+            callState: incoming,
+            conversation: chatB,
+            caller: caller,
+            timestamp: nil,
+            previousCallState: nil
+        )
+
+        XCTAssertFalse(mediaPlaybackManager.audioTrackPlayer.isPlaying)
+        XCTAssertNil(mediaPlaybackManager.audioTrackPlayer.sourceMessage)
+        XCTAssertNil(mediaPlaybackManager.activeMediaPlayer)
+
+        mediaPlaybackManager.callCenterDidChange(
+            callState: .terminating(reason: .normal),
+            conversation: chatB,
+            caller: caller,
+            timestamp: nil,
+            previousCallState: incoming
+        )
+
+        XCTAssertFalse(mediaPlaybackManager.audioTrackPlayer.isPlaying)
+        XCTAssertNil(mediaPlaybackManager.audioTrackPlayer.sourceMessage)
+    }
 }

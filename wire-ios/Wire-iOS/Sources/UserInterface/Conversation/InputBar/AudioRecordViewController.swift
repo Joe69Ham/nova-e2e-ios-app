@@ -65,6 +65,10 @@ final class AudioRecordViewController: UIViewController, AudioRecordBaseViewCont
     let recorder: AudioRecorderType
     weak var delegate: AudioRecordViewControllerDelegate?
     private var trefferSchicht: NovaAufnahmeTrefferSchicht?
+    /// X wurde getippt. Ein schon laufender Abschluss darf danach nicht mehr hochladen.
+    private(set) var versandAbgebrochen = false
+    /// Ein Versand ist angenommen und noch nicht fehlgeschlagen. Ein zweiter Tipp startet keinen weiteren.
+    private(set) var versandLaeuft = false
 
     var recordingState: AudioRecordState = .recording {
         didSet { updateRecordingState(recordingState) }
@@ -360,7 +364,17 @@ final class AudioRecordViewController: UIViewController, AudioRecordBaseViewCont
 
     @objc
     func topContainerTapped(_ sender: UITapGestureRecognizer) {
-        switch NovaAufnahmeTreffer.aktionBeimHinweis(aufnahmeFertig: recordingState == .finishedRecording) {
+        reagiereAufOberenTipp(an: sender.location(in: topContainerView))
+    }
+
+    /// Senden nur, wenn der Tipp den Hinweistext trifft. Sonst Abbrechen, wie vor dem Hinweis-Senden.
+    func reagiereAufOberenTipp(an punkt: CGPoint) {
+        let rahmen = topTooltipLabel.convert(topTooltipLabel.bounds, to: topContainerView)
+        let aufHinweis = NovaAufnahmeTreffer.hinweisTreffer(rahmen: rahmen, punkt: punkt)
+        let aktion = NovaAufnahmeTreffer.aktionBeimHinweis(
+            aufnahmeFertig: aufHinweis && recordingState == .finishedRecording
+        )
+        switch aktion {
         case .senden:
             sendAudio()
         case .abbrechen:
@@ -455,6 +469,7 @@ final class AudioRecordViewController: UIViewController, AudioRecordBaseViewCont
 
     @objc
     func cancelButtonPressed(_ sender: IconButton) {
+        versandAbgebrochen = true
         recorder.stopPlaying()
         stopAndDeleteRecordingIfNeeded()
         delegate?.audioRecordViewControllerDidCancel(self)
@@ -466,12 +481,37 @@ final class AudioRecordViewController: UIViewController, AudioRecordBaseViewCont
         recorder.deleteRecording()
     }
 
+    /// `false` wenn X schon getippt wurde oder ein Versand schon läuft.
+    func beginneVersand() -> Bool {
+        guard !versandAbgebrochen, !versandLaeuft else { return false }
+        versandLaeuft = true
+        return true
+    }
+
+    /// Abschluss der Umwandlung. Nach X kein Upload. Ein Fehlschlag gibt den Versand wieder frei.
+    func schliesseVersandAb(erfolg: Bool, datei: URL, dauer: TimeInterval) {
+        guard !versandAbgebrochen else { return }
+        if erfolg {
+            delegate?.audioRecordViewControllerWantsToSendAudio(
+                self,
+                recordingURL: datei,
+                duration: dauer,
+                filter: .none
+            )
+        } else {
+            versandLaeuft = false
+        }
+    }
+
     func sendAudio() {
+        guard beginneVersand() else { return }
         recorder.stopPlaying()
         guard let url = recorder.fileURL else {
+            versandLaeuft = false
             return WireLogger.ui.warn("Nil url passed to send as audio file")
         }
         guard let selfUser = ZMUser.selfUser() else {
+            versandLaeuft = false
             assertionFailure("ZMUser.selfUser() is nil")
             return
         }
@@ -488,15 +528,11 @@ final class AudioRecordViewController: UIViewController, AudioRecordBaseViewCont
 
             AVAsset.convertAudioToUploadFormat(effectPath, outPath: convertedPath) { success in
                 effectPath.deleteFileAtPath()
-
-                if success {
-                    self.delegate?.audioRecordViewControllerWantsToSendAudio(
-                        self,
-                        recordingURL: URL(fileURLWithPath: convertedPath),
-                        duration: self.recorder.currentDuration,
-                        filter: .none
-                    )
-                }
+                self.schliesseVersandAb(
+                    erfolg: success,
+                    datei: URL(fileURLWithPath: convertedPath),
+                    dauer: self.recorder.currentDuration
+                )
             }
         }
 

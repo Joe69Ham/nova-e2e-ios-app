@@ -36,6 +36,18 @@ enum NovaAufnahmeTreffer {
         aufnahmeFertig ? .senden : .abbrechen
     }
 
+    /// Trefferfläche des Hinweistexts. Die Höhe wächst höchstens auf 44 pt, die Breite bleibt der Text.
+    static func hinweisZiel(_ rahmen: CGRect) -> CGRect {
+        guard rahmen.width > 0, rahmen.height > 0, rahmen.height < mindestseite else { return rahmen }
+        let fehlend = mindestseite - rahmen.height
+        return rahmen.insetBy(dx: 0, dy: -fehlend / 2)
+    }
+
+    static func hinweisTreffer(rahmen: CGRect, punkt: CGPoint) -> Bool {
+        guard rahmen.width > 0, rahmen.height > 0 else { return false }
+        return hinweisZiel(rahmen).contains(punkt)
+    }
+
     /// Hängt die durchsichtige Schicht an den ersten Vorfahren, der deutlich höher ist als die Leiste.
     /// Das Fenster selbst bleibt frei, damit ein darüber liegender Anruf seine Tippflächen behält.
     static func aktualisiereSchicht(

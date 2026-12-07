@@ -50,6 +50,8 @@ final class MediaPlaybackManager: NSObject, AVSMedia {
     var name: String!
 
     weak var delegate: AVSMediaDelegate?
+    /// Anruf in irgendeiner Unterhaltung. Die Zelle und der offene Chat sehen ihn nicht immer.
+    private var anrufZustandToken: AnyObject?
 
     var volume: Float = 0
 
@@ -85,6 +87,12 @@ final class MediaPlaybackManager: NSObject, AVSMedia {
 
         self.name = name
         audioTrackPlayer.mediaPlayerDelegate = self
+        if let session = userSession as? ZMUserSession {
+            anrufZustandToken = WireCallCenterV3.addCallStateObserver(
+                observer: self,
+                contextProvider: session
+            )
+        }
     }
 
     // MARK: - AVSMedia
@@ -129,6 +137,23 @@ final class MediaPlaybackManager: NSObject, AVSMedia {
         stop()
         audioTrackPlayer.stop()
         activeMediaPlayer = nil
+    }
+}
+
+extension MediaPlaybackManager: WireCallCenterCallStateObserver {
+
+    func callCenterDidChange(
+        callState: CallState,
+        conversation: ZMConversation,
+        caller: UserType,
+        timestamp: Date?,
+        previousCallState: CallState?
+    ) {
+        // Chat der Wiedergabe spielt keine Rolle: ein Anruf in einer anderen Unterhaltung stoppt genauso.
+        guard NovaSprachabbruch.sollWegenAnrufStoppen(callState) else { return }
+        let laeuft = activeMediaPlayer != nil || audioTrackPlayer.sourceMessage != nil
+        guard laeuft else { return }
+        beendeWeilUnterhaltungVerlassenWird()
     }
 }
 

@@ -41,6 +41,23 @@ final class NovaAufnahmeTrefferTests: XCTestCase {
         XCTAssertEqual(NovaAufnahmeTreffer.aktionBeimHinweis(aufnahmeFertig: false), .abbrechen)
     }
 
+    func testHinweisTrifftNurDenTextUndHoechstens44Punkt() {
+        let text = CGRect(x: 180, y: 20, width: 90, height: 16)
+        let ziel = NovaAufnahmeTreffer.hinweisZiel(text)
+        XCTAssertEqual(ziel.height, 44)
+        XCTAssertEqual(ziel.width, 90)
+        XCTAssertEqual(ziel.midX, text.midX)
+        XCTAssertEqual(ziel.midY, text.midY)
+        XCTAssertTrue(NovaAufnahmeTreffer.hinweisTreffer(rahmen: text, punkt: CGPoint(x: 200, y: 28)))
+        XCTAssertTrue(NovaAufnahmeTreffer.hinweisTreffer(rahmen: text, punkt: CGPoint(x: 200, y: text.midY - 21)))
+        XCTAssertFalse(NovaAufnahmeTreffer.hinweisTreffer(rahmen: text, punkt: CGPoint(x: 200, y: text.midY - 23)))
+        XCTAssertFalse(NovaAufnahmeTreffer.hinweisTreffer(rahmen: text, punkt: CGPoint(x: 170, y: 28)))
+
+        let gross = CGRect(x: 0, y: 0, width: 300, height: 80)
+        XCTAssertEqual(NovaAufnahmeTreffer.hinweisZiel(gross), gross)
+        XCTAssertFalse(NovaAufnahmeTreffer.hinweisTreffer(rahmen: .zero, punkt: .zero))
+    }
+
     func testSendenAbspielenUndAbbrechenTreffenMindestens44Punkt() {
         let (fenster, aufnahme) = chatMitFertigerAufnahme()
         fenster.layoutIfNeeded()

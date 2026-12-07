@@ -24,6 +24,8 @@ import XCTest
 private final class MockAudioRecordViewControllerDelegate: NSObject, AudioRecordViewControllerDelegate {
 
     var cancelCallCount: UInt = 0
+    var sendCallCount: UInt = 0
+    var sentURL: URL?
 
     func audioRecordViewControllerDidCancel(_ audioRecordViewController: AudioRecordBaseViewController) {
         cancelCallCount += 1
@@ -36,7 +38,10 @@ private final class MockAudioRecordViewControllerDelegate: NSObject, AudioRecord
         recordingURL: URL,
         duration: TimeInterval,
         filter: AVSAudioEffectType
-    ) {}
+    ) {
+        sendCallCount += 1
+        sentURL = recordingURL
+    }
 }
 
 final class AudioRecordViewControllerTests: XCTestCase {
@@ -151,6 +156,67 @@ final class AudioRecordViewControllerTests: XCTestCase {
 
         // then
         XCTAssertEqual(delegate.cancelCallCount, 1)
+        XCTAssertTrue(sut.versandAbgebrochen)
+    }
+
+    func testHinweisSendetNurAufDemText() {
+        audioRecorder.fileURL = nil
+        sut.recordingState = .finishedRecording
+        let container = sut.prepareForSnapshot()
+        _ = container.addWidthConstraint(width: 375)
+        container.setNeedsLayout()
+        container.layoutIfNeeded()
+
+        let rahmen = sut.topTooltipLabel.convert(sut.topTooltipLabel.bounds, to: sut.topContainerView)
+        XCTAssertFalse(rahmen.isEmpty)
+        sut.reagiereAufOberenTipp(an: CGPoint(x: rahmen.midX, y: rahmen.midY))
+        XCTAssertEqual(delegate.cancelCallCount, 0)
+        XCTAssertFalse(sut.versandLaeuft)
+
+        let daneben = CGPoint(x: rahmen.minX - 8, y: rahmen.midY)
+        XCTAssertFalse(NovaAufnahmeTreffer.hinweisTreffer(rahmen: rahmen, punkt: daneben))
+        sut.reagiereAufOberenTipp(an: daneben)
+        XCTAssertEqual(delegate.cancelCallCount, 1)
+    }
+
+    func testHinweisWaehrendDerAufnahmeBrichtAb() {
+        sut.recordingState = .recording
+        let container = sut.prepareForSnapshot()
+        _ = container.addWidthConstraint(width: 375)
+        container.layoutIfNeeded()
+        let rahmen = sut.topTooltipLabel.convert(sut.topTooltipLabel.bounds, to: sut.topContainerView)
+        sut.reagiereAufOberenTipp(an: CGPoint(x: rahmen.midX, y: rahmen.midY))
+        XCTAssertEqual(delegate.cancelCallCount, 1)
+        XCTAssertFalse(sut.versandLaeuft)
+    }
+
+    func testXVerhindertDenAbschlussUndVersandIstEinmalig() {
+        XCTAssertTrue(sut.beginneVersand())
+        XCTAssertTrue(sut.versandLaeuft)
+        XCTAssertFalse(sut.beginneVersand())
+
+        let datei = URL(fileURLWithPath: "/tmp/aufnahme.m4a")
+        sut.cancelButtonPressed(sut.cancelButton)
+        XCTAssertTrue(sut.versandAbgebrochen)
+        XCTAssertEqual(delegate.cancelCallCount, 1)
+
+        sut.schliesseVersandAb(erfolg: true, datei: datei, dauer: 3)
+        XCTAssertEqual(delegate.sendCallCount, 0)
+        XCTAssertFalse(sut.beginneVersand())
+    }
+
+    func testAbschlussLaedtHochSolangeNichtAbgebrochen() {
+        let datei = URL(fileURLWithPath: "/tmp/aufnahme.m4a")
+        XCTAssertTrue(sut.beginneVersand())
+        sut.schliesseVersandAb(erfolg: false, datei: datei, dauer: 2)
+        XCTAssertEqual(delegate.sendCallCount, 0)
+        XCTAssertFalse(sut.versandLaeuft)
+
+        XCTAssertTrue(sut.beginneVersand())
+        sut.schliesseVersandAb(erfolg: true, datei: datei, dauer: 2)
+        XCTAssertEqual(delegate.sendCallCount, 1)
+        XCTAssertEqual(delegate.sentURL, datei)
+        XCTAssertFalse(sut.beginneVersand())
     }
 
 }
