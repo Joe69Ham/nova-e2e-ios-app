@@ -166,11 +166,19 @@ final class NovaKlingelblattEndeTests: XCTestCase {
     }
 
     func testAnrufBeendetBleibtZweieinhalbSekundenSichtbar() {
-        let marks = NovaEndScreenSchedule.replay(closesAfterDelay: true, sheetClearsAt: 0.35, transition: 0)
+        let marks = NovaEndScreenSchedule.replay(
+            closesAfterDelay: true,
+            sheetClearsAt: 0.35,
+            transition: NovaEndScreenSchedule.animatedTransition
+        )
         let shown = marks.first { $0.step == .shown }?.time ?? -1
+        let timer = marks.first { $0.step == .timer }?.time ?? -1
         let finished = marks.first { $0.step == .dismissFinished }?.time ?? -1
-        XCTAssertEqual(finished - shown, 2.5, accuracy: 0.001)
-        XCTAssertLessThanOrEqual(finished, 3.2)
+        XCTAssertEqual(timer - shown, 2.5, accuracy: 0.001)
+        XCTAssertEqual(finished, 3.55, accuracy: 0.001)
+        XCTAssertLessThanOrEqual(finished, 3.6)
+        XCTAssertTrue(NovaEndScreenSchedule.animatesTransition(closesAfterDelay: true))
+        XCTAssertTrue(NovaEndScreenSchedule.animatesTransition(closesAfterDelay: false))
         XCTAssertEqual(marks.map(\.step), [.detected, .presentBegin, .presentBegin, .presentBegin, .presentBegin, .presentBegin, .presentBegin, .presentBegin, .presentBegin, .shown, .timer, .close, .dismissFinished])
     }
 

@@ -234,7 +234,11 @@ final class NovaCallEndedViewController: UIViewController {
                 repeats: false
             ) { [weak self] _ in
                 WireLogger.calling.info("nova end screen: timer t=\(NovaEndScreenSchedule.timestamp())")
-                self?.close(reason: "timer", animated: false)
+                guard let self else { return }
+                let animated = NovaEndScreenSchedule.animatesTransition(
+                    closesAfterDelay: Self.closesAfterDelay(self.kind)
+                )
+                self.close(reason: "timer", animated: animated)
             }
         }
     }

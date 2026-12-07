@@ -3605,35 +3605,41 @@ extension WireCallCenterV3Tests {
         let marks = NovaEndScreenSchedule.replay(
             closesAfterDelay: true,
             sheetClearsAt: 0.35,
-            transition: 0
+            transition: NovaEndScreenSchedule.animatedTransition
         )
         let shown = marks.first { $0.step == .shown }?.time ?? -1
+        let timer = marks.first { $0.step == .timer }?.time ?? -1
         let finished = marks.first { $0.step == .dismissFinished }?.time ?? -1
-        XCTAssertEqual(shown, 0.35, accuracy: 0.001)
-        XCTAssertEqual(finished, 2.85, accuracy: 0.001)
-        XCTAssertEqual(finished - shown, NovaEndScreenSchedule.visibleHold, accuracy: 0.001)
-        XCTAssertLessThanOrEqual(finished, 3.2)
+        XCTAssertEqual(shown, 0.70, accuracy: 0.001)
+        XCTAssertEqual(timer, 3.20, accuracy: 0.001)
+        XCTAssertEqual(finished, 3.55, accuracy: 0.001)
+        XCTAssertEqual(timer - shown, NovaEndScreenSchedule.visibleHold, accuracy: 0.001)
+        XCTAssertLessThanOrEqual(finished, 3.6)
         XCTAssertEqual(NovaEndScreenSchedule.delay(beforeAttempt: 0), 0)
         XCTAssertEqual(NovaEndScreenSchedule.delay(beforeAttempt: 1), 0.05)
-        XCTAssertFalse(NovaEndScreenSchedule.animatesTransition(closesAfterDelay: true))
+        XCTAssertTrue(NovaEndScreenSchedule.animatesTransition(closesAfterDelay: true))
         XCTAssertTrue(NovaEndScreenSchedule.animatesTransition(closesAfterDelay: false))
         XCTAssertTrue(NovaEndScreenSchedule.mayRetry(attempt: 199, waitingForAlert: false))
         XCTAssertFalse(NovaEndScreenSchedule.mayRetry(attempt: 200, waitingForAlert: false))
         XCTAssertTrue(NovaEndScreenSchedule.mayRetry(attempt: 1199, waitingForAlert: true))
         XCTAssertFalse(NovaEndScreenSchedule.mayRetry(attempt: 1200, waitingForAlert: true))
 
-        let immediate = NovaEndScreenSchedule.replay(closesAfterDelay: true, sheetClearsAt: 0, transition: 0)
-        XCTAssertEqual(immediate.first { $0.step == .dismissFinished }?.time ?? -1, 2.5, accuracy: 0.001)
-
-        let faded = NovaEndScreenSchedule.replay(
+        let immediate = NovaEndScreenSchedule.replay(
             closesAfterDelay: true,
-            sheetClearsAt: 0.35,
+            sheetClearsAt: 0,
             transition: NovaEndScreenSchedule.animatedTransition
         )
-        let fadedShown = faded.first { $0.step == .shown }?.time ?? 0
-        let fadedDone = faded.first { $0.step == .dismissFinished }?.time ?? 0
-        XCTAssertGreaterThan(fadedDone - fadedShown, 2.8)
-        XCTAssertGreaterThan(fadedDone, 3.2)
+        let immediateShown = immediate.first { $0.step == .shown }?.time ?? -1
+        let immediateTimer = immediate.first { $0.step == .timer }?.time ?? -1
+        let immediateDone = immediate.first { $0.step == .dismissFinished }?.time ?? -1
+        XCTAssertEqual(immediateTimer - immediateShown, NovaEndScreenSchedule.visibleHold, accuracy: 0.001)
+        XCTAssertEqual(immediateDone, 3.2, accuracy: 0.001)
+
+        let fadedTimer = marks.first { $0.step == .timer }?.time ?? 0
+        let fadedShown = marks.first { $0.step == .shown }?.time ?? 0
+        let fadedDone = marks.first { $0.step == .dismissFinished }?.time ?? 0
+        XCTAssertEqual(fadedTimer - fadedShown, 2.5, accuracy: 0.001)
+        XCTAssertLessThanOrEqual(fadedDone, 3.6)
 
         // Alte Kette: 0,1 s, dann 0,15 s, plus zwei Überblendungen. Blatt nach 1,0 s weg → 4,2 s bis zum Chat.
         let previous = NovaEndScreenSchedule.replay(

@@ -612,16 +612,16 @@ public enum NovaEndScreenPresentation {
     }
 }
 
-/// Sichtbar 2,5 s ab `viewDidAppear`. Selbstschließende Fälle blenden ohne Animation ein und aus:
-/// die Dismiss-Animation lag sonst auf den 2,5 s, der erste Blick wartete 0,1 s und danach 0,15 s.
-/// „Verpasst“ blendet weiter. Die Wartezeit auf ein noch liegendes Blatt bleibt ~10 s, ein Dialog ~60 s.
+/// Sichtbar 2,5 s ab `viewDidAppear`. Ein- und Ausblenden dauern 0,35 s.
+/// Der erste Blick ist sofort, danach alle 0,05 s. Die Wartezeit auf ein noch liegendes Blatt
+/// bleibt ~10 s, ein Dialog ~60 s.
 public enum NovaEndScreenSchedule {
 
     public static let visibleHold: TimeInterval = 2.5
     public static let retrySpacing: TimeInterval = 0.05
     public static let sheetWaitBudget: TimeInterval = 10
     public static let alertWaitBudget: TimeInterval = 60
-    /// UIKit-Überblendung, nur zum Vergleich mit der alten Kette.
+    /// UIKit-Überblendung beim Präsentieren und Schließen.
     public static let animatedTransition: TimeInterval = 0.35
 
     public static func delay(beforeAttempt attempt: Int) -> TimeInterval {
@@ -634,9 +634,9 @@ public enum NovaEndScreenSchedule {
         return TimeInterval(max(attempt, 0)) * retrySpacing < budget
     }
 
-    /// Selbstschließende Fälle ohne Übergang. „Verpasst“ bleibt animiert.
-    public static func animatesTransition(closesAfterDelay: Bool) -> Bool {
-        !closesAfterDelay
+    /// Präsentieren und Schließen sind animiert, auch wenn der Bildschirm von selbst zugeht.
+    public static func animatesTransition(closesAfterDelay _: Bool) -> Bool {
+        true
     }
 
     public static func timestamp() -> String {
@@ -663,7 +663,7 @@ public enum NovaEndScreenSchedule {
     }
 
     /// Ablauf ab „Ende erkannt“. `sheetClearsAt` ist der Moment, in dem das Anrufblatt weg ist.
-    /// `transition` ist die Dauer von Ein- und Ausblendung. Die Produktion übergibt 0, wenn der Fall selbst schließt.
+    /// `transition` ist die Dauer von Ein- und Ausblendung (Produktion: 0,35 s).
     public static func replay(
         closesAfterDelay: Bool,
         sheetClearsAt: TimeInterval,
