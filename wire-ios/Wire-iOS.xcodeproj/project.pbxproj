@@ -552,6 +552,7 @@
 				Calling/NovaAnrufGalerieTests.swift,
 				Calling/NovaAnrufBalkenTests.swift,
 				Calling/NovaAnrufVorgabenTests.swift,
+				Calling/NovaKlingelblattEndeTests.swift,
 				Nova/NovaChatAppearanceGalerieTests.swift,
 				NovaSprachabbruchTests.swift,
 				Calling/CallGridViewControllerSnapshotTests.swift,

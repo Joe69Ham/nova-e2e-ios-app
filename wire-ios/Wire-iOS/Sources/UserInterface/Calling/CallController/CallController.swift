@@ -103,12 +103,24 @@ final class CallController: NSObject {
     }
 
     private func presentOrMinimizeActiveCall(for conversation: ZMConversation) {
-        // Ergänzung 8: Öffnen der Anruf-Mitteilung holt auch einen minimierten Anruf nach vorn.
-        if conversation == minimizedCall, !novaWaitingForCall {
+        // Klingeln in 1:1 (In-App) ist das Blatt, auch nach Wegwischen. Laufende Anrufe bleiben minimierbar.
+        switch novaSurface(for: conversation, minimized: conversation == minimizedCall) {
+        case .bar:
             minimizeCall()
-        } else {
+        case .sheet:
             presentCall(in: conversation)
         }
+    }
+
+    /// Blatt oder nur Balken. `waitingForCall` holt auch einen laufenden Anruf nach vorn (Ergänzung 8).
+    private func novaSurface(for conversation: ZMConversation, minimized: Bool) -> NovaRingSheetRestore.Surface {
+        NovaRingSheetRestore.surface(
+            isOneOnOne: conversation.conversationType == .oneOnOne,
+            state: conversation.voiceChannel?.state,
+            usesCallKit: SessionManager.shared?.callNotificationStyle == .callKit,
+            isMinimized: minimized,
+            waitingForCall: novaWaitingForCall
+        )
     }
 
     private func minimizeCall() {
@@ -143,7 +155,7 @@ final class CallController: NSObject {
     }
 
     /// Nach dem Dismiss den aktuellen Prioritätsanruf lesen und Blatt und Balken dazu stellen.
-    /// Ein minimierter Anruf behält den Balken und holt das Blatt nicht zurück.
+    /// Ein minimierter laufender Anruf behält den Balken. Klingeln in 1:1 (In-App) holt das Blatt zurück.
     func novaReconcileSurfacesAfterDismiss() {
         guard let priority = priorityCallConversation, novaCallIsRunning(priority) else {
             if !novaEndScreens.hasPending {
@@ -152,9 +164,8 @@ final class CallController: NSObject {
             return
         }
         showCallTopOverlay(for: priority)
-        if minimizedCall?.remoteIdentifier == priority.remoteIdentifier {
-            return
-        }
+        let minimized = minimizedCall?.remoteIdentifier == priority.remoteIdentifier
+        guard novaSurface(for: priority, minimized: minimized) == .sheet else { return }
         presentCall(in: priority)
     }
 

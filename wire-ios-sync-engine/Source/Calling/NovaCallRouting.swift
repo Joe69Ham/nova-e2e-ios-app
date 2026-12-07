@@ -429,6 +429,41 @@ public enum NovaCallSurfaceGate {
     }
 }
 
+/// Klingeln in 1:1 ist das Blatt, auch wenn der Anruf minimiert wurde.
+/// Ein laufender (angenommener oder ausgehender) Anruf bleibt minimierbar: nur der Balken.
+/// Gruppe bleibt beim bisherigen Verhalten. CallKit zeigt das In-App-Blatt nicht.
+public enum NovaRingSheetRestore {
+
+    public enum Surface: Equatable {
+        /// Anrufbildschirm (bei 1:1-Klingeln das Klingel-Blatt).
+        case sheet
+        /// Nur der Rückkehrbalken. Das Blatt bleibt weg.
+        case bar
+    }
+
+    public static func surface(
+        isOneOnOne: Bool,
+        state: CallState?,
+        usesCallKit: Bool,
+        isMinimized: Bool,
+        waitingForCall: Bool
+    ) -> Surface {
+        if waitingForCall { return .sheet }
+        if !isMinimized { return .sheet }
+        if forcesRingSheet(isOneOnOne: isOneOnOne, state: state, usesCallKit: usesCallKit) {
+            return .sheet
+        }
+        return .bar
+    }
+
+    /// Eingehend, klingelt noch, 1:1, In-App (CallKit aus).
+    public static func forcesRingSheet(isOneOnOne: Bool, state: CallState?, usesCallKit: Bool) -> Bool {
+        guard isOneOnOne, !usesCallKit else { return false }
+        if case .incoming(_, true, _) = state { return true }
+        return false
+    }
+}
+
 /// Mehrere Dismiss-Abschlüsse ergeben höchstens eine Präsentation.
 public struct NovaDismissPresentCoalescer: Equatable {
 

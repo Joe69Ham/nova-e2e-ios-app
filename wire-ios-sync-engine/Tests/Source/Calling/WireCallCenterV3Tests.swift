@@ -3450,6 +3450,101 @@ extension WireCallCenterV3Tests {
         XCTAssertEqual(queue.items.map(\.conversationID), [kept])
     }
 
+    func testMinimizedIncomingOneOnOneRestoresTheRingSheet() {
+        let ringing = CallState.incoming(isVideo: false, shouldRing: true, degraded: false)
+        let videoRinging = CallState.incoming(isVideo: true, shouldRing: true, degraded: false)
+        XCTAssertEqual(
+            NovaRingSheetRestore.surface(
+                isOneOnOne: true,
+                state: ringing,
+                usesCallKit: false,
+                isMinimized: true,
+                waitingForCall: false
+            ),
+            .sheet
+        )
+        XCTAssertEqual(
+            NovaRingSheetRestore.surface(
+                isOneOnOne: true,
+                state: videoRinging,
+                usesCallKit: false,
+                isMinimized: true,
+                waitingForCall: false
+            ),
+            .sheet
+        )
+        XCTAssertEqual(
+            NovaRingSheetRestore.surface(
+                isOneOnOne: true,
+                state: .established,
+                usesCallKit: false,
+                isMinimized: true,
+                waitingForCall: false
+            ),
+            .bar
+        )
+        XCTAssertEqual(
+            NovaRingSheetRestore.surface(
+                isOneOnOne: true,
+                state: .outgoing(isVideo: false, degraded: false),
+                usesCallKit: false,
+                isMinimized: true,
+                waitingForCall: false
+            ),
+            .bar
+        )
+        XCTAssertEqual(
+            NovaRingSheetRestore.surface(
+                isOneOnOne: false,
+                state: ringing,
+                usesCallKit: false,
+                isMinimized: true,
+                waitingForCall: false
+            ),
+            .bar
+        )
+        XCTAssertEqual(
+            NovaRingSheetRestore.surface(
+                isOneOnOne: true,
+                state: ringing,
+                usesCallKit: true,
+                isMinimized: true,
+                waitingForCall: false
+            ),
+            .bar
+        )
+        XCTAssertEqual(
+            NovaRingSheetRestore.surface(
+                isOneOnOne: true,
+                state: .incoming(isVideo: false, shouldRing: false, degraded: false),
+                usesCallKit: false,
+                isMinimized: true,
+                waitingForCall: false
+            ),
+            .bar
+        )
+        XCTAssertEqual(
+            NovaRingSheetRestore.surface(
+                isOneOnOne: true,
+                state: .established,
+                usesCallKit: false,
+                isMinimized: false,
+                waitingForCall: false
+            ),
+            .sheet
+        )
+        XCTAssertEqual(
+            NovaRingSheetRestore.surface(
+                isOneOnOne: true,
+                state: .established,
+                usesCallKit: false,
+                isMinimized: true,
+                waitingForCall: true
+            ),
+            .sheet
+        )
+    }
+
     func testDismissPresentCoalescerAllowsOnlyOneTransition() {
         var gate = NovaDismissPresentCoalescer()
         XCTAssertTrue(gate.begin())
